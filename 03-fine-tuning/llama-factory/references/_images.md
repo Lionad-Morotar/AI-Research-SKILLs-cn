@@ -1,23 +1,23 @@
-# Llama-Factory -  Images
+# Llama-Factory - 图片
 
-**Pages:** 3
-
----
-
-## 
-
-**URL:** https://llamafactory.readthedocs.io/en/latest/_images/logo.png
+**页面数：** 3
 
 ---
 
-## 
+##
 
-**URL:** https://llamafactory.readthedocs.io/en/latest/_images/quantization_0.png
+**URL：** https://llamafactory.readthedocs.io/en/latest/_images/logo.png
 
 ---
 
-## 
+##
 
-**URL:** https://llamafactory.readthedocs.io/en/latest/_images/webui_0.png
+**URL：** https://llamafactory.readthedocs.io/en/latest/_images/quantization_0.png
+
+---
+
+##
+
+**URL：** https://llamafactory.readthedocs.io/en/latest/_images/webui_0.png
 
 ---

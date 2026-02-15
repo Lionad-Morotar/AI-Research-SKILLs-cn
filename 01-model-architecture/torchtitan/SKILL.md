@@ -1,6 +1,6 @@
 ---
 name: distributed-llm-pretraining-torchtitan
-description: Provides PyTorch-native distributed LLM pretraining using torchtitan with 4D parallelism (FSDP2, TP, PP, CP). Use when pretraining Llama 3.1, DeepSeek V3, or custom models at scale from 8 to 512+ GPUs with Float8, torch.compile, and distributed checkpointing.
+description: 使用 torchtitan 提供 PyTorch 原生分布式大语言模型预训练，支持 4D 并行（FSDP2、TP、PP、CP）。适用于在 8 到 512+ GPU 上大规模预训练 Llama 3.1、DeepSeek V3 或自定义模型，支持 Float8、torch.compile 和分布式检查点。
 version: 1.0.0
 author: Orchestra Research
 license: MIT
@@ -8,49 +8,49 @@ tags: [Model Architecture, Distributed Training, TorchTitan, FSDP2, Tensor Paral
 dependencies: [torch>=2.6.0, torchtitan>=0.2.0, torchao>=0.5.0]
 ---
 
-# TorchTitan - PyTorch Native Distributed LLM Pretraining
+# TorchTitan - PyTorch 原生分布式大语言模型预训练
 
-## Quick start
+## 快速开始
 
-TorchTitan is PyTorch's official platform for large-scale LLM pretraining with composable 4D parallelism (FSDP2, TP, PP, CP), achieving 65%+ speedups over baselines on H100 GPUs.
+TorchTitan 是 PyTorch 官方的大规模大语言模型预训练平台，支持可组合的 4D 并行（FSDP2、TP、PP、CP），在 H100 GPU 上相比基线可实现 65%+ 的加速。
 
-**Installation**:
+**安装**：
 ```bash
-# From PyPI (stable)
+# 从 PyPI 安装（稳定版）
 pip install torchtitan
 
-# From source (latest features, requires PyTorch nightly)
+# 从源码安装（最新功能，需要 PyTorch nightly）
 git clone https://github.com/pytorch/torchtitan
 cd torchtitan
 pip install -r requirements.txt
 ```
 
-**Download tokenizer**:
+**下载分词器**：
 ```bash
-# Get HF token from https://huggingface.co/settings/tokens
+# 从 https://huggingface.co/settings/tokens 获取 HF token
 python scripts/download_hf_assets.py --repo_id meta-llama/Llama-3.1-8B --assets tokenizer --hf_token=...
 ```
 
-**Start training on 8 GPUs**:
+**在 8 个 GPU 上启动训练**：
 ```bash
 CONFIG_FILE="./torchtitan/models/llama3/train_configs/llama3_8b.toml" ./run_train.sh
 ```
 
-## Common workflows
+## 常用工作流
 
-### Workflow 1: Pretrain Llama 3.1 8B on single node
+### 工作流 1：单节点预训练 Llama 3.1 8B
 
-Copy this checklist:
+复制此清单：
 
 ```
-Single Node Pretraining:
-- [ ] Step 1: Download tokenizer
-- [ ] Step 2: Configure training
-- [ ] Step 3: Launch training
-- [ ] Step 4: Monitor and checkpoint
+单节点预训练：
+- [ ] 步骤 1：下载分词器
+- [ ] 步骤 2：配置训练
+- [ ] 步骤 3：启动训练
+- [ ] 步骤 4：监控和检查点
 ```
 
-**Step 1: Download tokenizer**
+**步骤 1：下载分词器**
 
 ```bash
 python scripts/download_hf_assets.py \
@@ -59,9 +59,9 @@ python scripts/download_hf_assets.py \
   --hf_token=YOUR_HF_TOKEN
 ```
 
-**Step 2: Configure training**
+**步骤 2：配置训练**
 
-Edit or create a TOML config file:
+编辑或创建 TOML 配置文件：
 
 ```toml
 # llama3_8b_custom.toml
@@ -101,38 +101,38 @@ folder = "checkpoint"
 interval = 500
 ```
 
-**Step 3: Launch training**
+**步骤 3：启动训练**
 
 ```bash
-# 8 GPUs on single node
+# 单节点 8 GPU
 CONFIG_FILE="./llama3_8b_custom.toml" ./run_train.sh
 
-# Or explicitly with torchrun
+# 或显式使用 torchrun
 torchrun --nproc_per_node=8 \
   -m torchtitan.train \
   --job.config_file ./llama3_8b_custom.toml
 ```
 
-**Step 4: Monitor and checkpoint**
+**步骤 4：监控和检查点**
 
-TensorBoard logs are saved to `./outputs/tb/`:
+TensorBoard 日志保存到 `./outputs/tb/`：
 ```bash
 tensorboard --logdir ./outputs/tb
 ```
 
-### Workflow 2: Multi-node training with SLURM
+### 工作流 2：使用 SLURM 进行多节点训练
 
 ```
-Multi-Node Training:
-- [ ] Step 1: Configure parallelism for scale
-- [ ] Step 2: Set up SLURM script
-- [ ] Step 3: Submit job
-- [ ] Step 4: Resume from checkpoint
+多节点训练：
+- [ ] 步骤 1：配置大规模并行
+- [ ] 步骤 2：设置 SLURM 脚本
+- [ ] 步骤 3：提交作业
+- [ ] 步骤 4：从检查点恢复
 ```
 
-**Step 1: Configure parallelism for scale**
+**步骤 1：配置大规模并行**
 
-For 70B model on 256 GPUs (32 nodes):
+在 256 个 GPU（32 节点）上训练 70B 模型：
 ```toml
 [parallelism]
 data_parallel_shard_degree = 32  # FSDP across 32 ranks
@@ -141,7 +141,7 @@ pipeline_parallel_degree = 1      # No PP for 70B
 context_parallel_degree = 1       # Increase for long sequences
 ```
 
-**Step 2: Set up SLURM script**
+**步骤 2：设置 SLURM 脚本**
 
 ```bash
 #!/bin/bash
@@ -159,36 +159,36 @@ srun torchrun \
   --job.config_file ./llama3_70b.toml
 ```
 
-**Step 3: Submit job**
+**步骤 3：提交作业**
 
 ```bash
 sbatch multinode_trainer.slurm
 ```
 
-**Step 4: Resume from checkpoint**
+**步骤 4：从检查点恢复**
 
-Training auto-resumes if checkpoint exists in configured folder.
+如果配置的文件夹中存在检查点，训练会自动恢复。
 
-### Workflow 3: Enable Float8 training for H100s
+### 工作流 3：在 H100 上启用 Float8 训练
 
-Float8 provides 30-50% speedup on H100 GPUs.
+Float8 在 H100 GPU 上可提供 30-50% 的加速。
 
 ```
-Float8 Training:
-- [ ] Step 1: Install torchao
-- [ ] Step 2: Configure Float8
-- [ ] Step 3: Launch with compile
+Float8 训练：
+- [ ] 步骤 1：安装 torchao
+- [ ] 步骤 2：配置 Float8
+- [ ] 步骤 3：使用 compile 启动
 ```
 
-**Step 1: Install torchao**
+**步骤 1：安装 torchao**
 
 ```bash
 USE_CPP=0 pip install git+https://github.com/pytorch/ao.git
 ```
 
-**Step 2: Configure Float8**
+**步骤 2：配置 Float8**
 
-Add to your TOML config:
+添加到你的 TOML 配置中：
 ```toml
 [model]
 converters = ["quantize.linear.float8"]
@@ -203,7 +203,7 @@ enable = true
 components = ["model", "loss"]
 ```
 
-**Step 3: Launch with compile**
+**步骤 3：使用 compile 启动**
 
 ```bash
 CONFIG_FILE="./llama3_8b.toml" ./run_train.sh \
@@ -212,18 +212,18 @@ CONFIG_FILE="./llama3_8b.toml" ./run_train.sh \
   --compile.enable
 ```
 
-### Workflow 4: 4D parallelism for 405B models
+### 工作流 4：405B 模型的 4D 并行
 
 ```
-4D Parallelism (FSDP + TP + PP + CP):
-- [ ] Step 1: Create seed checkpoint
-- [ ] Step 2: Configure 4D parallelism
-- [ ] Step 3: Launch on 512 GPUs
+4D 并行（FSDP + TP + PP + CP）：
+- [ ] 步骤 1：创建种子检查点
+- [ ] 步骤 2：配置 4D 并行
+- [ ] 步骤 3：在 512 个 GPU 上启动
 ```
 
-**Step 1: Create seed checkpoint**
+**步骤 1：创建种子检查点**
 
-Required for consistent initialization across PP stages:
+需要在 PP 阶段间保持一致的初始化：
 ```bash
 NGPU=1 CONFIG_FILE=./llama3_405b.toml ./run_train.sh \
   --checkpoint.enable \
@@ -233,7 +233,7 @@ NGPU=1 CONFIG_FILE=./llama3_405b.toml ./run_train.sh \
   --parallelism.pipeline_parallel_degree 1
 ```
 
-**Step 2: Configure 4D parallelism**
+**步骤 2：配置 4D 并行**
 
 ```toml
 [parallelism]
@@ -247,35 +247,35 @@ local_batch_size = 32
 seq_len = 8192
 ```
 
-**Step 3: Launch on 512 GPUs**
+**步骤 3：在 512 个 GPU 上启动**
 
 ```bash
-# 64 nodes x 8 GPUs = 512 GPUs
+# 64 节点 x 8 GPU = 512 GPU
 srun torchrun --nnodes=64 --nproc_per_node=8 \
   -m torchtitan.train \
   --job.config_file ./llama3_405b.toml
 ```
 
-## When to use vs alternatives
+## 何时使用 vs 替代方案
 
-**Use TorchTitan when:**
-- Pretraining LLMs from scratch (8B to 405B+)
-- Need PyTorch-native solution without third-party dependencies
-- Require composable 4D parallelism (FSDP2, TP, PP, CP)
-- Training on H100s with Float8 support
-- Want interoperable checkpoints with torchtune/HuggingFace
+**使用 TorchTitan 的情况：**
+- 从头预训练大语言模型（8B 到 405B+）
+- 需要无第三方依赖的 PyTorch 原生解决方案
+- 需要可组合的 4D 并行（FSDP2、TP、PP、CP）
+- 在 H100 上训练并需要 Float8 支持
+- 希望与 torchtune/HuggingFace 的检查点互通
 
-**Use alternatives instead:**
-- **Megatron-LM**: Maximum performance for NVIDIA-only deployments
-- **DeepSpeed**: Broader ZeRO optimization ecosystem, inference support
-- **Axolotl/TRL**: Fine-tuning rather than pretraining
-- **LitGPT**: Educational, smaller-scale training
+**使用替代方案的情况：**
+- **Megatron-LM**：纯 NVIDIA 部署的最大性能
+- **DeepSpeed**：更广泛的 ZeRO 优化生态系统，推理支持
+- **Axolotl/TRL**：微调而非预训练
+- **LitGPT**：教学用途，小规模训练
 
-## Common issues
+## 常见问题
 
-**Issue: Out of memory on large models**
+**问题：大模型内存不足**
 
-Enable activation checkpointing and reduce batch size:
+启用激活检查点并减小批次大小：
 ```toml
 [activation_checkpoint]
 mode = "full"  # Instead of "selective"
@@ -284,75 +284,75 @@ mode = "full"  # Instead of "selective"
 local_batch_size = 1
 ```
 
-Or use gradient accumulation:
+或使用梯度累积：
 ```toml
 [training]
 local_batch_size = 1
 global_batch_size = 32  # Accumulates gradients
 ```
 
-**Issue: TP causes high memory with async collectives**
+**问题：TP 导致异步集合操作高内存**
 
-Set environment variable:
+设置环境变量：
 ```bash
 export TORCH_NCCL_AVOID_RECORD_STREAMS=1
 ```
 
-**Issue: Float8 training not faster**
+**问题：Float8 训练没有加速**
 
-Float8 only benefits large GEMMs. Filter small layers:
+Float8 只对大型 GEMM 有益。过滤小层：
 ```toml
 [quantize.linear.float8]
 filter_fqns = ["attention.wk", "attention.wv", "output", "auto_filter_small_kn"]
 ```
 
-**Issue: Checkpoint loading fails after parallelism change**
+**问题：更改并行配置后检查点加载失败**
 
-Use DCP's resharding capability:
+使用 DCP 的重新分片功能：
 ```bash
 # Convert sharded checkpoint to single file
 python -m torch.distributed.checkpoint.format_utils \
   dcp_to_torch checkpoint/step-1000 checkpoint.pt
 ```
 
-**Issue: Pipeline parallelism initialization**
+**问题：流水线并行初始化**
 
-Create seed checkpoint first (see Workflow 4, Step 1).
+首先创建种子检查点（见工作流 4，步骤 1）。
 
-## Supported models
+## 支持的模型
 
-| Model | Sizes | Status |
+| 模型 | 规模 | 状态 |
 |-------|-------|--------|
-| Llama 3.1 | 8B, 70B, 405B | Production |
-| Llama 4 | Various | Experimental |
-| DeepSeek V3 | 16B, 236B, 671B (MoE) | Experimental |
-| GPT-OSS | 20B, 120B (MoE) | Experimental |
-| Qwen 3 | Various | Experimental |
-| Flux | Diffusion | Experimental |
+| Llama 3.1 | 8B, 70B, 405B | 生产环境 |
+| Llama 4 | 多种 | 实验性 |
+| DeepSeek V3 | 16B, 236B, 671B (MoE) | 实验性 |
+| GPT-OSS | 20B, 120B (MoE) | 实验性 |
+| Qwen 3 | 多种 | 实验性 |
+| Flux | Diffusion | 实验性 |
 
-## Performance benchmarks (H100)
+## 性能基准测试（H100）
 
-| Model | GPUs | Parallelism | TPS/GPU | Techniques |
+| 模型 | GPU | 并行方式 | TPS/GPU | 技术 |
 |-------|------|-------------|---------|------------|
-| Llama 8B | 8 | FSDP | 5,762 | Baseline |
+| Llama 8B | 8 | FSDP | 5,762 | 基线 |
 | Llama 8B | 8 | FSDP+compile+FP8 | 8,532 | +48% |
-| Llama 70B | 256 | FSDP+TP+AsyncTP | 876 | 2D parallel |
-| Llama 405B | 512 | FSDP+TP+PP | 128 | 3D parallel |
+| Llama 70B | 256 | FSDP+TP+AsyncTP | 876 | 2D 并行 |
+| Llama 405B | 512 | FSDP+TP+PP | 128 | 3D 并行 |
 
-## Advanced topics
+## 高级主题
 
-**FSDP2 configuration**: See [references/fsdp.md](references/fsdp.md) for detailed FSDP2 vs FSDP1 comparison and ZeRO equivalents.
+**FSDP2 配置**：详见 [references/fsdp.md](references/fsdp.md) 了解 FSDP2 与 FSDP1 对比及 ZeRO 等效配置。
 
-**Float8 training**: See [references/float8.md](references/float8.md) for tensorwise vs rowwise scaling recipes.
+**Float8 训练**：详见 [references/float8.md](references/float8.md) 了解张量级与行级缩放配置。
 
-**Checkpointing**: See [references/checkpoint.md](references/checkpoint.md) for HuggingFace conversion and async checkpointing.
+**检查点**：详见 [references/checkpoint.md](references/checkpoint.md) 了解 HuggingFace 转换和异步检查点。
 
-**Adding custom models**: See [references/custom-models.md](references/custom-models.md) for TrainSpec protocol.
+**添加自定义模型**：详见 [references/custom-models.md](references/custom-models.md) 了解 TrainSpec 协议。
 
-## Resources
+## 资源
 
 - GitHub: https://github.com/pytorch/torchtitan
-- Paper: https://arxiv.org/abs/2410.06511
+- 论文: https://arxiv.org/abs/2410.06511
 - ICLR 2025: https://iclr.cc/virtual/2025/poster/29620
-- PyTorch Forum: https://discuss.pytorch.org/c/distributed/torchtitan/44
+- PyTorch 论坛: https://discuss.pytorch.org/c/distributed/torchtitan/44
 

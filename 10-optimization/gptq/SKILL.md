@@ -1,6 +1,6 @@
 ---
 name: gptq
-description: Post-training 4-bit quantization for LLMs with minimal accuracy loss. Use for deploying large models (70B, 405B) on consumer GPUs, when you need 4× memory reduction with <2% perplexity degradation, or for faster inference (3-4× speedup) vs FP16. Integrates with transformers and PEFT for QLoRA fine-tuning.
+description: 针对大语言模型的后训练 4 位量化技术，精度损失极小。用于在消费级 GPU 上部署大型模型（70B、405B），需要 4 倍内存压缩且困惑度下降 <2%，或需要比 FP16 更快的推理速度（3-4 倍加速）。与 transformers 和 PEFT 集成，支持 QLoRA 微调。
 version: 1.0.0
 author: Orchestra Research
 license: MIT
@@ -8,252 +8,252 @@ tags: [Optimization, GPTQ, Quantization, 4-Bit, Post-Training, Memory Optimizati
 dependencies: [auto-gptq, transformers, optimum, peft]
 ---
 
-# GPTQ (Generative Pre-trained Transformer Quantization)
+# GPTQ（生成式预训练变换器量化）
 
-Post-training quantization method that compresses LLMs to 4-bit with minimal accuracy loss using group-wise quantization.
+一种后训练量化方法，使用分组量化将大语言模型压缩至 4 位，精度损失极小。
 
-## When to use GPTQ
+## 何时使用 GPTQ
 
-**Use GPTQ when:**
-- Need to fit large models (70B+) on limited GPU memory
-- Want 4× memory reduction with <2% accuracy loss
-- Deploying on consumer GPUs (RTX 4090, 3090)
-- Need faster inference (3-4× speedup vs FP16)
+**在以下情况使用 GPTQ：**
+- 需要在有限的 GPU 内存上运行大型模型（70B+）
+- 需要 4 倍内存压缩，精度损失 <2%
+- 在消费级 GPU 上部署（RTX 4090、3090）
+- 需要更快的推理速度（比 FP16 快 3-4 倍）
 
-**Use AWQ instead when:**
-- Need slightly better accuracy (<1% loss)
-- Have newer GPUs (Ampere, Ada)
-- Want Marlin kernel support (2× faster on some GPUs)
+**在以下情况改用 AWQ：**
+- 需要稍好的精度（损失 <1%）
+- 拥有较新的 GPU（Ampere、Ada 架构）
+- 需要 Marlin 内核支持（在某些 GPU 上快 2 倍）
 
-**Use bitsandbytes instead when:**
-- Need simple integration with transformers
-- Want 8-bit quantization (less compression, better quality)
-- Don't need pre-quantized model files
+**在以下情况改用 bitsandbytes：**
+- 需要与 transformers 简单集成
+- 需要 8 位量化（压缩较少，质量更好）
+- 不需要预量化的模型文件
 
-## Quick start
+## 快速入门
 
-### Installation
+### 安装
 
 ```bash
-# Install AutoGPTQ
+# 安装 AutoGPTQ
 pip install auto-gptq
 
-# With Triton (Linux only, faster)
+# 使用 Triton（仅限 Linux，更快）
 pip install auto-gptq[triton]
 
-# With CUDA extensions (faster)
+# 使用 CUDA 扩展（更快）
 pip install auto-gptq --no-build-isolation
 
-# Full installation
+# 完整安装
 pip install auto-gptq transformers accelerate
 ```
 
-### Load pre-quantized model
+### 加载预量化模型
 
 ```python
 from transformers import AutoTokenizer
 from auto_gptq import AutoGPTQForCausalLM
 
-# Load quantized model from HuggingFace
+# 从 HuggingFace 加载量化模型
 model_name = "TheBloke/Llama-2-7B-Chat-GPTQ"
 
 model = AutoGPTQForCausalLM.from_quantized(
     model_name,
     device="cuda:0",
-    use_triton=False  # Set True on Linux for speed
+    use_triton=False  # Linux 上设为 True 以加速
 )
 
 tokenizer = AutoTokenizer.from_pretrained(model_name)
 
-# Generate
+# 生成
 prompt = "Explain quantum computing"
 inputs = tokenizer(prompt, return_tensors="pt").to("cuda:0")
 outputs = model.generate(**inputs, max_new_tokens=200)
 print(tokenizer.decode(outputs[0]))
 ```
 
-### Quantize your own model
+### 量化自己的模型
 
 ```python
 from transformers import AutoTokenizer
 from auto_gptq import AutoGPTQForCausalLM, BaseQuantizeConfig
 from datasets import load_dataset
 
-# Load model
+# 加载模型
 model_name = "meta-llama/Llama-2-7b-chat-hf"
 tokenizer = AutoTokenizer.from_pretrained(model_name)
 
-# Quantization config
+# 量化配置
 quantize_config = BaseQuantizeConfig(
-    bits=4,              # 4-bit quantization
-    group_size=128,      # Group size (recommended: 128)
-    desc_act=False,      # Activation order (False for CUDA kernel)
-    damp_percent=0.01    # Dampening factor
+    bits=4,              # 4 位量化
+    group_size=128,      # 分组大小（推荐：128）
+    desc_act=False,      # 激活顺序（CUDA 内核设为 False）
+    damp_percent=0.01    # 阻尼因子
 )
 
-# Load model for quantization
+# 加载模型以进行量化
 model = AutoGPTQForCausalLM.from_pretrained(
     model_name,
     quantize_config=quantize_config
 )
 
-# Prepare calibration data
+# 准备校准数据
 dataset = load_dataset("c4", split="train", streaming=True)
 calibration_data = [
     tokenizer(example["text"])["input_ids"][:512]
     for example in dataset.take(128)
 ]
 
-# Quantize
+# 量化
 model.quantize(calibration_data)
 
-# Save quantized model
+# 保存量化模型
 model.save_quantized("llama-2-7b-gptq")
 tokenizer.save_pretrained("llama-2-7b-gptq")
 
-# Push to HuggingFace
+# 推送到 HuggingFace
 model.push_to_hub("username/llama-2-7b-gptq")
 ```
 
-## Group-wise quantization
+## 分组量化
 
-**How GPTQ works**:
-1. **Group weights**: Divide each weight matrix into groups (typically 128 elements)
-2. **Quantize per-group**: Each group has its own scale/zero-point
-3. **Minimize error**: Uses Hessian information to minimize quantization error
-4. **Result**: 4-bit weights with near-FP16 accuracy
+**GPTQ 工作原理**：
+1. **分组权重**：将每个权重矩阵分成若干组（通常为 128 个元素）
+2. **逐组量化**：每组有自己的缩放比例/零点
+3. **最小化误差**：使用 Hessian 信息最小化量化误差
+4. **结果**：4 位权重，精度接近 FP16
 
-**Group size trade-off**:
+**分组大小权衡**：
 
-| Group Size | Model Size | Accuracy | Speed | Recommendation |
+| 分组大小 | 模型大小 | 精度 | 速度 | 推荐场景 |
 |------------|------------|----------|-------|----------------|
-| -1 (per-column) | Smallest | Best | Slowest | Research only |
-| 32 | Smaller | Better | Slower | High accuracy needed |
-| **128** | Medium | Good | **Fast** | **Recommended default** |
-| 256 | Larger | Lower | Faster | Speed critical |
-| 1024 | Largest | Lowest | Fastest | Not recommended |
+| -1（按列） | 最小 | 最佳 | 最慢 | 仅限研究 |
+| 32 | 较小 | 较好 | 较慢 | 需要高精度 |
+| **128** | 中等 | 良好 | **快** | **推荐默认值** |
+| 256 | 较大 | 较低 | 更快 | 速度优先 |
+| 1024 | 最大 | 最低 | 最快 | 不推荐 |
 
-**Example**:
+**示例**：
 ```
-Weight matrix: [1024, 4096] = 4.2M elements
+权重矩阵: [1024, 4096] = 4.2M 个元素
 
-Group size = 128:
-- Groups: 4.2M / 128 = 32,768 groups
-- Each group: own 4-bit scale + zero-point
-- Result: Better granularity → better accuracy
+分组大小 = 128:
+- 分组数: 4.2M / 128 = 32,768 组
+- 每组: 独立的 4 位缩放比例 + 零点
+- 结果: 更好的粒度 → 更好的精度
 ```
 
-## Quantization configurations
+## 量化配置
 
-### Standard 4-bit (recommended)
+### 标准 4 位（推荐）
 
 ```python
 from auto_gptq import BaseQuantizeConfig
 
 config = BaseQuantizeConfig(
-    bits=4,              # 4-bit quantization
-    group_size=128,      # Standard group size
-    desc_act=False,      # Faster CUDA kernel
-    damp_percent=0.01    # Dampening factor
+    bits=4,              # 4 位量化
+    group_size=128,      # 标准分组大小
+    desc_act=False,      # 更快的 CUDA 内核
+    damp_percent=0.01    # 阻尼因子
 )
 ```
 
-**Performance**:
-- Memory: 4× reduction (70B model: 140GB → 35GB)
-- Accuracy: ~1.5% perplexity increase
-- Speed: 3-4× faster than FP16
+**性能**：
+- 内存：减少 4 倍（70B 模型：140GB → 35GB）
+- 精度：困惑度增加约 1.5%
+- 速度：比 FP16 快 3-4 倍
 
-### High accuracy (3-bit with larger groups)
+### 高精度（3 位配合更大分组）
 
 ```python
 config = BaseQuantizeConfig(
-    bits=3,              # 3-bit (more compression)
-    group_size=128,      # Keep standard group size
-    desc_act=True,       # Better accuracy (slower)
+    bits=3,              # 3 位（更多压缩）
+    group_size=128,      # 保持标准分组大小
+    desc_act=True,       # 更好的精度（较慢）
     damp_percent=0.01
 )
 ```
 
-**Trade-off**:
-- Memory: 5× reduction
-- Accuracy: ~3% perplexity increase
-- Speed: 5× faster (but less accurate)
+**权衡**：
+- 内存：减少 5 倍
+- 精度：困惑度增加约 3%
+- 速度：快 5 倍（但精度较低）
 
-### Maximum accuracy (4-bit with small groups)
+### 最高精度（4 位配合小分组）
 
 ```python
 config = BaseQuantizeConfig(
     bits=4,
-    group_size=32,       # Smaller groups (better accuracy)
-    desc_act=True,       # Activation reordering
-    damp_percent=0.005   # Lower dampening
+    group_size=32,       # 更小的分组（更好的精度）
+    desc_act=True,       # 激活重排序
+    damp_percent=0.005   # 更低的阻尼
 )
 ```
 
-**Trade-off**:
-- Memory: 3.5× reduction (slightly larger)
-- Accuracy: ~0.8% perplexity increase (best)
-- Speed: 2-3× faster (kernel overhead)
+**权衡**：
+- 内存：减少 3.5 倍（稍大）
+- 精度：困惑度增加约 0.8%（最佳）
+- 速度：快 2-3 倍（内核开销）
 
-## Kernel backends
+## 内核后端
 
-### ExLlamaV2 (default, fastest)
+### ExLlamaV2（默认，最快）
 
 ```python
 model = AutoGPTQForCausalLM.from_quantized(
     model_name,
     device="cuda:0",
-    use_exllama=True,      # Use ExLlamaV2
+    use_exllama=True,      # 使用 ExLlamaV2
     exllama_config={"version": 2}
 )
 ```
 
-**Performance**: 1.5-2× faster than Triton
+**性能**：比 Triton 快 1.5-2 倍
 
-### Marlin (Ampere+ GPUs)
+### Marlin（Ampere+ GPU）
 
 ```python
-# Quantize with Marlin format
+# 使用 Marlin 格式量化
 config = BaseQuantizeConfig(
     bits=4,
     group_size=128,
-    desc_act=False  # Required for Marlin
+    desc_act=False  # Marlin 必须设为 False
 )
 
 model.quantize(calibration_data, use_marlin=True)
 
-# Load with Marlin
+# 使用 Marlin 加载
 model = AutoGPTQForCausalLM.from_quantized(
     model_name,
     device="cuda:0",
-    use_marlin=True  # 2× faster on A100/H100
+    use_marlin=True  # 在 A100/H100 上快 2 倍
 )
 ```
 
-**Requirements**:
-- NVIDIA Ampere or newer (A100, H100, RTX 40xx)
-- Compute capability ≥ 8.0
+**要求**：
+- NVIDIA Ampere 或更新架构（A100、H100、RTX 40xx）
+- 计算能力 ≥ 8.0
 
-### Triton (Linux only)
+### Triton（仅限 Linux）
 
 ```python
 model = AutoGPTQForCausalLM.from_quantized(
     model_name,
     device="cuda:0",
-    use_triton=True  # Linux only
+    use_triton=True  # 仅限 Linux
 )
 ```
 
-**Performance**: 1.2-1.5× faster than CUDA backend
+**性能**：比 CUDA 后端快 1.2-1.5 倍
 
-## Integration with transformers
+## 与 transformers 集成
 
-### Direct transformers usage
+### 直接使用 transformers
 
 ```python
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-# Load quantized model (transformers auto-detects GPTQ)
+# 加载量化模型（transformers 自动检测 GPTQ）
 model = AutoModelForCausalLM.from_pretrained(
     "TheBloke/Llama-2-13B-Chat-GPTQ",
     device_map="auto",
@@ -262,27 +262,27 @@ model = AutoModelForCausalLM.from_pretrained(
 
 tokenizer = AutoTokenizer.from_pretrained("TheBloke/Llama-2-13B-Chat-GPTQ")
 
-# Use like any transformers model
+# 像使用任何 transformers 模型一样使用
 inputs = tokenizer("Hello", return_tensors="pt").to("cuda")
 outputs = model.generate(**inputs, max_new_tokens=100)
 ```
 
-### QLoRA fine-tuning (GPTQ + LoRA)
+### QLoRA 微调（GPTQ + LoRA）
 
 ```python
 from transformers import AutoModelForCausalLM
 from peft import prepare_model_for_kbit_training, LoraConfig, get_peft_model
 
-# Load GPTQ model
+# 加载 GPTQ 模型
 model = AutoModelForCausalLM.from_pretrained(
     "TheBloke/Llama-2-7B-GPTQ",
     device_map="auto"
 )
 
-# Prepare for LoRA training
+# 准备 LoRA 训练
 model = prepare_model_for_kbit_training(model)
 
-# LoRA config
+# LoRA 配置
 lora_config = LoraConfig(
     r=16,
     lora_alpha=32,
@@ -292,65 +292,65 @@ lora_config = LoraConfig(
     task_type="CAUSAL_LM"
 )
 
-# Add LoRA adapters
+# 添加 LoRA 适配器
 model = get_peft_model(model, lora_config)
 
-# Fine-tune (memory efficient!)
-# 70B model trainable on single A100 80GB
+# 微调（内存高效！）
+# 70B 模型可在单张 A100 80GB 上训练
 ```
 
-## Performance benchmarks
+## 性能基准测试
 
-### Memory reduction
+### 内存压缩
 
-| Model | FP16 | GPTQ 4-bit | Reduction |
+| 模型 | FP16 | GPTQ 4 位 | 压缩比 |
 |-------|------|------------|-----------|
 | Llama 2-7B | 14 GB | 3.5 GB | 4× |
 | Llama 2-13B | 26 GB | 6.5 GB | 4× |
 | Llama 2-70B | 140 GB | 35 GB | 4× |
 | Llama 3-405B | 810 GB | 203 GB | 4× |
 
-**Enables**:
-- 70B on single A100 80GB (vs 2× A100 needed for FP16)
-- 405B on 3× A100 80GB (vs 11× A100 needed for FP16)
-- 13B on RTX 4090 24GB (vs OOM with FP16)
+**可实现**：
+- 70B 模型在单张 A100 80GB 上运行（FP16 需 2 张 A100）
+- 405B 模型在 3 张 A100 80GB 上运行（FP16 需 11 张 A100）
+- 13B 模型在 RTX 4090 24GB 上运行（FP16 会 OOM）
 
-### Inference speed (Llama 2-7B, A100)
+### 推理速度（Llama 2-7B，A100）
 
-| Precision | Tokens/sec | vs FP16 |
+| 精度 | Tokens/秒 | 相比 FP16 |
 |-----------|------------|---------|
 | FP16 | 25 tok/s | 1× |
-| GPTQ 4-bit (CUDA) | 85 tok/s | 3.4× |
-| GPTQ 4-bit (ExLlama) | 105 tok/s | 4.2× |
-| GPTQ 4-bit (Marlin) | 120 tok/s | 4.8× |
+| GPTQ 4 位 (CUDA) | 85 tok/s | 3.4× |
+| GPTQ 4 位 (ExLlama) | 105 tok/s | 4.2× |
+| GPTQ 4 位 (Marlin) | 120 tok/s | 4.8× |
 
-### Accuracy (perplexity on WikiText-2)
+### 精度（WikiText-2 困惑度）
 
-| Model | FP16 | GPTQ 4-bit (g=128) | Degradation |
+| 模型 | FP16 | GPTQ 4 位 (g=128) | 下降幅度 |
 |-------|------|---------------------|-------------|
 | Llama 2-7B | 5.47 | 5.55 | +1.5% |
 | Llama 2-13B | 4.88 | 4.95 | +1.4% |
 | Llama 2-70B | 3.32 | 3.38 | +1.8% |
 
-**Excellent quality preservation** - less than 2% degradation!
+**卓越的质量保持** - 下降幅度不到 2%！
 
-## Common patterns
+## 常见模式
 
-### Multi-GPU deployment
+### 多 GPU 部署
 
 ```python
-# Automatic device mapping
+# 自动设备映射
 model = AutoGPTQForCausalLM.from_quantized(
     "TheBloke/Llama-2-70B-GPTQ",
-    device_map="auto",  # Automatically split across GPUs
-    max_memory={0: "40GB", 1: "40GB"}  # Limit per GPU
+    device_map="auto",  # 自动跨 GPU 分配
+    max_memory={0: "40GB", 1: "40GB"}  # 限制每张 GPU
 )
 
-# Manual device mapping
+# 手动设备映射
 device_map = {
     "model.embed_tokens": 0,
-    "model.layers.0-39": 0,  # First 40 layers on GPU 0
-    "model.layers.40-79": 1,  # Last 40 layers on GPU 1
+    "model.layers.0-39": 0,  # 前 40 层在 GPU 0
+    "model.layers.40-79": 1,  # 后 40 层在 GPU 1
     "model.norm": 1,
     "lm_head": 1
 }
@@ -361,10 +361,10 @@ model = AutoGPTQForCausalLM.from_quantized(
 )
 ```
 
-### CPU offloading
+### CPU 卸载
 
 ```python
-# Offload some layers to CPU (for very large models)
+# 将部分层卸载到 CPU（适用于超大模型）
 model = AutoGPTQForCausalLM.from_quantized(
     "TheBloke/Llama-2-405B-GPTQ",
     device_map="auto",
@@ -372,15 +372,15 @@ model = AutoGPTQForCausalLM.from_quantized(
         0: "80GB",  # GPU 0
         1: "80GB",  # GPU 1
         2: "80GB",  # GPU 2
-        "cpu": "200GB"  # Offload overflow to CPU
+        "cpu": "200GB"  # 溢出部分卸载到 CPU
     }
 )
 ```
 
-### Batch inference
+### 批量推理
 
 ```python
-# Process multiple prompts efficiently
+# 高效处理多个提示词
 prompts = [
     "Explain AI",
     "Explain ML",
@@ -396,55 +396,55 @@ outputs = model.generate(
 )
 
 for i, output in enumerate(outputs):
-    print(f"Prompt {i}: {tokenizer.decode(output)}")
+    print(f"提示词 {i}: {tokenizer.decode(output)}")
 ```
 
-## Finding pre-quantized models
+## 查找预量化模型
 
-**TheBloke on HuggingFace**:
+**HuggingFace 上的 TheBloke**：
 - https://huggingface.co/TheBloke
-- 1000+ models in GPTQ format
-- Multiple group sizes (32, 128)
-- Both CUDA and Marlin formats
+- 1000+ 个 GPTQ 格式模型
+- 多种分组大小（32、128）
+- CUDA 和 Marlin 格式均有
 
-**Search**:
+**搜索**：
 ```bash
-# Find GPTQ models on HuggingFace
+# 在 HuggingFace 上查找 GPTQ 模型
 https://huggingface.co/models?library=gptq
 ```
 
-**Download**:
+**下载**：
 ```python
 from auto_gptq import AutoGPTQForCausalLM
 
-# Automatically downloads from HuggingFace
+# 自动从 HuggingFace 下载
 model = AutoGPTQForCausalLM.from_quantized(
     "TheBloke/Llama-2-70B-Chat-GPTQ",
     device="cuda:0"
 )
 ```
 
-## Supported models
+## 支持的模型
 
-- **LLaMA family**: Llama 2, Llama 3, Code Llama
-- **Mistral**: Mistral 7B, Mixtral 8x7B, 8x22B
-- **Qwen**: Qwen, Qwen2, QwQ
-- **DeepSeek**: V2, V3
-- **Phi**: Phi-2, Phi-3
-- **Yi, Falcon, BLOOM, OPT**
-- **100+ models** on HuggingFace
+- **LLaMA 系列**：Llama 2、Llama 3、Code Llama
+- **Mistral**：Mistral 7B、Mixtral 8x7B、8x22B
+- **Qwen**：Qwen、Qwen2、QwQ
+- **DeepSeek**：V2、V3
+- **Phi**：Phi-2、Phi-3
+- **Yi、Falcon、BLOOM、OPT**
+- **HuggingFace 上 100+ 个模型**
 
-## References
+## 参考资料
 
-- **[Calibration Guide](references/calibration.md)** - Dataset selection, quantization process, quality optimization
-- **[Integration Guide](references/integration.md)** - Transformers, PEFT, vLLM, TensorRT-LLM
-- **[Troubleshooting](references/troubleshooting.md)** - Common issues, performance optimization
+- **[校准指南](references/calibration.md)** - 数据集选择、量化流程、质量优化
+- **[集成指南](references/integration.md)** - Transformers、PEFT、vLLM、TensorRT-LLM
+- **[故障排除](references/troubleshooting.md)** - 常见问题、性能优化
 
-## Resources
+## 资源
 
 - **GitHub**: https://github.com/AutoGPTQ/AutoGPTQ
-- **Paper**: GPTQ: Accurate Post-Training Quantization (arXiv:2210.17323)
-- **Models**: https://huggingface.co/models?library=gptq
+- **论文**: GPTQ: Accurate Post-Training Quantization (arXiv:2210.17323)
+- **模型**: https://huggingface.co/models?library=gptq
 - **Discord**: https://discord.gg/autogptq
 
 

@@ -1,42 +1,42 @@
 ---
 name: llava
-description: Large Language and Vision Assistant. Enables visual instruction tuning and image-based conversations. Combines CLIP vision encoder with Vicuna/LLaMA language models. Supports multi-turn image chat, visual question answering, and instruction following. Use for vision-language chatbots or image understanding tasks. Best for conversational image analysis.
+description: 大型语言和视觉助手。支持视觉指令微调和基于图像的对话。结合 CLIP 视觉编码器与 Vicuna/LLaMA 语言模型。支持多轮图像对话、视觉问答和指令遵循。适用于视觉语言聊天机器人或图像理解任务。最适合对话式图像分析。
 version: 1.0.0
 author: Orchestra Research
 license: MIT
-tags: [LLaVA, Vision-Language, Multimodal, Visual Question Answering, Image Chat, CLIP, Vicuna, Conversational AI, Instruction Tuning, VQA]
+tags: [LLaVA, 视觉语言, 多模态, 视觉问答, 图像对话, CLIP, Vicuna, 对话式 AI, 指令微调, VQA]
 dependencies: [transformers, torch, pillow]
 ---
 
-# LLaVA - Large Language and Vision Assistant
+# LLaVA - 大型语言和视觉助手
 
-Open-source vision-language model for conversational image understanding.
+开源视觉语言模型，用于对话式图像理解。
 
-## When to use LLaVA
+## 何时使用 LLaVA
 
-**Use when:**
-- Building vision-language chatbots
-- Visual question answering (VQA)
-- Image description and captioning
-- Multi-turn image conversations
-- Visual instruction following
-- Document understanding with images
+**适用场景：**
+- 构建视觉语言聊天机器人
+- 视觉问答（VQA）
+- 图像描述和标注
+- 多轮图像对话
+- 视觉指令遵循
+- 图像文档理解
 
-**Metrics**:
-- **23,000+ GitHub stars**
-- GPT-4V level capabilities (targeted)
-- Apache 2.0 License
-- Multiple model sizes (7B-34B params)
+**数据指标**：
+- **23,000+ GitHub Stars**
+- GPT-4V 级别能力（目标）
+- Apache 2.0 许可证
+- 多种模型尺寸（7B-34B 参数）
 
-**Use alternatives instead**:
-- **GPT-4V**: Highest quality, API-based
-- **CLIP**: Simple zero-shot classification
-- **BLIP-2**: Better for captioning only
-- **Flamingo**: Research, not open-source
+**替代方案**：
+- **GPT-4V**：最高质量，基于 API
+- **CLIP**：简单的零样本分类
+- **BLIP-2**：更适合纯标注任务
+- **Flamingo**：研究用途，非开源
 
-## Quick start
+## 快速开始
 
-### Installation
+### 安装
 
 ```bash
 # Clone repository
@@ -47,7 +47,7 @@ cd LLaVA
 pip install -e .
 ```
 
-### Basic usage
+### 基本用法
 
 ```python
 from llava.model.builder import load_pretrained_model
@@ -92,13 +92,13 @@ response = tokenizer.decode(output_ids[0], skip_special_tokens=True).strip()
 print(response)
 ```
 
-## Available models
+## 可用模型
 
-| Model | Parameters | VRAM | Quality |
+| 模型 | 参数量 | 显存 | 质量 |
 |-------|------------|------|---------|
-| LLaVA-v1.5-7B | 7B | ~14 GB | Good |
-| LLaVA-v1.5-13B | 13B | ~28 GB | Better |
-| LLaVA-v1.6-34B | 34B | ~70 GB | Best |
+| LLaVA-v1.5-7B | 7B | ~14 GB | 良好 |
+| LLaVA-v1.5-13B | 13B | ~28 GB | 更好 |
+| LLaVA-v1.6-34B | 34B | ~70 GB | 最佳 |
 
 ```python
 # Load different models
@@ -110,7 +110,7 @@ model_34b = "liuhaotian/llava-v1.6-34b"
 load_4bit = True  # Reduces VRAM by ~4×
 ```
 
-## CLI usage
+## 命令行使用
 
 ```bash
 # Single image query
@@ -137,7 +137,7 @@ python -m llava.serve.gradio_web_server \
 # Access at http://localhost:7860
 ```
 
-## Multi-turn conversations
+## 多轮对话
 
 ```python
 # Initialize conversation
@@ -161,44 +161,44 @@ conv.append_message(conv.roles[1], None)
 response3 = generate(conv, model, image)
 ```
 
-## Common tasks
+## 常见任务
 
-### Image captioning
+### 图像标注
 
 ```python
 question = "Describe this image in detail."
 response = ask(model, image, question)
 ```
 
-### Visual question answering
+### 视觉问答
 
 ```python
 question = "How many people are in the image?"
 response = ask(model, image, question)
 ```
 
-### Object detection (textual)
+### 目标检测（文本形式）
 
 ```python
 question = "List all the objects you can see in this image."
 response = ask(model, image, question)
 ```
 
-### Scene understanding
+### 场景理解
 
 ```python
 question = "What is happening in this scene?"
 response = ask(model, image, question)
 ```
 
-### Document understanding
+### 文档理解
 
 ```python
 question = "What is the main topic of this document?"
 response = ask(model, document_image, question)
 ```
 
-## Training custom model
+## 训练自定义模型
 
 ```bash
 # Stage 1: Feature alignment (558K image-caption pairs)
@@ -208,7 +208,7 @@ bash scripts/v1_5/pretrain.sh
 bash scripts/v1_5/finetune.sh
 ```
 
-## Quantization (reduce VRAM)
+## 量化（降低显存）
 
 ```python
 # 4-bit quantization
@@ -223,45 +223,45 @@ tokenizer, model, image_processor, context_len = load_pretrained_model(
 load_8bit=True  # Reduces VRAM ~2×
 ```
 
-## Best practices
+## 最佳实践
 
-1. **Start with 7B model** - Good quality, manageable VRAM
-2. **Use 4-bit quantization** - Reduces VRAM significantly
-3. **GPU required** - CPU inference extremely slow
-4. **Clear prompts** - Specific questions get better answers
-5. **Multi-turn conversations** - Maintain conversation context
-6. **Temperature 0.2-0.7** - Balance creativity/consistency
-7. **max_new_tokens 512-1024** - For detailed responses
-8. **Batch processing** - Process multiple images sequentially
+1. **从 7B 模型开始** - 质量良好，显存可管理
+2. **使用 4-bit 量化** - 显著降低显存占用
+3. **需要 GPU** - CPU 推理速度极慢
+4. **清晰的提示词** - 具体的问题能获得更好的回答
+5. **多轮对话** - 保持对话上下文
+6. **温度 0.2-0.7** - 平衡创造性和一致性
+7. **max_new_tokens 512-1024** - 用于详细的回答
+8. **批处理** - 顺序处理多张图像
 
-## Performance
+## 性能
 
-| Model | VRAM (FP16) | VRAM (4-bit) | Speed (tokens/s) |
+| 模型 | 显存 (FP16) | 显存 (4-bit) | 速度 (tokens/s) |
 |-------|-------------|--------------|------------------|
 | 7B | ~14 GB | ~4 GB | ~20 |
 | 13B | ~28 GB | ~8 GB | ~12 |
 | 34B | ~70 GB | ~18 GB | ~5 |
 
-*On A100 GPU*
+*在 A100 GPU 上*
 
-## Benchmarks
+## 基准测试
 
-LLaVA achieves competitive scores on:
+LLaVA 在以下基准测试中取得有竞争力的分数：
 - **VQAv2**: 78.5%
 - **GQA**: 62.0%
 - **MM-Vet**: 35.4%
 - **MMBench**: 64.3%
 
-## Limitations
+## 局限性
 
-1. **Hallucinations** - May describe things not in image
-2. **Spatial reasoning** - Struggles with precise locations
-3. **Small text** - Difficulty reading fine print
-4. **Object counting** - Imprecise for many objects
-5. **VRAM requirements** - Need powerful GPU
-6. **Inference speed** - Slower than CLIP
+1. **幻觉** - 可能描述图像中不存在的内容
+2. **空间推理** - 难以处理精确位置
+3. **小文本** - 难以阅读精细文字
+4. **物体计数** - 大量物体时不精确
+5. **显存需求** - 需要强大的 GPU
+6. **推理速度** - 比 CLIP 慢
 
-## Integration with frameworks
+## 框架集成
 
 ### LangChain
 
@@ -276,7 +276,7 @@ class LLaVALLM(LLM):
 llm = LLaVALLM()
 ```
 
-### Gradio App
+### Gradio 应用
 
 ```python
 import gradio as gr
@@ -293,12 +293,12 @@ demo = gr.ChatInterface(
 demo.launch()
 ```
 
-## Resources
+## 资源
 
 - **GitHub**: https://github.com/haotian-liu/LLaVA ⭐ 23,000+
-- **Paper**: https://arxiv.org/abs/2304.08485
-- **Demo**: https://llava.hliu.cc
-- **Models**: https://huggingface.co/liuhaotian
-- **License**: Apache 2.0
+- **论文**: https://arxiv.org/abs/2304.08485
+- **演示**: https://llava.hliu.cc
+- **模型**: https://huggingface.co/liuhaotian
+- **许可证**: Apache 2.0
 
 

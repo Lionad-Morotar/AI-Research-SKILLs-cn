@@ -1,78 +1,78 @@
-# nnsight Reference Documentation
+# nnsight 参考文档
 
-This directory contains comprehensive reference materials for nnsight.
+本目录包含 nnsight 的完整参考材料。
 
-## Contents
+## 目录
 
-- [api.md](api.md) - Complete API reference for LanguageModel, tracing, and proxy objects
-- [tutorials.md](tutorials.md) - Step-by-step tutorials for local and remote interpretability
+- [api.md](api.md) - LanguageModel、追踪和代理对象的完整 API 参考
+- [tutorials.md](tutorials.md) - 本地和远程可解释性的分步教程
 
-## Quick Links
+## 快速链接
 
-- **Official Documentation**: https://nnsight.net/
-- **GitHub Repository**: https://github.com/ndif-team/nnsight
-- **NDIF (Remote Execution)**: https://ndif.us/
-- **Community Forum**: https://discuss.ndif.us/
-- **Paper**: https://arxiv.org/abs/2407.14561 (ICLR 2025)
+- **官方文档**: https://nnsight.net/
+- **GitHub 仓库**: https://github.com/ndif-team/nnsight
+- **NDIF（远程执行）**: https://ndif.us/
+- **社区论坛**: https://discuss.ndif.us/
+- **论文**: https://arxiv.org/abs/2407.14561 (ICLR 2025)
 
-## Installation
+## 安装
 
 ```bash
-# Basic installation
+# 基础安装
 pip install nnsight
 
-# For vLLM support
+# 支持 vLLM
 pip install "nnsight[vllm]"
 ```
 
-## Basic Usage
+## 基本用法
 
 ```python
 from nnsight import LanguageModel
 
-# Load model
+# 加载模型
 model = LanguageModel("openai-community/gpt2", device_map="auto")
 
-# Trace and access internals
+# 追踪并访问内部状态
 with model.trace("The Eiffel Tower is in") as tracer:
-    # Access layer output
+    # 访问层输出
     hidden = model.transformer.h[5].output[0].save()
 
-    # Modify activations
+    # 修改激活值
     model.transformer.h[8].output[0][:] *= 0.5
 
-    # Get final output
+    # 获取最终输出
     logits = model.output.save()
 
-# Access saved values outside context
+# 在上下文外部访问保存的值
 print(hidden.shape)
 ```
 
-## Key Concepts
+## 核心概念
 
-### Tracing
-The `trace()` context enables deferred execution - operations are recorded and executed together.
+### 追踪（Tracing）
+`trace()` 上下文启用延迟执行 —— 操作被记录并一起执行。
 
-### Proxy Objects
-Inside trace, module accesses return Proxies. Call `.save()` to retrieve values after execution.
+### 代理对象（Proxy Objects）
+在追踪内部，模块访问返回代理对象。调用 `.save()` 可在执行后获取值。
 
-### Remote Execution (NDIF)
-Run the same code on massive models (70B+) without local GPUs:
+### 远程执行（NDIF）
+在大型模型（70B+）上运行相同代码，无需本地 GPU：
 
 ```python
-# Same code, just add remote=True
+# 相同代码，只需添加 remote=True
 with model.trace("Hello", remote=True):
     hidden = model.model.layers[40].output[0].save()
 ```
 
-## NDIF Setup
+## NDIF 设置
 
-1. Sign up at https://login.ndif.us/
-2. Get API key
-3. Set environment variable: `export NDIF_API_KEY=your_key`
+1. 在 https://login.ndif.us/ 注册
+2. 获取 API 密钥
+3. 设置环境变量：`export NDIF_API_KEY=your_key`
 
-## Available Remote Models
+## 可用的远程模型
 
 - Llama-3.1-8B, 70B, 405B
-- DeepSeek-R1 models
-- More at https://ndif.us/
+- DeepSeek-R1 模型
+- 更多请访问 https://ndif.us/

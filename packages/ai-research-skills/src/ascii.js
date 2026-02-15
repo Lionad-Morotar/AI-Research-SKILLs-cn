@@ -1,6 +1,6 @@
 import chalk from 'chalk';
 
-// Clean capital ORCHESTRA
+// 简洁的 ORCHESTRA 标题
 const logo = `
 
       ██████╗ ██████╗  ██████╗ ██╗  ██╗ ███████╗ ███████╗ ████████╗ ██████╗   █████╗
@@ -13,7 +13,7 @@ const logo = `
 `;
 
 /**
- * Welcome screen
+ * 欢迎界面
  */
 export function showWelcome(skillCount = 82, categoryCount = 20, agentCount = 6) {
   console.clear();
@@ -22,16 +22,16 @@ export function showWelcome(skillCount = 82, categoryCount = 20, agentCount = 6)
   console.log(chalk.bold.white('                          AI Research Skills'));
   console.log();
   console.log();
-  console.log(chalk.dim('              Expert-level knowledge for AI research engineering'));
+  console.log(chalk.dim('              AI 研究工程专家级知识'));
   console.log();
   console.log();
-  console.log(`              ${skillCount} skills   ·   ${categoryCount} categories   ·   ${agentCount} agents`);
+  console.log(`              ${skillCount} 个 skill   ·   ${categoryCount} 个分类   ·   ${agentCount} 个智能体`);
   console.log();
   console.log();
 }
 
 /**
- * Agents detected screen
+ * 检测到智能体界面
  */
 export function showAgentsDetected(agents) {
   console.clear();
@@ -40,7 +40,7 @@ export function showAgentsDetected(agents) {
   console.log(chalk.bold.white('                          AI Research Skills'));
   console.log();
   console.log();
-  console.log(chalk.green(`              ✓  Found ${agents.length} coding agent${agents.length !== 1 ? 's' : ''}`));
+  console.log(chalk.green(`              ✓  发现 ${agents.length} 个编程智能体`));
   console.log();
 
   for (const agent of agents) {
@@ -52,7 +52,7 @@ export function showAgentsDetected(agents) {
 }
 
 /**
- * Menu header for inner screens
+ * 内部界面菜单头部
  */
 export function showMenuHeader() {
   console.clear();
@@ -64,31 +64,31 @@ export function showMenuHeader() {
 }
 
 /**
- * Success screen
+ * 成功界面
  */
 export function showSuccess(skillCount, agents) {
   console.clear();
   console.log();
   console.log();
-  console.log(chalk.green.bold('                          ✓  Installation Complete'));
+  console.log(chalk.green.bold('                          ✓  安装完成'));
   console.log();
   console.log();
-  console.log(`              Installed ${chalk.white(skillCount)} skills to ${chalk.white(agents.length)} agent${agents.length !== 1 ? 's' : ''}`);
+  console.log(`              已将 ${chalk.white(skillCount)} 个 skill 安装到 ${chalk.white(agents.length)} 个智能体`);
   console.log();
-  console.log(chalk.dim('              Your skills are now active and will appear when relevant.'));
+  console.log(chalk.dim('              您的 skill 现已激活，将在相关时自动出现。'));
   console.log();
   console.log();
   console.log(chalk.dim('    ────────────────────────────────────────────────────────────'));
   console.log();
-  console.log(chalk.white('              Examples:'));
+  console.log(chalk.white('              示例:'));
   console.log();
-  console.log(chalk.dim('                  →  "Help me set up GRPO training with verl"'));
-  console.log(chalk.dim('                  →  "How do I serve a model with vLLM?"'));
-  console.log(chalk.dim('                  →  "Write a NeurIPS paper introduction"'));
+  console.log(chalk.dim('                  →  "帮我用 verl 设置 GRPO 训练"'));
+  console.log(chalk.dim('                  →  "如何用 vLLM 部署模型？"'));
+  console.log(chalk.dim('                  →  "写一段 NeurIPS 论文介绍"'));
   console.log();
   console.log(chalk.dim('    ────────────────────────────────────────────────────────────'));
   console.log();
-  console.log(chalk.white('              Commands:'));
+  console.log(chalk.white('              命令:'));
   console.log();
   console.log(`              ${chalk.dim('$')} ${chalk.cyan('npx @orchestra-research/ai-research-skills')}`);
   console.log(`              ${chalk.dim('$')} ${chalk.cyan('npx @orchestra-research/ai-research-skills list')}`);
@@ -101,30 +101,30 @@ export function showSuccess(skillCount, agents) {
 }
 
 /**
- * Local installation success screen
+ * 本地安装成功界面
  */
 export function showLocalSuccess(skillCount, agents, projectDir) {
   console.clear();
   console.log();
   console.log();
-  console.log(chalk.green.bold('                          ✓  Local Installation Complete'));
+  console.log(chalk.green.bold('                          ✓  本地安装完成'));
   console.log();
   console.log();
-  console.log(`              Installed ${chalk.white(skillCount)} skills to ${chalk.white(agents.length)} agent${agents.length !== 1 ? 's' : ''}`);
-  console.log(`              Project: ${chalk.white(projectDir)}`);
+  console.log(`              已将 ${chalk.white(skillCount)} 个 skill 安装到 ${chalk.white(agents.length)} 个智能体`);
+  console.log(`              项目: ${chalk.white(projectDir)}`);
   console.log();
 
-  console.log(chalk.dim('              Skills copied to:'));
+  console.log(chalk.dim('              Skill 复制到:'));
   for (const agent of agents) {
     console.log(chalk.dim(`                → ${agent.skillsPath.replace(projectDir, '.')}`));
   }
   console.log();
-  console.log(chalk.dim('              Skills are copied (not symlinked) and can be'));
-  console.log(chalk.dim('              committed to version control for team sharing.'));
+  console.log(chalk.dim('              Skill 已复制（非符号链接），可以'));
+  console.log(chalk.dim('              提交到版本控制以供团队共享。'));
   console.log();
   console.log(chalk.dim('    ────────────────────────────────────────────────────────────'));
   console.log();
-  console.log(chalk.white('              Commands:'));
+  console.log(chalk.white('              命令:'));
   console.log();
   console.log(`              ${chalk.dim('$')} ${chalk.cyan('npx @orchestra-research/ai-research-skills list --local')}`);
   console.log(`              ${chalk.dim('$')} ${chalk.cyan('npx @orchestra-research/ai-research-skills update --local')}`);
@@ -132,13 +132,13 @@ export function showLocalSuccess(skillCount, agents, projectDir) {
   console.log();
   console.log(chalk.dim('    ────────────────────────────────────────────────────────────'));
   console.log();
-  console.log(chalk.dim('              Tip: Add .orchestra-skills.json to your repo'));
-  console.log(chalk.dim('              so teammates can run `update --local` to sync.'));
+  console.log(chalk.dim('              提示: 将 .orchestra-skills.json 添加到仓库'));
+  console.log(chalk.dim('              以便团队成员运行 `update --local` 进行同步。'));
   console.log();
 }
 
 /**
- * No agents found screen
+ * 未检测到智能体界面
  */
 export function showNoAgents() {
   console.clear();
@@ -147,9 +147,9 @@ export function showNoAgents() {
   console.log(chalk.bold.white('                          AI Research Skills'));
   console.log();
   console.log();
-  console.log(chalk.yellow('              ⚠  No coding agents detected'));
+  console.log(chalk.yellow('              ⚠  未检测到编程智能体'));
   console.log();
-  console.log(chalk.dim('              Install one of these supported agents:'));
+  console.log(chalk.dim('              请安装以下支持的智能体之一:'));
   console.log();
   console.log('                  ○  Claude Code');
   console.log('                  ○  OpenCode');
@@ -158,7 +158,7 @@ export function showNoAgents() {
   console.log('                  ○  Codex (OpenAI)');
   console.log('                  ○  Gemini CLI');
   console.log('                  ○  Qwen Code');
-  console.log('                  ○  .agents (shared)');
+  console.log('                  ○  .agents (共享)');
   console.log();
   console.log();
 }

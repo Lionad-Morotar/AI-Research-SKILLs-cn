@@ -1,55 +1,55 @@
-# Multi-Node Training
+# 多节点训练
 
-Complete guide to distributed Ray cluster training with OpenRLHF across multiple machines.
+使用 OpenRLHF 在多台机器上进行分布式 Ray 集群训练的完整指南。
 
-## Overview
+## 概述
 
-OpenRLHF uses Ray for distributed scheduling, allowing Actor, Critic, Reward, and Reference models to span multiple nodes. Supports fault tolerance through checkpointing and automatic task rescheduling.
+OpenRLHF 使用 Ray 进行分布式调度，允许 Actor、Critic、Reward 和 Reference 模型跨越多个节点。通过检查点和自动任务重调度支持容错。
 
-## Ray Cluster Setup
+## Ray 集群设置
 
-### 1. Start Head Node (Master Machine)
+### 1. 启动头节点（主节点）
 
-**In Docker container**:
+**在 Docker 容器中**：
 ```bash
-# Launch container on master node
+# 在主节点上启动容器
 docker run --runtime=nvidia -it --rm --shm-size="10g" \
   --cap-add=SYS_ADMIN -v $PWD:/openrlhf \
   nvcr.io/nvidia/pytorch:25.02-py3 bash
 
-# Start Ray head node
+# 启动 Ray 头节点
 ray start --head --node-ip-address 0.0.0.0 --num-gpus 8
 ```
 
-**Output**:
+**输出**：
 ```
 Ray runtime started.
 Dashboard: http://0.0.0.0:8265
 ```
 
-### 2. Connect Worker Nodes
+### 2. 连接工作节点
 
-**On each worker machine**:
+**在每个工作机器上**：
 ```bash
-# Launch container
+# 启动容器
 docker run --runtime=nvidia -it --rm --shm-size="10g" \
   --cap-add=SYS_ADMIN -v $PWD:/openrlhf \
   nvcr.io/nvidia/pytorch:25.02-py3 bash
 
-# Connect to head node
+# 连接到头节点
 ray start --address {MASTER-NODE-IP}:6379 --num-gpus 8
 ```
 
-**Replace `{MASTER-NODE-IP}`** with head node's IP address.
+**将 `{MASTER-NODE-IP}`** 替换为头节点的 IP 地址。
 
-### 3. Verify Cluster
+### 3. 验证集群
 
 ```bash
-# On head node
+# 在头节点上
 ray status
 ```
 
-**Output**:
+**输出**：
 ```
 Nodes: 4
   - 1 head node (8 GPUs)
@@ -57,11 +57,11 @@ Nodes: 4
 Total GPUs: 32
 ```
 
-## Distributed Training Configuration
+## 分布式训练配置
 
-### Multi-Node PPO Training
+### 多节点 PPO 训练
 
-**4-node cluster (32 GPUs)** - 70B model:
+**4 节点集群（32 GPU）** - 70B 模型：
 ```bash
 ray job submit --address="http://127.0.0.1:8265" \
   --runtime-env-json='{"working_dir": "/openrlhf"}' \
@@ -85,46 +85,46 @@ ray job submit --address="http://127.0.0.1:8265" \
   --gradient_checkpointing --flash_attn
 ```
 
-**GPU allocation**:
-- **Node 1**: Reference model (8 GPUs)
-- **Node 2**: Reward model (8 GPUs)
-- **Node 3**: Critic model (8 GPUs)
-- **Node 4**: Actor model (8 GPUs)
+**GPU 分配**：
+- **节点 1**：Reference 模型（8 GPU）
+- **节点 2**：Reward 模型（8 GPU）
+- **节点 3**：Critic 模型（8 GPU）
+- **节点 4**：Actor 模型（8 GPU）
 
-### Model Distribution Arguments
+### 模型分布参数
 
-**Per-model configuration**:
+**每个模型的配置**：
 ```bash
-# Actor model
---actor_num_nodes 2           # 2 nodes for actor
---actor_num_gpus_per_node 8   # 8 GPUs per node = 16 GPUs total
+# Actor 模型
+--actor_num_nodes 2           # actor 使用 2 个节点
+--actor_num_gpus_per_node 8   # 每节点 8 GPU = 共 16 GPU
 
-# Critic model
+# Critic 模型
 --critic_num_nodes 1
 --critic_num_gpus_per_node 8
 
-# Reward model
+# Reward 模型
 --reward_num_nodes 1
 --reward_num_gpus_per_node 8
 
-# Reference model
+# Reference 模型
 --ref_num_nodes 1
 --ref_num_gpus_per_node 8
 ```
 
-### Hybrid Engine (Colocated Models)
+### 混合引擎（模型共存）
 
-**Share GPUs across models**:
+**跨模型共享 GPU**：
 ```bash
-# Colocate all models on same GPUs
+# 将所有模型共存于同一 GPU
 --colocate_all_models
 
-# Or colocate specific pairs
+# 或共存特定模型对
 --colocate_actor_ref       # Actor + Reference
 --colocate_critic_reward   # Critic + Reward
 ```
 
-**Example (2-node, 16 GPUs)**:
+**示例（2 节点，16 GPU）**：
 ```bash
 ray job submit --address="http://127.0.0.1:8265" \
   -- python3 -m openrlhf.cli.train_ppo_ray \
@@ -135,67 +135,67 @@ ray job submit --address="http://127.0.0.1:8265" \
   --reward_num_nodes 0 --reward_num_gpus_per_node 0 \
   --ref_num_nodes 0 --ref_num_gpus_per_node 0 \
   --vllm_num_engines 4 --vllm_tensor_parallel_size 4 \
-  # ... other args
+  # ... 其他参数
 ```
 
-**Result**: All models share 16 GPUs via sleep/wake cycles.
+**结果**：所有模型通过休眠/唤醒周期共享 16 GPU。
 
-## vLLM Configuration
+## vLLM 配置
 
-### Tensor Parallelism
+### 张量并行
 
-**Multi-GPU per engine**:
+**每个引擎多 GPU**：
 ```bash
---vllm_num_engines 4           # 4 engines
---vllm_tensor_parallel_size 4  # 4 GPUs each = 16 GPUs total
+--vllm_num_engines 4           # 4 个引擎
+--vllm_tensor_parallel_size 4  # 每个 4 GPU = 共 16 GPU
 ```
 
-### GPU Memory Management
+### GPU 内存管理
 
 ```bash
---vllm_gpu_memory_utilization 0.5  # Use 50% GPU for vLLM
+--vllm_gpu_memory_utilization 0.5  # vLLM 使用 50% GPU
 ```
 
-**Calculation**:
-- A100 80GB × 0.5 = 40GB for vLLM
-- Remaining 40GB for other models (if colocated)
+**计算**：
+- A100 80GB × 0.5 = 40GB 用于 vLLM
+- 剩余 40GB 用于其他模型（如果共存）
 
-## Checkpointing
+## 检查点
 
-### Enable Checkpointing
+### 启用检查点
 
-**Basic checkpointing**:
+**基本检查点**：
 ```bash
---save_path ./output/model           # Final save path
---ckpt_path ./checkpoints/model      # Checkpoint directory
---save_steps 100                     # Save every 100 steps
---save_value_network                 # Also save critic
+--save_path ./output/model           # 最终保存路径
+--ckpt_path ./checkpoints/model      # 检查点目录
+--save_steps 100                     # 每 100 步保存
+--save_value_network                 # 同时保存 critic
 ```
 
-**HuggingFace format**:
+**HuggingFace 格式**：
 ```bash
---save_hf_ckpt  # Save as HuggingFace model (easier loading)
+--save_hf_ckpt  # 保存为 HuggingFace 模型（更易加载）
 ```
 
-**DeepSpeed universal checkpoint**:
+**DeepSpeed 通用检查点**：
 ```bash
---use_ds_universal_ckpt  # Compatible across ZeRO stages
+--use_ds_universal_ckpt  # 跨 ZeRO 阶段兼容
 ```
 
-### Checkpoint Content
+### 检查点内容
 
-**Saved state**:
+**保存的状态**：
 ```python
 {
     "global_step": 1000,
     "episode": 10,
     "data_loader_state_dict": {...},
     "actor_model": {...},        # DeepSpeed checkpoint
-    "critic_model": {...}        # If --save_value_network
+    "critic_model": {...}        # 如果指定 --save_value_network
 }
 ```
 
-**Files created**:
+**创建的文件**：
 ```
 checkpoints/llama-70b-ppo/
 ├── global_step_1000/
@@ -203,221 +203,221 @@ checkpoints/llama-70b-ppo/
 │   │   ├── mp_rank_00_model_states.pt
 │   │   ├── zero_pp_rank_0_mp_rank_00optim_states.pt
 │   │   └── ...
-│   └── critic/ (if --save_value_network)
+│   └── critic/ (如果指定 --save_value_network)
 │       └── ...
-└── hf_ckpt/ (if --save_hf_ckpt)
+└── hf_ckpt/ (如果指定 --save_hf_ckpt)
     ├── config.json
     ├── pytorch_model.bin
     └── ...
 ```
 
-### Resume Training
+### 恢复训练
 
-**From checkpoint**:
+**从检查点恢复**：
 ```bash
 ray job submit --address="http://127.0.0.1:8265" \
   -- python3 -m openrlhf.cli.train_ppo_ray \
-  --load_checkpoint                         # Enable resume
-  --ckpt_path ./checkpoints/llama-70b-ppo   # Checkpoint dir
-  # ... other args (must match original)
+  --load_checkpoint                         # 启用恢复
+  --ckpt_path ./checkpoints/llama-70b-ppo   # 检查点目录
+  # ... 其他参数（必须与原始匹配）
 ```
 
-**Resume logic**:
-1. `PPOTrainer.fit()` checks for existing checkpoints
-2. Loads latest checkpoint from `ckpt_path`
-3. Restores `global_step`, `episode`, dataloader state
-4. Continues training from that point
+**恢复逻辑**：
+1. `PPOTrainer.fit()` 检查现有检查点
+2. 从 `ckpt_path` 加载最新检查点
+3. 恢复 `global_step`、`episode`、dataloader 状态
+4. 从该点继续训练
 
-## Fault Tolerance
+## 容错
 
-### Automatic Task Rescheduling
+### 自动任务重调度
 
-**Ray's built-in fault tolerance**:
-- If worker node fails → Ray reschedules tasks on available nodes
-- Requires sufficient resources on remaining nodes
-- May need to reinitialize some components
+**Ray 内置容错**：
+- 如果工作节点失败 → Ray 在可用节点上重新调度任务
+- 需要剩余节点有足够资源
+- 可能需要重新初始化某些组件
 
-### DeepSpeed Sleep Mode Protection
+### DeepSpeed 休眠模式保护
 
-**Prevents OOM-related failures**:
+**防止 OOM 相关故障**：
 ```bash
---deepspeed_enable_sleep  # Offload to CPU when not training
+--deepspeed_enable_sleep  # 不训练时卸载到 CPU
 ```
 
-**Sleep/wake cycle**:
-1. Model offloaded to CPU after training
-2. Frees GPU memory for other components
-3. Reloaded from CPU before next training step
-4. Synchronized via Ray barriers
+**休眠/唤醒周期**：
+1. 训练后模型卸载到 CPU
+2. 释放 GPU 内存供其他组件使用
+3. 下一次训练步骤前从 CPU 重新加载
+4. 通过 Ray 屏障同步
 
-**OOM prevention**:
-- Models don't compete for GPU memory
-- Sequential loading prevents concurrent OOM
-- Barriers ensure synchronization
+**OOM 预防**：
+- 模型不竞争 GPU 内存
+- 顺序加载防止并发 OOM
+- 屏障确保同步
 
-### Checkpoint-Based Recovery
+### 基于检查点的恢复
 
-**Recover from catastrophic failure**:
-1. Training interrupted (node crash, OOM, etc.)
-2. Restart Ray cluster
-3. Resume with `--load_checkpoint`
-4. Training continues from last saved step
+**从灾难性故障中恢复**：
+1. 训练中断（节点崩溃、OOM 等）
+2. 重启 Ray 集群
+3. 使用 `--load_checkpoint` 恢复
+4. 训练从上次保存的步骤继续
 
-**Best practice**:
+**最佳实践**：
 ```bash
---save_steps 100  # Frequent checkpointing (every 100 steps)
+--save_steps 100  # 频繁检查点（每 100 步）
 ```
 
-## Monitoring
+## 监控
 
-### Ray Dashboard
+### Ray 仪表板
 
-**Access dashboard**:
+**访问仪表板**：
 ```
 http://{HEAD-NODE-IP}:8265
 ```
 
-**Monitor**:
-- Node status (active, idle, failed)
-- GPU utilization per node
-- Task scheduling (which models on which nodes)
-- Resource usage (memory, CPU, GPU)
+**监控内容**：
+- 节点状态（活跃、空闲、失败）
+- 每个节点的 GPU 利用率
+- 任务调度（哪些模型在哪些节点上）
+- 资源使用（内存、CPU、GPU）
 
-### Weights & Biases Integration
+### Weights & Biases 集成
 
-**Enable W&B logging**:
+**启用 W&B 日志**：
 ```bash
 --use_wandb {your-wandb-token}
 --wandb_org your-org
 --wandb_project llama-70b-ppo
 ```
 
-**Metrics logged**:
-- Training loss per step
-- Reward scores
-- KL divergence
-- GPU utilization per node
+**记录的指标**：
+- 每步训练损失
+- 奖励分数
+- KL 散度
+- 每个节点的 GPU 利用率
 
-## Performance Optimization
+## 性能优化
 
-### InfiniBand for Multi-Node
+### 多节点 InfiniBand
 
-**For nodes with InfiniBand**:
+**对于有 InfiniBand 的节点**：
 ```bash
-# Set environment variable before starting Ray
-export NCCL_IB_HCA=mlx5_0  # InfiniBand device
+# 在启动 Ray 前设置环境变量
+export NCCL_IB_HCA=mlx5_0  # InfiniBand 设备
 export NCCL_SOCKET_IFNAME=ib0
 export NCCL_IB_DISABLE=0
 
 ray start --head --node-ip-address 0.0.0.0 --num-gpus 8
 ```
 
-**Performance gain**: 2-3× faster multi-node communication
+**性能提升**：多节点通信速度提升 2-3 倍
 
-### Gradient Checkpointing
+### 梯度检查点
 
-**Reduce memory, enable larger models**:
+**减少内存，支持更大模型**：
 ```bash
---gradient_checkpointing  # Trade compute for memory
+--gradient_checkpointing  # 以计算换内存
 ```
 
 ### Flash Attention 2
 
-**Faster attention, lower memory**:
+**更快的注意力计算，更低内存**：
 ```bash
---flash_attn  # Requires FlashAttention installed
+--flash_attn  # 需要安装 FlashAttention
 ```
 
-### Packing Samples
+### 样本打包
 
-**Improve GPU utilization**:
+**提高 GPU 利用率**：
 ```bash
---packing_samples  # Pack multiple samples per batch
+--packing_samples  # 每批次打包多个样本
 ```
 
-## Troubleshooting
+## 故障排除
 
-### Ray Connection Issues
+### Ray 连接问题
 
-**Symptom**: Worker nodes can't connect to head
+**症状**：工作节点无法连接到头节点
 
-**Solution**: Check firewall/network
+**解决方案**：检查防火墙/网络
 ```bash
-# On head node, ensure ports open
-# Default ports: 6379 (Redis), 8265 (Dashboard), 10001-10100 (workers)
+# 在头节点上，确保端口开放
+# 默认端口：6379 (Redis)、8265 (Dashboard)、10001-10100 (workers)
 
-# Test connection from worker
+# 从工作节点测试连接
 telnet {HEAD-NODE-IP} 6379
 ```
 
-### Node Failures During Training
+### 训练期间节点故障
 
-**Symptom**: Ray reports node failure
+**症状**：Ray 报告节点故障
 
-**Solution 1** - Resume from checkpoint:
+**解决方案 1** - 从检查点恢复：
 ```bash
-# Fix failed node or remove from cluster
-ray stop  # On failed node
-# Then resume training with --load_checkpoint
+# 修复故障节点或从集群中移除
+ray stop  # 在故障节点上
+# 然后使用 --load_checkpoint 恢复训练
 ```
 
-**Solution 2** - Adjust resources:
+**解决方案 2** - 调整资源：
 ```bash
-# Reduce nodes if some failed
---actor_num_nodes 1  # Instead of 2
+# 如果某些节点失败，减少节点数
+--actor_num_nodes 1  # 原为 2
 ```
 
-### OOM on Multi-Node
+### 多节点 OOM
 
-**Symptom**: OOM despite multi-node setup
+**症状**：尽管有多节点设置仍然 OOM
 
-**Solution 1** - Reduce batch sizes:
+**解决方案 1** - 减小批次大小：
 ```bash
---micro_train_batch_size 1  # Reduce from 2
---micro_rollout_batch_size 2  # Reduce from 4
+--micro_train_batch_size 1  # 从 2 减小
+--micro_rollout_batch_size 2  # 从 4 减小
 ```
 
-**Solution 2** - Enable sleep modes:
+**解决方案 2** - 启用休眠模式：
 ```bash
 --vllm_enable_sleep
 --deepspeed_enable_sleep
 ```
 
-**Solution 3** - Increase ZeRO stage:
+**解决方案 3** - 提高 ZeRO 阶段：
 ```bash
---zero_stage 3  # Maximum sharding
+--zero_stage 3  # 最大分片
 ```
 
-### Checkpoint Loading Fails
+### 检查点加载失败
 
-**Symptom**: `FileNotFoundError` when resuming
+**症状**：恢复时出现 `FileNotFoundError`
 
-**Check checkpoint path**:
+**检查检查点路径**：
 ```bash
 ls -la ./checkpoints/llama-70b-ppo/
-# Verify global_step_* directories exist
+# 验证 global_step_* 目录存在
 ```
 
-**Solution**: Ensure `--ckpt_path` matches save location
+**解决方案**：确保 `--ckpt_path` 与保存位置匹配
 ```bash
---ckpt_path ./checkpoints/llama-70b-ppo  # Same as during save
+--ckpt_path ./checkpoints/llama-70b-ppo  # 与保存时相同
 ```
 
-## Complete Multi-Node Example
+## 完整多节点示例
 
-### 8-node cluster (64 GPUs) - 70B model
+### 8 节点集群（64 GPU）- 70B 模型
 
-**Head node (Node 1)**:
+**头节点（节点 1）**：
 ```bash
 ray start --head --node-ip-address 10.0.0.1 --num-gpus 8
 ```
 
-**Worker nodes (Nodes 2-8)**:
+**工作节点（节点 2-8）**：
 ```bash
 ray start --address 10.0.0.1:6379 --num-gpus 8
 ```
 
-**Submit job**:
+**提交任务**：
 ```bash
 ray job submit --address="http://10.0.0.1:8265" \
   --runtime-env-json='{"working_dir": "/openrlhf"}' \
@@ -440,14 +440,14 @@ ray job submit --address="http://10.0.0.1:8265" \
   --use_wandb {token} --wandb_project llama-70b-ppo
 ```
 
-**GPU allocation**:
-- Reference: 16 GPUs (2 nodes × 8)
-- Reward: 16 GPUs (2 nodes × 8)
-- Critic: 16 GPUs (2 nodes × 8)
-- Actor: 16 GPUs (2 nodes × 8)
-- **Total**: 64 GPUs
+**GPU 分配**：
+- Reference：16 GPU（2 节点 × 8）
+- Reward：16 GPU（2 节点 × 8）
+- Critic：16 GPU（2 节点 × 8）
+- Actor：16 GPU（2 节点 × 8）
+- **总计**：64 GPU
 
-## References
+## 参考资料
 
 - Ray Docs: https://docs.ray.io/
 - OpenRLHF: https://github.com/OpenRLHF/OpenRLHF

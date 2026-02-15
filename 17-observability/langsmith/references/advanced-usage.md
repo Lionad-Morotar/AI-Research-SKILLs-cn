@@ -1,14 +1,14 @@
-# LangSmith Advanced Usage Guide
+# LangSmith 高级用法指南
 
-## Custom Evaluators
+## 自定义评估器
 
-### Simple Custom Evaluator
+### 简单自定义评估器
 
 ```python
 from langsmith import evaluate
 
 def accuracy_evaluator(run, example):
-    """Check if prediction matches reference."""
+    """检查预测是否与参考答案匹配。"""
     prediction = run.outputs.get("answer", "")
     reference = example.outputs.get("answer", "")
 
@@ -27,7 +27,7 @@ results = evaluate(
 )
 ```
 
-### LLM-as-Judge Evaluator
+### 使用大语言模型作为评判的评估器
 
 ```python
 from langsmith import evaluate
@@ -36,7 +36,7 @@ from openai import OpenAI
 client = OpenAI()
 
 def llm_judge_evaluator(run, example):
-    """Use LLM to evaluate response quality."""
+    """使用大语言模型评估响应质量。"""
     prediction = run.outputs.get("answer", "")
     question = example.inputs.get("question", "")
     reference = example.outputs.get("answer", "")
@@ -77,17 +77,17 @@ results = evaluate(
 )
 ```
 
-### Async Evaluator
+### 异步评估器
 
 ```python
 from langsmith import aevaluate
 import asyncio
 
 async def async_evaluator(run, example):
-    """Async evaluator for concurrent evaluation."""
+    """用于并发评估的异步评估器。"""
     prediction = run.outputs.get("answer", "")
 
-    # Async operation (e.g., API call)
+    # 异步操作（例如 API 调用）
     score = await compute_similarity_async(prediction, example.outputs["answer"])
 
     return {"key": "similarity", "score": score}
@@ -104,11 +104,11 @@ async def run_async_eval():
 results = asyncio.run(run_async_eval())
 ```
 
-### Multiple Return Values
+### 多返回值
 
 ```python
 def comprehensive_evaluator(run, example):
-    """Return multiple evaluation results."""
+    """返回多个评估结果。"""
     prediction = run.outputs.get("answer", "")
     reference = example.outputs.get("answer", "")
 
@@ -119,11 +119,11 @@ def comprehensive_evaluator(run, example):
     ]
 ```
 
-## Summary Evaluators
+## 汇总评估器
 
 ```python
 def summary_evaluator(runs, examples):
-    """Compute aggregate metrics across all runs."""
+    """计算所有运行的聚合指标。"""
     total_latency = sum(
         (run.end_time - run.start_time).total_seconds()
         for run in runs if run.end_time and run.start_time
@@ -144,18 +144,18 @@ results = evaluate(
 )
 ```
 
-## Comparative Evaluation
+## 比较评估
 
 ```python
 from langsmith import evaluate_comparative
 
 def pairwise_judge(runs, example):
-    """Compare two model outputs."""
+    """比较两个模型的输出。"""
     output_a = runs[0].outputs.get("answer", "")
     output_b = runs[1].outputs.get("answer", "")
     reference = example.outputs.get("answer", "")
 
-    # Use LLM to compare
+    # 使用大语言模型进行比较
     prompt = f"""Compare these two answers to the question.
 
 Question: {example.inputs['question']}
@@ -181,14 +181,14 @@ results = evaluate_comparative(
 )
 ```
 
-## Advanced Tracing
+## 高级追踪
 
-### Run Trees
+### 运行树
 
 ```python
 from langsmith import RunTree
 
-# Create root run
+# 创建根运行
 root = RunTree(
     name="complex_pipeline",
     run_type="chain",
@@ -196,18 +196,18 @@ root = RunTree(
     project_name="my-project"
 )
 
-# Create child run
+# 创建子运行
 child = root.create_child(
     name="retrieval_step",
     run_type="retriever",
     inputs={"query": "What is AI?"}
 )
 
-# Execute and record
+# 执行并记录
 docs = retriever.invoke("What is AI?")
 child.end(outputs={"documents": docs})
 
-# Another child
+# 另一个子运行
 llm_child = root.create_child(
     name="llm_call",
     run_type="llm",
@@ -217,27 +217,27 @@ llm_child = root.create_child(
 response = llm.invoke(...)
 llm_child.end(outputs={"response": response})
 
-# End root
+# 结束根运行
 root.end(outputs={"answer": response})
 ```
 
-### Distributed Tracing
+### 分布式追踪
 
 ```python
 from langsmith import get_current_run_tree
 from langsmith.run_helpers import get_tracing_context
 
-# Get current trace context
+# 获取当前追踪上下文
 context = get_tracing_context()
 run_tree = get_current_run_tree()
 
-# Pass to another service
+# 传递给另一个服务
 trace_headers = {
     "langsmith-trace": run_tree.trace_id,
     "langsmith-parent": run_tree.id
 }
 
-# In receiving service
+# 在接收服务中
 from langsmith import RunTree
 
 child_run = RunTree(
@@ -248,14 +248,14 @@ child_run = RunTree(
 )
 ```
 
-### Attachments
+### 附件
 
 ```python
 from langsmith import Client
 
 client = Client()
 
-# Attach files to examples
+# 将文件附加到示例
 client.create_example(
     inputs={"query": "Describe this image"},
     outputs={"description": "A sunset over mountains"},
@@ -265,7 +265,7 @@ client.create_example(
     dataset_id=dataset.id
 )
 
-# Attach to runs
+# 附加到运行
 from langsmith import traceable
 
 @traceable(dangerously_allow_filesystem=True)
@@ -274,40 +274,40 @@ def process_file(file_path: str):
         return {"result": analyze(f.read())}
 ```
 
-## Hub Prompts
+## Hub 提示词
 
-### Pull and Use Prompts
+### 拉取和使用提示词
 
 ```python
 from langsmith import Client
 
 client = Client()
 
-# Pull prompt from hub
+# 从 Hub 拉取提示词
 prompt = client.pull_prompt("langchain-ai/rag-prompt")
 
-# Use prompt
+# 使用提示词
 response = prompt.invoke({
     "context": "Python is a programming language...",
     "question": "What is Python?"
 })
 ```
 
-### Push Prompts
+### 推送提示词
 
 ```python
 from langchain_core.prompts import ChatPromptTemplate
 
-# Create prompt
+# 创建提示词
 prompt = ChatPromptTemplate.from_messages([
     ("system", "You are a helpful {role}."),
     ("user", "{question}")
 ])
 
-# Push to hub
+# 推送到 Hub
 client.push_prompt("my-org/my-prompt", object=prompt)
 
-# Push with tags
+# 带标签推送
 client.push_prompt(
     "my-org/my-prompt",
     object=prompt,
@@ -315,36 +315,36 @@ client.push_prompt(
 )
 ```
 
-### Versioned Prompts
+### 版本化提示词
 
 ```python
-# Pull specific version
+# 拉取特定版本
 prompt_v1 = client.pull_prompt("my-org/my-prompt", commit_hash="abc123")
 
-# Pull latest
+# 拉取最新版本
 prompt_latest = client.pull_prompt("my-org/my-prompt")
 
-# Compare versions
+# 比较版本
 print(f"V1 template: {prompt_v1}")
 print(f"Latest template: {prompt_latest}")
 ```
 
-## Dataset Management
+## 数据集管理
 
-### Create from Runs
+### 从运行创建
 
 ```python
 from langsmith import Client
 
 client = Client()
 
-# Create dataset from existing runs
+# 从现有运行创建数据集
 runs = client.list_runs(
     project_name="production",
     filter='and(eq(feedback_key, "user_rating"), gt(feedback_score, 0.8))'
 )
 
-# Convert to examples
+# 转换为示例
 examples = []
 for run in runs:
     examples.append({
@@ -352,7 +352,7 @@ for run in runs:
         "outputs": run.outputs
     })
 
-# Create dataset
+# 创建数据集
 dataset = client.create_dataset("high-quality-examples")
 client.create_examples(
     inputs=[e["inputs"] for e in examples],
@@ -361,7 +361,7 @@ client.create_examples(
 )
 ```
 
-### Dataset Splits
+### 数据集划分
 
 ```python
 from langsmith import Client
@@ -369,16 +369,16 @@ import random
 
 client = Client()
 
-# Get all examples
+# 获取所有示例
 examples = list(client.list_examples(dataset_name="my-dataset"))
 random.shuffle(examples)
 
-# Split
+# 划分
 train_size = int(0.8 * len(examples))
 train_examples = examples[:train_size]
 test_examples = examples[train_size:]
 
-# Create split datasets
+# 创建划分后的数据集
 train_dataset = client.create_dataset("my-dataset-train")
 test_dataset = client.create_dataset("my-dataset-test")
 
@@ -389,14 +389,14 @@ for ex in test_examples:
     client.create_example(inputs=ex.inputs, outputs=ex.outputs, dataset_id=test_dataset.id)
 ```
 
-### Upload from CSV
+### 从 CSV 上传
 
 ```python
 from langsmith import Client
 
 client = Client()
 
-# Upload CSV directly
+# 直接上传 CSV
 dataset = client.upload_csv(
     csv_file="./qa_data.csv",
     input_keys=["question"],
@@ -406,47 +406,47 @@ dataset = client.upload_csv(
 )
 ```
 
-## Filtering and Querying
+## 过滤和查询
 
-### Run Filters
+### 运行过滤
 
 ```python
 from langsmith import Client
 
 client = Client()
 
-# Complex filters
+# 复杂过滤
 runs = client.list_runs(
     project_name="production",
     filter='and(eq(status, "success"), gt(latency, 2.0))',
-    execution_order=1,  # Only root runs
+    execution_order=1,  # 仅根运行
     start_time="2024-01-01T00:00:00Z",
     end_time="2024-12-31T23:59:59Z"
 )
 
-# Filter by tags
+# 按标签过滤
 runs = client.list_runs(
     project_name="production",
     filter='has(tags, "production")'
 )
 
-# Filter by error
+# 按错误过滤
 runs = client.list_runs(
     project_name="production",
     filter='eq(status, "error")'
 )
 ```
 
-### Feedback Queries
+### 反馈查询
 
 ```python
-# Get runs with specific feedback
+# 获取具有特定反馈的运行
 runs = client.list_runs(
     project_name="production",
     filter='and(eq(feedback_key, "user_rating"), lt(feedback_score, 0.5))'
 )
 
-# Aggregate feedback
+# 聚合反馈
 from collections import defaultdict
 
 feedback_by_key = defaultdict(list)
@@ -457,38 +457,38 @@ for key, scores in feedback_by_key.items():
     print(f"{key}: avg={sum(scores)/len(scores):.2f}, count={len(scores)}")
 ```
 
-## OpenTelemetry Integration
+## OpenTelemetry 集成
 
 ```python
 from opentelemetry import trace
 from opentelemetry.sdk.trace import TracerProvider
 from langsmith import Client
 
-# Set up OTel
+# 设置 OTel
 provider = TracerProvider()
 trace.set_tracer_provider(provider)
 
-# Create client with OTel integration
+# 创建带 OTel 集成的客户端
 client = Client(otel_tracer_provider=provider)
 
-# Traces will be exported to both LangSmith and OTel backends
+# 追踪将同时导出到 LangSmith 和 OTel 后端
 ```
 
-## Multi-Tenant Setup
+## 多租户设置
 
 ```python
 from langsmith import Client
 
-# Configure multiple endpoints
+# 配置多个端点
 api_urls = {
     "https://api-team1.langsmith.com": "api_key_1",
     "https://api-team2.langsmith.com": "api_key_2"
 }
 
-# Client writes to all endpoints
+# 客户端写入所有端点
 client = Client(api_urls=api_urls)
 
-# All operations replicated
+# 所有操作复制到所有端点
 client.create_run(
     name="shared_operation",
     run_type="chain",
@@ -496,14 +496,14 @@ client.create_run(
 )
 ```
 
-## Batch Operations
+## 批量操作
 
 ```python
 from langsmith import Client
 
 client = Client()
 
-# Batch create examples
+# 批量创建示例
 inputs = [{"q": f"Question {i}"} for i in range(1000)]
 outputs = [{"a": f"Answer {i}"} for i in range(1000)]
 
@@ -513,18 +513,18 @@ client.create_examples(
     dataset_id=dataset.id
 )
 
-# Batch update examples
+# 批量更新示例
 example_ids = [ex.id for ex in client.list_examples(dataset_id=dataset.id)]
 client.update_examples(
     example_ids=example_ids,
     metadata=[{"updated": True} for _ in example_ids]
 )
 
-# Batch delete
+# 批量删除
 client.delete_examples(example_ids=example_ids[:100])
 ```
 
-## Caching and Performance
+## 缓存和性能
 
 ```python
 from langsmith import Client
@@ -532,16 +532,16 @@ from functools import lru_cache
 
 client = Client()
 
-# Cache dataset lookups
+# 缓存数据集查找
 @lru_cache(maxsize=100)
 def get_dataset_id(name: str) -> str:
     dataset = client.read_dataset(dataset_name=name)
     return str(dataset.id)
 
-# Batch tracing for high throughput
+# 为高吞吐量启用批量追踪
 client = Client(auto_batch_tracing=True)
 
-# Control batch size
+# 控制批量大小
 import os
 os.environ["LANGSMITH_BATCH_SIZE"] = "100"
 os.environ["LANGSMITH_BATCH_INTERVAL_MS"] = "1000"

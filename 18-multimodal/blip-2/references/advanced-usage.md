@@ -1,22 +1,22 @@
-# BLIP-2 Advanced Usage Guide
+# BLIP-2 高级用法指南
 
-## Fine-tuning BLIP-2
+## 微调 BLIP-2
 
-### LoRA fine-tuning (recommended)
+### LoRA 微调（推荐）
 
 ```python
 import torch
 from transformers import Blip2ForConditionalGeneration, Blip2Processor
 from peft import LoraConfig, get_peft_model
 
-# Load base model
+# 加载基础模型
 model = Blip2ForConditionalGeneration.from_pretrained(
     "Salesforce/blip2-opt-2.7b",
     torch_dtype=torch.float16,
     device_map="auto"
 )
 
-# Configure LoRA for the language model
+# 为语言模型配置 LoRA
 lora_config = LoraConfig(
     r=16,
     lora_alpha=32,
@@ -26,29 +26,29 @@ lora_config = LoraConfig(
     task_type="CAUSAL_LM"
 )
 
-# Apply LoRA
+# 应用 LoRA
 model = get_peft_model(model, lora_config)
 model.print_trainable_parameters()
-# trainable params: ~4M, all params: ~3.8B (0.1%)
+# 可训练参数：~4M，总参数：~3.8B (0.1%)
 ```
 
-### Fine-tuning Q-Former only
+### 仅微调 Q-Former
 
 ```python
-# Freeze everything except Q-Former
+# 冻结除 Q-Former 以外的所有参数
 for name, param in model.named_parameters():
     if "qformer" not in name.lower():
         param.requires_grad = False
     else:
         param.requires_grad = True
 
-# Check trainable parameters
+# 检查可训练参数
 trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
 total = sum(p.numel() for p in model.parameters())
-print(f"Trainable: {trainable:,} / {total:,} ({100*trainable/total:.2f}%)")
+print(f"可训练：{trainable:,} / {total:,} ({100*trainable/total:.2f}%)")
 ```
 
-### Custom dataset for fine-tuning
+### 用于微调的自定义数据集
 
 ```python
 import torch
@@ -57,7 +57,7 @@ from PIL import Image
 
 class CaptionDataset(Dataset):
     def __init__(self, data, processor, max_length=128):
-        self.data = data  # List of {"image_path": str, "caption": str}
+        self.data = data  # {"image_path": str, "caption": str} 列表
         self.processor = processor
         self.max_length = max_length
 
@@ -68,7 +68,7 @@ class CaptionDataset(Dataset):
         item = self.data[idx]
         image = Image.open(item["image_path"]).convert("RGB")
 
-        # Process inputs
+        # 处理输入
         encoding = self.processor(
             images=image,
             text=item["caption"],
@@ -78,29 +78,29 @@ class CaptionDataset(Dataset):
             return_tensors="pt"
         )
 
-        # Remove batch dimension
+        # 移除批次维度
         encoding = {k: v.squeeze(0) for k, v in encoding.items()}
 
-        # Labels for language modeling
+        # 语言模型的标签
         encoding["labels"] = encoding["input_ids"].clone()
 
         return encoding
 
-# Create dataloader
+# 创建数据加载器
 dataset = CaptionDataset(train_data, processor)
 dataloader = DataLoader(dataset, batch_size=8, shuffle=True)
 ```
 
-### Training loop
+### 训练循环
 
 ```python
 from transformers import AdamW, get_linear_schedule_with_warmup
 from tqdm import tqdm
 
-# Optimizer
+# 优化器
 optimizer = AdamW(model.parameters(), lr=1e-5, weight_decay=0.01)
 
-# Scheduler
+# 调度器
 num_epochs = 3
 num_training_steps = len(dataloader) * num_epochs
 scheduler = get_linear_schedule_with_warmup(
@@ -109,7 +109,7 @@ scheduler = get_linear_schedule_with_warmup(
     num_training_steps=num_training_steps
 )
 
-# Training
+# 训练
 model.train()
 for epoch in range(num_epochs):
     total_loss = 0
@@ -132,30 +132,30 @@ for epoch in range(num_epochs):
     avg_loss = total_loss / len(dataloader)
     print(f"Epoch {epoch+1} - Loss: {avg_loss:.4f}")
 
-# Save fine-tuned model
+# 保存微调后的模型
 model.save_pretrained("blip2-finetuned")
 processor.save_pretrained("blip2-finetuned")
 ```
 
-### Fine-tuning with LAVIS
+### 使用 LAVIS 进行微调
 
 ```python
 from lavis.models import load_model_and_preprocess
 from lavis.common.registry import registry
 from lavis.datasets.builders import load_dataset
 
-# Load model
+# 加载模型
 model, vis_processors, txt_processors = load_model_and_preprocess(
     name="blip2_opt",
     model_type="pretrain_opt2.7b",
-    is_eval=False,  # Training mode
+    is_eval=False,  # 训练模式
     device="cuda"
 )
 
-# Load dataset
+# 加载数据集
 dataset = load_dataset("coco_caption")
 
-# Get trainer class
+# 获取训练器类
 runner_cls = registry.get_runner_class("runner_base")
 runner = runner_cls(
     cfg=cfg,
@@ -164,11 +164,11 @@ runner = runner_cls(
     datasets=datasets
 )
 
-# Train
+# 训练
 runner.train()
 ```
 
-## Multi-GPU Training
+## 多 GPU 训练
 
 ### DataParallel
 
@@ -180,7 +180,7 @@ model = Blip2ForConditionalGeneration.from_pretrained(
     torch_dtype=torch.float16
 )
 
-# Wrap with DataParallel
+# 使用 DataParallel 包装
 if torch.cuda.device_count() > 1:
     model = nn.DataParallel(model)
 
@@ -208,26 +208,26 @@ def train(rank, world_size):
 
     model = DDP(model, device_ids=[rank])
 
-    # Use DistributedSampler
+    # 使用 DistributedSampler
     sampler = DistributedSampler(dataset, num_replicas=world_size, rank=rank)
     dataloader = DataLoader(dataset, sampler=sampler, batch_size=4)
 
-    # Training loop
+    # 训练循环
     for epoch in range(num_epochs):
         sampler.set_epoch(epoch)
         for batch in dataloader:
-            # ... training code
+            # ... 训练代码
             pass
 
     dist.destroy_process_group()
 
-# Launch
+# 启动
 import torch.multiprocessing as mp
 world_size = torch.cuda.device_count()
 mp.spawn(train, args=(world_size,), nprocs=world_size)
 ```
 
-### Accelerate integration
+### Accelerate 集成
 
 ```python
 from accelerate import Accelerator
@@ -238,12 +238,12 @@ accelerator = Accelerator(mixed_precision="fp16")
 model = Blip2ForConditionalGeneration.from_pretrained("Salesforce/blip2-opt-2.7b")
 optimizer = torch.optim.AdamW(model.parameters(), lr=1e-5)
 
-# Prepare for distributed training
+# 准备分布式训练
 model, optimizer, dataloader = accelerator.prepare(
     model, optimizer, dataloader
 )
 
-# Training loop
+# 训练循环
 for batch in dataloader:
     outputs = model(**batch)
     loss = outputs.loss
@@ -253,9 +253,9 @@ for batch in dataloader:
     optimizer.zero_grad()
 ```
 
-## Integration Patterns
+## 集成模式
 
-### Gradio interface
+### Gradio 界面
 
 ```python
 import gradio as gr
@@ -263,7 +263,7 @@ import torch
 from PIL import Image
 from transformers import Blip2Processor, Blip2ForConditionalGeneration
 
-# Load model
+# 加载模型
 processor = Blip2Processor.from_pretrained("Salesforce/blip2-opt-2.7b")
 model = Blip2ForConditionalGeneration.from_pretrained(
     "Salesforce/blip2-opt-2.7b",
@@ -282,25 +282,25 @@ def caption_image(image, question=None):
     generated_ids = model.generate(**inputs, max_new_tokens=100)
     return processor.decode(generated_ids[0], skip_special_tokens=True)
 
-# Create interface
+# 创建界面
 demo = gr.Interface(
     fn=caption_image,
     inputs=[
-        gr.Image(type="pil", label="Upload Image"),
-        gr.Textbox(label="Question (optional)", placeholder="What is in this image?")
+        gr.Image(type="pil", label="上传图片"),
+        gr.Textbox(label="问题（可选）", placeholder="这张图片里有什么？")
     ],
-    outputs=gr.Textbox(label="Response"),
-    title="BLIP-2 Demo",
+    outputs=gr.Textbox(label="响应"),
+    title="BLIP-2 演示",
     examples=[
         ["example1.jpg", None],
-        ["example2.jpg", "What colors are in this image?"]
+        ["example2.jpg", "这张图片里有什么颜色？"]
     ]
 )
 
 demo.launch()
 ```
 
-### FastAPI server
+### FastAPI 服务器
 
 ```python
 from fastapi import FastAPI, UploadFile, File
@@ -311,7 +311,7 @@ import io
 
 app = FastAPI()
 
-# Load model at startup
+# 启动时加载模型
 processor = None
 model = None
 
@@ -327,11 +327,11 @@ async def load_model():
 
 @app.post("/caption")
 async def caption(file: UploadFile = File(...), question: str = None):
-    # Read image
+    # 读取图片
     contents = await file.read()
     image = Image.open(io.BytesIO(contents)).convert("RGB")
 
-    # Process
+    # 处理
     if question:
         inputs = processor(images=image, text=question, return_tensors="pt")
     else:
@@ -339,7 +339,7 @@ async def caption(file: UploadFile = File(...), question: str = None):
 
     inputs = inputs.to("cuda", torch.float16)
 
-    # Generate
+    # 生成
     generated_ids = model.generate(**inputs, max_new_tokens=100)
     caption = processor.decode(generated_ids[0], skip_special_tokens=True)
 
@@ -360,10 +360,10 @@ async def batch_caption(files: list[UploadFile] = File(...)):
 
     return {"captions": captions}
 
-# Run: uvicorn server:app --host 0.0.0.0 --port 8000
+# 运行：uvicorn server:app --host 0.0.0.0 --port 8000
 ```
 
-### LangChain integration
+### LangChain 集成
 
 ```python
 from langchain.tools import BaseTool
@@ -375,7 +375,7 @@ from transformers import Blip2Processor, Blip2ForConditionalGeneration
 
 class ImageCaptionTool(BaseTool):
     name = "image_caption"
-    description = "Generate a caption for an image. Input should be an image file path."
+    description = "为图片生成描述。输入应为图片文件路径。"
 
     def __init__(self):
         super().__init__()
@@ -394,7 +394,7 @@ class ImageCaptionTool(BaseTool):
 
 class VisualQATool(BaseTool):
     name = "visual_qa"
-    description = "Answer questions about an image. Input format: 'image_path|question'"
+    description = "回答关于图片的问题。输入格式：'图片路径|问题'"
 
     def __init__(self, processor, model):
         super().__init__()
@@ -409,14 +409,14 @@ class VisualQATool(BaseTool):
         generated_ids = self.model.generate(**inputs, max_new_tokens=50)
         return self.processor.decode(generated_ids[0], skip_special_tokens=True)
 
-# Use with agent
+# 配合智能体使用
 tools = [ImageCaptionTool(), VisualQATool(processor, model)]
 agent = initialize_agent(tools, llm, agent=AgentType.ZERO_SHOT_REACT_DESCRIPTION)
 ```
 
-## ONNX Export and Deployment
+## ONNX 导出和部署
 
-### Export to ONNX
+### 导出为 ONNX
 
 ```python
 import torch
@@ -425,11 +425,11 @@ from transformers import Blip2ForConditionalGeneration, Blip2Processor
 model = Blip2ForConditionalGeneration.from_pretrained("Salesforce/blip2-opt-2.7b")
 processor = Blip2Processor.from_pretrained("Salesforce/blip2-opt-2.7b")
 
-# Example inputs
+# 示例输入
 image = Image.open("example.jpg").convert("RGB")
 inputs = processor(images=image, return_tensors="pt")
 
-# Export vision encoder
+# 导出视觉编码器
 torch.onnx.export(
     model.vision_model,
     inputs["pixel_values"],
@@ -444,7 +444,7 @@ torch.onnx.export(
 )
 ```
 
-### TensorRT optimization
+### TensorRT 优化
 
 ```python
 import tensorrt as trt
@@ -460,7 +460,7 @@ def build_engine(onnx_path, engine_path):
         parser.parse(f.read())
 
     config = builder.create_builder_config()
-    config.set_flag(trt.BuilderFlag.FP16)  # Enable FP16
+    config.set_flag(trt.BuilderFlag.FP16)  # 启用 FP16
     config.max_workspace_size = 1 << 30  # 1GB
 
     engine = builder.build_serialized_network(network, config)
@@ -471,9 +471,9 @@ def build_engine(onnx_path, engine_path):
 build_engine("blip2_vision.onnx", "blip2_vision.trt")
 ```
 
-## Specialized Use Cases
+## 专用场景
 
-### Video captioning (frame-by-frame)
+### 视频描述（逐帧）
 
 ```python
 import cv2
@@ -481,10 +481,10 @@ import torch
 from PIL import Image
 
 def caption_video(video_path, sample_rate=30):
-    """Caption video by sampling frames."""
+    """通过采样帧来描述视频。"""
     cap = cv2.VideoCapture(video_path)
     fps = cap.get(cv2.CAP_PROP_FPS)
-    frame_interval = int(fps * sample_rate / 30)  # Sample every N frames
+    frame_interval = int(fps * sample_rate / 30)  # 每 N 帧采样一次
 
     captions = []
     frame_count = 0
@@ -495,11 +495,11 @@ def caption_video(video_path, sample_rate=30):
             break
 
         if frame_count % frame_interval == 0:
-            # Convert BGR to RGB
+            # 将 BGR 转换为 RGB
             rgb_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
             image = Image.fromarray(rgb_frame)
 
-            # Caption
+            # 描述
             inputs = processor(images=image, return_tensors="pt").to("cuda", torch.float16)
             generated_ids = model.generate(**inputs, max_new_tokens=50)
             caption = processor.decode(generated_ids[0], skip_special_tokens=True)
@@ -512,24 +512,24 @@ def caption_video(video_path, sample_rate=30):
     cap.release()
     return captions
 
-# Usage
-captions = caption_video("video.mp4", sample_rate=1)  # 1 frame per second
+# 使用
+captions = caption_video("video.mp4", sample_rate=1)  # 每秒 1 帧
 for c in captions:
     print(f"[{c['timestamp']:.1f}s] {c['caption']}")
 ```
 
-### Document understanding
+### 文档理解
 
 ```python
 def analyze_document(image_path):
-    """Extract information from document image."""
+    """从文档图片中提取信息。"""
     image = Image.open(image_path).convert("RGB")
 
     questions = [
-        "What type of document is this?",
-        "What is the title of this document?",
-        "What are the main sections?",
-        "Summarize the key information."
+        "这是什么类型的文档？",
+        "这份文档的标题是什么？",
+        "主要部分有哪些？",
+        "总结关键信息。"
     ]
 
     results = {}
@@ -541,17 +541,17 @@ def analyze_document(image_path):
 
     return results
 
-# Usage
+# 使用
 doc_info = analyze_document("invoice.png")
 for q, a in doc_info.items():
-    print(f"Q: {q}\nA: {a}\n")
+    print(f"问：{q}\n答：{a}\n")
 ```
 
-### Medical image analysis
+### 医学图像分析
 
 ```python
 def analyze_medical_image(image_path, modality="xray"):
-    """Analyze medical images with specific prompts."""
+    """使用特定提示词分析医学图像。"""
     image = Image.open(image_path).convert("RGB")
 
     prompts = {
@@ -581,12 +581,12 @@ def analyze_medical_image(image_path, modality="xray"):
 
     return results
 
-# Note: BLIP-2 is not trained on medical data - use specialized models for clinical use
+# 注意：BLIP-2 未在医学数据上训练 - 临床使用请选用专门的模型
 ```
 
-## Evaluation
+## 评估
 
-### Caption evaluation metrics
+### 描述评估指标
 
 ```python
 from pycocoevalcap.bleu.bleu import Bleu
@@ -596,11 +596,11 @@ from pycocoevalcap.cider.cider import Cider
 
 def evaluate_captions(predictions, references):
     """
-    Evaluate generated captions against references.
+    根据参考描述评估生成的描述。
 
-    Args:
-        predictions: dict {image_id: [caption]}
-        references: dict {image_id: [ref1, ref2, ...]}
+    参数：
+        predictions: 字典 {image_id: [caption]}
+        references: 字典 {image_id: [ref1, ref2, ...]}
     """
     scorers = [
         (Bleu(4), ["Bleu_1", "Bleu_2", "Bleu_3", "Bleu_4"]),
@@ -620,31 +620,31 @@ def evaluate_captions(predictions, references):
 
     return results
 
-# Usage
+# 使用
 preds = {0: ["a cat sitting on a mat"], 1: ["a dog running in the park"]}
 refs = {0: ["a cat on a mat", "cat sitting"], 1: ["dog in park", "running dog"]}
 scores = evaluate_captions(preds, refs)
 print(scores)
 ```
 
-### VQA evaluation
+### VQA 评估
 
 ```python
 def vqa_accuracy(predictions, ground_truths):
     """
-    VQA accuracy metric (soft accuracy from VQA challenge).
+    VQA 准确率指标（VQA 挑战赛的软准确率）。
 
-    Args:
-        predictions: list of predicted answers
-        ground_truths: list of lists (multiple annotator answers)
+    参数：
+        predictions: 预测答案列表
+        ground_truths: 列表的列表（多个标注者答案）
     """
     def compute_accuracy(pred, gts):
         pred = pred.lower().strip()
         gts = [gt.lower().strip() for gt in gts]
 
-        # Count matches
+        # 统计匹配数
         matches = sum(1 for gt in gts if pred == gt)
-        return min(matches / 3, 1.0)  # Cap at 1.0
+        return min(matches / 3, 1.0)  # 上限为 1.0
 
     accuracies = []
     for pred, gts in zip(predictions, ground_truths):
@@ -652,29 +652,29 @@ def vqa_accuracy(predictions, ground_truths):
 
     return sum(accuracies) / len(accuracies)
 
-# Usage
+# 使用
 preds = ["yes", "a dog", "blue"]
 gts = [["yes", "yes", "no"], ["dog", "a dog", "puppy"], ["blue", "light blue", "azure"]]
 acc = vqa_accuracy(preds, gts)
-print(f"VQA Accuracy: {acc:.2%}")
+print(f"VQA 准确率：{acc:.2%}")
 ```
 
-## Model Comparison
+## 模型比较
 
-### BLIP-2 variants benchmark
+### BLIP-2 变体基准测试
 
-| Model | COCO Caption (CIDEr) | VQAv2 (Acc) | GQA (Acc) | VRAM |
-|-------|---------------------|-------------|-----------|------|
+| 模型 | COCO Caption (CIDEr) | VQAv2 (Acc) | GQA (Acc) | 显存 |
+|------|---------------------|-------------|-----------|------|
 | blip2-opt-2.7b | 129.7 | 52.6 | 41.3 | 8GB |
 | blip2-opt-6.7b | 133.4 | 54.2 | 42.8 | 16GB |
 | blip2-flan-t5-xl | 138.1 | 62.9 | 44.1 | 10GB |
 | blip2-flan-t5-xxl | 145.8 | 65.0 | 45.9 | 26GB |
 
-### Comparison with other models
+### 与其他模型比较
 
-| Model | Architecture | Zero-shot VQA | Training Cost |
-|-------|-------------|---------------|---------------|
-| BLIP-2 | Q-Former + LLM | Excellent | Low (Q-Former only) |
-| LLaVA | Linear + LLM | Good | Medium |
-| Flamingo | Perceiver + LLM | Excellent | High |
-| InstructBLIP | Q-Former + LLM | Best | Low |
+| 模型 | 架构 | 零样本 VQA | 训练成本 |
+|------|------|-----------|---------|
+| BLIP-2 | Q-Former + 大语言模型 | 优秀 | 低（仅 Q-Former） |
+| LLaVA | 线性层 + 大语言模型 | 良好 | 中等 |
+| Flamingo | Perceiver + 大语言模型 | 优秀 | 高 |
+| InstructBLIP | Q-Former + 大语言模型 | 最佳 | 低 |

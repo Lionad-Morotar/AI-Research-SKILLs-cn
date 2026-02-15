@@ -8,107 +8,107 @@ tags: [Mechanistic Interpretability, TransformerLens, Activation Patching, Circu
 dependencies: [transformer-lens>=2.0.0, torch>=2.0.0]
 ---
 
-# TransformerLens: Mechanistic Interpretability for Transformers
+# TransformerLens: Transformer 的机制可解释性
 
-TransformerLens is the de facto standard library for mechanistic interpretability research on GPT-style language models. Created by Neel Nanda and maintained by Bryce Meyer, it provides clean interfaces to inspect and manipulate model internals via HookPoints on every activation.
+TransformerLens 是用于 GPT 风格语言模型机制可解释性研究的事实标准库。由 Neel Nanda 创建并由 Bryce Meyer 维护，它提供了简洁的接口，通过在每个激活上的 HookPoints 来检查和操作模型内部结构。
 
 **GitHub**: [TransformerLensOrg/TransformerLens](https://github.com/TransformerLensOrg/TransformerLens) (2,900+ stars)
 
-## When to Use TransformerLens
+## 何时使用 TransformerLens
 
-**Use TransformerLens when you need to:**
-- Reverse-engineer algorithms learned during training
-- Perform activation patching / causal tracing experiments
-- Study attention patterns and information flow
-- Analyze circuits (e.g., induction heads, IOI circuit)
-- Cache and inspect intermediate activations
-- Apply direct logit attribution
+**在以下情况下使用 TransformerLens：**
+- 逆向工程训练期间学习到的算法
+- 执行激活修补/因果追踪实验
+- 研究注意力模式和信息流
+- 分析电路（例如，归纳头、IOI 电路）
+- 缓存和检查中间激活
+- 应用直接 logit 归因
 
-**Consider alternatives when:**
-- You need to work with non-transformer architectures → Use **nnsight** or **pyvene**
-- You want to train/analyze Sparse Autoencoders → Use **SAELens**
-- You need remote execution on massive models → Use **nnsight** with NDIF
-- You want higher-level causal intervention abstractions → Use **pyvene**
+**在以下情况下考虑替代方案：**
+- 需要处理非 Transformer 架构 → 使用 **nnsight** 或 **pyvene**
+- 想要训练/分析稀疏自编码器 → 使用 **SAELens**
+- 需要在大型模型上进行远程执行 → 使用 **nnsight** 配合 NDIF
+- 想要更高级的因果干预抽象 → 使用 **pyvene**
 
-## Installation
+## 安装
 
 ```bash
 pip install transformer-lens
 ```
 
-For development version:
+安装开发版本：
 ```bash
 pip install git+https://github.com/TransformerLensOrg/TransformerLens
 ```
 
-## Core Concepts
+## 核心概念
 
 ### HookedTransformer
 
-The main class that wraps transformer models with HookPoints on every activation:
+主要的类，在每个激活上用 HookPoints 包装 Transformer 模型：
 
 ```python
 from transformer_lens import HookedTransformer
 
-# Load a model
+# 加载模型
 model = HookedTransformer.from_pretrained("gpt2-small")
 
-# For gated models (LLaMA, Mistral)
+# 对于门控模型 (LLaMA, Mistral)
 import os
 os.environ["HF_TOKEN"] = "your_token"
 model = HookedTransformer.from_pretrained("meta-llama/Llama-2-7b-hf")
 ```
 
-### Supported Models (50+)
+### 支持的模型 (50+)
 
-| Family | Models |
+| 系列 | 模型 |
 |--------|--------|
 | GPT-2 | gpt2, gpt2-medium, gpt2-large, gpt2-xl |
 | LLaMA | llama-7b, llama-13b, llama-2-7b, llama-2-13b |
-| EleutherAI | pythia-70m to pythia-12b, gpt-neo, gpt-j-6b |
+| EleutherAI | pythia-70m 到 pythia-12b, gpt-neo, gpt-j-6b |
 | Mistral | mistral-7b, mixtral-8x7b |
-| Others | phi, qwen, opt, gemma |
+| 其他 | phi, qwen, opt, gemma |
 
-### Activation Caching
+### 激活缓存
 
-Run the model and cache all intermediate activations:
+运行模型并缓存所有中间激活：
 
 ```python
-# Get all activations
+# 获取所有激活
 tokens = model.to_tokens("The Eiffel Tower is in")
 logits, cache = model.run_with_cache(tokens)
 
-# Access specific activations
-residual = cache["resid_post", 5]  # Layer 5 residual stream
-attn_pattern = cache["pattern", 3]  # Layer 3 attention pattern
-mlp_out = cache["mlp_out", 7]  # Layer 7 MLP output
+# 访问特定激活
+residual = cache["resid_post", 5]  # 第 5 层残差流
+attn_pattern = cache["pattern", 3]  # 第 3 层注意力模式
+mlp_out = cache["mlp_out", 7]  # 第 7 层 MLP 输出
 
-# Filter which activations to cache (saves memory)
+# 过滤要缓存的激活（节省内存）
 logits, cache = model.run_with_cache(
     tokens,
     names_filter=lambda name: "resid_post" in name
 )
 ```
 
-### ActivationCache Keys
+### ActivationCache 键
 
-| Key Pattern | Shape | Description |
+| 键模式 | 形状 | 描述 |
 |-------------|-------|-------------|
-| `resid_pre, layer` | [batch, pos, d_model] | Residual before attention |
-| `resid_mid, layer` | [batch, pos, d_model] | Residual after attention |
-| `resid_post, layer` | [batch, pos, d_model] | Residual after MLP |
-| `attn_out, layer` | [batch, pos, d_model] | Attention output |
-| `mlp_out, layer` | [batch, pos, d_model] | MLP output |
-| `pattern, layer` | [batch, head, q_pos, k_pos] | Attention pattern (post-softmax) |
-| `q, layer` | [batch, pos, head, d_head] | Query vectors |
-| `k, layer` | [batch, pos, head, d_head] | Key vectors |
-| `v, layer` | [batch, pos, head, d_head] | Value vectors |
+| `resid_pre, layer` | [batch, pos, d_model] | 注意力之前的残差 |
+| `resid_mid, layer` | [batch, pos, d_model] | 注意力之后的残差 |
+| `resid_post, layer` | [batch, pos, d_model] | MLP 之后的残差 |
+| `attn_out, layer` | [batch, pos, d_model] | 注意力输出 |
+| `mlp_out, layer` | [batch, pos, d_model] | MLP 输出 |
+| `pattern, layer` | [batch, head, q_pos, k_pos] | 注意力模式（softmax 后） |
+| `q, layer` | [batch, pos, head, d_head] | Query 向量 |
+| `k, layer` | [batch, pos, head, d_head] | Key 向量 |
+| `v, layer` | [batch, pos, head, d_head] | Value 向量 |
 
-## Workflow 1: Activation Patching (Causal Tracing)
+## 工作流 1：激活修补（因果追踪）
 
-Identify which activations causally affect model output by patching clean activations into corrupted runs.
+通过将干净激活修补到损坏运行中，识别哪些激活因果影响模型输出。
 
-### Step-by-Step
+### 分步指南
 
 ```python
 from transformer_lens import HookedTransformer, patching
@@ -116,24 +116,24 @@ import torch
 
 model = HookedTransformer.from_pretrained("gpt2-small")
 
-# 1. Define clean and corrupted prompts
+# 1. 定义干净和损坏的提示
 clean_prompt = "The Eiffel Tower is in the city of"
 corrupted_prompt = "The Colosseum is in the city of"
 
 clean_tokens = model.to_tokens(clean_prompt)
 corrupted_tokens = model.to_tokens(corrupted_prompt)
 
-# 2. Get clean activations
+# 2. 获取干净激活
 _, clean_cache = model.run_with_cache(clean_tokens)
 
-# 3. Define metric (e.g., logit difference)
+# 3. 定义指标（例如，logit 差异）
 paris_token = model.to_single_token(" Paris")
 rome_token = model.to_single_token(" Rome")
 
 def metric(logits):
     return logits[0, -1, paris_token] - logits[0, -1, rome_token]
 
-# 4. Patch each position and layer
+# 4. 修补每个位置和层
 results = torch.zeros(model.cfg.n_layers, clean_tokens.shape[1])
 
 for layer in range(model.cfg.n_layers):
@@ -148,22 +148,22 @@ for layer in range(model.cfg.n_layers):
         )
         results[layer, pos] = metric(patched_logits)
 
-# 5. Visualize results (layer x position heatmap)
+# 5. 可视化结果（层 x 位置热力图）
 ```
 
-### Checklist
-- [ ] Define clean and corrupted inputs that differ minimally
-- [ ] Choose metric that captures behavior difference
-- [ ] Cache clean activations
-- [ ] Systematically patch each (layer, position) combination
-- [ ] Visualize results as heatmap
-- [ ] Identify causal hotspots
+### 检查清单
+- [ ] 定义差异最小的干净和损坏输入
+- [ ] 选择能捕捉行为差异的指标
+- [ ] 缓存干净激活
+- [ ] 系统地修补每个（层，位置）组合
+- [ ] 将结果可视化为热力图
+- [ ] 识别因果热点
 
-## Workflow 2: Circuit Analysis (Indirect Object Identification)
+## 工作流 2：电路分析（间接对象识别）
 
-Replicate the IOI circuit discovery from "Interpretability in the Wild".
+复现"Interpretability in the Wild"论文中的 IOI 电路发现。
 
-### Step-by-Step
+### 分步指南
 
 ```python
 from transformer_lens import HookedTransformer
@@ -171,52 +171,52 @@ import torch
 
 model = HookedTransformer.from_pretrained("gpt2-small")
 
-# IOI task: "When John and Mary went to the store, Mary gave a bottle to"
-# Model should predict "John" (indirect object)
+# IOI 任务: "When John and Mary went to the store, Mary gave a bottle to"
+# 模型应该预测 "John"（间接对象）
 
 prompt = "When John and Mary went to the store, Mary gave a bottle to"
 tokens = model.to_tokens(prompt)
 
-# 1. Get baseline logits
+# 1. 获取基线 logits
 logits, cache = model.run_with_cache(tokens)
 
 john_token = model.to_single_token(" John")
 mary_token = model.to_single_token(" Mary")
 
-# 2. Compute logit difference (IO - S)
+# 2. 计算 logit 差异 (IO - S)
 logit_diff = logits[0, -1, john_token] - logits[0, -1, mary_token]
 print(f"Logit difference: {logit_diff.item():.3f}")
 
-# 3. Direct logit attribution by head
+# 3. 按头进行直接 logit 归因
 def get_head_contribution(layer, head):
-    # Project head output to logits
+    # 将头输出投影到 logits
     head_out = cache["z", layer][0, :, head, :]  # [pos, d_head]
     W_O = model.W_O[layer, head]  # [d_head, d_model]
     W_U = model.W_U  # [d_model, vocab]
 
-    # Head contribution to logits at final position
+    # 头对最终位置的 logit 贡献
     contribution = head_out[-1] @ W_O @ W_U
     return contribution[john_token] - contribution[mary_token]
 
-# 4. Map all heads
+# 4. 映射所有头
 head_contributions = torch.zeros(model.cfg.n_layers, model.cfg.n_heads)
 for layer in range(model.cfg.n_layers):
     for head in range(model.cfg.n_heads):
         head_contributions[layer, head] = get_head_contribution(layer, head)
 
-# 5. Identify top contributing heads (name movers, backup name movers)
+# 5. 识别贡献最大的头（名称移动器、备份名称移动器）
 ```
 
-### Checklist
-- [ ] Set up task with clear IO/S tokens
-- [ ] Compute baseline logit difference
-- [ ] Decompose by attention head contributions
-- [ ] Identify key circuit components (name movers, S-inhibition, induction)
-- [ ] Validate with ablation experiments
+### 检查清单
+- [ ] 设置具有清晰 IO/S token 的任务
+- [ ] 计算基线 logit 差异
+- [ ] 按注意力头贡献分解
+- [ ] 识别关键电路组件（名称移动器、S-抑制、归纳）
+- [ ] 用消融实验验证
 
-## Workflow 3: Induction Head Detection
+## 工作流 3：归纳头检测
 
-Find induction heads that implement [A][B]...[A] → [B] pattern.
+找到实现 [A][B]...[A] → [B] 模式的归纳头。
 
 ```python
 from transformer_lens import HookedTransformer
@@ -224,81 +224,81 @@ import torch
 
 model = HookedTransformer.from_pretrained("gpt2-small")
 
-# Create repeated sequence: [A][B][A] should predict [B]
-repeated_tokens = torch.tensor([[1000, 2000, 1000]])  # Arbitrary tokens
+# 创建重复序列: [A][B][A] 应该预测 [B]
+repeated_tokens = torch.tensor([[1000, 2000, 1000]])  # 任意 token
 
 _, cache = model.run_with_cache(repeated_tokens)
 
-# Induction heads attend from final [A] back to first [B]
-# Check attention from position 2 to position 1
+# 归纳头从最终的 [A] 注意到第一个 [B]
+# 检查从位置 2 到位置 1 的注意力
 induction_scores = torch.zeros(model.cfg.n_layers, model.cfg.n_heads)
 
 for layer in range(model.cfg.n_layers):
     pattern = cache["pattern", layer][0]  # [head, q_pos, k_pos]
-    # Attention from pos 2 to pos 1
+    # 从位置 2 到位置 1 的注意力
     induction_scores[layer] = pattern[:, 2, 1]
 
-# Heads with high scores are induction heads
+# 高分数的头是归纳头
 top_heads = torch.topk(induction_scores.flatten(), k=5)
 ```
 
-## Common Issues & Solutions
+## 常见问题与解决方案
 
-### Issue: Hooks persist after debugging
+### 问题：调试后 Hook 仍然存在
 ```python
-# WRONG: Old hooks remain active
-model.run_with_hooks(tokens, fwd_hooks=[...])  # Debug, add new hooks
-model.run_with_hooks(tokens, fwd_hooks=[...])  # Old hooks still there!
+# 错误：旧的 hook 仍然活跃
+model.run_with_hooks(tokens, fwd_hooks=[...])  # 调试，添加新 hook
+model.run_with_hooks(tokens, fwd_hooks=[...])  # 旧的 hook 还在那里！
 
-# RIGHT: Always reset hooks
+# 正确：始终重置 hook
 model.reset_hooks()
 model.run_with_hooks(tokens, fwd_hooks=[...])
 ```
 
-### Issue: Tokenization gotchas
+### 问题：分词陷阱
 ```python
-# WRONG: Assuming consistent tokenization
-model.to_tokens("Tim")  # Single token
-model.to_tokens("Neel")  # Becomes "Ne" + "el" (two tokens!)
+# 错误：假设一致的分词
+model.to_tokens("Tim")  # 单个 token
+model.to_tokens("Neel")  # 变成 "Ne" + "el"（两个 token！）
 
-# RIGHT: Check tokenization explicitly
+# 正确：明确检查分词
 tokens = model.to_tokens("Neel", prepend_bos=False)
 print(model.to_str_tokens(tokens))  # ['Ne', 'el']
 ```
 
-### Issue: LayerNorm ignored in analysis
+### 问题：分析中忽略 LayerNorm
 ```python
-# WRONG: Ignoring LayerNorm
+# 错误：忽略 LayerNorm
 pre_activation = residual @ model.W_in[layer]
 
-# RIGHT: Include LayerNorm
+# 正确：包含 LayerNorm
 ln_scale = model.blocks[layer].ln2.w
 ln_out = model.blocks[layer].ln2(residual)
 pre_activation = ln_out @ model.W_in[layer]
 ```
 
-### Issue: Memory explosion with large models
+### 问题：大模型内存爆炸
 ```python
-# Use selective caching
+# 使用选择性缓存
 logits, cache = model.run_with_cache(
     tokens,
     names_filter=lambda n: "resid_post" in n or "pattern" in n,
-    device="cpu"  # Cache on CPU
+    device="cpu"  # 在 CPU 上缓存
 )
 ```
 
-## Key Classes Reference
+## 核心类参考
 
-| Class | Purpose |
+| 类 | 用途 |
 |-------|---------|
-| `HookedTransformer` | Main model wrapper with hooks |
-| `ActivationCache` | Dictionary-like cache of activations |
-| `HookedTransformerConfig` | Model configuration |
-| `FactoredMatrix` | Efficient factored matrix operations |
+| `HookedTransformer` | 带 hook 的主模型包装器 |
+| `ActivationCache` | 类字典的激活缓存 |
+| `HookedTransformerConfig` | 模型配置 |
+| `FactoredMatrix` | 高效的分解矩阵运算 |
 
-## Integration with SAELens
+## 与 SAELens 集成
 
-TransformerLens integrates with SAELens for Sparse Autoencoder analysis:
+TransformerLens 与 SAELens 集成用于稀疏自编码器分析：
 
 ```python
 from transformer_lens import HookedTransformer
@@ -307,40 +307,40 @@ from sae_lens import SAE
 model = HookedTransformer.from_pretrained("gpt2-small")
 sae = SAE.from_pretrained("gpt2-small-res-jb", "blocks.8.hook_resid_pre")
 
-# Run with SAE
+# 使用 SAE 运行
 tokens = model.to_tokens("Hello world")
 _, cache = model.run_with_cache(tokens)
 sae_acts = sae.encode(cache["resid_pre", 8])
 ```
 
-## Reference Documentation
+## 参考文档
 
-For detailed API documentation, tutorials, and advanced usage, see the `references/` folder:
+详细的 API 文档、教程和高级用法，请参阅 `references/` 文件夹：
 
-| File | Contents |
+| 文件 | 内容 |
 |------|----------|
-| [references/README.md](references/README.md) | Overview and quick start guide |
-| [references/api.md](references/api.md) | Complete API reference for HookedTransformer, ActivationCache, HookPoints |
-| [references/tutorials.md](references/tutorials.md) | Step-by-step tutorials for activation patching, circuit analysis, logit lens |
+| [references/README.md](references/README.md) | 概述和快速入门指南 |
+| [references/api.md](references/api.md) | HookedTransformer、ActivationCache、HookPoints 的完整 API 参考 |
+| [references/tutorials.md](references/tutorials.md) | 激活修补、电路分析、logit lens 的分步教程 |
 
-## External Resources
+## 外部资源
 
-### Tutorials
-- [Main Demo Notebook](https://transformerlensorg.github.io/TransformerLens/generated/demos/Main_Demo.html)
-- [Activation Patching Demo](https://colab.research.google.com/github/TransformerLensOrg/TransformerLens/blob/main/demos/Activation_Patching_in_TL_Demo.ipynb)
-- [ARENA Mech Interp Course](https://arena-foundation.github.io/ARENA/) - 200+ hours of tutorials
+### 教程
+- [主演示 Notebook](https://transformerlensorg.github.io/TransformerLens/generated/demos/Main_Demo.html)
+- [激活修补演示](https://colab.research.google.com/github/TransformerLensOrg/TransformerLens/blob/main/demos/Activation_Patching_in_TL_Demo.ipynb)
+- [ARENA 机制可解释性课程](https://arena-foundation.github.io/ARENA/) - 200+ 小时的教程
 
-### Papers
+### 论文
 - [A Mathematical Framework for Transformer Circuits](https://transformer-circuits.pub/2021/framework/index.html)
 - [In-context Learning and Induction Heads](https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html)
 - [Interpretability in the Wild (IOI)](https://arxiv.org/abs/2211.00593)
 
-### Official Documentation
-- [Official Docs](https://transformerlensorg.github.io/TransformerLens/)
-- [Model Properties Table](https://transformerlensorg.github.io/TransformerLens/generated/model_properties_table.html)
-- [Neel Nanda's Glossary](https://www.neelnanda.io/mechanistic-interpretability/glossary)
+### 官方文档
+- [官方文档](https://transformerlensorg.github.io/TransformerLens/)
+- [模型属性表](https://transformerlensorg.github.io/TransformerLens/generated/model_properties_table.html)
+- [Neel Nanda 的术语表](https://www.neelnanda.io/mechanistic-interpretability/glossary)
 
-## Version Notes
+## 版本说明
 
-- **v2.0**: Removed HookedSAE (moved to SAELens)
-- **v3.0 (alpha)**: TransformerBridge for loading any nn.Module
+- **v2.0**: 移除 HookedSAE（已移至 SAELens）
+- **v3.0 (alpha)**: TransformerBridge 用于加载任何 nn.Module

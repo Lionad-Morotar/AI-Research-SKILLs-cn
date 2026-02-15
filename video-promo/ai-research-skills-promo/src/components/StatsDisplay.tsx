@@ -9,7 +9,7 @@ import { loadFont } from "@remotion/google-fonts/Inter";
 
 const { fontFamily } = loadFont();
 
-// Apple-inspired color palette - clean, minimal, sophisticated
+// Apple 风格调色板 - 简洁、极简、精致
 const COLORS = {
   white: "#ffffff",
   lightGray: "rgba(255, 255, 255, 0.7)",
@@ -30,7 +30,7 @@ const StatItem: React.FC<StatItemProps> = ({ value, label, delay, index }) => {
 
   const adjustedFrame = Math.max(0, frame - delay);
 
-  // Faster spring for 2x speed
+  // 更快的弹簧动画，用于 2 倍速
   const itemSpring = spring({
     frame: adjustedFrame,
     fps,
@@ -41,7 +41,7 @@ const StatItem: React.FC<StatItemProps> = ({ value, label, delay, index }) => {
   const translateY = interpolate(itemSpring, [0, 1], [40, 0]);
   const scale = interpolate(itemSpring, [0, 1], [0.9, 1]);
 
-  // Count-up animation for numbers - faster (2x speed)
+  // 数字递增动画 - 更快（2 倍速）
   const countProgress = interpolate(
     adjustedFrame,
     [0, fps * 0.4],
@@ -62,7 +62,7 @@ const StatItem: React.FC<StatItemProps> = ({ value, label, delay, index }) => {
         transform: `translateY(${translateY}px) scale(${scale})`,
       }}
     >
-      {/* Large number */}
+      {/* 大数字 */}
       <div
         style={{
           fontFamily,
@@ -75,7 +75,7 @@ const StatItem: React.FC<StatItemProps> = ({ value, label, delay, index }) => {
       >
         {displayValue}
       </div>
-      {/* Label with refined typography */}
+      {/* 标签，精细排版 */}
       <div
         style={{
           fontFamily,
@@ -101,11 +101,11 @@ export const StatsDisplay: React.FC<StatsDisplayProps> = ({
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const staggerDelay = 0.08 * fps; // Faster stagger (2x speed)
+  const staggerDelay = 0.08 * fps; // 更快的交错动画（2 倍速）
 
   const adjustedFrame = Math.max(0, frame - startDelay);
 
-  // Overall container fade - faster
+  // 整体容器淡入 - 更快
   const containerSpring = spring({
     frame: adjustedFrame,
     fps,
@@ -116,7 +116,7 @@ export const StatsDisplay: React.FC<StatsDisplayProps> = ({
   const stats = [
     { value: "82", label: "Skills" },
     { value: "20", label: "Categories" },
-    { value: "5", label: "Agents" },
+    { value: "5", label: "智能体" },
   ];
 
   return (
@@ -129,7 +129,7 @@ export const StatsDisplay: React.FC<StatsDisplayProps> = ({
         opacity: containerOpacity,
       }}
     >
-      {/* Subtle tagline */}
+      {/* 优雅的标语 */}
       <div
         style={{
           fontFamily,
@@ -139,10 +139,10 @@ export const StatsDisplay: React.FC<StatsDisplayProps> = ({
           letterSpacing: 1,
         }}
       >
-        Everything you need for AI research
+        AI 研究所需的一切
       </div>
 
-      {/* Stats row with elegant spacing */}
+      {/* 统计数据行，优雅间距 */}
       <div
         style={{
           display: "flex",
@@ -162,7 +162,7 @@ export const StatsDisplay: React.FC<StatsDisplayProps> = ({
         ))}
       </div>
 
-      {/* Subtle divider line - faster animation */}
+      {/* 细线分隔符 - 更快动画 */}
       <div
         style={{
           width: 60,

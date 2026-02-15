@@ -1,11 +1,11 @@
-# SkyPilot Advanced Usage Guide
+# SkyPilot 高级用法指南
 
-## Multi-Cloud Strategies
+## 多云策略
 
-### Cloud selection patterns
+### 云选择模式
 
 ```yaml
-# Prefer specific clouds in order
+# 按顺序优先选择特定云
 resources:
   accelerators: A100:8
   any_of:
@@ -17,16 +17,16 @@ resources:
       region: westus2
 ```
 
-### Wildcard regions
+### 通配符区域
 
 ```yaml
 resources:
   cloud: aws
-  region: us-*  # Any US region
+  region: us-*  # 任何美国区域
   accelerators: A100:8
 ```
 
-### Kubernetes + Cloud fallback
+### Kubernetes + 云回退
 
 ```yaml
 resources:
@@ -37,20 +37,20 @@ resources:
     - cloud: gcp
 ```
 
-## Advanced Resource Configuration
+## 高级资源配置
 
-### Instance type constraints
+### 实例类型约束
 
 ```yaml
 resources:
-  instance_type: p4d.24xlarge  # Specific instance
-  # OR
+  instance_type: p4d.24xlarge  # 特定实例
+  # 或
   cpus: 32+
   memory: 128+
   accelerators: A100:8
 ```
 
-### Disk configuration
+### 磁盘配置
 
 ```yaml
 resources:
@@ -58,16 +58,16 @@ resources:
   disk_tier: best  # low, medium, high, ultra, best
 ```
 
-### Network tier
+### 网络层级
 
 ```yaml
 resources:
-  network_tier: best  # High-performance networking
+  network_tier: best  # 高性能网络
 ```
 
-## Production Managed Jobs
+## 生产托管任务
 
-### Job configuration
+### 任务配置
 
 ```yaml
 name: production-training
@@ -77,41 +77,41 @@ resources:
   use_spot: true
   spot_recovery: FAILOVER
 
-# Retry configuration
+# 重试配置
 max_restarts_on_errors: 3
 ```
 
-### Controller scaling
+### 控制器扩展
 
-For large-scale deployments (hundreds of jobs):
+对于大规模部署（数百个任务）：
 
 ```bash
-# Increase controller memory
+# 增加控制器内存
 sky jobs launch --controller-resources memory=32
 ```
 
-### Static credentials
+### 静态凭证
 
-Use non-expiring credentials for controllers:
+为控制器使用不过期的凭证：
 
 ```bash
-# AWS: Use IAM role or long-lived access keys
-# GCP: Use service account JSON key
-# Azure: Use service principal
+# AWS：使用 IAM 角色或长期访问密钥
+# GCP：使用服务账号 JSON 密钥
+# Azure：使用服务主体
 ```
 
-## Advanced File Mounts
+## 高级文件挂载
 
-### Git repository workdir
+### Git 仓库工作目录
 
 ```yaml
 workdir:
   url: https://github.com/user/repo.git
   ref: main
-  # For private repos, set GIT_TOKEN env var
+  # 对于私有仓库，设置 GIT_TOKEN 环境变量
 ```
 
-### Multiple storage backends
+### 多个存储后端
 
 ```yaml
 file_mounts:
@@ -129,15 +129,15 @@ file_mounts:
     mode: MOUNT_CACHED
 ```
 
-### Rsync exclude patterns
+### Rsync 排除模式
 
 ```yaml
 workdir: .
 
-# Use .skyignore or .gitignore for excludes
+# 使用 .skyignore 或 .gitignore 进行排除
 ```
 
-Create `.skyignore`:
+创建 `.skyignore`:
 ```
 __pycache__/
 *.pyc
@@ -146,7 +146,7 @@ __pycache__/
 node_modules/
 ```
 
-## Distributed Training Patterns
+## 分布式训练模式
 
 ### PyTorch DDP
 
@@ -178,7 +178,7 @@ setup: |
   pip install deepspeed
 
 run: |
-  # Create hostfile
+  # 创建 hostfile
   echo "$SKYPILOT_NODE_IPS" | awk '{print $1 " slots=8"}' > /tmp/hostfile
 
   deepspeed --hostfile=/tmp/hostfile \
@@ -196,10 +196,10 @@ resources:
   accelerators: A100:8
 
 run: |
-  # Head node starts Ray head
+  # 头节点启动 Ray head
   if [ "${SKYPILOT_NODE_RANK}" == "0" ]; then
     ray start --head --port=6379
-    # Wait for workers
+    # 等待 worker
     sleep 30
     python train_ray.py
   else
@@ -207,9 +207,9 @@ run: |
   fi
 ```
 
-## Sky Serve Advanced
+## Sky Serve 高级用法
 
-### Multi-replica serving
+### 多副本服务
 
 ```yaml
 service:
@@ -225,24 +225,24 @@ service:
     upscale_delay_seconds: 60
     downscale_delay_seconds: 300
 
-  load_balancing_policy: round_robin  # or least_connections
+  load_balancing_policy: round_robin  # 或 least_connections
 ```
 
-### Blue-green deployment
+### 蓝绿部署
 
 ```bash
-# Deploy new version
+# 部署新版本
 sky serve up -n my-service-v2 service_v2.yaml
 
-# Test new version
+# 测试新版本
 curl https://my-service-v2.skypilot.cloud/health
 
-# Switch traffic (update DNS/load balancer)
-# Then terminate old version
+# 切换流量（更新 DNS/负载均衡器）
+# 然后终止旧版本
 sky serve down my-service-v1
 ```
 
-### Service with multiple accelerator options
+### 带多个加速器选项的服务
 
 ```yaml
 service:
@@ -260,17 +260,17 @@ resources:
     - cloud: gcp
 ```
 
-## Cost Optimization
+## 成本优化
 
-### Spot instance strategies
+### 竞价实例策略
 
 ```yaml
 resources:
   accelerators: A100:8
   use_spot: true
-  spot_recovery: FAILOVER  # or FAILOVER_NO_WAIT
+  spot_recovery: FAILOVER  # 或 FAILOVER_NO_WAIT
 
-# Always checkpoint for spot jobs
+# 对于竞价任务始终使用检查点
 file_mounts:
   /checkpoints:
     name: spot-checkpoints
@@ -278,37 +278,37 @@ file_mounts:
     mode: MOUNT_CACHED
 ```
 
-### Reserved instance hints
+### 预留实例提示
 
 ```yaml
 resources:
   accelerators: A100:8
-  # SkyPilot considers reserved instances in cost calculation
+  # SkyPilot 在成本计算中考虑预留实例
 ```
 
-### Budget constraints
+### 预算约束
 
 ```bash
-# Dry run to see cost estimate
+# 试运行以查看成本估算
 sky launch task.yaml --dryrun
 
-# Set max cluster cost (future feature)
+# 设置最大集群成本（未来功能）
 # sky launch task.yaml --max-cost-per-hour 50
 ```
 
-## Kubernetes Integration
+## Kubernetes 集成
 
-### Using existing clusters
+### 使用现有集群
 
 ```bash
-# Configure kubeconfig
+# 配置 kubeconfig
 export KUBECONFIG=~/.kube/config
 
-# Verify
+# 验证
 sky check kubernetes
 ```
 
-### Pod configuration
+### Pod 配置
 
 ```yaml
 resources:
@@ -326,7 +326,7 @@ config:
             effect: "NoSchedule"
 ```
 
-### Multi-cluster
+### 多集群
 
 ```yaml
 resources:
@@ -338,59 +338,59 @@ resources:
     - cloud: aws
 ```
 
-## API Server Deployment
+## API 服务器部署
 
-### Team setup
+### 团队设置
 
 ```bash
-# Start API server
+# 启动 API 服务器
 sky api serve --host 0.0.0.0 --port 8000
 
-# Connect clients
+# 连接客户端
 sky api login --endpoint https://your-server:8000
 ```
 
-### Authentication
+### 身份验证
 
 ```bash
-# Create service account
+# 创建服务账号
 sky api create-service-account my-service
 
-# Use token in CI/CD
+# 在 CI/CD 中使用令牌
 export SKYPILOT_API_TOKEN=...
 sky launch task.yaml
 ```
 
-## Advanced CLI Patterns
+## 高级 CLI 模式
 
-### Parallel cluster operations
+### 并行集群操作
 
 ```bash
-# Launch multiple clusters in parallel
+# 并行启动多个集群
 for i in {1..10}; do
   sky launch -c cluster-$i task.yaml --detach &
 done
 wait
 ```
 
-### Batch job submission
+### 批量任务提交
 
 ```bash
-# Submit many jobs
+# 提交多个任务
 for config in configs/*.yaml; do
   name=$(basename $config .yaml)
   sky jobs launch -n $name $config
 done
 
-# Monitor all jobs
+# 监控所有任务
 sky jobs queue
 ```
 
-### Conditional execution
+### 条件执行
 
 ```yaml
 run: |
-  # Only run on head node
+  # 仅在头节点运行
   if [ "${SKYPILOT_NODE_RANK}" == "0" ]; then
     python main.py
   else
@@ -398,49 +398,49 @@ run: |
   fi
 ```
 
-## Environment Management
+## 环境管理
 
-### Environment variables
+### 环境变量
 
 ```yaml
 envs:
   WANDB_PROJECT: my-project
-  HF_TOKEN: $HF_TOKEN  # Inherit from local
+  HF_TOKEN: $HF_TOKEN  # 从本地继承
   CUDA_VISIBLE_DEVICES: "0,1,2,3"
 
-# Secrets (hidden in logs)
+# 密钥（在日志中隐藏）
 secrets:
   - WANDB_API_KEY
   - HF_TOKEN
 ```
 
-### Config overrides
+### 配置覆盖
 
 ```yaml
 config:
-  # Override global config
+  # 覆盖全局配置
   jobs:
     controller:
       resources:
         memory: 32
 ```
 
-## Monitoring and Observability
+## 监控和可观测性
 
-### Log streaming
+### 日志流式传输
 
 ```bash
-# Stream logs
+# 流式传输日志
 sky logs mycluster
 
-# Follow specific job
+# 跟踪特定任务
 sky logs mycluster 1
 
-# Managed job logs
+# 托管任务日志
 sky jobs logs my-job --follow
 ```
 
-### Integration with W&B/MLflow
+### 与 W&B/MLflow 集成
 
 ```yaml
 envs:
@@ -452,40 +452,40 @@ run: |
   python train.py --wandb
 ```
 
-## Debugging
+## 调试
 
-### SSH access
+### SSH 访问
 
 ```bash
-# SSH to head node
+# SSH 到头节点
 ssh mycluster
 
-# SSH to worker node
+# SSH 到 worker 节点
 ssh mycluster-worker1
 
-# Port forwarding
+# 端口转发
 ssh -L 8080:localhost:8080 mycluster
 ```
 
-### Interactive debugging
+### 交互式调试
 
 ```bash
-# Launch interactive cluster
+# 启动交互式集群
 sky launch -c debug --gpus A100:1
 
-# SSH and debug
+# SSH 并调试
 ssh debug
 ```
 
-### Job inspection
+### 任务检查
 
 ```bash
-# View job queue
+# 查看任务队列
 sky queue mycluster
 
-# Cancel specific job
+# 取消特定任务
 sky cancel mycluster 1
 
-# View job details
+# 查看任务详情
 sky logs mycluster 1
 ```

@@ -1,63 +1,63 @@
 ---
 name: guidance
-description: Control LLM output with regex and grammars, guarantee valid JSON/XML/code generation, enforce structured formats, and build multi-step workflows with Guidance - Microsoft Research's constrained generation framework
+description: 使用正则表达式和语法控制大语言模型输出，保证生成有效的 JSON/XML/代码，强制结构化格式，并使用 Guidance（微软研究院的约束生成框架）构建多步工作流
 version: 1.0.0
 author: Orchestra Research
 license: MIT
-tags: [Prompt Engineering, Guidance, Constrained Generation, Structured Output, JSON Validation, Grammar, Microsoft Research, Format Enforcement, Multi-Step Workflows]
+tags: [Prompt Engineering, Guidance, 约束生成, 结构化输出, JSON 验证, 语法, Microsoft Research, 格式强制, 多步工作流]
 dependencies: [guidance, transformers]
 ---
 
-# Guidance: Constrained LLM Generation
+# Guidance: 约束大语言模型生成
 
-## When to Use This Skill
+## 何时使用此 Skill
 
-Use Guidance when you need to:
-- **Control LLM output syntax** with regex or grammars
-- **Guarantee valid JSON/XML/code** generation
-- **Reduce latency** vs traditional prompting approaches
-- **Enforce structured formats** (dates, emails, IDs, etc.)
-- **Build multi-step workflows** with Pythonic control flow
-- **Prevent invalid outputs** through grammatical constraints
+当你需要以下功能时使用 Guidance：
+- **使用正则表达式或语法控制大语言模型输出语法**
+- **保证生成有效的 JSON/XML/代码**
+- **相比传统提示方法减少延迟**
+- **强制结构化格式**（日期、邮箱、ID 等）
+- **使用 Python 风格的控制流构建多步工作流**
+- **通过语法约束防止无效输出**
 
-**GitHub Stars**: 18,000+ | **From**: Microsoft Research
+**GitHub Stars**: 18,000+ | **来源**: Microsoft Research
 
-## Installation
+## 安装
 
 ```bash
-# Base installation
+# 基础安装
 pip install guidance
 
-# With specific backends
-pip install guidance[transformers]  # Hugging Face models
-pip install guidance[llama_cpp]     # llama.cpp models
+# 配合特定后端
+pip install guidance[transformers]  # Hugging Face 模型
+pip install guidance[llama_cpp]     # llama.cpp 模型
 ```
 
-## Quick Start
+## 快速开始
 
-### Basic Example: Structured Generation
+### 基础示例：结构化生成
 
 ```python
 from guidance import models, gen
 
-# Load model (supports OpenAI, Transformers, llama.cpp)
+# 加载模型（支持 OpenAI、Transformers、llama.cpp）
 lm = models.OpenAI("gpt-4")
 
-# Generate with constraints
+# 带约束的生成
 result = lm + "The capital of France is " + gen("capital", max_tokens=5)
 
 print(result["capital"])  # "Paris"
 ```
 
-### With Anthropic Claude
+### 配合 Anthropic Claude
 
 ```python
 from guidance import models, gen, system, user, assistant
 
-# Configure Claude
+# 配置 Claude
 lm = models.Anthropic("claude-sonnet-4-5-20250929")
 
-# Use context managers for chat format
+# 使用上下文管理器进行聊天格式
 with system():
     lm += "You are a helpful assistant."
 
@@ -68,127 +68,127 @@ with assistant():
     lm += gen(max_tokens=20)
 ```
 
-## Core Concepts
+## 核心概念
 
-### 1. Context Managers
+### 1. 上下文管理器
 
-Guidance uses Pythonic context managers for chat-style interactions.
+Guidance 使用 Python 风格的上下文管理器进行聊天式交互。
 
 ```python
 from guidance import system, user, assistant, gen
 
 lm = models.Anthropic("claude-sonnet-4-5-20250929")
 
-# System message
+# 系统消息
 with system():
     lm += "You are a JSON generation expert."
 
-# User message
+# 用户消息
 with user():
     lm += "Generate a person object with name and age."
 
-# Assistant response
+# 助手响应
 with assistant():
     lm += gen("response", max_tokens=100)
 
 print(lm["response"])
 ```
 
-**Benefits:**
-- Natural chat flow
-- Clear role separation
-- Easy to read and maintain
+**优势：**
+- 自然的聊天流程
+- 清晰的角色分离
+- 易于阅读和维护
 
-### 2. Constrained Generation
+### 2. 约束生成
 
-Guidance ensures outputs match specified patterns using regex or grammars.
+Guidance 使用正则表达式或语法确保输出匹配指定模式。
 
-#### Regex Constraints
+#### 正则约束
 
 ```python
 from guidance import models, gen
 
 lm = models.Anthropic("claude-sonnet-4-5-20250929")
 
-# Constrain to valid email format
+# 约束为有效的邮箱格式
 lm += "Email: " + gen("email", regex=r"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}")
 
-# Constrain to date format (YYYY-MM-DD)
+# 约束为日期格式 (YYYY-MM-DD)
 lm += "Date: " + gen("date", regex=r"\d{4}-\d{2}-\d{2}")
 
-# Constrain to phone number
+# 约束为电话号码
 lm += "Phone: " + gen("phone", regex=r"\d{3}-\d{3}-\d{4}")
 
-print(lm["email"])  # Guaranteed valid email
-print(lm["date"])   # Guaranteed YYYY-MM-DD format
+print(lm["email"])  # 保证有效邮箱
+print(lm["date"])   # 保证 YYYY-MM-DD 格式
 ```
 
-**How it works:**
-- Regex converted to grammar at token level
-- Invalid tokens filtered during generation
-- Model can only produce matching outputs
+**工作原理：**
+- 正则表达式在 token 级别转换为语法
+- 生成过程中过滤无效 token
+- 模型只能产生匹配的输出
 
-#### Selection Constraints
+#### 选择约束
 
 ```python
 from guidance import models, gen, select
 
 lm = models.Anthropic("claude-sonnet-4-5-20250929")
 
-# Constrain to specific choices
+# 约束为特定选项
 lm += "Sentiment: " + select(["positive", "negative", "neutral"], name="sentiment")
 
-# Multiple-choice selection
+# 多选选择
 lm += "Best answer: " + select(
     ["A) Paris", "B) London", "C) Berlin", "D) Madrid"],
     name="answer"
 )
 
-print(lm["sentiment"])  # One of: positive, negative, neutral
-print(lm["answer"])     # One of: A, B, C, or D
+print(lm["sentiment"])  # 其中之一：positive, negative, neutral
+print(lm["answer"])     # 其中之一：A, B, C, 或 D
 ```
 
-### 3. Token Healing
+### 3. Token 修复
 
-Guidance automatically "heals" token boundaries between prompt and generation.
+Guidance 自动"修复"提示词和生成内容之间的 token 边界。
 
-**Problem:** Tokenization creates unnatural boundaries.
+**问题：** Token 化会产生不自然的边界。
 
 ```python
-# Without token healing
+# 没有 token 修复
 prompt = "The capital of France is "
-# Last token: " is "
-# First generated token might be " Par" (with leading space)
-# Result: "The capital of France is  Paris" (double space!)
+# 最后一个 token: " is "
+# 第一个生成的 token 可能是 " Par"（带前导空格）
+# 结果: "The capital of France is  Paris"（双空格！）
 ```
 
-**Solution:** Guidance backs up one token and regenerates.
+**解决方案：** Guidance 回退一个 token 并重新生成。
 
 ```python
 from guidance import models, gen
 
 lm = models.Anthropic("claude-sonnet-4-5-20250929")
 
-# Token healing enabled by default
+# Token 修复默认启用
 lm += "The capital of France is " + gen("capital", max_tokens=5)
-# Result: "The capital of France is Paris" (correct spacing)
+# 结果: "The capital of France is Paris"（正确的空格）
 ```
 
-**Benefits:**
-- Natural text boundaries
-- No awkward spacing issues
-- Better model performance (sees natural token sequences)
+**优势：**
+- 自然的文本边界
+- 没有尴尬的空格问题
+- 更好的模型性能（看到自然的 token 序列）
 
-### 4. Grammar-Based Generation
+### 4. 基于语法的生成
 
-Define complex structures using context-free grammars.
+使用上下文无关法定义复杂结构。
 
 ```python
 from guidance import models, gen
 
 lm = models.Anthropic("claude-sonnet-4-5-20250929")
 
-# JSON grammar (simplified)
+# JSON 语法（简化版）
 json_grammar = """
 {
     "name": <gen name regex="[A-Za-z ]+" max_tokens=20>,
@@ -197,33 +197,33 @@ json_grammar = """
 }
 """
 
-# Generate valid JSON
+# 生成有效的 JSON
 lm += gen("person", grammar=json_grammar)
 
-print(lm["person"])  # Guaranteed valid JSON structure
+print(lm["person"])  # 保证有效的 JSON 结构
 ```
 
-**Use cases:**
-- Complex structured outputs
-- Nested data structures
-- Programming language syntax
-- Domain-specific languages
+**用例：**
+- 复杂的结构化输出
+- 嵌套数据结构
+- 编程语言语法
+- 领域特定语言
 
-### 5. Guidance Functions
+### 5. Guidance 函数
 
-Create reusable generation patterns with the `@guidance` decorator.
+使用 `@guidance` 装饰器创建可复用的生成模式。
 
 ```python
 from guidance import guidance, gen, models
 
 @guidance
 def generate_person(lm):
-    """Generate a person with name and age."""
+    """生成一个包含姓名和年龄的人。"""
     lm += "Name: " + gen("name", max_tokens=20, stop="\n")
     lm += "\nAge: " + gen("age", regex=r"[0-9]+", max_tokens=3)
     return lm
 
-# Use the function
+# 使用该函数
 lm = models.Anthropic("claude-sonnet-4-5-20250929")
 lm = generate_person(lm)
 
@@ -231,36 +231,36 @@ print(lm["name"])
 print(lm["age"])
 ```
 
-**Stateful Functions:**
+**有状态函数：**
 
 ```python
 @guidance(stateless=False)
 def react_agent(lm, question, tools, max_rounds=5):
-    """ReAct agent with tool use."""
+    """带工具使用的 ReAct 智能体。"""
     lm += f"Question: {question}\n\n"
 
     for i in range(max_rounds):
-        # Thought
+        # 思考
         lm += f"Thought {i+1}: " + gen("thought", stop="\n")
 
-        # Action
+        # 行动
         lm += "\nAction: " + select(list(tools.keys()), name="action")
 
-        # Execute tool
+        # 执行工具
         tool_result = tools[lm["action"]]()
         lm += f"\nObservation: {tool_result}\n\n"
 
-        # Check if done
+        # 检查是否完成
         lm += "Done? " + select(["Yes", "No"], name="done")
         if lm["done"] == "Yes":
             break
 
-    # Final answer
+    # 最终答案
     lm += "\nFinal Answer: " + gen("answer", max_tokens=100)
     return lm
 ```
 
-## Backend Configuration
+## 后端配置
 
 ### Anthropic Claude
 
@@ -269,7 +269,7 @@ from guidance import models
 
 lm = models.Anthropic(
     model="claude-sonnet-4-5-20250929",
-    api_key="your-api-key"  # Or set ANTHROPIC_API_KEY env var
+    api_key="your-api-key"  # 或设置 ANTHROPIC_API_KEY 环境变量
 )
 ```
 
@@ -278,22 +278,22 @@ lm = models.Anthropic(
 ```python
 lm = models.OpenAI(
     model="gpt-4o-mini",
-    api_key="your-api-key"  # Or set OPENAI_API_KEY env var
+    api_key="your-api-key"  # 或设置 OPENAI_API_KEY 环境变量
 )
 ```
 
-### Local Models (Transformers)
+### 本地模型 (Transformers)
 
 ```python
 from guidance.models import Transformers
 
 lm = Transformers(
     "microsoft/Phi-4-mini-instruct",
-    device="cuda"  # Or "cpu"
+    device="cuda"  # 或 "cpu"
 )
 ```
 
-### Local Models (llama.cpp)
+### 本地模型 (llama.cpp)
 
 ```python
 from guidance.models import LlamaCpp
@@ -305,9 +305,9 @@ lm = LlamaCpp(
 )
 ```
 
-## Common Patterns
+## 常见模式
 
-### Pattern 1: JSON Generation
+### 模式 1：JSON 生成
 
 ```python
 from guidance import models, gen, system, user, assistant
@@ -327,10 +327,10 @@ with assistant():
     "email": """ + gen("email", regex=r'"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}"', max_tokens=50) + """
 }"""
 
-print(lm)  # Valid JSON guaranteed
+print(lm)  # 保证有效的 JSON
 ```
 
-### Pattern 2: Classification
+### 模式 2：分类
 
 ```python
 from guidance import models, gen, select
@@ -347,21 +347,21 @@ print(f"Sentiment: {lm['sentiment']}")
 print(f"Confidence: {lm['confidence']}%")
 ```
 
-### Pattern 3: Multi-Step Reasoning
+### 模式 3：多步推理
 
 ```python
 from guidance import models, gen, guidance
 
 @guidance
 def chain_of_thought(lm, question):
-    """Generate answer with step-by-step reasoning."""
+    """生成带逐步推理的答案。"""
     lm += f"Question: {question}\n\n"
 
-    # Generate multiple reasoning steps
+    # 生成多个推理步骤
     for i in range(3):
         lm += f"Step {i+1}: " + gen(f"step_{i+1}", stop="\n", max_tokens=100) + "\n"
 
-    # Final answer
+    # 最终答案
     lm += "\nTherefore, the answer is: " + gen("answer", max_tokens=50)
 
     return lm
@@ -372,14 +372,14 @@ lm = chain_of_thought(lm, "What is 15% of 200?")
 print(lm["answer"])
 ```
 
-### Pattern 4: ReAct Agent
+### 模式 4：ReAct 智能体
 
 ```python
 from guidance import models, gen, select, guidance
 
 @guidance(stateless=False)
 def react_agent(lm, question):
-    """ReAct agent with tool use."""
+    """带工具使用的 ReAct 智能体。"""
     tools = {
         "calculator": lambda expr: eval(expr),
         "search": lambda query: f"Search results for: {query}",
@@ -388,20 +388,20 @@ def react_agent(lm, question):
     lm += f"Question: {question}\n\n"
 
     for round in range(5):
-        # Thought
+        # 思考
         lm += f"Thought: " + gen("thought", stop="\n") + "\n"
 
-        # Action selection
+        # 行动选择
         lm += "Action: " + select(["calculator", "search", "answer"], name="action")
 
         if lm["action"] == "answer":
             lm += "\nFinal Answer: " + gen("answer", max_tokens=100)
             break
 
-        # Action input
+        # 行动输入
         lm += "\nAction Input: " + gen("action_input", stop="\n") + "\n"
 
-        # Execute tool
+        # 执行工具
         if lm["action"] in tools:
             result = tools[lm["action"]](lm["action_input"])
             lm += f"Observation: {result}\n\n"
@@ -413,26 +413,26 @@ lm = react_agent(lm, "What is 25 * 4 + 10?")
 print(lm["answer"])
 ```
 
-### Pattern 5: Data Extraction
+### 模式 5：数据提取
 
 ```python
 from guidance import models, gen, guidance
 
 @guidance
 def extract_entities(lm, text):
-    """Extract structured entities from text."""
+    """从文本中提取结构化实体。"""
     lm += f"Text: {text}\n\n"
 
-    # Extract person
+    # 提取人物
     lm += "Person: " + gen("person", stop="\n", max_tokens=30) + "\n"
 
-    # Extract organization
+    # 提取组织
     lm += "Organization: " + gen("organization", stop="\n", max_tokens=30) + "\n"
 
-    # Extract date
+    # 提取日期
     lm += "Date: " + gen("date", regex=r"\d{4}-\d{2}-\d{2}", max_tokens=10) + "\n"
 
-    # Extract location
+    # 提取地点
     lm += "Location: " + gen("location", stop="\n", max_tokens=30) + "\n"
 
     return lm
@@ -448,125 +448,125 @@ print(f"Date: {lm['date']}")
 print(f"Location: {lm['location']}")
 ```
 
-## Best Practices
+## 最佳实践
 
-### 1. Use Regex for Format Validation
+### 1. 使用正则表达式进行格式验证
 
 ```python
-# ✅ Good: Regex ensures valid format
+# ✅ 好：正则表达式确保有效格式
 lm += "Email: " + gen("email", regex=r"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}")
 
-# ❌ Bad: Free generation may produce invalid emails
+# ❌ 坏：自由生成可能产生无效邮箱
 lm += "Email: " + gen("email", max_tokens=50)
 ```
 
-### 2. Use select() for Fixed Categories
+### 2. 对固定类别使用 select()
 
 ```python
-# ✅ Good: Guaranteed valid category
+# ✅ 好：保证有效类别
 lm += "Status: " + select(["pending", "approved", "rejected"], name="status")
 
-# ❌ Bad: May generate typos or invalid values
+# ❌ 坏：可能生成拼写错误或无效值
 lm += "Status: " + gen("status", max_tokens=20)
 ```
 
-### 3. Leverage Token Healing
+### 3. 利用 Token 修复
 
 ```python
-# Token healing is enabled by default
-# No special action needed - just concatenate naturally
-lm += "The capital is " + gen("capital")  # Automatic healing
+# Token 修复默认启用
+# 不需要特殊操作 - 只需自然拼接
+lm += "The capital is " + gen("capital")  # 自动修复
 ```
 
-### 4. Use stop Sequences
+### 4. 使用 stop 序列
 
 ```python
-# ✅ Good: Stop at newline for single-line outputs
+# ✅ 好：在换行符处停止以获得单行输出
 lm += "Name: " + gen("name", stop="\n")
 
-# ❌ Bad: May generate multiple lines
+# ❌ 坏：可能生成多行
 lm += "Name: " + gen("name", max_tokens=50)
 ```
 
-### 5. Create Reusable Functions
+### 5. 创建可复用函数
 
 ```python
-# ✅ Good: Reusable pattern
+# ✅ 好：可复用模式
 @guidance
 def generate_person(lm):
     lm += "Name: " + gen("name", stop="\n")
     lm += "\nAge: " + gen("age", regex=r"[0-9]+")
     return lm
 
-# Use multiple times
+# 多次使用
 lm = generate_person(lm)
 lm += "\n\n"
 lm = generate_person(lm)
 ```
 
-### 6. Balance Constraints
+### 6. 平衡约束
 
 ```python
-# ✅ Good: Reasonable constraints
+# ✅ 好：合理的约束
 lm += gen("name", regex=r"[A-Za-z ]+", max_tokens=30)
 
-# ❌ Too strict: May fail or be very slow
+# ❌ 太严格：可能失败或非常慢
 lm += gen("name", regex=r"^(John|Jane)$", max_tokens=10)
 ```
 
-## Comparison to Alternatives
+## 与替代方案比较
 
-| Feature | Guidance | Instructor | Outlines | LMQL |
+| 特性 | Guidance | Instructor | Outlines | LMQL |
 |---------|----------|------------|----------|------|
-| Regex Constraints | ✅ Yes | ❌ No | ✅ Yes | ✅ Yes |
-| Grammar Support | ✅ CFG | ❌ No | ✅ CFG | ✅ CFG |
-| Pydantic Validation | ❌ No | ✅ Yes | ✅ Yes | ❌ No |
-| Token Healing | ✅ Yes | ❌ No | ✅ Yes | ❌ No |
-| Local Models | ✅ Yes | ⚠️ Limited | ✅ Yes | ✅ Yes |
-| API Models | ✅ Yes | ✅ Yes | ⚠️ Limited | ✅ Yes |
-| Pythonic Syntax | ✅ Yes | ✅ Yes | ✅ Yes | ❌ SQL-like |
-| Learning Curve | Low | Low | Medium | High |
+| 正则约束 | ✅ 是 | ❌ 否 | ✅ 是 | ✅ 是 |
+| 语法支持 | ✅ CFG | ❌ 否 | ✅ CFG | ✅ CFG |
+| Pydantic 验证 | ❌ 否 | ✅ 是 | ✅ 是 | ❌ 否 |
+| Token 修复 | ✅ 是 | ❌ 否 | ✅ 是 | ❌ 否 |
+| 本地模型 | ✅ 是 | ⚠️ 有限 | ✅ 是 | ✅ 是 |
+| API 模型 | ✅ 是 | ✅ 是 | ⚠️ 有限 | ✅ 是 |
+| Python 风格语法 | ✅ 是 | ✅ 是 | ✅ 是 | ❌ SQL 风格 |
+| 学习曲线 | 低 | 低 | 中 | 高 |
 
-**When to choose Guidance:**
-- Need regex/grammar constraints
-- Want token healing
-- Building complex workflows with control flow
-- Using local models (Transformers, llama.cpp)
-- Prefer Pythonic syntax
+**何时选择 Guidance：**
+- 需要正则/语法约束
+- 需要 token 修复
+- 构建带控制流的复杂工作流
+- 使用本地模型（Transformers、llama.cpp）
+- 偏好 Python 风格语法
 
-**When to choose alternatives:**
-- Instructor: Need Pydantic validation with automatic retrying
-- Outlines: Need JSON schema validation
-- LMQL: Prefer declarative query syntax
+**何时选择替代方案：**
+- Instructor：需要带自动重试的 Pydantic 验证
+- Outlines：需要 JSON Schema 验证
+- LMQL：偏好声明式查询语法
 
-## Performance Characteristics
+## 性能特征
 
-**Latency Reduction:**
-- 30-50% faster than traditional prompting for constrained outputs
-- Token healing reduces unnecessary regeneration
-- Grammar constraints prevent invalid token generation
+**延迟减少：**
+- 对于约束输出，比传统提示方法快 30-50%
+- Token 修复减少不必要的重新生成
+- 语法约束防止无效 token 生成
 
-**Memory Usage:**
-- Minimal overhead vs unconstrained generation
-- Grammar compilation cached after first use
-- Efficient token filtering at inference time
+**内存使用：**
+- 与无约束生成相比开销最小
+- 语法编译在首次使用后缓存
+- 推理时高效的 token 过滤
 
-**Token Efficiency:**
-- Prevents wasted tokens on invalid outputs
-- No need for retry loops
-- Direct path to valid outputs
+**Token 效率：**
+- 防止在无效输出上浪费 token
+- 无需重试循环
+- 直接生成有效输出
 
-## Resources
+## 资源
 
-- **Documentation**: https://guidance.readthedocs.io
+- **文档**: https://guidance.readthedocs.io
 - **GitHub**: https://github.com/guidance-ai/guidance (18k+ stars)
 - **Notebooks**: https://github.com/guidance-ai/guidance/tree/main/notebooks
-- **Discord**: Community support available
+- **Discord**: 提供社区支持
 
-## See Also
+## 另见
 
-- `references/constraints.md` - Comprehensive regex and grammar patterns
-- `references/backends.md` - Backend-specific configuration
-- `references/examples.md` - Production-ready examples
+- `references/constraints.md` - 全面的正则和语法模式
+- `references/backends.md` - 后端特定配置
+- `references/examples.md` - 生产就绪示例
 
 

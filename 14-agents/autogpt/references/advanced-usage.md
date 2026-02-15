@@ -1,77 +1,77 @@
-# AutoGPT Advanced Usage Guide
+# AutoGPT 高级用法指南
 
-## Custom Block Development
+## 自定义 Block 开发
 
-### Block structure
+### Block 结构
 
 ```python
 from backend.data.block import Block, BlockSchema, BlockType
 from pydantic import BaseModel
 
 class MyBlockInput(BaseModel):
-    """Input schema for the block."""
+    """Block 的输入模式。"""
     query: str
     max_results: int = 10
 
 class MyBlockOutput(BaseModel):
-    """Output schema for the block."""
+    """Block 的输出模式。"""
     results: list[str]
     count: int
 
 class MyCustomBlock(Block):
-    """Custom block for specific functionality."""
+    """用于特定功能的自定义 block。"""
 
     id = "my-custom-block-uuid"
     name = "My Custom Block"
-    description = "Does something specific"
+    description = "执行特定操作"
     block_type = BlockType.STANDARD
 
     input_schema = MyBlockInput
     output_schema = MyBlockOutput
 
     async def execute(self, input_data: MyBlockInput) -> dict:
-        """Execute the block logic."""
-        # Implement your logic
+        """执行 block 逻辑。"""
+        # 实现你的逻辑
         results = await self.process(input_data.query, input_data.max_results)
 
         yield "results", results
         yield "count", len(results)
 
     async def process(self, query: str, max_results: int) -> list[str]:
-        """Internal processing logic."""
-        # Implementation
+        """内部处理逻辑。"""
+        # 实现
         return ["result1", "result2"]
 ```
 
-### Block registration
+### Block 注册
 
 ```python
 # backend/blocks/__init__.py
 from backend.blocks.my_block import MyCustomBlock
 
-# Add to block registry
+# 添加到 block 注册表
 BLOCKS = [
     MyCustomBlock,
-    # ... other blocks
+    # ... 其他 blocks
 ]
 ```
 
-### Block with credentials
+### 带凭证的 Block
 
 ```python
 from backend.data.block import Block
 from backend.integrations.providers import ProviderName
 
 class APIIntegrationBlock(Block):
-    """Block that uses external API credentials."""
+    """使用外部 API 凭证的 block。"""
 
     credentials_required = [ProviderName.OPENAI]
 
     async def execute(self, input_data):
-        # Get credentials from the system
+        # 从系统获取凭证
         credentials = await self.get_credentials(ProviderName.OPENAI)
 
-        # Use credentials
+        # 使用凭证
         client = OpenAI(api_key=credentials.api_key)
 
         response = await client.chat.completions.create(
@@ -82,25 +82,25 @@ class APIIntegrationBlock(Block):
         yield "response", response.choices[0].message.content
 ```
 
-### Block with cost tracking
+### 带成本追踪的 Block
 
 ```python
 from backend.data.block import Block
 from backend.data.block_cost_config import BlockCostConfig
 
 class LLMBlock(Block):
-    """Block with cost tracking."""
+    """带成本追踪的 block。"""
 
     cost_config = BlockCostConfig(
         cost_type="token",
-        cost_per_unit=0.00002,  # Per token
+        cost_per_unit=0.00002,  # 每个 token
         provider="openai"
     )
 
     async def execute(self, input_data):
         response = await self.call_llm(input_data.prompt)
 
-        # Report token usage for cost tracking
+        # 报告 token 使用量用于成本追踪
         self.report_usage(
             input_tokens=response.usage.prompt_tokens,
             output_tokens=response.usage.completion_tokens
@@ -109,15 +109,15 @@ class LLMBlock(Block):
         yield "output", response.content
 ```
 
-## Advanced Execution Patterns
+## 高级执行模式
 
-### Parallel node execution
+### 并行节点执行
 
 ```python
 from backend.executor.manager import ExecutionManager
 
 async def execute_parallel_nodes(graph_exec_id: str, node_ids: list[str]):
-    """Execute multiple nodes in parallel."""
+    """并行执行多个节点。"""
     manager = ExecutionManager()
 
     tasks = [
@@ -129,13 +129,13 @@ async def execute_parallel_nodes(graph_exec_id: str, node_ids: list[str]):
     return results
 ```
 
-### Conditional branching
+### 条件分支
 
 ```python
 from backend.blocks.branching import BranchingBlock
 
 class SmartBranchBlock(BranchingBlock):
-    """Advanced conditional branching."""
+    """高级条件分支。"""
 
     async def execute(self, input_data):
         condition = await self.evaluate_condition(input_data)
@@ -148,66 +148,66 @@ class SmartBranchBlock(BranchingBlock):
             yield "output_default", input_data.value
 ```
 
-### Loop execution
+### 循环执行
 
 ```python
 class LoopBlock(Block):
-    """Execute a subgraph in a loop."""
+    """在循环中执行子图。"""
 
     async def execute(self, input_data):
         items = input_data.items
         results = []
 
         for i, item in enumerate(items):
-            # Execute nested graph for each item
+            # 为每个项目执行嵌套图
             result = await self.execute_subgraph(
                 graph_id=input_data.subgraph_id,
                 inputs={"item": item, "index": i}
             )
             results.append(result)
 
-            yield "progress", f"Processed {i+1}/{len(items)}"
+            yield "progress", f"已处理 {i+1}/{len(items)}"
 
         yield "results", results
 ```
 
-## Graph composition
+## 图组合
 
-### Nested agents
+### 嵌套智能体
 
 ```python
 from backend.blocks.agent import AgentExecutorBlock
 
 class ParentAgentBlock(Block):
-    """Execute child agents within a parent agent."""
+    """在父智能体中执行子智能体。"""
 
     async def execute(self, input_data):
-        # Execute child agent
+        # 执行子智能体
         child_result = await self.execute_agent(
             agent_id=input_data.child_agent_id,
             inputs={"query": input_data.query}
         )
 
-        # Process child result
+        # 处理子结果
         processed = await self.process_result(child_result)
 
         yield "output", processed
 ```
 
-### Dynamic graph construction
+### 动态图构建
 
 ```python
 from backend.data.graph import GraphModel, NodeModel, LinkModel
 
 async def create_dynamic_graph(user_id: str, template: str):
-    """Create a graph dynamically based on template."""
+    """根据模板动态创建图。"""
     graph = GraphModel(
-        name=f"Dynamic Graph - {template}",
-        description="Auto-generated graph",
+        name=f"动态图 - {template}",
+        description="自动生成的图",
         user_id=user_id
     )
 
-    # Add nodes based on template
+    # 根据模板添加节点
     nodes = []
     if template == "research":
         nodes = [
@@ -224,7 +224,7 @@ async def create_dynamic_graph(user_id: str, template: str):
 
     graph.nodes = nodes
 
-    # Create links between nodes
+    # 创建节点之间的链接
     for i in range(len(nodes) - 1):
         graph.links.append(LinkModel(
             source_id=nodes[i].id,
@@ -236,9 +236,9 @@ async def create_dynamic_graph(user_id: str, template: str):
     return await graph.save()
 ```
 
-## Production deployment
+## 生产部署
 
-### Kubernetes deployment
+### Kubernetes 部署
 
 ```yaml
 # autogpt-deployment.yaml
@@ -300,7 +300,7 @@ spec:
             cpu: "4000m"
 ```
 
-### Horizontal scaling
+### 水平扩展
 
 ```yaml
 # autogpt-hpa.yaml
@@ -334,54 +334,54 @@ spec:
         averageValue: 10
 ```
 
-### Database optimization
+### 数据库优化
 
 ```sql
--- Optimize for high-volume execution tracking
+-- 优化高容量执行跟踪
 CREATE INDEX CONCURRENTLY idx_node_exec_graph_status
 ON "AgentNodeExecution" ("graphExecutionId", "executionStatus");
 
 CREATE INDEX CONCURRENTLY idx_graph_exec_user_status
 ON "AgentGraphExecution" ("userId", "executionStatus", "createdAt" DESC);
 
--- Partition execution tables by date
+-- 按日期分区执行表
 CREATE TABLE "AgentGraphExecution_partitioned" (
     LIKE "AgentGraphExecution" INCLUDING ALL
 ) PARTITION BY RANGE ("createdAt");
 
--- Create monthly partitions
+-- 创建月度分区
 CREATE TABLE "AgentGraphExecution_2024_01"
 PARTITION OF "AgentGraphExecution_partitioned"
 FOR VALUES FROM ('2024-01-01') TO ('2024-02-01');
 ```
 
-## Monitoring and observability
+## 监控和可观测性
 
-### Prometheus metrics
+### Prometheus 指标
 
 ```python
 from prometheus_client import Counter, Histogram, Gauge
 
-# Define metrics
+# 定义指标
 EXECUTIONS_TOTAL = Counter(
     'autogpt_executions_total',
-    'Total graph executions',
+    '总图执行次数',
     ['graph_id', 'status']
 )
 
 EXECUTION_DURATION = Histogram(
     'autogpt_execution_duration_seconds',
-    'Execution duration in seconds',
+    '执行持续时间（秒）',
     ['graph_id'],
     buckets=[0.1, 0.5, 1, 5, 10, 30, 60, 120]
 )
 
 ACTIVE_EXECUTIONS = Gauge(
     'autogpt_active_executions',
-    'Currently running executions'
+    '当前运行的执行数'
 )
 
-# Use in executor
+# 在执行器中使用
 class ExecutionManager:
     async def execute_graph(self, graph_id, inputs):
         ACTIVE_EXECUTIONS.inc()
@@ -401,15 +401,15 @@ class ExecutionManager:
             )
 ```
 
-### Grafana dashboard
+### Grafana 仪表板
 
 ```json
 {
   "dashboard": {
-    "title": "AutoGPT Platform",
+    "title": "AutoGPT 平台",
     "panels": [
       {
-        "title": "Executions per Minute",
+        "title": "每分钟执行次数",
         "type": "graph",
         "targets": [
           {
@@ -419,7 +419,7 @@ class ExecutionManager:
         ]
       },
       {
-        "title": "Execution Latency (p95)",
+        "title": "执行延迟 (p95)",
         "type": "gauge",
         "targets": [
           {
@@ -428,7 +428,7 @@ class ExecutionManager:
         ]
       },
       {
-        "title": "Active Executions",
+        "title": "活动执行数",
         "type": "stat",
         "targets": [
           {"expr": "autogpt_active_executions"}
@@ -439,7 +439,7 @@ class ExecutionManager:
 }
 ```
 
-### Sentry error tracking
+### Sentry 错误追踪
 
 ```python
 import sentry_sdk
@@ -457,16 +457,16 @@ sentry_sdk.init(
     environment=os.environ.get("APP_ENV", "development")
 )
 
-# Custom error context
+# 自定义错误上下文
 with sentry_sdk.push_scope() as scope:
     scope.set_tag("graph_id", graph_id)
     scope.set_extra("inputs", sanitized_inputs)
     sentry_sdk.capture_exception(error)
 ```
 
-## API integration patterns
+## API 集成模式
 
-### Webhook handling
+### Webhook 处理
 
 ```python
 from fastapi import APIRouter, Request
@@ -476,18 +476,18 @@ router = APIRouter()
 
 @router.post("/webhooks/{webhook_id}")
 async def handle_webhook(webhook_id: str, request: Request):
-    """Handle incoming webhook."""
+    """处理传入的 webhook。"""
     handler = WebhookHandler()
 
-    # Verify webhook signature
+    # 验证 webhook 签名
     signature = request.headers.get("X-Webhook-Signature")
     if not await handler.verify_signature(webhook_id, signature, await request.body()):
-        return {"error": "Invalid signature"}, 401
+        return {"error": "无效签名"}, 401
 
-    # Parse payload
+    # 解析负载
     payload = await request.json()
 
-    # Trigger associated graph
+    # 触发关联的图
     execution = await handler.trigger_graph(webhook_id, payload)
 
     return {
@@ -496,14 +496,14 @@ async def handle_webhook(webhook_id: str, request: Request):
     }
 ```
 
-### External API rate limiting
+### 外部 API 速率限制
 
 ```python
 from asyncio import Semaphore
 from functools import wraps
 
 class RateLimiter:
-    """Rate limiter for external API calls."""
+    """外部 API 调用的速率限制器。"""
 
     def __init__(self, max_concurrent: int = 10, rate_per_second: float = 5):
         self.semaphore = Semaphore(max_concurrent)
@@ -521,7 +521,7 @@ class RateLimiter:
     def release(self):
         self.semaphore.release()
 
-# Usage in block
+# 在 block 中使用
 class RateLimitedAPIBlock(Block):
     rate_limiter = RateLimiter(max_concurrent=5, rate_per_second=2)
 

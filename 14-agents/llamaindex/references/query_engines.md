@@ -1,104 +1,104 @@
-# LlamaIndex Query Engines Guide
+# LlamaIndex 查询引擎指南
 
-Complete guide to query engines, modes, and customization.
+查询引擎、模式和自定义的完整指南。
 
-## What are query engines?
+## 什么是查询引擎？
 
-Query engines power the retrieval and response generation in LlamaIndex:
-1. Retrieve relevant chunks from index
-2. Generate response using LLM + context
-3. Return answer (optionally with sources)
+查询引擎为 LlamaIndex 中的检索和响应生成提供动力：
+1. 从索引中检索相关块
+2. 使用大语言模型 + 上下文生成响应
+3. 返回答案（可选带来源）
 
-## Basic query engine
+## 基本查询引擎
 
 ```python
 from llama_index.core import VectorStoreIndex
 
 index = VectorStoreIndex.from_documents(documents)
 
-# Default query engine
+# 默认查询引擎
 query_engine = index.as_query_engine()
 response = query_engine.query("What is the main topic?")
 print(response)
 ```
 
-## Response modes
+## 响应模式
 
-### 1. Compact (default) - Best for most cases
+### 1. Compact（默认）- 适用于大多数情况
 
 ```python
 query_engine = index.as_query_engine(
     response_mode="compact"
 )
 
-# Combines chunks that fit in context window
+# 组合适合上下文窗口的块
 response = query_engine.query("Explain quantum computing")
 ```
 
-### 2. Tree summarize - Hierarchical summarization
+### 2. Tree summarize - 分层摘要
 
 ```python
 query_engine = index.as_query_engine(
     response_mode="tree_summarize"
 )
 
-# Builds summary tree from chunks
-# Best for: Summarization tasks, many retrieved chunks
+# 从块构建摘要树
+# 最适合：摘要任务、许多检索块
 response = query_engine.query("Summarize all the key findings")
 ```
 
-### 3. Simple summarize - Concatenate and summarize
+### 3. Simple summarize - 连接并摘要
 
 ```python
 query_engine = index.as_query_engine(
     response_mode="simple_summarize"
 )
 
-# Concatenates all chunks, then summarizes
-# Fast but may lose context if too many chunks
+# 连接所有块，然后摘要
+# 快速但如果块太多可能丢失上下文
 ```
 
-### 4. Refine - Iterative refinement
+### 4. Refine - 迭代优化
 
 ```python
 query_engine = index.as_query_engine(
     response_mode="refine"
 )
 
-# Refines answer iteratively across chunks
-# Most thorough, slowest
-# Best for: Complex questions requiring synthesis
+# 跨块迭代优化答案
+# 最彻底，最慢
+# 最适合：需要综合的复杂问题
 ```
 
-### 5. No text - Return nodes only
+### 5. No text - 仅返回节点
 
 ```python
 query_engine = index.as_query_engine(
     response_mode="no_text"
 )
 
-# Returns retrieved nodes without LLM response
-# Useful for: Debugging retrieval, custom processing
+# 返回检索到的节点，没有大语言模型响应
+# 适用于：调试检索、自定义处理
 response = query_engine.query("machine learning")
 for node in response.source_nodes:
     print(node.text)
 ```
 
-## Configuration options
+## 配置选项
 
-### Similarity top-k
+### 相似度 top-k
 
 ```python
-# Return top 3 most similar chunks
+# 返回前 3 个最相似的块
 query_engine = index.as_query_engine(
-    similarity_top_k=3  # Default: 2
+    similarity_top_k=3  # 默认：2
 )
 ```
 
-### Streaming
+### 流式传输
 
 ```python
-# Stream response tokens
+# 流式传输响应 token
 query_engine = index.as_query_engine(streaming=True)
 
 response = query_engine.query("Explain neural networks")
@@ -106,19 +106,19 @@ for text in response.response_gen:
     print(text, end="", flush=True)
 ```
 
-### Verbose mode
+### 详细模式
 
 ```python
-# Show retrieval and generation process
+# 显示检索和生成过程
 query_engine = index.as_query_engine(verbose=True)
 
 response = query_engine.query("What is Python?")
-# Prints: Retrieved chunks, prompts, LLM calls
+# 打印：检索到的块、提示词、大语言模型调用
 ```
 
-## Custom prompts
+## 自定义提示词
 
-### Text QA template
+### 文本 QA 模板
 
 ```python
 from llama_index.core import PromptTemplate
@@ -136,7 +136,7 @@ qa_prompt = PromptTemplate(
 query_engine = index.as_query_engine(text_qa_template=qa_prompt)
 ```
 
-### Refine template
+### Refine 模板
 
 ```python
 refine_prompt = PromptTemplate(
@@ -154,15 +154,15 @@ query_engine = index.as_query_engine(
 )
 ```
 
-## Node postprocessors
+## 节点后处理器
 
-### Metadata filtering
+### 元数据过滤
 
 ```python
 from llama_index.core.postprocessor import MetadataReplacementPostProcessor
 
 postprocessor = MetadataReplacementPostProcessor(
-    target_metadata_key="window"  # Replace node content with window
+    target_metadata_key="window"  # 用窗口替换节点内容
 )
 
 query_engine = index.as_query_engine(
@@ -170,12 +170,12 @@ query_engine = index.as_query_engine(
 )
 ```
 
-### Similarity cutoff
+### 相似度阈值
 
 ```python
 from llama_index.core.postprocessor import SimilarityPostprocessor
 
-# Filter nodes below similarity threshold
+# 过滤低于相似度阈值的节点
 postprocessor = SimilarityPostprocessor(similarity_cutoff=0.7)
 
 query_engine = index.as_query_engine(
@@ -183,12 +183,12 @@ query_engine = index.as_query_engine(
 )
 ```
 
-### Reranking
+### 重排序
 
 ```python
 from llama_index.core.postprocessor import SentenceTransformerRerank
 
-# Rerank retrieved nodes
+# 重排序检索到的节点
 reranker = SentenceTransformerRerank(
     model="cross-encoder/ms-marco-MiniLM-L-2-v2",
     top_n=3
@@ -196,23 +196,23 @@ reranker = SentenceTransformerRerank(
 
 query_engine = index.as_query_engine(
     node_postprocessors=[reranker],
-    similarity_top_k=10  # Retrieve 10, rerank to 3
+    similarity_top_k=10  # 检索 10 个，重排序到 3 个
 )
 ```
 
-## Advanced query engines
+## 高级查询引擎
 
-### Sub-question query engine
+### 子问题查询引擎
 
 ```python
 from llama_index.core.query_engine import SubQuestionQueryEngine
 from llama_index.core.tools import QueryEngineTool
 
-# Multiple indices for different topics
+# 不同主题的多个索引
 python_index = VectorStoreIndex.from_documents(python_docs)
 numpy_index = VectorStoreIndex.from_documents(numpy_docs)
 
-# Create tools
+# 创建工具
 python_tool = QueryEngineTool.from_defaults(
     query_engine=python_index.as_query_engine(),
     description="Useful for Python programming questions"
@@ -222,25 +222,25 @@ numpy_tool = QueryEngineTool.from_defaults(
     description="Useful for NumPy array questions"
 )
 
-# Sub-question engine decomposes complex queries
+# 子问题引擎分解复杂查询
 query_engine = SubQuestionQueryEngine.from_defaults(
     query_engine_tools=[python_tool, numpy_tool]
 )
 
-# "How do I create numpy arrays in Python?" becomes:
-# 1. Query numpy_tool about array creation
-# 2. Query python_tool about syntax
-# 3. Synthesize answers
+# "How do I create numpy arrays in Python?" 变成：
+# 1. 查询 numpy_tool 关于数组创建
+# 2. 查询 python_tool 关于语法
+# 3. 综合答案
 response = query_engine.query("How do I create numpy arrays in Python?")
 ```
 
-### Router query engine
+### 路由查询引擎
 
 ```python
 from llama_index.core.query_engine import RouterQueryEngine
 from llama_index.core.selectors import LLMSingleSelector
 
-# Route to appropriate index based on query
+# 根据查询路由到适当的索引
 selector = LLMSingleSelector.from_defaults()
 
 query_engine = RouterQueryEngine(
@@ -248,18 +248,18 @@ query_engine = RouterQueryEngine(
     query_engine_tools=[python_tool, numpy_tool]
 )
 
-# Automatically routes to correct index
-response = query_engine.query("What is Python?")  # Routes to python_tool
-response = query_engine.query("NumPy broadcasting?")  # Routes to numpy_tool
+# 自动路由到正确的索引
+response = query_engine.query("What is Python?")  # 路由到 python_tool
+response = query_engine.query("NumPy broadcasting?")  # 路由到 numpy_tool
 ```
 
-### Transform query engine
+### 转换查询引擎
 
 ```python
 from llama_index.core.query_engine import TransformQueryEngine
 from llama_index.core.query_transforms import HyDEQueryTransform
 
-# HyDE: Generate hypothetical document before retrieval
+# HyDE：检索前生成假设文档
 hyde_transform = HyDEQueryTransform(include_original=True)
 
 query_engine = TransformQueryEngine(
@@ -267,58 +267,58 @@ query_engine = TransformQueryEngine(
     query_transform=hyde_transform
 )
 
-# Improves retrieval quality
+# 提高检索质量
 response = query_engine.query("What are the benefits of Python?")
 ```
 
-## Chat engine (conversational)
+## 聊天引擎（对话式）
 
-### Basic chat engine
+### 基本聊天引擎
 
 ```python
-# Chat engine with memory
+# 带记忆的聊天引擎
 chat_engine = index.as_chat_engine(
     chat_mode="condense_plus_context"
 )
 
-# Multi-turn conversation
+# 多轮对话
 response1 = chat_engine.chat("What is Python?")
-response2 = chat_engine.chat("What are its main features?")  # Remembers context
+response2 = chat_engine.chat("What are its main features?")  # 记住上下文
 response3 = chat_engine.chat("Can you give examples?")
 ```
 
-### Chat modes
+### 聊天模式
 
 ```python
-# 1. condense_plus_context (recommended)
+# 1. condense_plus_context（推荐）
 chat_engine = index.as_chat_engine(chat_mode="condense_plus_context")
-# Condenses chat history + retrieves relevant context
+# 压缩聊天历史 + 检索相关上下文
 
-# 2. context - Simple RAG
+# 2. context - 简单 RAG
 chat_engine = index.as_chat_engine(chat_mode="context")
-# Retrieves context for each query
+# 为每个查询检索上下文
 
-# 3. react - Agent-based
+# 3. react - 基于智能体
 chat_engine = index.as_chat_engine(chat_mode="react")
-# Uses ReAct agent pattern with tools
+# 使用带工具的 ReAct 智能体模式
 
-# 4. best - Automatically selects best mode
+# 4. best - 自动选择最佳模式
 chat_engine = index.as_chat_engine(chat_mode="best")
 ```
 
-### Reset conversation
+### 重置对话
 
 ```python
-# Clear chat history
+# 清除聊天历史
 chat_engine.reset()
 
-# Start new conversation
+# 开始新对话
 response = chat_engine.chat("New topic: what is machine learning?")
 ```
 
-## Structured output
+## 结构化输出
 
-### Pydantic models
+### Pydantic 模型
 
 ```python
 from pydantic import BaseModel
@@ -336,47 +336,47 @@ query_engine = index.as_query_engine(
 )
 
 response = query_engine.query("Summarize the document")
-# response is a Pydantic model
+# response 是一个 Pydantic 模型
 print(response.title, response.main_points)
 ```
 
-## Source tracking
+## 来源跟踪
 
-### Get source nodes
+### 获取来源节点
 
 ```python
 query_engine = index.as_query_engine()
 
 response = query_engine.query("What is Python?")
 
-# Access source nodes
+# 访问来源节点
 for node in response.source_nodes:
     print(f"Text: {node.text}")
     print(f"Score: {node.score}")
     print(f"Metadata: {node.metadata}")
 ```
 
-## Best practices
+## 最佳实践
 
-1. **Use compact mode for most cases** - Good balance
-2. **Set similarity_top_k appropriately** - 2-5 usually optimal
-3. **Enable streaming for long responses** - Better UX
-4. **Add postprocessors for quality** - Reranking improves results
-5. **Use chat engine for conversations** - Built-in memory
-6. **Track source nodes** - Cite sources to users
-7. **Custom prompts for domain** - Better responses
-8. **Test different response modes** - Pick best for use case
-9. **Monitor token usage** - Retrieval + generation costs
-10. **Cache query engines** - Don't recreate each time
+1. **大多数情况使用 compact 模式** - 良好的平衡
+2. **适当设置 similarity_top_k** - 2-5 通常最优
+3. **长响应启用流式传输** - 更好的用户体验
+4. **添加后处理器提高质量** - 重排序改善结果
+5. **对话使用聊天引擎** - 内置记忆
+6. **跟踪来源节点** - 向用户引用来源
+7. **为领域自定义提示词** - 更好的响应
+8. **测试不同的响应模式** - 选择最适合用例的
+9. **监控 Token 使用** - 检索 + 生成成本
+10. **缓存查询引擎** - 不要每次都重新创建
 
-## Performance tips
+## 性能技巧
 
-### Caching
+### 缓存
 
 ```python
 from llama_index.core.storage.chat_store import SimpleChatStore
 
-# Cache chat history
+# 缓存聊天历史
 chat_store = SimpleChatStore()
 chat_engine = index.as_chat_engine(
     chat_mode="condense_plus_context",
@@ -384,23 +384,23 @@ chat_engine = index.as_chat_engine(
 )
 ```
 
-### Async queries
+### 异步查询
 
 ```python
 import asyncio
 
-# Async query for concurrent requests
+# 并发请求的异步查询
 response = await query_engine.aquery("What is Python?")
 
-# Multiple concurrent queries
+# 多个并发查询
 responses = await asyncio.gather(
     query_engine.aquery("What is Python?"),
     query_engine.aquery("What is Java?")
 )
 ```
 
-## Resources
+## 资源
 
-- **Query Engines Docs**: https://developers.llamaindex.ai/python/framework/modules/querying/
-- **Response Modes**: https://developers.llamaindex.ai/python/framework/modules/querying/response_modes/
-- **Chat Engines**: https://developers.llamaindex.ai/python/framework/modules/chat/
+- **查询引擎文档**：https://developers.llamaindex.ai/python/framework/modules/querying/
+- **响应模式**：https://developers.llamaindex.ai/python/framework/modules/querying/response_modes/
+- **聊天引擎**：https://developers.llamaindex.ai/python/framework/modules/chat/

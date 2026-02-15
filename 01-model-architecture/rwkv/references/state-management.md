@@ -1,10 +1,10 @@
-# RWKV State Management
+# RWKV 状态管理
 
-## Understanding RWKV State
+## 理解 RWKV 状态
 
-Unlike Transformers with KV cache, RWKV maintains a **fixed-size recurrent state** that summarizes all previous context.
+与使用 KV 缓存的 Transformer 不同，RWKV 维护一个**固定大小的循环状态**，用于总结所有先前的上下文。
 
-### State Components
+### 状态组件
 
 ```python
 state = {
@@ -15,9 +15,9 @@ state = {
 }
 ```
 
-**Total state size**: `4 × n_layers × d_model` parameters
+**总状态大小**：`4 × n_layers × d_model` 参数
 
-| Model | Layers | d_model | State Size |
+| 模型 | 层数 | d_model | 状态大小 |
 |-------|--------|---------|------------|
 | RWKV-169M | 12 | 768 | 37 KB |
 | RWKV-430M | 24 | 1024 | 98 KB |
@@ -26,11 +26,11 @@ state = {
 | RWKV-7B | 32 | 4096 | 524 KB |
 | RWKV-14B | 40 | 5120 | 819 KB |
 
-**Constant memory** regardless of context length!
+**恒定内存**，无论上下文长度如何！
 
-## State Initialization
+## 状态初始化
 
-### Zero State (Default)
+### 零状态（默认）
 
 ```python
 from rwkv.model import RWKV
@@ -42,7 +42,7 @@ state = None
 out, state = model.forward(tokens, state)
 ```
 
-### Warm State (Preloaded Context)
+### 热状态（预加载上下文）
 
 ```python
 # Load context once
@@ -61,7 +61,7 @@ out, state = model.forward(query_tokens, state)
 # Model "remembers" Paris and Berlin examples!
 ```
 
-### Shared State (Multi-turn Conversations)
+### 共享状态（多轮对话）
 
 ```python
 # Conversation with persistent state
@@ -79,9 +79,9 @@ response, state = model.forward(tokens2, state)
 # Response: "Alice" (state remembers!)
 ```
 
-## State Update Rules
+## 状态更新规则
 
-### Time-Mixing State Update
+### 时间混合状态更新
 
 ```python
 # Before processing token t
@@ -98,20 +98,20 @@ att_ab_{t+1} = exp(w) * att_ab_t + k_t
 att_x_prev_{t+1} = x_t
 ```
 
-**Effect of time_decay**:
-- **w = -0.01** (small decay): State decays slowly → long memory
-- **w = -5.0** (large decay): State decays quickly → short memory
+**time_decay 的影响**：
+- **w = -0.01**（小衰减）：状态衰减缓慢 → 长期记忆
+- **w = -5.0**（大衰减）：状态衰减快速 → 短期记忆
 
-### Channel-Mixing State Update
+### 通道混合状态更新
 
 ```python
 # Simply store previous x for next token
 ffn_x_prev_{t+1} = x_t
 ```
 
-## State Serialization
+## 状态序列化
 
-### Save/Load State (PyTorch)
+### 保存/加载状态（PyTorch）
 
 ```python
 import torch
@@ -133,7 +133,7 @@ state = (loaded['att_aa'], loaded['att_ab'], loaded['att_x_prev'], loaded['ffn_x
 out, state = model.forward(new_tokens, state)
 ```
 
-### State Compression (Optional)
+### 状态压缩（可选）
 
 ```python
 # FP16 state (half size)
@@ -144,9 +144,9 @@ torch.save(state_fp16, 'state_compressed.pt')
 state = tuple(s.float() for s in torch.load('state_compressed.pt'))
 ```
 
-## Multi-Session State Management
+## 多会话状态管理
 
-### Session State Store
+### 会话状态存储
 
 ```python
 class StateManager:
@@ -177,7 +177,7 @@ out2, state2 = model.forward(tokens2, state2)
 manager.save_state('user_2', state2)
 ```
 
-### State Expiration
+### 状态过期
 
 ```python
 import time
@@ -200,9 +200,9 @@ class StateManagerWithExpiry:
         self.sessions[session_id] = (state, time.time())
 ```
 
-## State Interpolation
+## 状态插值
 
-### Blending States
+### 状态混合
 
 ```python
 # Average two states (e.g., merging conversations)
@@ -218,7 +218,7 @@ state_blended = blend_states(state_alice, state_bob, alpha=0.7)
 # 70% Alice context, 30% Bob context
 ```
 
-### State Editing
+### 状态编辑
 
 ```python
 # Manually edit state (advanced)
@@ -238,9 +238,9 @@ def decay_state(state, decay_factor=0.5):
 state = decay_state(state, decay_factor=0.3)  # Forget 70% of history
 ```
 
-## Batch Inference with States
+## 批量推理与状态
 
-### Independent Batch States
+### 独立批量状态
 
 ```python
 # Each sequence in batch has separate state
@@ -251,7 +251,7 @@ for i, tokens in enumerate(batch_sequences):
     out, states[i] = model.forward(tokens, states[i])
 ```
 
-### Shared Prefix Optimization
+### 共享前缀优化
 
 ```python
 # All sequences share common prefix (e.g., system prompt)
@@ -271,9 +271,9 @@ for i, user_query in enumerate(user_queries):
     out, states[i] = model.forward(tokens, states[i])
 ```
 
-## State Debugging
+## 状态调试
 
-### Inspect State Magnitudes
+### 检查状态幅度
 
 ```python
 def inspect_state(state):
@@ -290,11 +290,11 @@ def inspect_state(state):
 inspect_state(state)
 ```
 
-**Healthy ranges**:
-- `att_aa`, `att_ab`: 0.1 - 10.0 (if much larger, may overflow)
-- `att_x_prev`, `ffn_x_prev`: Similar to input embedding magnitude
+**健康范围**：
+- `att_aa`、`att_ab`：0.1 - 10.0（如果大很多，可能会溢出）
+- `att_x_prev`、`ffn_x_prev`：与输入嵌入幅度相似
 
-### State Divergence Check
+### 状态差异检查
 
 ```python
 def state_distance(state1, state2):
@@ -310,9 +310,9 @@ print(f"State distance: {distance:.2f}")
 # Large distance → very different contexts
 ```
 
-## Numerical Stability Considerations
+## 数值稳定性考虑
 
-### Overflow Prevention
+### 溢出预防
 
 ```python
 # Issue: att_aa, att_ab can grow unbounded
@@ -325,7 +325,7 @@ if att_aa.abs().max() > 1e6:
     att_ab = att_ab / scale
 ```
 
-### Underflow Prevention
+### 下溢预防
 
 ```python
 # Issue: With large negative time_decay, state can underflow to 0
@@ -335,35 +335,35 @@ time_decay = torch.clamp(time_decay, min=-8.0, max=-0.1)
 # Ensures state doesn't decay too fast
 ```
 
-## State vs KV Cache Comparison
+## 状态与 KV 缓存对比
 
-### Memory Usage (8K context)
+### 内存使用（8K 上下文）
 
-| Model Type | Model Size | KV Cache Size | RWKV State Size |
+| 模型类型 | 模型大小 | KV 缓存大小 | RWKV 状态大小 |
 |------------|------------|---------------|-----------------|
 | Transformer | 1.3B | 4.1 GB | - |
 | **RWKV** | **1.5B** | **-** | **196 KB** |
 | Transformer | 7B | 21.3 GB | - |
 | **RWKV** | **7B** | **-** | **524 KB** |
 
-**RWKV advantage**: 10,000× smaller than KV cache!
+**RWKV 优势**：比 KV 缓存小 10,000 倍！
 
-### Information Retention
+### 信息保留
 
-**KV Cache (Transformer)**:
-- Perfect: Stores all previous keys and values
-- Retrieval: Exact attention to any previous token
-- Cost: O(n) memory growth
+**KV 缓存（Transformer）**：
+- 完美：存储所有之前的键和值
+- 检索：对任何之前的 token 进行精确注意力计算
+- 代价：O(n) 内存增长
 
-**RWKV State**:
-- Lossy: Compressed representation of history
-- Retrieval: Weighted blend of previous tokens (decay-based)
-- Cost: O(1) constant memory
+**RWKV 状态**：
+- 有损：历史的压缩表示
+- 检索：之前 token 的加权混合（基于衰减）
+- 代价：O(1) 恒定内存
 
-**Trade-off**: RWKV sacrifices perfect recall for constant memory
+**权衡**：RWKV 牺牲完美回忆以换取恒定内存
 
-## Resources
+## 资源
 
-- State management examples: https://github.com/BlinkDL/ChatRWKV
-- Wiki: https://wiki.rwkv.com/state-management
-- Discord: https://discord.gg/bDSBUMeFpc (RWKV community)
+- 状态管理示例：https://github.com/BlinkDL/ChatRWKV
+- Wiki：https://wiki.rwkv.com/state-management
+- Discord：https://discord.gg/bDSBUMeFpc（RWKV 社区）

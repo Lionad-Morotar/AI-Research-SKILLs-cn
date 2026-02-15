@@ -1,27 +1,27 @@
-# Ray Data Transformations
+# Ray Data 变换操作
 
-Complete guide to data transformations in Ray Data.
+Ray Data 数据变换完整指南。
 
-## Core operations
+## 核心操作
 
-### Map batches (vectorized)
+### 批量映射（向量化）
 
 ```python
-# Recommended for performance
+# 推荐用于提升性能
 def process_batch(batch):
-    # batch is dict of numpy arrays or pandas Series
+    # batch 是 numpy 数组或 pandas Series 的字典
     batch["doubled"] = batch["value"] * 2
     return batch
 
 ds = ds.map_batches(process_batch, batch_size=1000)
 ```
 
-**Performance**: 10-100× faster than row-by-row
+**性能**：比逐行处理快 10-100 倍
 
-### Map (row-by-row)
+### 映射（逐行）
 
 ```python
-# Use only when vectorization not possible
+# 仅在无法向量化时使用
 def process_row(row):
     row["squared"] = row["value"] ** 2
     return row
@@ -29,55 +29,55 @@ def process_row(row):
 ds = ds.map(process_row)
 ```
 
-### Filter
+### 过滤
 
 ```python
-# Remove rows
+# 移除行
 ds = ds.filter(lambda row: row["score"] > 0.5)
 ```
 
-### Flat map
+### 扁平映射
 
 ```python
-# One row → multiple rows
+# 一行 → 多行
 def expand_row(row):
     return [{"value": row["value"] + i} for i in range(3)]
 
 ds = ds.flat_map(expand_row)
 ```
 
-## GPU-accelerated transforms
+## GPU 加速变换
 
 ```python
 def gpu_transform(batch):
     import torch
     data = torch.tensor(batch["data"]).cuda()
-    # GPU processing
+    # GPU 处理
     result = data * 2
     return {"processed": result.cpu().numpy()}
 
 ds = ds.map_batches(gpu_transform, num_gpus=1, batch_size=64)
 ```
 
-## Groupby operations
+## 分组操作
 
 ```python
-# Group by column
+# 按列分组
 grouped = ds.groupby("category")
 
-# Aggregate
+# 聚合
 result = grouped.count()
 
-# Custom aggregation
+# 自定义聚合
 result = grouped.map_groups(lambda group: {
     "sum": group["value"].sum(),
     "mean": group["value"].mean()
 })
 ```
 
-## Best practices
+## 最佳实践
 
-1. **Use map_batches over map** - 10-100× faster
-2. **Tune batch_size** - Larger = faster (balance with memory)
-3. **Use GPUs for heavy compute** - Image/audio preprocessing
-4. **Stream large datasets** - Use iter_batches for >memory data
+1. **使用 map_batches 而非 map** - 快 10-100 倍
+2. **调整 batch_size** - 越大越快（需平衡内存）
+3. **对重计算使用 GPU** - 图像/音频预处理
+4. **流式处理大数据集** - 对超过内存的数据使用 iter_batches

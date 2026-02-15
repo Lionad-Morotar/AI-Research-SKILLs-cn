@@ -1,117 +1,117 @@
-# Comprehensive Constraint Patterns
+# 全面的约束模式
 
-Guide to regex constraints, grammar-based generation, and token healing in Guidance.
+Guidance 中正则约束、基于语法的生成和 token 修复指南。
 
-## Table of Contents
-- Regex Constraints
-- Grammar-Based Generation
-- Token Healing
-- Selection Constraints
-- Complex Patterns
-- Performance Optimization
+## 目录
+- 正则约束
+- 基于语法的生成
+- Token 修复
+- 选择约束
+- 复杂模式
+- 性能优化
 
-## Regex Constraints
+## 正则约束
 
-### Basic Patterns
+### 基础模式
 
-#### Numeric Constraints
+#### 数值约束
 
 ```python
 from guidance import models, gen
 
 lm = models.Anthropic("claude-sonnet-4-5-20250929")
 
-# Integer (positive)
+# 整数（正数）
 lm += "Age: " + gen("age", regex=r"[0-9]+")
 
-# Integer (with negatives)
+# 整数（含负数）
 lm += "Temperature: " + gen("temp", regex=r"-?[0-9]+")
 
-# Float (positive)
+# 浮点数（正数）
 lm += "Price: $" + gen("price", regex=r"[0-9]+\.[0-9]{2}")
 
-# Float (with negatives and optional decimals)
+# 浮点数（含负数和可选小数）
 lm += "Value: " + gen("value", regex=r"-?[0-9]+(\.[0-9]+)?")
 
-# Percentage (0-100)
+# 百分比（0-100）
 lm += "Progress: " + gen("progress", regex=r"(100|[0-9]{1,2})")
 
-# Range (1-5 stars)
+# 范围（1-5 星）
 lm += "Rating: " + gen("rating", regex=r"[1-5]") + " stars"
 ```
 
-#### Text Constraints
+#### 文本约束
 
 ```python
-# Alphabetic only
+# 仅字母
 lm += "Name: " + gen("name", regex=r"[A-Za-z]+")
 
-# Alphabetic with spaces
+# 含空格的字母
 lm += "Full Name: " + gen("full_name", regex=r"[A-Za-z ]+")
 
-# Alphanumeric
+# 字母数字
 lm += "Username: " + gen("username", regex=r"[A-Za-z0-9_]+")
 
-# Capitalized words
+# 首字母大写单词
 lm += "Title: " + gen("title", regex=r"[A-Z][a-z]+( [A-Z][a-z]+)*")
 
-# Lowercase only
+# 仅小写
 lm += "Code: " + gen("code", regex=r"[a-z0-9-]+")
 
-# Specific length
-lm += "ID: " + gen("id", regex=r"[A-Z]{3}-[0-9]{6}")  # e.g., "ABC-123456"
+# 特定长度
+lm += "ID: " + gen("id", regex=r"[A-Z]{3}-[0-9]{6}")  # 例如 "ABC-123456"
 ```
 
-#### Date and Time Constraints
+#### 日期和时间约束
 
 ```python
-# Date (YYYY-MM-DD)
+# 日期（YYYY-MM-DD）
 lm += "Date: " + gen("date", regex=r"\d{4}-\d{2}-\d{2}")
 
-# Date (MM/DD/YYYY)
+# 日期（MM/DD/YYYY）
 lm += "Date: " + gen("date_us", regex=r"\d{2}/\d{2}/\d{4}")
 
-# Time (HH:MM)
+# 时间（HH:MM）
 lm += "Time: " + gen("time", regex=r"\d{2}:\d{2}")
 
-# Time (HH:MM:SS)
+# 时间（HH:MM:SS）
 lm += "Time: " + gen("time_full", regex=r"\d{2}:\d{2}:\d{2}")
 
-# ISO 8601 datetime
+# ISO 8601 日期时间
 lm += "Timestamp: " + gen(
     "timestamp",
     regex=r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z"
 )
 
-# Year (YYYY)
+# 年份（YYYY）
 lm += "Year: " + gen("year", regex=r"(19|20)\d{2}")
 
-# Month name
+# 月份名称
 lm += "Month: " + gen(
     "month",
     regex=r"(January|February|March|April|May|June|July|August|September|October|November|December)"
 )
 ```
 
-#### Contact Information
+#### 联系信息
 
 ```python
-# Email
+# 邮箱
 lm += "Email: " + gen(
     "email",
     regex=r"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}"
 )
 
-# Phone (US format)
+# 电话（美国格式）
 lm += "Phone: " + gen("phone", regex=r"\d{3}-\d{3}-\d{4}")
 
-# Phone (international format)
+# 电话（国际格式）
 lm += "Phone: " + gen("phone_intl", regex=r"\+[0-9]{1,3}-[0-9]{1,14}")
 
-# ZIP code (US)
+# 邮政编码（美国）
 lm += "ZIP: " + gen("zip", regex=r"\d{5}(-\d{4})?")
 
-# Postal code (Canada)
+# 邮政编码（加拿大）
 lm += "Postal: " + gen("postal", regex=r"[A-Z]\d[A-Z] \d[A-Z]\d")
 
 # URL
@@ -121,34 +121,34 @@ lm += "URL: " + gen(
 )
 ```
 
-### Advanced Patterns
+### 高级模式
 
-#### JSON Field Constraints
+#### JSON 字段约束
 
 ```python
 from guidance import models, gen
 
 lm = models.Anthropic("claude-sonnet-4-5-20250929")
 
-# String field with quotes
+# 带引号的字符串字段
 lm += '"name": ' + gen("name", regex=r'"[A-Za-z ]+"')
 
-# Numeric field (no quotes)
+# 数值字段（无引号）
 lm += '"age": ' + gen("age", regex=r"[0-9]+")
 
-# Boolean field
+# 布尔字段
 lm += '"active": ' + gen("active", regex=r"(true|false)")
 
-# Null field
+# 空值字段
 lm += '"optional": ' + gen("optional", regex=r"(null|[0-9]+)")
 
-# Array of strings
+# 字符串数组
 lm += '"tags": [' + gen(
     "tags",
     regex=r'"[a-z]+"(, "[a-z]+")*'
 ) + ']'
 
-# Complete JSON object
+# 完整 JSON 对象
 lm += """{
     "name": """ + gen("name", regex=r'"[A-Za-z ]+"') + """,
     "age": """ + gen("age", regex=r"[0-9]+") + """,
@@ -159,16 +159,16 @@ lm += """{
 }"""
 ```
 
-#### Code Patterns
+#### 代码模式
 
 ```python
-# Python variable name
+# Python 变量名
 lm += "Variable: " + gen("var", regex=r"[a-z_][a-z0-9_]*")
 
-# Python function name
+# Python 函数名
 lm += "Function: " + gen("func", regex=r"[a-z_][a-z0-9_]*")
 
-# Hex color code
+# 十六进制颜色代码
 lm += "Color: #" + gen("color", regex=r"[0-9A-Fa-f]{6}")
 
 # UUID
@@ -177,66 +177,66 @@ lm += "UUID: " + gen(
     regex=r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
 )
 
-# Git commit hash (short)
+# Git 提交哈希（短）
 lm += "Commit: " + gen("commit", regex=r"[0-9a-f]{7}")
 
-# Semantic version
+# 语义版本
 lm += "Version: " + gen("version", regex=r"[0-9]+\.[0-9]+\.[0-9]+")
 
-# IP address (IPv4)
+# IP 地址（IPv4）
 lm += "IP: " + gen(
     "ip",
     regex=r"((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)"
 )
 ```
 
-#### Domain-Specific Patterns
+#### 领域特定模式
 
 ```python
-# Credit card number
+# 信用卡号
 lm += "Card: " + gen("card", regex=r"\d{4}-\d{4}-\d{4}-\d{4}")
 
-# Social Security Number (US)
+# 社会安全号（美国）
 lm += "SSN: " + gen("ssn", regex=r"\d{3}-\d{2}-\d{4}")
 
 # ISBN-13
 lm += "ISBN: " + gen("isbn", regex=r"978-\d{1,5}-\d{1,7}-\d{1,7}-\d")
 
-# License plate (US)
+# 车牌（美国）
 lm += "Plate: " + gen("plate", regex=r"[A-Z]{3}-\d{4}")
 
-# Currency amount
+# 货币金额
 lm += "Amount: $" + gen("amount", regex=r"[0-9]{1,3}(,[0-9]{3})*\.[0-9]{2}")
 
-# Percentage with decimal
+# 带小数的百分比
 lm += "Rate: " + gen("rate", regex=r"[0-9]+\.[0-9]{1,2}%")
 ```
 
-## Grammar-Based Generation
+## 基于语法的生成
 
-### JSON Grammar
+### JSON 语法
 
 ```python
 from guidance import models, gen, guidance
 
 @guidance
 def json_object(lm):
-    """Generate valid JSON object."""
+    """生成有效的 JSON 对象。"""
     lm += "{\n"
 
-    # Name field (required)
+    # 名称字段（必需）
     lm += '    "name": ' + gen("name", regex=r'"[A-Za-z ]+"') + ",\n"
 
-    # Age field (required)
+    # 年龄字段（必需）
     lm += '    "age": ' + gen("age", regex=r"[0-9]+") + ",\n"
 
-    # Email field (required)
+    # 邮箱字段（必需）
     lm += '    "email": ' + gen(
         "email",
         regex=r'"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}"'
     ) + ",\n"
 
-    # Active field (required, boolean)
+    # 活跃字段（必需，布尔值）
     lm += '    "active": ' + gen("active", regex=r"(true|false)") + "\n"
 
     lm += "}"
@@ -244,24 +244,24 @@ def json_object(lm):
 
 lm = models.Anthropic("claude-sonnet-4-5-20250929")
 lm = json_object(lm)
-print(lm)  # Valid JSON guaranteed
+print(lm)  # 保证是有效 JSON
 ```
 
-### Nested JSON Grammar
+### 嵌套 JSON 语法
 
 ```python
 @guidance
 def nested_json(lm):
-    """Generate nested JSON structure."""
+    """生成嵌套 JSON 结构。"""
     lm += "{\n"
 
-    # User object
+    # 用户对象
     lm += '    "user": {\n'
     lm += '        "name": ' + gen("name", regex=r'"[A-Za-z ]+"') + ",\n"
     lm += '        "age": ' + gen("age", regex=r"[0-9]+") + "\n"
     lm += "    },\n"
 
-    # Address object
+    # 地址对象
     lm += '    "address": {\n'
     lm += '        "street": ' + gen("street", regex=r'"[A-Za-z0-9 ]+"') + ",\n"
     lm += '        "city": ' + gen("city", regex=r'"[A-Za-z ]+"') + ",\n"
@@ -272,12 +272,12 @@ def nested_json(lm):
     return lm
 ```
 
-### Array Grammar
+### 数组语法
 
 ```python
 @guidance
 def json_array(lm, count=3):
-    """Generate JSON array with fixed count."""
+    """生成固定数量的 JSON 数组。"""
     lm += "[\n"
 
     for i in range(count):
@@ -293,22 +293,22 @@ def json_array(lm, count=3):
     return lm
 ```
 
-### XML Grammar
+### XML 语法
 
 ```python
 @guidance
 def xml_document(lm):
-    """Generate valid XML document."""
+    """生成有效的 XML 文档。"""
     lm += '<?xml version="1.0"?>\n'
     lm += "<person>\n"
 
-    # Name element
+    # 名称元素
     lm += "    <name>" + gen("name", regex=r"[A-Za-z ]+") + "</name>\n"
 
-    # Age element
+    # 年龄元素
     lm += "    <age>" + gen("age", regex=r"[0-9]+") + "</age>\n"
 
-    # Email element
+    # 邮箱元素
     lm += "    <email>" + gen(
         "email",
         regex=r"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}"
@@ -318,12 +318,12 @@ def xml_document(lm):
     return lm
 ```
 
-### CSV Grammar
+### CSV 语法
 
 ```python
 @guidance
 def csv_row(lm):
-    """Generate CSV row."""
+    """生成 CSV 行。"""
     lm += gen("name", regex=r"[A-Za-z ]+") + ","
     lm += gen("age", regex=r"[0-9]+") + ","
     lm += gen("email", regex=r"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}")
@@ -331,11 +331,11 @@ def csv_row(lm):
 
 @guidance
 def csv_document(lm, rows=5):
-    """Generate complete CSV."""
-    # Header
+    """生成完整 CSV。"""
+    # 表头
     lm += "Name,Age,Email\n"
 
-    # Rows
+    # 数据行
     for i in range(rows):
         lm = csv_row(lm)
         if i < rows - 1:
@@ -344,112 +344,112 @@ def csv_document(lm, rows=5):
     return lm
 ```
 
-## Token Healing
+## Token 修复
 
-### How Token Healing Works
+### Token 修复工作原理
 
-**Problem:** Tokenization creates unnatural boundaries.
+**问题：** Token 化会产生不自然的边界。
 
 ```python
-# Example without token healing
+# 无 token 修复的示例
 prompt = "The capital of France is "
-# Tokenization: ["The", " capital", " of", " France", " is", " "]
-# Model sees last token: " "
-# First generated token might include leading space: " Paris"
-# Result: "The capital of France is  Paris" (double space)
+# Token 化：["The", " capital", " of", " France", " is", " "]
+# 模型看到最后一个 token：" "
+# 第一个生成的 token 可能包含前导空格：" Paris"
+# 结果："The capital of France is  Paris"（双空格）
 ```
 
-**Solution:** Guidance backs up and regenerates the last token.
+**解决方案：** Guidance 回退并重新生成最后一个 token。
 
 ```python
 from guidance import models, gen
 
 lm = models.Anthropic("claude-sonnet-4-5-20250929")
 
-# Token healing enabled by default
+# 默认启用 token 修复
 lm += "The capital of France is " + gen("capital", max_tokens=5)
 
-# Process:
-# 1. Back up to token before " is "
-# 2. Regenerate " is" + "capital" together
-# 3. Result: "The capital of France is Paris" (correct)
+# 过程：
+# 1. 回退到 " is " 之前的 token
+# 2. 一起重新生成 " is" + "capital"
+# 3. 结果："The capital of France is Paris"（正确）
 ```
 
-### Token Healing Examples
+### Token 修复示例
 
-#### Natural Continuations
+#### 自然延续
 
 ```python
-# Before token healing
+# token 修复前
 lm += "The function name is get" + gen("rest")
-# Might generate: "The function name is get User" (space before User)
+# 可能生成："The function name is get User"（User 前有空格）
 
-# With token healing
+# 有 token 修复
 lm += "The function name is get" + gen("rest")
-# Generates: "The function name is getUser" (correct camelCase)
+# 生成："The function name is getUser"（正确的驼峰命名）
 ```
 
-#### Code Generation
+#### 代码生成
 
 ```python
-# Function name completion
+# 函数名补全
 lm += "def calculate_" + gen("rest", stop="(")
-# Token healing ensures smooth connection: "calculate_total"
+# token 修复确保平滑连接："calculate_total"
 
-# Variable name completion
+# 变量名补全
 lm += "my_" + gen("var_name", regex=r"[a-z_]+")
-# Token healing ensures: "my_variable_name" (not "my_ variable_name")
+# token 修复确保："my_variable_name"（不是 "my_ variable_name"）
 ```
 
-#### Domain-Specific Terms
+#### 领域特定术语
 
 ```python
-# Medical terms
+# 医学术语
 lm += "The patient has hyper" + gen("condition")
-# Token healing helps: "hypertension" (not "hyper tension")
+# token 修复帮助："hypertension"（不是 "hyper tension"）
 
-# Technical terms
+# 技术术语
 lm += "Using micro" + gen("tech")
-# Token healing helps: "microservices" (not "micro services")
+# token 修复帮助："microservices"（不是 "micro services"）
 ```
 
-### Disabling Token Healing
+### 禁用 Token 修复
 
 ```python
-# Disable token healing if needed (rare)
+# 如需要禁用 token 修复（罕见）
 lm += gen("text", token_healing=False)
 ```
 
-## Selection Constraints
+## 选择约束
 
-### Basic Selection
+### 基本选择
 
 ```python
 from guidance import models, select
 
 lm = models.Anthropic("claude-sonnet-4-5-20250929")
 
-# Simple selection
+# 简单选择
 lm += "Status: " + select(["active", "inactive", "pending"], name="status")
 
-# Boolean selection
+# 布尔选择
 lm += "Approved: " + select(["Yes", "No"], name="approved")
 
-# Multiple choice
+# 多选题
 lm += "Answer: " + select(
     ["A) Paris", "B) London", "C) Berlin", "D) Madrid"],
     name="answer"
 )
 ```
 
-### Conditional Selection
+### 条件选择
 
 ```python
 from guidance import models, select, gen, guidance
 
 @guidance
 def conditional_fields(lm):
-    """Generate fields conditionally based on type."""
+    """根据类型有条件地生成字段。"""
     lm += "Type: " + select(["person", "company"], name="type")
 
     if lm["type"] == "person":
@@ -462,12 +462,12 @@ def conditional_fields(lm):
     return lm
 ```
 
-### Repeated Selection
+### 重复选择
 
 ```python
 @guidance
 def multiple_selections(lm):
-    """Select multiple items."""
+    """选择多个项目。"""
     lm += "Select 3 colors:\n"
 
     colors = ["red", "blue", "green", "yellow", "purple"]
@@ -478,107 +478,107 @@ def multiple_selections(lm):
     return lm
 ```
 
-## Complex Patterns
+## 复杂模式
 
-### Pattern 1: Structured Forms
+### 模式 1：结构化表单
 
 ```python
 @guidance
 def user_form(lm):
-    """Generate structured user form."""
+    """生成结构化用户表单。"""
     lm += "=== User Registration ===\n\n"
 
-    # Name (alphabetic only)
+    # 姓名（仅字母）
     lm += "Full Name: " + gen("name", regex=r"[A-Za-z ]+", stop="\n") + "\n"
 
-    # Age (numeric)
+    # 年龄（数字）
     lm += "Age: " + gen("age", regex=r"[0-9]+", max_tokens=3) + "\n"
 
-    # Email (validated format)
+    # 邮箱（验证格式）
     lm += "Email: " + gen(
         "email",
         regex=r"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}",
         stop="\n"
     ) + "\n"
 
-    # Phone (US format)
+    # 电话（美国格式）
     lm += "Phone: " + gen("phone", regex=r"\d{3}-\d{3}-\d{4}") + "\n"
 
-    # Account type (selection)
+    # 账户类型（选择）
     lm += "Account Type: " + select(
         ["Standard", "Premium", "Enterprise"],
         name="account_type"
     ) + "\n"
 
-    # Active status (boolean)
+    # 活跃状态（布尔值）
     lm += "Active: " + select(["Yes", "No"], name="active") + "\n"
 
     return lm
 ```
 
-### Pattern 2: Multi-Entity Extraction
+### 模式 2：多实体提取
 
 ```python
 @guidance
 def extract_entities(lm, text):
-    """Extract multiple entities with constraints."""
+    """提取多个带约束的实体。"""
     lm += f"Text: {text}\n\n"
 
-    # Person name (alphabetic)
+    # 人名（字母）
     lm += "Person: " + gen("person", regex=r"[A-Za-z ]+", stop="\n") + "\n"
 
-    # Organization (alphanumeric with spaces)
+    # 组织（字母数字加空格）
     lm += "Organization: " + gen(
         "organization",
         regex=r"[A-Za-z0-9 ]+",
         stop="\n"
     ) + "\n"
 
-    # Date (YYYY-MM-DD format)
+    # 日期（YYYY-MM-DD 格式）
     lm += "Date: " + gen("date", regex=r"\d{4}-\d{2}-\d{2}") + "\n"
 
-    # Location (alphabetic with spaces)
+    # 地点（字母加空格）
     lm += "Location: " + gen("location", regex=r"[A-Za-z ]+", stop="\n") + "\n"
 
-    # Amount (currency)
+    # 金额（货币）
     lm += "Amount: $" + gen("amount", regex=r"[0-9,]+\.[0-9]{2}") + "\n"
 
     return lm
 ```
 
-### Pattern 3: Code Generation
+### 模式 3：代码生成
 
 ```python
 @guidance
 def generate_python_function(lm):
-    """Generate Python function with constraints."""
-    # Function name (valid Python identifier)
+    """生成带约束的 Python 函数。"""
+    # 函数名（有效 Python 标识符）
     lm += "def " + gen("func_name", regex=r"[a-z_][a-z0-9_]*") + "("
 
-    # Parameter name
+    # 参数名
     lm += gen("param", regex=r"[a-z_][a-z0-9_]*") + "):\n"
 
-    # Docstring
+    # 文档字符串
     lm += '    """' + gen("docstring", stop='"""', max_tokens=50) + '"""\n'
 
-    # Function body (constrained to valid Python)
+    # 函数体（约束为有效 Python）
     lm += "    return " + gen("return_value", stop="\n") + "\n"
 
     return lm
 ```
 
-### Pattern 4: Hierarchical Data
+### 模式 4：层级数据
 
 ```python
 @guidance
 def org_chart(lm):
-    """Generate organizational chart."""
+    """生成组织架构图。"""
     lm += "Company: " + gen("company", regex=r"[A-Za-z ]+") + "\n\n"
 
     # CEO
     lm += "CEO: " + gen("ceo", regex=r"[A-Za-z ]+") + "\n"
 
-    # Departments
+    # 部门
     for dept in ["Engineering", "Sales", "Marketing"]:
         lm += f"\n{dept} Department:\n"
         lm += "  Head: " + gen(f"{dept.lower()}_head", regex=r"[A-Za-z ]+") + "\n"
@@ -587,88 +587,88 @@ def org_chart(lm):
     return lm
 ```
 
-## Performance Optimization
+## 性能优化
 
-### Best Practices
+### 最佳实践
 
-#### 1. Use Specific Patterns
+#### 1. 使用特定模式
 
 ```python
-# ✅ Good: Specific pattern
-lm += gen("age", regex=r"[0-9]{1,3}")  # Fast
+# 正确：特定模式
+lm += gen("age", regex=r"[0-9]{1,3}")  # 快
 
-# ❌ Bad: Overly broad pattern
-lm += gen("age", regex=r"[0-9]+")  # Slower
+# 错误：过于宽泛的模式
+lm += gen("age", regex=r"[0-9]+")  # 慢
 ```
 
-#### 2. Limit Max Tokens
+#### 2. 限制最大 Token 数
 
 ```python
-# ✅ Good: Reasonable limit
+# 正确：合理限制
 lm += gen("name", max_tokens=30)
 
-# ❌ Bad: No limit
-lm += gen("name")  # May generate forever
+# 错误：无限制
+lm += gen("name")  # 可能永远生成
 ```
 
-#### 3. Use stop Sequences
+#### 3. 使用停止序列
 
 ```python
-# ✅ Good: Stop at newline
+# 正确：在换行处停止
 lm += gen("line", stop="\n")
 
-# ❌ Bad: Rely on max_tokens
+# 错误：依赖 max_tokens
 lm += gen("line", max_tokens=100)
 ```
 
-#### 4. Cache Compiled Grammars
+#### 4. 缓存编译的语法
 
 ```python
-# Grammars are cached automatically after first use
-# No manual caching needed
+# 语法在首次使用后自动缓存
+# 不需要手动缓存
 @guidance
 def reusable_pattern(lm):
-    """This grammar is compiled once and cached."""
+    """此语法编译一次并缓存。"""
     lm += gen("email", regex=r"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}")
     return lm
 
-# First call: compiles grammar
+# 第一次调用：编译语法
 lm = reusable_pattern(lm)
 
-# Subsequent calls: uses cached grammar (fast)
+# 后续调用：使用缓存语法（快）
 lm = reusable_pattern(lm)
 ```
 
-#### 5. Avoid Overlapping Constraints
+#### 5. 避免重叠约束
 
 ```python
-# ✅ Good: Clear constraints
+# 正确：清晰约束
 lm += gen("age", regex=r"[0-9]+", max_tokens=3)
 
-# ❌ Bad: Conflicting constraints
-lm += gen("age", regex=r"[0-9]{2}", max_tokens=10)  # max_tokens unnecessary
+# 错误：冲突约束
+lm += gen("age", regex=r"[0-9]{2}", max_tokens=10)  # max_tokens 不必要
 ```
 
-### Performance Benchmarks
+### 性能基准
 
-**Regex vs Free Generation:**
-- Simple regex (digits): ~1.2x slower than free gen
-- Complex regex (email): ~1.5x slower than free gen
-- Grammar-based: ~2x slower than free gen
+**正则 vs 自由生成：**
+- 简单正则（数字）：比自由生成慢约 1.2 倍
+- 复杂正则（邮箱）：比自由生成慢约 1.5 倍
+- 基于语法：比自由生成慢约 2 倍
 
-**But:**
-- 100% valid outputs (vs ~70% with free gen + validation)
-- No retry loops needed
-- Overall faster end-to-end for structured outputs
+**但是：**
+- 100% 有效输出（vs 自由生成 + 验证约 70%）
+- 不需要重试循环
+- 对于结构化输出，端到端总体更快
 
-**Optimization Tips:**
-- Use regex for critical fields only
-- Use `select()` for small fixed sets (fastest)
-- Use `stop` sequences when possible (faster than max_tokens)
-- Cache compiled grammars by reusing functions
+**优化技巧：**
+- 仅对关键字段使用正则
+- 对小型固定集合使用 `select()`（最快）
+- 尽可能使用 `stop` 序列（比 max_tokens 更快）
+- 通过复用函数缓存编译的语法
 
-## Resources
+## 资源
 
-- **Token Healing Paper**: https://arxiv.org/abs/2306.17648
-- **Guidance Docs**: https://guidance.readthedocs.io
-- **GitHub**: https://github.com/guidance-ai/guidance
+- **Token 修复论文**：https://arxiv.org/abs/2306.17648
+- **Guidance 文档**：https://guidance.readthedocs.io
+- **GitHub**：https://github.com/guidance-ai/guidance

@@ -1,8 +1,8 @@
-# Modal Advanced Usage Guide
+# Modal 高级用法指南
 
-## Multi-GPU Training
+## 多 GPU 训练
 
-### Single-node multi-GPU
+### 单节点多 GPU
 
 ```python
 import modal
@@ -24,7 +24,7 @@ def train_multi_gpu():
         optimizer.step()
 ```
 
-### DeepSpeed integration
+### DeepSpeed 集成
 
 ```python
 image = modal.Image.debian_slim().pip_install(
@@ -47,11 +47,11 @@ def deepspeed_train(config: dict):
     trainer.train()
 ```
 
-### Multi-GPU considerations
+### 多 GPU 注意事项
 
-For frameworks that re-execute the Python entrypoint (like PyTorch Lightning), use:
-- `ddp_spawn` or `ddp_notebook` strategy
-- Run training as a subprocess to avoid issues
+对于会重新执行 Python 入口点的框架（如 PyTorch Lightning），请使用：
+- `ddp_spawn` 或 `ddp_notebook` 策略
+- 将训练作为子进程运行以避免问题
 
 ```python
 @app.function(gpu="H100:4")
@@ -60,28 +60,28 @@ def train_with_subprocess():
     subprocess.run(["python", "-m", "torch.distributed.launch", "train.py"])
 ```
 
-## Advanced Container Configuration
+## 高级容器配置
 
-### Multi-stage builds for caching
+### 多阶段构建用于缓存
 
 ```python
-# Stage 1: Base dependencies (cached)
+# 阶段 1：基础依赖（缓存）
 base_image = modal.Image.debian_slim().pip_install("torch", "numpy", "scipy")
 
-# Stage 2: ML libraries (cached separately)
+# 阶段 2：ML 库（单独缓存）
 ml_image = base_image.pip_install("transformers", "datasets", "accelerate")
 
-# Stage 3: Custom code (rebuilt on changes)
+# 阶段 3：自定义代码（更改时重建）
 final_image = ml_image.copy_local_dir("./src", "/app/src")
 ```
 
-### Custom Dockerfiles
+### 自定义 Dockerfile
 
 ```python
 image = modal.Image.from_dockerfile("./Dockerfile")
 ```
 
-### Installing from Git
+### 从 Git 安装
 
 ```python
 image = modal.Image.debian_slim().pip_install(
@@ -89,7 +89,7 @@ image = modal.Image.debian_slim().pip_install(
 )
 ```
 
-### Using uv for faster installs
+### 使用 uv 加快安装
 
 ```python
 image = modal.Image.debian_slim().uv_pip_install(
@@ -97,22 +97,22 @@ image = modal.Image.debian_slim().uv_pip_install(
 )
 ```
 
-## Advanced Class Patterns
+## 高级类模式
 
-### Lifecycle hooks
+### 生命周期钩子
 
 ```python
 @app.cls(gpu="A10G")
 class InferenceService:
     @modal.enter()
     def startup(self):
-        """Called once when container starts"""
+        """容器启动时调用一次"""
         self.model = load_model()
         self.tokenizer = load_tokenizer()
 
     @modal.exit()
     def shutdown(self):
-        """Called when container shuts down"""
+        """容器关闭时调用"""
         cleanup_resources()
 
     @modal.method()
@@ -120,12 +120,12 @@ class InferenceService:
         return self.model(self.tokenizer(text))
 ```
 
-### Concurrent request handling
+### 并发请求处理
 
 ```python
 @app.cls(
     gpu="A100",
-    allow_concurrent_inputs=20,  # Handle 20 requests per container
+    allow_concurrent_inputs=20,  # 每个容器处理 20 个请求
     container_idle_timeout=300
 )
 class BatchInference:
@@ -138,28 +138,28 @@ class BatchInference:
         return self.model.batch_predict(inputs)
 ```
 
-### Input concurrency vs batching
+### 输入并发 vs 批处理
 
-- **Input concurrency**: Multiple requests processed simultaneously (async I/O)
-- **Dynamic batching**: Requests accumulated and processed together (GPU efficiency)
+- **输入并发**：多个请求同时处理（异步 I/O）
+- **动态批处理**：请求累积后一起处理（GPU 效率）
 
 ```python
-# Input concurrency - good for I/O-bound
+# 输入并发 - 适合 I/O 密集型
 @app.function(allow_concurrent_inputs=10)
 async def fetch_data(url: str):
     async with aiohttp.ClientSession() as session:
         return await session.get(url)
 
-# Dynamic batching - good for GPU inference
+# 动态批处理 - 适合 GPU 推理
 @app.function()
 @modal.batched(max_batch_size=32, wait_ms=100)
 async def batch_embed(texts: list[str]) -> list[list[float]]:
     return model.encode(texts)
 ```
 
-## Advanced Volumes
+## 高级卷
 
-### Volume operations
+### 卷操作
 
 ```python
 volume = modal.Volume.from_name("my-volume", create_if_missing=True)
@@ -168,18 +168,18 @@ volume = modal.Volume.from_name("my-volume", create_if_missing=True)
 def volume_operations():
     import os
 
-    # Write data
+    # 写入数据
     with open("/data/output.txt", "w") as f:
         f.write("Results")
 
-    # Commit changes (persist to volume)
+    # 提交更改（持久化到卷）
     volume.commit()
 
-    # Reload from remote (get latest)
+    # 从远程重新加载（获取最新）
     volume.reload()
 ```
 
-### Shared volumes between functions
+### 函数间共享卷
 
 ```python
 shared_volume = modal.Volume.from_name("shared-data", create_if_missing=True)
@@ -192,15 +192,15 @@ def writer():
 
 @app.function(volumes={"/shared": shared_volume})
 def reader():
-    shared_volume.reload()  # Get latest
+    shared_volume.reload()  # 获取最新
     with open("/shared/data.txt", "r") as f:
         return f.read()
 ```
 
-### Cloud bucket mounts
+### 云存储桶挂载
 
 ```python
-# Mount S3 bucket
+# 挂载 S3 存储桶
 bucket = modal.CloudBucketMount(
     bucket_name="my-bucket",
     secret=modal.Secret.from_name("aws-credentials")
@@ -208,13 +208,13 @@ bucket = modal.CloudBucketMount(
 
 @app.function(volumes={"/s3": bucket})
 def process_s3_data():
-    # Access S3 files like local filesystem
+    # 像本地文件系统一样访问 S3 文件
     data = open("/s3/data.parquet").read()
 ```
 
-## Function Composition
+## 函数组合
 
-### Chaining functions
+### 链式函数
 
 ```python
 @app.function()
@@ -237,7 +237,7 @@ def pipeline(raw_data):
     return results
 ```
 
-### Parallel fan-out
+### 并行扇出
 
 ```python
 @app.function()
@@ -246,12 +246,12 @@ def process_item(item):
 
 @app.function()
 def parallel_pipeline(items):
-    # Fan out: process all items in parallel
+    # 扇出：并行处理所有项目
     results = list(process_item.map(items))
     return results
 ```
 
-### Starmap for multiple arguments
+### Starmap 用于多个参数
 
 ```python
 @app.function()
@@ -265,9 +265,9 @@ def orchestrate():
     return results
 ```
 
-## Advanced Web Endpoints
+## 高级 Web 端点
 
-### WebSocket support
+### WebSocket 支持
 
 ```python
 from fastapi import FastAPI, WebSocket
@@ -288,7 +288,7 @@ def ws_app():
     return web_app
 ```
 
-### Streaming responses
+### 流式响应
 
 ```python
 from fastapi.responses import StreamingResponse
@@ -306,7 +306,7 @@ async def stream_response(prompt: str):
     )
 ```
 
-### Authentication
+### 身份验证
 
 ```python
 from fastapi import Depends, HTTPException, Header
@@ -324,59 +324,59 @@ async def predict(data: dict, token: str = Depends(verify_token)):
     return model.predict(data)
 ```
 
-## Cost Optimization
+## 成本优化
 
-### Right-sizing GPUs
+### 合理选择 GPU
 
 ```python
-# For inference: smaller GPUs often sufficient
-@app.function(gpu="L40S")  # 48GB, best cost/perf for inference
+# 对于推理：较小的 GPU 通常足够
+@app.function(gpu="L40S")  # 48GB，推理的最佳性价比
 def inference():
     pass
 
-# For training: larger GPUs for throughput
+# 对于训练：较大的 GPU 用于吞吐量
 @app.function(gpu="A100-80GB")
 def training():
     pass
 ```
 
-### GPU fallbacks for availability
+### GPU 回退以提高可用性
 
 ```python
-@app.function(gpu=["H100", "A100", "L40S"])  # Try in order
+@app.function(gpu=["H100", "A100", "L40S"])  # 按顺序尝试
 def flexible_compute():
     pass
 ```
 
-### Scale to zero
+### 缩减到零
 
 ```python
-# Default behavior: scale to zero when idle
+# 默认行为：空闲时缩减到零
 @app.function(gpu="A100")
 def on_demand():
     pass
 
-# Keep containers warm for low latency (costs more)
+# 保持容器预热以实现低延迟（成本更高）
 @app.function(gpu="A100", keep_warm=1)
 def always_ready():
     pass
 ```
 
-### Batch processing for efficiency
+### 批处理提高效率
 
 ```python
-# Process in batches to reduce cold starts
+# 批量处理以减少冷启动
 @app.function(gpu="A100")
 def batch_process(items: list):
     return [process(item) for item in items]
 
-# Better than individual calls
+# 比单独调用更好
 results = batch_process.remote(all_items)
 ```
 
-## Monitoring and Observability
+## 监控和可观测性
 
-### Structured logging
+### 结构化日志
 
 ```python
 import json
@@ -404,7 +404,7 @@ def structured_logging(request_id: str, data: dict):
     return result
 ```
 
-### Custom metrics
+### 自定义指标
 
 ```python
 @app.function(gpu="A100")
@@ -415,15 +415,15 @@ def monitored_inference(inputs):
     results = model.predict(inputs)
     latency = time.time() - start
 
-    # Log metrics (visible in Modal dashboard)
+    # 记录指标（在 Modal 仪表板中可见）
     print(f"METRIC latency={latency:.3f}s batch_size={len(inputs)}")
 
     return results
 ```
 
-## Production Deployment
+## 生产部署
 
-### Environment separation
+### 环境隔离
 
 ```python
 import os
@@ -431,7 +431,7 @@ import os
 env = os.environ.get("MODAL_ENV", "dev")
 app = modal.App(f"my-service-{env}")
 
-# Environment-specific config
+# 环境特定配置
 if env == "prod":
     gpu_config = "A100"
     timeout = 3600
@@ -440,15 +440,15 @@ else:
     timeout = 300
 ```
 
-### Zero-downtime deployments
+### 零停机部署
 
-Modal automatically handles zero-downtime deployments:
-1. New containers are built and started
-2. Traffic gradually shifts to new version
-3. Old containers drain existing requests
-4. Old containers are terminated
+Modal 自动处理零停机部署：
+1. 新容器被构建和启动
+2. 流量逐渐转移到新版本
+3. 旧容器排空现有请求
+4. 旧容器被终止
 
-### Health checks
+### 健康检查
 
 ```python
 @app.function()
@@ -461,9 +461,9 @@ def health():
     }
 ```
 
-## Sandboxes
+## 沙箱
 
-### Interactive execution environments
+### 交互式执行环境
 
 ```python
 @app.function()
@@ -474,29 +474,29 @@ def run_sandbox():
         gpu="T4"
     )
 
-    # Execute code in sandbox
+    # 在沙箱中执行代码
     result = sandbox.exec("python", "-c", "print('Hello from sandbox')")
 
     sandbox.terminate()
     return result
 ```
 
-## Invoking Deployed Functions
+## 调用已部署的函数
 
-### From external code
+### 从外部代码
 
 ```python
-# Call deployed function from any Python script
+# 从任何 Python 脚本调用已部署的函数
 import modal
 
 f = modal.Function.lookup("my-app", "my_function")
 result = f.remote(arg1, arg2)
 ```
 
-### REST API invocation
+### REST API 调用
 
 ```bash
-# Deployed endpoints accessible via HTTPS
+# 已部署的端点可通过 HTTPS 访问
 curl -X POST https://your-workspace--my-app-predict.modal.run \
   -H "Content-Type: application/json" \
   -d '{"text": "Hello world"}'

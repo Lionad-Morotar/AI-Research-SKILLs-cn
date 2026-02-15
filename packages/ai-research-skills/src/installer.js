@@ -11,7 +11,7 @@ const LOCK_FILE = join(homedir(), '.orchestra', '.lock.json');
 const LOCAL_LOCK_FILENAME = '.orchestra-skills.json';
 
 /**
- * Copy directory contents (cross-platform replacement for `cp -r source/* dest/`)
+ * 复制目录内容（`cp -r source/* dest/` 的跨平台替代方案）
  */
 function copyDirectoryContents(source, dest) {
   const entries = readdirSync(source, { withFileTypes: true });
@@ -23,7 +23,7 @@ function copyDirectoryContents(source, dest) {
 }
 
 /**
- * Ensure the canonical skills directory exists
+ * 确保规范 skill 目录存在
  */
 function ensureCanonicalDir() {
   const orchestraDir = join(homedir(), '.orchestra');
@@ -36,7 +36,7 @@ function ensureCanonicalDir() {
 }
 
 /**
- * Read lock file
+ * 读取锁文件
  */
 function readLock() {
   if (existsSync(LOCK_FILE)) {
@@ -50,19 +50,19 @@ function readLock() {
 }
 
 /**
- * Write lock file
+ * 写入锁文件
  */
 function writeLock(data) {
   writeFileSync(LOCK_FILE, JSON.stringify(data, null, 2));
 }
 
 /**
- * Download skills from GitHub
+ * 从 GitHub 下载 skill
  */
 async function downloadSkills(categories, spinner) {
   ensureCanonicalDir();
 
-  // Clone or update the repository to a temp location
+  // 克隆或更新仓库到临时位置
   const tempDir = join(homedir(), '.orchestra', '.temp-clone');
 
   try {
@@ -70,14 +70,14 @@ async function downloadSkills(categories, spinner) {
       rmSync(tempDir, { recursive: true, force: true });
     }
 
-    spinner.text = 'Cloning repository...';
+    spinner.text = '正在克隆仓库...';
     execSync(`git clone --depth 1 ${REPO_URL}.git ${tempDir}`, {
       stdio: 'pipe',
     });
 
     const skills = [];
 
-    // Copy selected categories
+    // 复制选定的分类
     for (const categoryId of categories) {
       const categoryPath = join(tempDir, categoryId);
       if (!existsSync(categoryPath)) continue;
@@ -87,21 +87,21 @@ async function downloadSkills(categories, spinner) {
         mkdirSync(targetCategoryPath, { recursive: true });
       }
 
-      // Check if it's a standalone skill (SKILL.md directly in category)
+      // 检查是否为独立 skill（SKILL.md 直接位于分类目录中）
       const standaloneSkillPath = join(categoryPath, 'SKILL.md');
       if (existsSync(standaloneSkillPath)) {
-        // Copy the entire category as a standalone skill
-        spinner.text = `Downloading ${categoryId}...`;
+        // 将整个分类作为独立 skill 复制
+        spinner.text = `正在下载 ${categoryId}...`;
         copyDirectoryContents(categoryPath, targetCategoryPath);
         skills.push({ category: categoryId, skill: categoryId, standalone: true });
       } else {
-        // It's a nested category with multiple skills
+        // 这是一个包含多个 skill 的嵌套分类
         const entries = readdirSync(categoryPath, { withFileTypes: true });
         for (const entry of entries) {
           if (entry.isDirectory()) {
             const skillPath = join(categoryPath, entry.name, 'SKILL.md');
             if (existsSync(skillPath)) {
-              spinner.text = `Downloading ${entry.name}...`;
+              spinner.text = `正在下载 ${entry.name}...`;
               const targetSkillPath = join(targetCategoryPath, entry.name);
               if (!existsSync(targetSkillPath)) {
                 mkdirSync(targetSkillPath, { recursive: true });
@@ -114,7 +114,7 @@ async function downloadSkills(categories, spinner) {
       }
     }
 
-    // Cleanup
+    // 清理
     rmSync(tempDir, { recursive: true, force: true });
 
     return skills;
@@ -127,12 +127,12 @@ async function downloadSkills(categories, spinner) {
 }
 
 /**
- * Create symlinks for an agent
+ * 为智能体创建符号链接
  */
 function createSymlinks(agent, skills, spinner) {
   const agentSkillsPath = agent.skillsPath;
 
-  // Ensure agent skills directory exists
+  // 确保智能体 skill 目录存在
   if (!existsSync(agentSkillsPath)) {
     mkdirSync(agentSkillsPath, { recursive: true });
   }
@@ -147,7 +147,7 @@ function createSymlinks(agent, skills, spinner) {
     const linkName = skill.standalone ? skill.category : skill.skill;
     const linkPath = join(agentSkillsPath, linkName);
 
-    // Remove existing symlink if present
+    // 如果存在则移除现有符号链接
     if (existsSync(linkPath)) {
       rmSync(linkPath, { recursive: true, force: true });
     }
@@ -156,7 +156,7 @@ function createSymlinks(agent, skills, spinner) {
       symlinkSync(sourcePath, linkPath);
       linkedCount++;
     } catch (error) {
-      // Ignore symlink errors (e.g., already exists)
+      // 忽略符号链接错误（例如已存在）
     }
   }
 
@@ -164,12 +164,12 @@ function createSymlinks(agent, skills, spinner) {
 }
 
 /**
- * Download specific skills from GitHub
+ * 从 GitHub 下载特定 skill
  */
 async function downloadSpecificSkills(skillPaths, spinner) {
   ensureCanonicalDir();
 
-  // Clone or update the repository to a temp location
+  // 克隆或更新仓库到临时位置
   const tempDir = join(homedir(), '.orchestra', '.temp-clone');
 
   try {
@@ -177,16 +177,16 @@ async function downloadSpecificSkills(skillPaths, spinner) {
       rmSync(tempDir, { recursive: true, force: true });
     }
 
-    spinner.text = 'Cloning repository...';
+    spinner.text = '正在克隆仓库...';
     execSync(`git clone --depth 1 ${REPO_URL}.git ${tempDir}`, {
       stdio: 'pipe',
     });
 
     const skills = [];
 
-    // Copy selected skills
+    // 复制选定的 skill
     for (const skillPath of skillPaths) {
-      // skillPath can be like '06-post-training/verl' or '20-ml-paper-writing' (standalone)
+      // skillPath 格式如 '06-post-training/verl' 或 '20-ml-paper-writing'（独立）
       const parts = skillPath.split('/');
       const categoryId = parts[0];
       const skillName = parts[1] || null;
@@ -197,10 +197,10 @@ async function downloadSpecificSkills(skillPaths, spinner) {
       }
 
       if (skillName) {
-        // Nested skill like '06-post-training/verl'
+        // 嵌套 skill，如 '06-post-training/verl'
         const sourcePath = join(tempDir, categoryId, skillName);
         if (existsSync(sourcePath)) {
-          spinner.text = `Downloading ${skillName}...`;
+          spinner.text = `正在下载 ${skillName}...`;
           const targetSkillPath = join(targetCategoryPath, skillName);
           if (!existsSync(targetSkillPath)) {
             mkdirSync(targetSkillPath, { recursive: true });
@@ -209,17 +209,17 @@ async function downloadSpecificSkills(skillPaths, spinner) {
           skills.push({ category: categoryId, skill: skillName, standalone: false });
         }
       } else {
-        // Standalone skill like '20-ml-paper-writing'
+        // 独立 skill，如 '20-ml-paper-writing'
         const sourcePath = join(tempDir, categoryId);
         if (existsSync(sourcePath)) {
-          spinner.text = `Downloading ${categoryId}...`;
+          spinner.text = `正在下载 ${categoryId}...`;
           copyDirectoryContents(sourcePath, targetCategoryPath);
           skills.push({ category: categoryId, skill: categoryId, standalone: true });
         }
       }
     }
 
-    // Cleanup
+    // 清理
     rmSync(tempDir, { recursive: true, force: true });
 
     return skills;
@@ -232,27 +232,27 @@ async function downloadSpecificSkills(skillPaths, spinner) {
 }
 
 /**
- * Install specific skills to agents
+ * 为智能体安装特定 skill
  */
 export async function installSpecificSkills(skillPaths, agents) {
-  const spinner = ora('Downloading from GitHub...').start();
+  const spinner = ora('正在从 GitHub 下载...').start();
 
   try {
-    // Download skills
+    // 下载 skill
     const skills = await downloadSpecificSkills(skillPaths, spinner);
-    spinner.succeed(`Downloaded ${skills.length} skills`);
+    spinner.succeed(`已下载 ${skills.length} 个 skill`);
 
-    // Create symlinks for each agent
-    spinner.start('Creating symlinks...');
+    // 为每个智能体创建符号链接
+    spinner.start('正在创建符号链接...');
 
     for (const agent of agents) {
       const count = createSymlinks(agent, skills, spinner);
-      console.log(`    ${chalk.green('✓')} ${agent.name.padEnd(14)} ${chalk.dim('→')} ${agent.skillsPath.replace(homedir(), '~').padEnd(25)} ${chalk.green(count + ' skills')}`);
+      console.log(`    ${chalk.green('✓')} ${agent.name.padEnd(14)} ${chalk.dim('→')} ${agent.skillsPath.replace(homedir(), '~').padEnd(25)} ${chalk.green(count + ' 个 skill')}`);
     }
 
     spinner.stop();
 
-    // Update lock file
+    // 更新锁文件
     const lock = readLock();
     lock.version = '1.0.0';
     lock.installedAt = new Date().toISOString();
@@ -262,35 +262,35 @@ export async function installSpecificSkills(skillPaths, agents) {
 
     return skills.length;
   } catch (error) {
-    spinner.fail('Installation failed');
+    spinner.fail('安装失败');
     throw error;
   }
 }
 
 /**
- * Install skills to agents
+ * 为智能体安装 skill
  */
 export async function installSkills(categories, agents) {
-  const spinner = ora('Downloading from GitHub...').start();
+  const spinner = ora('正在从 GitHub 下载...').start();
 
   try {
-    // Download skills
+    // 下载 skill
     const skills = await downloadSkills(categories, spinner);
-    spinner.succeed(`Downloaded ${skills.length} skills`);
+    spinner.succeed(`已下载 ${skills.length} 个 skill`);
 
-    // Create symlinks for each agent
-    spinner.start('Creating symlinks...');
+    // 为每个智能体创建符号链接
+    spinner.start('正在创建符号链接...');
     const results = [];
 
     for (const agent of agents) {
       const count = createSymlinks(agent, skills, spinner);
       results.push({ agent, count });
-      console.log(`    ${chalk.green('✓')} ${agent.name.padEnd(14)} ${chalk.dim('→')} ${agent.skillsPath.replace(homedir(), '~').padEnd(25)} ${chalk.green(count + ' skills')}`);
+      console.log(`    ${chalk.green('✓')} ${agent.name.padEnd(14)} ${chalk.dim('→')} ${agent.skillsPath.replace(homedir(), '~').padEnd(25)} ${chalk.green(count + ' 个 skill')}`);
     }
 
     spinner.stop();
 
-    // Update lock file
+    // 更新锁文件
     const lock = readLock();
     lock.version = '1.0.0';
     lock.installedAt = new Date().toISOString();
@@ -300,33 +300,33 @@ export async function installSkills(categories, agents) {
 
     return skills.length;
   } catch (error) {
-    spinner.fail('Installation failed');
+    spinner.fail('安装失败');
     throw error;
   }
 }
 
 /**
- * List installed skills by scanning actual folders
+ * 通过扫描实际文件夹列出已安装的 skill
  */
 export function listInstalledSkills() {
-  // Check if canonical skills directory exists
+  // 检查规范 skill 目录是否存在
   if (!existsSync(CANONICAL_DIR)) {
-    console.log(chalk.yellow('    No skills installed yet.'));
+    console.log(chalk.yellow('    尚未安装任何 skill。'));
     console.log();
-    console.log(`    Run ${chalk.cyan('npx @orchestra-research/ai-research-skills')} to install skills.`);
+    console.log(`    运行 ${chalk.cyan('npx @orchestra-research/ai-research-skills')} 来安装 skill。`);
     return;
   }
 
-  // Scan the actual skills directory
+  // 扫描实际的 skill 目录
   const categories = readdirSync(CANONICAL_DIR, { withFileTypes: true })
     .filter(d => d.isDirectory())
     .map(d => d.name)
     .sort();
 
   if (categories.length === 0) {
-    console.log(chalk.yellow('    No skills installed yet.'));
+    console.log(chalk.yellow('    尚未安装任何 skill。'));
     console.log();
-    console.log(`    Run ${chalk.cyan('npx @orchestra-research/ai-research-skills')} to install skills.`);
+    console.log(`    运行 ${chalk.cyan('npx @orchestra-research/ai-research-skills')} 来安装 skill。`);
     return;
   }
 
@@ -336,13 +336,13 @@ export function listInstalledSkills() {
   for (const category of categories) {
     const categoryPath = join(CANONICAL_DIR, category);
 
-    // Check if it's a standalone skill (has SKILL.md directly)
+    // 检查是否为独立 skill（直接包含 SKILL.md）
     const standaloneSkill = join(categoryPath, 'SKILL.md');
     if (existsSync(standaloneSkill)) {
       byCategory[category] = [category];
       totalSkills++;
     } else {
-      // It's a category with nested skills
+      // 这是一个包含嵌套 skill 的分类
       const skills = readdirSync(categoryPath, { withFileTypes: true })
         .filter(d => d.isDirectory() && existsSync(join(categoryPath, d.name, 'SKILL.md')))
         .map(d => d.name)
@@ -355,15 +355,15 @@ export function listInstalledSkills() {
     }
   }
 
-  console.log(chalk.white.bold(`    Installed Skills (${totalSkills})`));
+  console.log(chalk.white.bold(`    已安装的 Skill (${totalSkills})`));
   console.log();
 
   for (const [category, skills] of Object.entries(byCategory)) {
     console.log(chalk.cyan(`    ${category}`));
     for (const skill of skills) {
       if (skill === category) {
-        // Standalone skill
-        console.log(`      ${chalk.dim('●')} ${chalk.white('(standalone)')}`);
+        // 独立 skill
+        console.log(`      ${chalk.dim('●')} ${chalk.white('(独立)')}`);
       } else {
         console.log(`      ${chalk.dim('●')} ${skill}`);
       }
@@ -371,12 +371,12 @@ export function listInstalledSkills() {
     console.log();
   }
 
-  // Show storage location
-  console.log(chalk.dim(`    Location: ${CANONICAL_DIR.replace(homedir(), '~')}`));
+  // 显示存储位置
+  console.log(chalk.dim(`    位置: ${CANONICAL_DIR.replace(homedir(), '~')}`));
 }
 
 /**
- * Get all category IDs
+ * 获取所有分类 ID
  */
 export function getAllCategoryIds() {
   return [
@@ -404,8 +404,8 @@ export function getAllCategoryIds() {
 }
 
 /**
- * Get installed skill paths for updating
- * Returns array like ['06-post-training/verl', '20-ml-paper-writing']
+ * 获取已安装的 skill 路径以进行更新
+ * 返回数组格式如 ['06-post-training/verl', '20-ml-paper-writing']
  */
 export function getInstalledSkillPaths() {
   if (!existsSync(CANONICAL_DIR)) {
@@ -420,12 +420,12 @@ export function getInstalledSkillPaths() {
   for (const category of categories) {
     const categoryPath = join(CANONICAL_DIR, category);
 
-    // Check if it's a standalone skill (has SKILL.md directly)
+    // 检查是否为独立 skill（直接包含 SKILL.md）
     const standaloneSkill = join(categoryPath, 'SKILL.md');
     if (existsSync(standaloneSkill)) {
       skillPaths.push(category);
     } else {
-      // It's a category with nested skills
+      // 这是一个包含嵌套 skill 的分类
       const skills = readdirSync(categoryPath, { withFileTypes: true })
         .filter(d => d.isDirectory() && existsSync(join(categoryPath, d.name, 'SKILL.md')))
         .map(d => d.name);
@@ -440,34 +440,34 @@ export function getInstalledSkillPaths() {
 }
 
 /**
- * Update only installed skills (re-download from GitHub)
+ * 仅更新已安装的 skill（从 GitHub 重新下载）
  */
 export async function updateInstalledSkills(agents) {
   const installedPaths = getInstalledSkillPaths();
 
   if (installedPaths.length === 0) {
-    console.log(chalk.yellow('    No skills installed to update.'));
+    console.log(chalk.yellow('    没有已安装的 skill 需要更新。'));
     return 0;
   }
 
-  const spinner = ora('Updating from GitHub...').start();
+  const spinner = ora('正在从 GitHub 更新...').start();
 
   try {
-    // Download only the installed skills
+    // 仅下载已安装的 skill
     const skills = await downloadSpecificSkills(installedPaths, spinner);
-    spinner.succeed(`Updated ${skills.length} skills`);
+    spinner.succeed(`已更新 ${skills.length} 个 skill`);
 
-    // Re-create symlinks for each agent
-    spinner.start('Refreshing symlinks...');
+    // 为每个智能体重新创建符号链接
+    spinner.start('正在刷新符号链接...');
 
     for (const agent of agents) {
       const count = createSymlinks(agent, skills, spinner);
-      console.log(`    ${chalk.green('✓')} ${agent.name.padEnd(14)} ${chalk.dim('→')} ${agent.skillsPath.replace(homedir(), '~').padEnd(25)} ${chalk.green(count + ' skills')}`);
+      console.log(`    ${chalk.green('✓')} ${agent.name.padEnd(14)} ${chalk.dim('→')} ${agent.skillsPath.replace(homedir(), '~').padEnd(25)} ${chalk.green(count + ' 个 skill')}`);
     }
 
     spinner.stop();
 
-    // Update lock file
+    // 更新锁文件
     const lock = readLock();
     lock.version = '1.0.0';
     lock.installedAt = new Date().toISOString();
@@ -477,45 +477,45 @@ export async function updateInstalledSkills(agents) {
 
     return skills.length;
   } catch (error) {
-    spinner.fail('Update failed');
+    spinner.fail('更新失败');
     throw error;
   }
 }
 
 /**
- * Uninstall all skills
+ * 卸载所有 skill
  */
 export async function uninstallAllSkills(agents) {
-  const spinner = ora('Removing skills...').start();
+  const spinner = ora('正在移除 skill...').start();
 
   try {
-    // Remove symlinks from each agent
+    // 从每个智能体移除符号链接
     for (const agent of agents) {
       if (existsSync(agent.skillsPath)) {
         const entries = readdirSync(agent.skillsPath, { withFileTypes: true });
         for (const entry of entries) {
           const linkPath = join(agent.skillsPath, entry.name);
-          // Only remove if it's a symlink pointing to our canonical dir
+          // 仅移除指向规范目录的符号链接
           try {
             const stats = lstatSync(linkPath);
             if (stats.isSymbolicLink()) {
               rmSync(linkPath, { force: true });
             }
           } catch {
-            // Ignore errors
+            // 忽略错误
           }
         }
       }
-      console.log(`    ${chalk.green('✓')} Removed symlinks from ${agent.name}`);
+      console.log(`    ${chalk.green('✓')} 已从 ${agent.name} 移除符号链接`);
     }
 
-    // Remove canonical skills directory
+    // 移除规范 skill 目录
     if (existsSync(CANONICAL_DIR)) {
       rmSync(CANONICAL_DIR, { recursive: true, force: true });
-      console.log(`    ${chalk.green('✓')} Removed ${CANONICAL_DIR.replace(homedir(), '~')}`);
+      console.log(`    ${chalk.green('✓')} 已移除 ${CANONICAL_DIR.replace(homedir(), '~')}`);
     }
 
-    // Remove lock file
+    // 移除锁文件
     if (existsSync(LOCK_FILE)) {
       rmSync(LOCK_FILE, { force: true });
     }
@@ -523,18 +523,18 @@ export async function uninstallAllSkills(agents) {
     spinner.stop();
     return true;
   } catch (error) {
-    spinner.fail('Uninstall failed');
+    spinner.fail('卸载失败');
     throw error;
   }
 }
 
 /**
- * Uninstall specific skills
- * @param {Array<string>} skillPaths - Paths like ['06-post-training/verl', '20-ml-paper-writing']
- * @param {Array} agents - List of agents to remove symlinks from
+ * 卸载特定 skill
+ * @param {Array<string>} skillPaths - 路径格式如 ['06-post-training/verl', '20-ml-paper-writing']
+ * @param {Array} agents - 要移除符号链接的智能体列表
  */
 export async function uninstallSpecificSkills(skillPaths, agents) {
-  const spinner = ora('Removing selected skills...').start();
+  const spinner = ora('正在移除选定的 skill...').start();
 
   try {
     for (const skillPath of skillPaths) {
@@ -542,10 +542,10 @@ export async function uninstallSpecificSkills(skillPaths, agents) {
       const categoryId = parts[0];
       const skillName = parts[1] || null;
 
-      // Determine the link name (what appears in agent's skills folder)
+      // 确定链接名称（在智能体 skill 文件夹中显示的名称）
       const linkName = skillName || categoryId;
 
-      // Remove symlinks from each agent
+      // 从每个智能体移除符号链接
       for (const agent of agents) {
         const linkPath = join(agent.skillsPath, linkName);
         try {
@@ -556,18 +556,18 @@ export async function uninstallSpecificSkills(skillPaths, agents) {
             }
           }
         } catch {
-          // Ignore errors
+          // 忽略错误
         }
       }
 
-      // Remove from canonical directory
+      // 从规范目录中移除
       if (skillName) {
-        // Nested skill like '06-post-training/verl'
+        // 嵌套 skill，如 '06-post-training/verl'
         const skillDir = join(CANONICAL_DIR, categoryId, skillName);
         if (existsSync(skillDir)) {
           rmSync(skillDir, { recursive: true, force: true });
         }
-        // Clean up empty category folder
+        // 清理空的分类文件夹
         const categoryDir = join(CANONICAL_DIR, categoryId);
         if (existsSync(categoryDir)) {
           const remaining = readdirSync(categoryDir);
@@ -576,19 +576,19 @@ export async function uninstallSpecificSkills(skillPaths, agents) {
           }
         }
       } else {
-        // Standalone skill like '20-ml-paper-writing'
+        // 独立 skill，如 '20-ml-paper-writing'
         const skillDir = join(CANONICAL_DIR, categoryId);
         if (existsSync(skillDir)) {
           rmSync(skillDir, { recursive: true, force: true });
         }
       }
 
-      spinner.text = `Removed ${linkName}`;
+      spinner.text = `已移除 ${linkName}`;
     }
 
-    spinner.succeed(`Removed ${skillPaths.length} skill${skillPaths.length !== 1 ? 's' : ''}`);
+    spinner.succeed(`已移除 ${skillPaths.length} 个 skill`);
 
-    // Update lock file
+    // 更新锁文件
     const lock = readLock();
     if (lock.skills) {
       lock.skills = lock.skills.filter(s => {
@@ -600,42 +600,42 @@ export async function uninstallSpecificSkills(skillPaths, agents) {
 
     return skillPaths.length;
   } catch (error) {
-    spinner.fail('Uninstall failed');
+    spinner.fail('卸载失败');
     throw error;
   }
 }
 
 /**
- * Get installed skills with display info for selection
- * Returns array of { path, name, category } for UI
+ * 获取已安装的 skill 及其显示信息以供选择
+ * 返回 { path, name, category } 数组用于界面
  */
 export function getInstalledSkillsForSelection() {
   const paths = getInstalledSkillPaths();
   return paths.map(path => {
     const parts = path.split('/');
     if (parts.length === 1) {
-      // Standalone skill
+      // 独立 skill
       return { path, name: parts[0], category: 'Standalone', standalone: true };
     } else {
-      // Nested skill
+      // 嵌套 skill
       return { path, name: parts[1], category: parts[0], standalone: false };
     }
   });
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Local (project-level) installation
+// 本地（项目级别）安装
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * Get the local lock file path for a project
+ * 获取项目的本地锁文件路径
  */
 function getLocalLockPath(projectDir) {
   return join(projectDir, LOCAL_LOCK_FILENAME);
 }
 
 /**
- * Read local lock file
+ * 读取本地锁文件
  */
 function readLocalLock(projectDir) {
   const lockPath = getLocalLockPath(projectDir);
@@ -650,17 +650,17 @@ function readLocalLock(projectDir) {
 }
 
 /**
- * Write local lock file
+ * 写入本地锁文件
  */
 function writeLocalLock(projectDir, data) {
   writeFileSync(getLocalLockPath(projectDir), JSON.stringify(data, null, 2));
 }
 
 /**
- * Copy skills directly into agent local directories (no symlinks)
- * @param {Object} agent - Agent with skillsPath set to local project path
- * @param {Array} skills - Skills list from download
- * @param {string} tempDir - Temp clone directory
+ * 将 skill 直接复制到智能体本地目录（不使用符号链接）
+ * @param {Object} agent - skillsPath 设置为本地项目路径的智能体
+ * @param {Array} skills - 下载的 skill 列表
+ * @param {string} tempDir - 临时克隆目录
  */
 function copySkillsToLocal(agent, skills, tempDir) {
   const agentSkillsPath = agent.skillsPath;
@@ -681,7 +681,7 @@ function copySkillsToLocal(agent, skills, tempDir) {
     const destName = skill.standalone ? skill.category : skill.skill;
     const destPath = join(agentSkillsPath, destName);
 
-    // Remove existing if present
+    // 如果存在则移除
     if (existsSync(destPath)) {
       rmSync(destPath, { recursive: true, force: true });
     }
@@ -695,10 +695,10 @@ function copySkillsToLocal(agent, skills, tempDir) {
 }
 
 /**
- * Download and install skills locally to agent project directories
+ * 下载并安装 skill 到智能体项目目录
  */
 export async function installSkillsLocal(categories, agents, projectDir) {
-  const spinner = ora('Downloading from GitHub...').start();
+  const spinner = ora('正在从 GitHub 下载...').start();
 
   const tempDir = join(homedir(), '.orchestra', '.temp-clone');
 
@@ -707,12 +707,12 @@ export async function installSkillsLocal(categories, agents, projectDir) {
       rmSync(tempDir, { recursive: true, force: true });
     }
 
-    spinner.text = 'Cloning repository...';
+    spinner.text = '正在克隆仓库...';
     execSync(`git clone --depth 1 ${REPO_URL}.git ${tempDir}`, {
       stdio: 'pipe',
     });
 
-    // Build skills list from categories
+    // 从分类构建 skill 列表
     const skills = [];
     for (const categoryId of categories) {
       const categoryPath = join(tempDir, categoryId);
@@ -734,22 +734,22 @@ export async function installSkillsLocal(categories, agents, projectDir) {
       }
     }
 
-    spinner.succeed(`Found ${skills.length} skills`);
+    spinner.succeed(`找到 ${skills.length} 个 skill`);
 
-    // Copy to each agent's local directory
-    spinner.start('Installing to project...');
+    // 复制到每个智能体的本地目录
+    spinner.start('正在安装到项目...');
 
     for (const agent of agents) {
       const count = copySkillsToLocal(agent, skills, tempDir);
-      console.log(`    ${chalk.green('✓')} ${agent.name.padEnd(14)} ${chalk.dim('→')} ${agent.skillsPath.replace(projectDir, '.').padEnd(30)} ${chalk.green(count + ' skills')}`);
+      console.log(`    ${chalk.green('✓')} ${agent.name.padEnd(14)} ${chalk.dim('→')} ${agent.skillsPath.replace(projectDir, '.').padEnd(30)} ${chalk.green(count + ' 个 skill')}`);
     }
 
     spinner.stop();
 
-    // Cleanup
+    // 清理
     rmSync(tempDir, { recursive: true, force: true });
 
-    // Update local lock file
+    // 更新本地锁文件
     const lock = readLocalLock(projectDir);
     lock.version = '1.0.0';
     lock.installedAt = new Date().toISOString();
@@ -765,16 +765,16 @@ export async function installSkillsLocal(categories, agents, projectDir) {
     if (existsSync(tempDir)) {
       rmSync(tempDir, { recursive: true, force: true });
     }
-    spinner.fail('Installation failed');
+    spinner.fail('安装失败');
     throw error;
   }
 }
 
 /**
- * Download and install specific skills locally
+ * 下载并安装特定 skill 到本地
  */
 export async function installSpecificSkillsLocal(skillPaths, agents, projectDir) {
-  const spinner = ora('Downloading from GitHub...').start();
+  const spinner = ora('正在从 GitHub 下载...').start();
 
   const tempDir = join(homedir(), '.orchestra', '.temp-clone');
 
@@ -783,7 +783,7 @@ export async function installSpecificSkillsLocal(skillPaths, agents, projectDir)
       rmSync(tempDir, { recursive: true, force: true });
     }
 
-    spinner.text = 'Cloning repository...';
+    spinner.text = '正在克隆仓库...';
     execSync(`git clone --depth 1 ${REPO_URL}.git ${tempDir}`, {
       stdio: 'pipe',
     });
@@ -807,22 +807,22 @@ export async function installSpecificSkillsLocal(skillPaths, agents, projectDir)
       }
     }
 
-    spinner.succeed(`Found ${skills.length} skills`);
+    spinner.succeed(`找到 ${skills.length} 个 skill`);
 
-    // Copy to each agent's local directory
-    spinner.start('Installing to project...');
+    // 复制到每个智能体的本地目录
+    spinner.start('正在安装到项目...');
 
     for (const agent of agents) {
       const count = copySkillsToLocal(agent, skills, tempDir);
-      console.log(`    ${chalk.green('✓')} ${agent.name.padEnd(14)} ${chalk.dim('→')} ${agent.skillsPath.replace(projectDir, '.').padEnd(30)} ${chalk.green(count + ' skills')}`);
+      console.log(`    ${chalk.green('✓')} ${agent.name.padEnd(14)} ${chalk.dim('→')} ${agent.skillsPath.replace(projectDir, '.').padEnd(30)} ${chalk.green(count + ' 个 skill')}`);
     }
 
     spinner.stop();
 
-    // Cleanup
+    // 清理
     rmSync(tempDir, { recursive: true, force: true });
 
-    // Update local lock file
+    // 更新本地锁文件
     const lock = readLocalLock(projectDir);
     lock.version = '1.0.0';
     lock.installedAt = new Date().toISOString();
@@ -838,21 +838,21 @@ export async function installSpecificSkillsLocal(skillPaths, agents, projectDir)
     if (existsSync(tempDir)) {
       rmSync(tempDir, { recursive: true, force: true });
     }
-    spinner.fail('Installation failed');
+    spinner.fail('安装失败');
     throw error;
   }
 }
 
 /**
- * List locally installed skills for a project
+ * 列出项目本地安装的 skill
  */
 export function listLocalSkills(projectDir) {
   const lock = readLocalLock(projectDir);
 
   if (!lock.skills || lock.skills.length === 0) {
-    console.log(chalk.yellow('    No skills installed locally in this project.'));
+    console.log(chalk.yellow('    此项目尚未在本地安装任何 skill。'));
     console.log();
-    console.log(`    Run ${chalk.cyan('npx @orchestra-research/ai-research-skills install --local')} to install skills.`);
+    console.log(`    运行 ${chalk.cyan('npx @orchestra-research/ai-research-skills install --local')} 来安装 skill。`);
     return;
   }
 
@@ -872,15 +872,15 @@ export function listLocalSkills(projectDir) {
     totalSkills++;
   }
 
-  console.log(chalk.white.bold(`    Local Skills (${totalSkills})`));
-  console.log(chalk.dim(`    Project: ${projectDir}`));
+  console.log(chalk.white.bold(`    本地 Skill (${totalSkills})`));
+  console.log(chalk.dim(`    项目: ${projectDir}`));
   console.log();
 
   for (const [category, skills] of Object.entries(byCategory)) {
     console.log(chalk.cyan(`    ${category}`));
     for (const skill of skills) {
       if (skill === category) {
-        console.log(`      ${chalk.dim('●')} ${chalk.white('(standalone)')}`);
+        console.log(`      ${chalk.dim('●')} ${chalk.white('(独立)')}`);
       } else {
         console.log(`      ${chalk.dim('●')} ${skill}`);
       }
@@ -888,14 +888,14 @@ export function listLocalSkills(projectDir) {
     console.log();
   }
 
-  // Show agent directories
+  // 显示智能体目录
   if (lock.agents && lock.agents.length > 0) {
-    console.log(chalk.dim(`    Agents: ${lock.agents.join(', ')}`));
+    console.log(chalk.dim(`    智能体: ${lock.agents.join(', ')}`));
   }
 }
 
 /**
- * Get locally installed skill paths for a project
+ * 获取项目本地已安装的 skill 路径
  */
 export function getLocalSkillPaths(projectDir) {
   const lock = readLocalLock(projectDir);
@@ -909,7 +909,7 @@ export function getLocalSkillPaths(projectDir) {
 }
 
 /**
- * Get locally installed skills with display info for selection
+ * 获取本地已安装的 skill 及其显示信息以供选择
  */
 export function getLocalSkillsForSelection(projectDir) {
   const lock = readLocalLock(projectDir);
@@ -927,25 +927,25 @@ export function getLocalSkillsForSelection(projectDir) {
 }
 
 /**
- * Update locally installed skills
+ * 更新本地已安装的 skill
  */
 export async function updateLocalSkills(agents, projectDir) {
   const installedPaths = getLocalSkillPaths(projectDir);
 
   if (installedPaths.length === 0) {
-    console.log(chalk.yellow('    No local skills installed to update.'));
+    console.log(chalk.yellow('    没有本地 skill 需要更新。'));
     return 0;
   }
 
-  // Re-install the same skills
+  // 重新安装相同的 skill
   return await installSpecificSkillsLocal(installedPaths, agents, projectDir);
 }
 
 /**
- * Uninstall specific local skills
+ * 卸载特定的本地 skill
  */
 export async function uninstallLocalSkills(skillPaths, agents, projectDir) {
-  const spinner = ora('Removing local skills...').start();
+  const spinner = ora('正在移除本地 skill...').start();
 
   try {
     for (const skillPath of skillPaths) {
@@ -954,7 +954,7 @@ export async function uninstallLocalSkills(skillPaths, agents, projectDir) {
       const skillName = parts[1] || null;
       const linkName = skillName || categoryId;
 
-      // Remove from each agent's local directory
+      // 从每个智能体的本地目录移除
       for (const agent of agents) {
         const skillDir = join(agent.skillsPath, linkName);
         if (existsSync(skillDir)) {
@@ -962,12 +962,12 @@ export async function uninstallLocalSkills(skillPaths, agents, projectDir) {
         }
       }
 
-      spinner.text = `Removed ${linkName}`;
+      spinner.text = `已移除 ${linkName}`;
     }
 
-    spinner.succeed(`Removed ${skillPaths.length} skill${skillPaths.length !== 1 ? 's' : ''}`);
+    spinner.succeed(`已移除 ${skillPaths.length} 个 skill`);
 
-    // Update local lock file
+    // 更新本地锁文件
     const lock = readLocalLock(projectDir);
     if (lock.skills) {
       lock.skills = lock.skills.filter(s => {
@@ -979,27 +979,27 @@ export async function uninstallLocalSkills(skillPaths, agents, projectDir) {
 
     return skillPaths.length;
   } catch (error) {
-    spinner.fail('Uninstall failed');
+    spinner.fail('卸载失败');
     throw error;
   }
 }
 
 /**
- * Uninstall all local skills
+ * 卸载所有本地 skill
  */
 export async function uninstallAllLocalSkills(agents, projectDir) {
   const lock = readLocalLock(projectDir);
   const trackedSkills = lock.skills || [];
 
   if (trackedSkills.length === 0) {
-    console.log(chalk.yellow('    No tracked local skills to remove.'));
+    console.log(chalk.yellow('    没有被追踪的本地 skill 需要移除。'));
     return false;
   }
 
-  const spinner = ora('Removing all local skills...').start();
+  const spinner = ora('正在移除所有本地 skill...').start();
 
   try {
-    // Build set of directory names to remove (only tracked skills)
+    // 构建要移除的目录名称集合（仅被追踪的 skill）
     const skillNames = trackedSkills.map(s => s.standalone ? s.category : s.skill);
 
     for (const agent of agents) {
@@ -1011,20 +1011,20 @@ export async function uninstallAllLocalSkills(agents, projectDir) {
           }
         }
       }
-      console.log(`    ${chalk.green('✓')} Removed skills from ${agent.name} (${agent.skillsPath.replace(projectDir, '.')})`);
+      console.log(`    ${chalk.green('✓')} 已从 ${agent.name} 移除 skill (${agent.skillsPath.replace(projectDir, '.')})`);
     }
 
-    // Remove local lock file
+    // 移除本地锁文件
     const lockPath = getLocalLockPath(projectDir);
     if (existsSync(lockPath)) {
       rmSync(lockPath, { force: true });
-      console.log(`    ${chalk.green('✓')} Removed ${LOCAL_LOCK_FILENAME}`);
+      console.log(`    ${chalk.green('✓')} 已移除 ${LOCAL_LOCK_FILENAME}`);
     }
 
     spinner.stop();
     return true;
   } catch (error) {
-    spinner.fail('Uninstall failed');
+    spinner.fail('卸载失败');
     throw error;
   }
 }

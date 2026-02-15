@@ -1,12 +1,12 @@
-# Training Recipes
+# 训练配方
 
-Complete hyperparameter configurations and training recipes for GPT, LLaMA, and Mixtral models.
+GPT、LLaMA 和 Mixtral 模型的完整超参数配置和训练配方。
 
-## GPT-3 Training Recipes
+## GPT-3 训练配方
 
-### GPT-3 15B Configuration
+### GPT-3 15B 配置
 
-**Model Architecture**:
+**模型架构**：
 ```yaml
 num-layers: 32
 hidden-size: 6144
@@ -20,31 +20,31 @@ group-query-attention: true
 num-query-groups: 8
 ```
 
-**Training Hyperparameters**:
+**训练超参数**：
 ```yaml
-# Batch Configuration
+# 批量配置
 micro-batch-size: 4
 global-batch-size: 1152
 rampup-batch-size: [384, 384, 97656250]  # start, increment, total samples
 
-# Learning Rate Schedule
+# 学习率计划
 lr: 4.5e-4
 min-lr: 4.5e-5
 lr-decay-style: cosine
 lr-decay-samples: 1949218748
-lr-warmup-samples: 3906252  # ~2B tokens with seq_len=4096
+lr-warmup-samples: 3906252  # seq_len=4096 时约 2B token
 
-# Optimizer
+# 优化器
 optimizer: adam
 adam-beta1: 0.9
 adam-beta2: 0.95
 weight-decay: 0.1
 clip-grad: 1.0
 
-# Precision
+# 精度
 bf16: true
 
-# Parallelism
+# 并行
 tensor-model-parallel-size: 8
 pipeline-model-parallel-size: 1
 sequence-parallel: true
@@ -53,7 +53,7 @@ overlap-grad-reduce: true
 overlap-param-gather: true
 ```
 
-**Command**:
+**命令**：
 ```bash
 torchrun --nproc_per_node=8 --nnodes=4 pretrain_gpt.py \
   --num-layers 32 \
@@ -89,9 +89,9 @@ torchrun --nproc_per_node=8 --nnodes=4 pretrain_gpt.py \
   --eval-interval 100
 ```
 
-### GPT-3 175B Configuration
+### GPT-3 175B 配置
 
-**Model Architecture**:
+**模型架构**：
 ```yaml
 num-layers: 96
 hidden-size: 12288
@@ -101,7 +101,7 @@ seq-length: 2048
 max-position-embeddings: 2048
 ```
 
-**Training Hyperparameters**:
+**训练超参数**：
 ```yaml
 micro-batch-size: 1
 global-batch-size: 1536
@@ -116,17 +116,17 @@ weight-decay: 0.1
 clip-grad: 1.0
 bf16: true
 
-# Parallelism for 512 GPUs
+# 512 GPU 的并行配置
 tensor-model-parallel-size: 4
 pipeline-model-parallel-size: 8
-# Data parallel: 512 / (4 * 8) = 16
+# 数据并行：512 / (4 * 8) = 16
 ```
 
-## LLaMA Training Recipes
+## LLaMA 训练配方
 
 ### LLaMA-3 8B
 
-**Model Architecture**:
+**模型架构**：
 ```yaml
 num-layers: 32
 hidden-size: 4096
@@ -142,7 +142,7 @@ swiglu: true
 untie-embeddings-and-output-weights: true
 ```
 
-**Training Hyperparameters**:
+**训练超参数**：
 ```yaml
 micro-batch-size: 4
 global-batch-size: 128
@@ -157,18 +157,18 @@ weight-decay: 0.1
 clip-grad: 1.0
 bf16: true
 
-# Parallelism for 8 GPUs
+# 8 GPU 的并行配置
 tensor-model-parallel-size: 1
 pipeline-model-parallel-size: 1
-context-parallel-size: 2  # For 8K sequences
+context-parallel-size: 2  # 用于 8K 序列
 ```
 
-**FP8 Training** (H100):
+**FP8 训练**（H100）：
 ```bash
 ./examples/llama/train_llama3_8b_fp8.sh
 ```
 
-Contents:
+内容：
 ```bash
 #!/bin/bash
 torchrun --nproc_per_node=8 pretrain_gpt.py \
@@ -205,7 +205,7 @@ torchrun --nproc_per_node=8 pretrain_gpt.py \
 
 ### LLaMA-3 70B
 
-**Model Architecture**:
+**模型架构**：
 ```yaml
 num-layers: 80
 hidden-size: 8192
@@ -220,7 +220,7 @@ normalization: RMSNorm
 swiglu: true
 ```
 
-**Training Hyperparameters**:
+**训练超参数**：
 ```yaml
 micro-batch-size: 1
 global-batch-size: 1024
@@ -234,16 +234,16 @@ weight-decay: 0.1
 clip-grad: 1.0
 bf16: true
 
-# Parallelism for 64 GPUs
+# 64 GPU 的并行配置
 tensor-model-parallel-size: 4
 pipeline-model-parallel-size: 4
 context-parallel-size: 2
-# Data parallel: 64 / (4 * 4 * 2) = 2
+# 数据并行：64 / (4 * 4 * 2) = 2
 ```
 
 ### LLaMA-3.1 405B
 
-**Model Architecture**:
+**模型架构**：
 ```yaml
 num-layers: 126
 hidden-size: 16384
@@ -251,12 +251,12 @@ num-attention-heads: 128
 num-query-groups: 8
 ffn-hidden-size: 53248
 seq-length: 4096
-max-position-embeddings: 131072  # Supports up to 128K
+max-position-embeddings: 131072  # 支持最多 128K
 position-embedding-type: rope
 rope-theta: 500000
 ```
 
-**Training Hyperparameters**:
+**训练超参数**：
 ```yaml
 micro-batch-size: 1
 global-batch-size: 2048
@@ -264,21 +264,21 @@ lr: 8e-5
 min-lr: 8e-6
 lr-decay-style: cosine
 lr-warmup-iters: 8000
-train-samples: 15000000000000  # 15T tokens
+train-samples: 15000000000000  # 15T token
 adam-beta1: 0.9
 adam-beta2: 0.95
 weight-decay: 0.1
 clip-grad: 1.0
 bf16: true
 
-# Parallelism for 1024 GPUs
+# 1024 GPU 的并行配置
 tensor-model-parallel-size: 8
 pipeline-model-parallel-size: 8
 context-parallel-size: 2
-# Data parallel: 1024 / (8 * 8 * 2) = 8
+# 数据并行：1024 / (8 * 8 * 2) = 8
 ```
 
-**Production Configuration** (Meta):
+**生产配置**（Meta）：
 ```bash
 torchrun --nproc_per_node=8 --nnodes=128 pretrain_gpt.py \
   --num-layers 126 \
@@ -321,11 +321,11 @@ torchrun --nproc_per_node=8 --nnodes=128 pretrain_gpt.py \
   --eval-interval 100
 ```
 
-## Mixtral Training Recipes
+## Mixtral 训练配方
 
-### Mixtral 8×7B (56B Total, 13B Active)
+### Mixtral 8×7B（56B 总参数，13B 激活）
 
-**Model Architecture**:
+**模型架构**：
 ```yaml
 num-layers: 32
 hidden-size: 4096
@@ -333,19 +333,19 @@ num-attention-heads: 32
 num-query-groups: 8
 ffn-hidden-size: 14336
 seq-length: 4096
-max-position-embeddings: 32768  # Sliding window
+max-position-embeddings: 32768  # 滑动窗口
 position-embedding-type: rope
 normalization: RMSNorm
 swiglu: true
 
-# MoE Configuration
+# MoE 配置
 num-experts: 8
-moe-router-topk: 2  # Activate 2 experts per token
+moe-router-topk: 2  # 每 token 激活 2 个专家
 moe-router-load-balancing-type: aux_loss
 moe-aux-loss-coeff: 0.01
 ```
 
-**Training Hyperparameters**:
+**训练超参数**：
 ```yaml
 micro-batch-size: 2
 global-batch-size: 512
@@ -359,15 +359,15 @@ weight-decay: 0.1
 clip-grad: 1.0
 bf16: true
 
-# Parallelism for 64 GPUs
+# 64 GPU 的并行配置
 tensor-model-parallel-size: 1
 pipeline-model-parallel-size: 4
 expert-model-parallel-size: 8
 context-parallel-size: 1
-# Data parallel: 64 / (1 * 4 * 8 * 1) = 2
+# 数据并行：64 / (1 * 4 * 8 * 1) = 2
 ```
 
-**Training Command**:
+**训练命令**：
 ```bash
 torchrun --nproc_per_node=8 --nnodes=8 pretrain_gpt.py \
   --num-layers 32 \
@@ -407,9 +407,9 @@ torchrun --nproc_per_node=8 --nnodes=8 pretrain_gpt.py \
   --save-interval 1000
 ```
 
-### Mixtral 8×22B (176B Total, 39B Active)
+### Mixtral 8×22B（176B 总参数，39B 激活）
 
-**Model Architecture**:
+**模型架构**：
 ```yaml
 num-layers: 56
 hidden-size: 6144
@@ -419,12 +419,12 @@ ffn-hidden-size: 16384
 seq-length: 4096
 max-position-embeddings: 65536
 
-# MoE Configuration
+# MoE 配置
 num-experts: 8
 moe-router-topk: 2
 ```
 
-**Training Hyperparameters**:
+**训练超参数**：
 ```yaml
 micro-batch-size: 1
 global-batch-size: 1024
@@ -437,16 +437,16 @@ weight-decay: 0.1
 clip-grad: 1.0
 bf16: true
 
-# Parallelism for 256 GPUs
+# 256 GPU 的并行配置
 tensor-model-parallel-size: 4
 pipeline-model-parallel-size: 4
 expert-model-parallel-size: 8
-# Data parallel: 256 / (4 * 4 * 8) = 2
+# 数据并行：256 / (4 * 4 * 8) = 2
 ```
 
-## DeepSeek-V3 (671B Total, 37B Active)
+## DeepSeek-V3（671B 总参数，37B 激活）
 
-**Model Architecture**:
+**模型架构**：
 ```yaml
 num-layers: 61
 hidden-size: 7168
@@ -454,13 +454,13 @@ num-attention-heads: 128
 num-query-groups: 16
 ffn-hidden-size: 18432
 
-# MoE Configuration
+# MoE 配置
 num-experts: 256
-moe-router-topk: 8  # Multi-head latent attention
+moe-router-topk: 8  # 多头潜在注意力
 shared-expert-intermediate-size: 18432
 ```
 
-**Training Hyperparameters**:
+**训练超参数**：
 ```yaml
 micro-batch-size: 1
 global-batch-size: 4096
@@ -475,33 +475,33 @@ weight-decay: 0.1
 clip-grad: 1.0
 bf16: true
 
-# Parallelism for 1024 GPUs
+# 1024 GPU 的并行配置
 tensor-model-parallel-size: 2
 pipeline-model-parallel-size: 16
 expert-model-parallel-size: 64
-# Data parallel: 1024 / (2 * 16 * 64) = 0.5 (overlapping)
+# 数据并行：1024 / (2 * 16 * 64) = 0.5（重叠）
 ```
 
-## Common Training Patterns
+## 常见训练模式
 
-### Batch Size Ramp-Up
+### 批量大小预热
 
-Many models use gradual batch size increase:
+许多模型使用渐进式批量大小增加：
 
 ```yaml
 rampup-batch-size: [start_batch, increment, total_samples]
-# Example: [384, 384, 97656250]
-# Start with 384, increase by 384 every step until total_samples
+# 示例：[384, 384, 97656250]
+# 从 384 开始，每步增加 384 直到 total_samples
 ```
 
-### Learning Rate Schedules
+### 学习率计划
 
-**Cosine Decay** (most common):
+**余弦衰减**（最常见）：
 ```python
 lr(step) = min_lr + 0.5 * (max_lr - min_lr) * (1 + cos(π * step / total_steps))
 ```
 
-**Linear Warmup + Cosine Decay**:
+**线性预热 + 余弦衰减**：
 ```python
 if step < warmup_steps:
     lr(step) = max_lr * step / warmup_steps
@@ -509,39 +509,39 @@ else:
     lr(step) = cosine_decay(step - warmup_steps)
 ```
 
-### Optimizer Settings
+### 优化器设置
 
-**Standard Adam**:
+**标准 Adam**：
 ```yaml
 optimizer: adam
 adam-beta1: 0.9
-adam-beta2: 0.95  # Lower than typical 0.999
+adam-beta2: 0.95  # 比典型的 0.999 更低
 weight-decay: 0.1
 clip-grad: 1.0
 ```
 
-**Why beta2=0.95?**
-- More responsive to recent gradients
-- Better for large-scale training
-- Proven in GPT-3, LLaMA, Mixtral
+**为什么 beta2=0.95？**
+- 对最近的梯度更敏感
+- 更适合大规模训练
+- 在 GPT-3、LLaMA、Mixtral 中已验证
 
-### Data Configuration
+### 数据配置
 
-**Vocabulary Sizes**:
-- GPT-3: 50,257 tokens
-- LLaMA-3: 128,256 tokens (expanded for multilingual)
-- Mixtral: 32,000 tokens
+**词汇量大小**：
+- GPT-3：50,257 tokens
+- LLaMA-3：128,256 tokens（为多语言扩展）
+- Mixtral：32,000 tokens
 
-**Typical Data Mix** (by tokens):
-- Web pages: 60-70%
-- Books: 10-15%
-- GitHub code: 5-10%
-- Academic papers: 5-10%
-- Other (Wikipedia, etc.): 5-10%
+**典型数据混合**（按 token）：
+- 网页：60-70%
+- 书籍：10-15%
+- GitHub 代码：5-10%
+- 学术论文：5-10%
+- 其他（维基百科等）：5-10%
 
-## References
+## 参考资料
 
-- Megatron-LM configurations: `tests/functional_tests/test_cases/`
-- LLaMA-3 training: Meta AI technical report
-- Mixtral training: Mistral AI blog
-- DeepSeek-V3: DeepSeek technical report
+- Megatron-LM 配置：`tests/functional_tests/test_cases/`
+- LLaMA-3 训练：Meta AI 技术报告
+- Mixtral 训练：Mistral AI 博客
+- DeepSeek-V3：DeepSeek 技术报告

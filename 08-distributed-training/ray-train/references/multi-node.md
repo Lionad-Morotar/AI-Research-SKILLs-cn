@@ -1,68 +1,68 @@
-# Ray Train Multi-Node Setup
+# Ray Train 多节点设置
 
-## Ray Cluster Architecture
+## Ray 集群架构
 
-Ray Train runs on a **Ray cluster** with one head node and multiple worker nodes.
+Ray Train 运行在 **Ray 集群** 上，包含一个头节点和多个工作节点。
 
-**Components**:
-- **Head node**: Coordinates workers, runs scheduling
-- **Worker nodes**: Execute training tasks
-- **Object store**: Shared memory across nodes (using Apache Arrow/Plasma)
+**组件**：
+- **头节点**：协调工作进程，运行调度
+- **工作节点**：执行训练任务
+- **对象存储**：节点间共享内存（使用 Apache Arrow/Plasma）
 
-## Local Multi-Node Setup
+## 本地多节点设置
 
-### Manual Cluster Setup
+### 手动集群设置
 
-**Head node**:
+**头节点**：
 ```bash
-# Start Ray head
+# 启动 Ray 头节点
 ray start --head --port=6379 --dashboard-host=0.0.0.0
 
-# Output:
+# 输出：
 # Started Ray on this node with:
 #   - Head node IP: 192.168.1.100
 #   - Dashboard: http://192.168.1.100:8265
 ```
 
-**Worker nodes**:
+**工作节点**：
 ```bash
-# Connect to head node
+# 连接到头节点
 ray start --address=192.168.1.100:6379
 
-# Output:
+# 输出：
 # Started Ray on this node.
 # Connected to Ray cluster.
 ```
 
-**Training script**:
+**训练脚本**：
 ```python
 import ray
 from ray.train.torch import TorchTrainer
 from ray.train import ScalingConfig
 
-# Connect to cluster
-ray.init(address='auto')  # Auto-detects cluster
+# 连接到集群
+ray.init(address='auto')  # 自动检测集群
 
-# Train across all nodes
+# 跨所有节点训练
 trainer = TorchTrainer(
     train_func,
     scaling_config=ScalingConfig(
-        num_workers=16,  # Total workers across all nodes
+        num_workers=16,  # 所有节点的工作进程总数
         use_gpu=True,
-        placement_strategy="SPREAD"  # Spread across nodes
+        placement_strategy="SPREAD"  # 跨节点分散
     )
 )
 
 result = trainer.fit()
 ```
 
-### Check Cluster Status
+### 检查集群状态
 
 ```bash
-# View cluster status
+# 查看集群状态
 ray status
 
-# Output:
+# 输出：
 # ======== Cluster Status ========
 # Nodes: 4
 # Total CPUs: 128
@@ -70,29 +70,29 @@ ray status
 # Total memory: 512 GB
 ```
 
-**Python API**:
+**Python API**：
 ```python
 import ray
 
 ray.init(address='auto')
 
-# Get cluster resources
+# 获取集群资源
 print(ray.cluster_resources())
 # {'CPU': 128.0, 'GPU': 32.0, 'memory': 549755813888, 'node:192.168.1.100': 1.0, ...}
 
-# Get available resources
+# 获取可用资源
 print(ray.available_resources())
 ```
 
-## Cloud Deployments
+## 云部署
 
-### AWS EC2 Cluster
+### AWS EC2 集群
 
-**Cluster config** (`cluster.yaml`):
+**集群配置**（`cluster.yaml`）：
 ```yaml
 cluster_name: ray-train-cluster
 
-max_workers: 3  # 3 worker nodes
+max_workers: 3  # 3 个工作节点
 
 provider:
   type: aws
@@ -127,33 +127,33 @@ head_setup_commands:
   - pip install -U "ray[default]"
 ```
 
-**Launch cluster**:
+**启动集群**：
 ```bash
-# Start cluster
+# 启动集群
 ray up cluster.yaml
 
-# SSH to head node
+# SSH 到头节点
 ray attach cluster.yaml
 
-# Run training
+# 运行训练
 python train.py
 
-# Teardown
+# 关闭
 ray down cluster.yaml
 ```
 
-**Auto-submit job**:
+**自动提交作业**：
 ```bash
-# Submit job from local machine
+# 从本地机器提交作业
 ray job submit \
   --address http://<head-node-ip>:8265 \
   --working-dir . \
   -- python train.py
 ```
 
-### GCP Cluster
+### GCP 集群
 
-**Cluster config** (`gcp-cluster.yaml`):
+**集群配置**（`gcp-cluster.yaml`）：
 ```yaml
 cluster_name: ray-train-gcp
 
@@ -204,14 +204,14 @@ setup_commands:
   - pip install -U ray[train] torch transformers
 ```
 
-**Launch**:
+**启动**：
 ```bash
 ray up gcp-cluster.yaml --yes
 ```
 
-### Azure Cluster
+### Azure 集群
 
-**Cluster config** (`azure-cluster.yaml`):
+**集群配置**（`azure-cluster.yaml`）：
 ```yaml
 cluster_name: ray-train-azure
 
@@ -250,20 +250,20 @@ available_node_types:
     max_workers: 10
 ```
 
-## Kubernetes Deployment
+## Kubernetes 部署
 
 ### KubeRay Operator
 
-**Install KubeRay**:
+**安装 KubeRay**：
 ```bash
-# Add Helm repo
+# 添加 Helm 仓库
 helm repo add kuberay https://ray-project.github.io/kuberay-helm/
 
-# Install operator
+# 安装 operator
 helm install kuberay-operator kuberay/kuberay-operator --version 0.6.0
 ```
 
-**RayCluster manifest** (`ray-cluster.yaml`):
+**RayCluster 清单**（`ray-cluster.yaml`）：
 ```yaml
 apiVersion: ray.io/v1alpha1
 kind: RayCluster
@@ -318,32 +318,32 @@ spec:
               nvidia.com/gpu: "4"
 ```
 
-**Deploy**:
+**部署**：
 ```bash
 kubectl apply -f ray-cluster.yaml
 
-# Check status
+# 检查状态
 kubectl get rayclusters
 
-# Access dashboard
+# 访问仪表板
 kubectl port-forward service/ray-train-cluster-head-svc 8265:8265
-# Open http://localhost:8265
+# 打开 http://localhost:8265
 ```
 
-**Submit training job**:
+**提交训练作业**：
 ```bash
-# Port-forward Ray client port
+# 端口转发 Ray 客户端端口
 kubectl port-forward service/ray-train-cluster-head-svc 10001:10001
 
-# Submit from local machine
+# 从本地机器提交
 RAY_ADDRESS="ray://localhost:10001" python train.py
 ```
 
-## SLURM Integration
+## SLURM 集成
 
-### SLURM Job Script
+### SLURM 作业脚本
 
-**Launch Ray cluster** (`ray_cluster.sh`):
+**启动 Ray 集群**（`ray_cluster.sh`）：
 ```bash
 #!/bin/bash
 #SBATCH --job-name=ray-train
@@ -354,20 +354,20 @@ RAY_ADDRESS="ray://localhost:10001" python train.py
 #SBATCH --time=24:00:00
 #SBATCH --output=ray_train_%j.out
 
-# Load modules
+# 加载模块
 module load cuda/11.8
 module load python/3.10
 
-# Activate environment
+# 激活环境
 source ~/venv/bin/activate
 
-# Get head node
+# 获取头节点
 head_node=$(hostname)
 head_node_ip=$(hostname -I | awk '{print $1}')
 
-# Start Ray head on first node
+# 在第一个节点启动 Ray 头节点
 if [ "$SLURM_NODEID" -eq 0 ]; then
-    echo "Starting Ray head node at $head_node_ip"
+    echo "在 $head_node_ip 启动 Ray 头节点"
     ray start --head --node-ip-address=$head_node_ip \
       --port=6379 \
       --dashboard-host=0.0.0.0 \
@@ -377,9 +377,9 @@ if [ "$SLURM_NODEID" -eq 0 ]; then
     sleep 10
 fi
 
-# Start Ray workers on other nodes
+# 在其他节点启动 Ray 工作节点
 if [ "$SLURM_NODEID" -ne 0 ]; then
-    echo "Starting Ray worker node"
+    echo "启动 Ray 工作节点"
     ray start --address=$head_node_ip:6379 \
       --num-cpus=$SLURM_CPUS_PER_TASK \
       --num-gpus=$SLURM_GPUS_ON_NODE \
@@ -388,22 +388,22 @@ fi
 
 sleep 5
 
-# Run training on head node only
+# 仅在头节点运行训练
 if [ "$SLURM_NODEID" -eq 0 ]; then
-    echo "Running training..."
+    echo "运行训练..."
     python train.py --address=$head_node_ip:6379
 fi
 
-# Wait for all processes
+# 等待所有进程
 wait
 ```
 
-**Submit job**:
+**提交作业**：
 ```bash
 sbatch ray_cluster.sh
 ```
 
-**Training script** (`train.py`):
+**训练脚本**（`train.py`）：
 ```python
 import argparse
 import ray
@@ -411,21 +411,21 @@ from ray.train.torch import TorchTrainer
 from ray.train import ScalingConfig
 
 def main(args):
-    # Connect to Ray cluster
+    # 连接到 Ray 集群
     ray.init(address=args.address)
 
-    # Train across all SLURM nodes
+    # 跨所有 SLURM 节点训练
     trainer = TorchTrainer(
         train_func,
         scaling_config=ScalingConfig(
-            num_workers=32,  # 4 nodes × 8 GPUs
+            num_workers=32,  # 4 节点 × 8 GPU
             use_gpu=True,
             placement_strategy="SPREAD"
         )
     )
 
     result = trainer.fit()
-    print(f"Training complete: {result.metrics}")
+    print(f"训练完成：{result.metrics}")
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
@@ -434,17 +434,17 @@ if __name__ == '__main__':
     main(args)
 ```
 
-## Autoscaling
+## 自动伸缩
 
-### Enable Autoscaling
+### 启用自动伸缩
 
-**Cluster config with autoscaling**:
+**带自动伸缩的集群配置**：
 ```yaml
 cluster_name: ray-autoscale
 
-max_workers: 10  # Maximum worker nodes
+max_workers: 10  # 最大工作节点数
 
-idle_timeout_minutes: 5  # Shutdown idle workers after 5 min
+idle_timeout_minutes: 5  # 5 分钟后关闭空闲工作节点
 
 provider:
   type: aws
@@ -452,25 +452,25 @@ provider:
 
 available_node_types:
   worker_node:
-    min_workers: 2  # Always keep 2 workers
-    max_workers: 10  # Scale up to 10
+    min_workers: 2  # 始终保持 2 个工作节点
+    max_workers: 10  # 最多扩展到 10 个
     resources: {"CPU": 32, "GPU": 4}
     node_config:
       InstanceType: p3.8xlarge
 ```
 
-**Training with autoscaling**:
+**带自动伸缩的训练**：
 ```python
 from ray.train.torch import TorchTrainer
 from ray.train import ScalingConfig, RunConfig
 
-# Request resources, Ray autoscaler adds nodes as needed
+# 请求资源，Ray 自动伸缩器根据需要添加节点
 trainer = TorchTrainer(
     train_func,
     scaling_config=ScalingConfig(
-        num_workers=40,  # Ray will autoscale to 10 nodes (40 GPUs)
+        num_workers=40,  # Ray 将自动伸缩到 10 个节点（40 GPU）
         use_gpu=True,
-        trainer_resources={"CPU": 0}  # Trainer doesn't need resources
+        trainer_resources={"CPU": 0}  # Trainer 不需要资源
     ),
     run_config=RunConfig(
         name="autoscale-training",
@@ -481,19 +481,19 @@ trainer = TorchTrainer(
 result = trainer.fit()
 ```
 
-## Network Configuration
+## 网络配置
 
-### Firewall Rules
+### 防火墙规则
 
-**Required ports**:
-- **6379**: Ray GCS (Global Control Store)
-- **8265**: Ray Dashboard
-- **10001**: Ray Client
-- **8000-9000**: Worker communication (configurable)
+**所需端口**：
+- **6379**：Ray GCS（全局控制存储）
+- **8265**：Ray 仪表板
+- **10001**：Ray 客户端
+- **8000-9000**：工作进程通信（可配置）
 
-**AWS Security Group**:
+**AWS 安全组**：
 ```bash
-# Allow Ray ports within cluster
+# 在集群内允许 Ray 端口
 aws ec2 authorize-security-group-ingress \
   --group-id sg-xxxxx \
   --source-group sg-xxxxx \
@@ -507,105 +507,105 @@ aws ec2 authorize-security-group-ingress \
   --port 8000-9000
 ```
 
-### High-Performance Networking
+### 高性能网络
 
-**Enable InfiniBand/RDMA** (on-prem):
+**启用 InfiniBand/RDMA**（本地部署）：
 ```bash
-# Set Ray to use specific network interface
+# 设置 Ray 使用特定网络接口
 export RAY_BACKEND_LOG_LEVEL=debug
-export NCCL_SOCKET_IFNAME=ib0  # InfiniBand interface
-export NCCL_IB_DISABLE=0       # Enable InfiniBand
+export NCCL_SOCKET_IFNAME=ib0  # InfiniBand 接口
+export NCCL_IB_DISABLE=0       # 启用 InfiniBand
 
 ray start --head --node-ip-address=$(ip addr show ib0 | grep 'inet ' | awk '{print $2}' | cut -d/ -f1)
 ```
 
-**AWS Enhanced Networking**:
+**AWS 增强网络**：
 ```yaml
-# Use ENA (Elastic Network Adapter)
+# 使用 ENA（弹性网络适配器）
 worker_node:
   node_config:
-    InstanceType: p3dn.24xlarge  # 100 Gbps networking
+    InstanceType: p3dn.24xlarge  # 100 Gbps 网络
     EbsOptimized: true
     NetworkInterfaces:
       - DeviceIndex: 0
         DeleteOnTermination: true
-        InterfaceType: ena  # Enhanced networking
+        InterfaceType: ena  # 增强网络
 ```
 
-## Monitoring and Debugging
+## 监控和调试
 
-### Ray Dashboard
+### Ray 仪表板
 
-**Access dashboard**:
+**访问仪表板**：
 ```bash
-# Local: http://localhost:8265
-# Remote: http://<head-node-ip>:8265
+# 本地：http://localhost:8265
+# 远程：http://<head-node-ip>:8265
 
-# SSH tunnel for secure access
+# SSH 隧道安全访问
 ssh -L 8265:localhost:8265 user@<head-node-ip>
 ```
 
-**Dashboard features**:
-- Cluster utilization (CPU, GPU, memory)
-- Running tasks and actors
-- Object store usage
-- Logs and errors
+**仪表板功能**：
+- 集群利用率（CPU、GPU、内存）
+- 运行中的任务和 actor
+- 对象存储使用情况
+- 日志和错误
 
-### Cluster Logs
+### 集群日志
 
-**View logs**:
+**查看日志**：
 ```bash
-# Head node logs
+# 头节点日志
 tail -f /tmp/ray/session_latest/logs/monitor.log
 
-# Worker node logs
+# 工作节点日志
 tail -f /tmp/ray/session_latest/logs/raylet.log
 
-# All logs
+# 所有日志
 ray logs
 ```
 
-**Python logging**:
+**Python 日志**：
 ```python
 import logging
 
 logger = logging.getLogger("ray")
 logger.setLevel(logging.DEBUG)
 
-# In training function
+# 在训练函数中
 def train_func(config):
-    logger.info(f"Worker {ray.get_runtime_context().get_worker_id()} starting")
-    # Training...
+    logger.info(f"工作进程 {ray.get_runtime_context().get_worker_id()} 启动")
+    # 训练...
 ```
 
-## Best Practices
+## 最佳实践
 
-### 1. Placement Strategies
+### 1. 放置策略
 
 ```python
-# PACK: Pack workers on fewer nodes (better for communication)
+# PACK：将工作进程打包到较少节点（更有利于通信）
 ScalingConfig(num_workers=16, placement_strategy="PACK")
 
-# SPREAD: Spread across nodes (better for fault tolerance)
+# SPREAD：分散到各节点（更有利于容错）
 ScalingConfig(num_workers=16, placement_strategy="SPREAD")
 
-# STRICT_SPREAD: Exactly one worker per node
+# STRICT_SPREAD：每个节点恰好一个工作进程
 ScalingConfig(num_workers=4, placement_strategy="STRICT_SPREAD")
 ```
 
-### 2. Resource Allocation
+### 2. 资源分配
 
 ```python
-# Reserve resources per worker
+# 为每个工作进程预留资源
 ScalingConfig(
     num_workers=8,
     use_gpu=True,
-    resources_per_worker={"CPU": 8, "GPU": 1},  # Explicit allocation
-    trainer_resources={"CPU": 2}  # Reserve for trainer
+    resources_per_worker={"CPU": 8, "GPU": 1},  # 显式分配
+    trainer_resources={"CPU": 2}  # 为 trainer 预留
 )
 ```
 
-### 3. Fault Tolerance
+### 3. 容错
 
 ```python
 from ray.train import RunConfig, FailureConfig
@@ -614,15 +614,15 @@ trainer = TorchTrainer(
     train_func,
     run_config=RunConfig(
         failure_config=FailureConfig(
-            max_failures=3  # Retry up to 3 times on worker failure
+            max_failures=3  # 工作进程失败时最多重试 3 次
         )
     )
 )
 ```
 
-## Resources
+## 资源
 
-- Ray Cluster Launcher: https://docs.ray.io/en/latest/cluster/getting-started.html
-- KubeRay: https://docs.ray.io/en/latest/cluster/kubernetes/index.html
-- SLURM: https://docs.ray.io/en/latest/cluster/vms/user-guides/launching-clusters/slurm.html
-- Autoscaling: https://docs.ray.io/en/latest/cluster/vms/user-guides/configuring-autoscaling.html
+- Ray 集群启动器：https://docs.ray.io/en/latest/cluster/getting-started.html
+- KubeRay：https://docs.ray.io/en/latest/cluster/kubernetes/index.html
+- SLURM：https://docs.ray.io/en/latest/cluster/vms/user-guides/launching-clusters/slurm.html
+- 自动伸缩：https://docs.ray.io/en/latest/cluster/vms/user-guides/configuring-autoscaling.html

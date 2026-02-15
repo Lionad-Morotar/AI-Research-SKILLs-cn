@@ -1,226 +1,226 @@
-# Performance Optimization
+# 性能优化
 
-## Contents
-- PagedAttention explained
-- Continuous batching mechanics
-- Prefix caching strategies
-- Speculative decoding setup
-- Benchmark results and comparisons
-- Performance tuning guide
+## 目录
+- PagedAttention 解析
+- 连续批处理机制
+- 前缀缓存策略
+- 推测解码设置
+- 基准测试结果和对比
+- 性能调优指南
 
-## PagedAttention explained
+## PagedAttention 解析
 
-**Traditional attention problem**:
-- KV cache stored in contiguous memory
-- Wastes ~50% GPU memory due to fragmentation
-- Cannot dynamically reallocate for varying sequence lengths
+**传统注意力问题**：
+- KV 缓存存储在连续内存中
+- 由于碎片化浪费约 50% GPU 内存
+- 无法为变化的序列长度动态重新分配
 
-**PagedAttention solution**:
-- Divides KV cache into fixed-size blocks (like OS virtual memory)
-- Dynamic allocation from free block queue
-- Shares blocks across sequences (for prefix caching)
+**PagedAttention 解决方案**：
+- 将 KV 缓存划分为固定大小的块（类似操作系统虚拟内存）
+- 从空闲块队列动态分配
+- 跨序列共享块（用于前缀缓存）
 
-**Memory savings example**:
+**内存节省示例**：
 ```
-Traditional: 70B model needs 160GB KV cache → OOM on 8x A100
-PagedAttention: 70B model needs 80GB KV cache → Fits on 4x A100
+传统方式：70B 模型需要 160GB KV 缓存 → 8x A100 上 OOM
+PagedAttention：70B 模型需要 80GB KV 缓存 → 4x A100 上可运行
 ```
 
-**Configuration**:
+**配置**：
 ```bash
-# Block size (default: 16 tokens)
+# 块大小（默认：16 token）
 vllm serve MODEL --block-size 16
 
-# Number of GPU blocks (auto-calculated)
-# Controlled by --gpu-memory-utilization
+# GPU 块数量（自动计算）
+# 由 --gpu-memory-utilization 控制
 vllm serve MODEL --gpu-memory-utilization 0.9
 ```
 
-## Continuous batching mechanics
+## 连续批处理机制
 
-**Traditional batching**:
-- Wait for all sequences in batch to finish
-- GPU idle while waiting for longest sequence
-- Low GPU utilization (~40-60%)
+**传统批处理**：
+- 等待批次中所有序列完成
+- 等待最长序列时 GPU 空闲
+- GPU 利用率低（约 40-60%）
 
-**Continuous batching**:
-- Add new requests as slots become available
-- Mix prefill (new requests) and decode (ongoing) in same batch
-- High GPU utilization (>90%)
+**连续批处理**：
+- 当槽位可用时添加新请求
+- 在同一批次中混合预填充（新请求）和解码（进行中的）
+- 高 GPU 利用率（>90%）
 
-**Throughput improvement**:
+**吞吐量提升**：
 ```
-Traditional batching: 50 req/sec @ 50% GPU util
-Continuous batching: 200 req/sec @ 90% GPU util
-= 4x throughput improvement
+传统批处理：50 请求/秒 @ 50% GPU 利用率
+连续批处理：200 请求/秒 @ 90% GPU 利用率
+= 4 倍吞吐量提升
 ```
 
-**Tuning parameters**:
+**调优参数**：
 ```bash
-# Max concurrent sequences (higher = more batching)
+# 最大并发序列数（更高 = 更多批处理）
 vllm serve MODEL --max-num-seqs 256
 
-# Prefill/decode schedule (auto-balanced by default)
-# No manual tuning needed
+# 预填充/解码调度（默认自动平衡）
+# 无需手动调优
 ```
 
-## Prefix caching strategies
+## 前缀缓存策略
 
-Reuse computed KV cache for common prompt prefixes.
+为公共提示词前缀复用已计算的 KV 缓存。
 
-**Use cases**:
-- System prompts repeated across requests
-- Few-shot examples in every prompt
-- RAG contexts with overlapping chunks
+**使用场景**：
+- 请求间重复的系统提示词
+- 每个提示词中的少样本示例
+- 有重叠块的 RAG 上下文
 
-**Example savings**:
+**节省示例**：
 ```
-Prompt: [System: 500 tokens] + [User: 100 tokens]
+提示词：[系统：500 token] + [用户：100 token]
 
-Without caching: Compute 600 tokens every request
-With caching: Compute 500 tokens once, then 100 tokens/request
-= 83% faster TTFT
+无缓存：每个请求计算 600 token
+有缓存：计算 500 token 一次，然后每个请求 100 token
+= TTFT 快 83%
 ```
 
-**Enable prefix caching**:
+**启用前缀缓存**：
 ```bash
 vllm serve MODEL --enable-prefix-caching
 ```
 
-**Automatic prefix detection**:
-- vLLM detects common prefixes automatically
-- No code changes required
-- Works with OpenAI-compatible API
+**自动前缀检测**：
+- vLLM 自动检测公共前缀
+- 无需代码更改
+- 与 OpenAI 兼容 API 一起工作
 
-**Cache hit rate monitoring**:
+**缓存命中率监控**：
 ```bash
 curl http://localhost:9090/metrics | grep cache_hit
-# vllm_cache_hit_rate: 0.75  (75% hit rate)
+# vllm_cache_hit_rate: 0.75  (75% 命中率)
 ```
 
-## Speculative decoding setup
+## 推测解码设置
 
-Use smaller "draft" model to propose tokens, larger model to verify.
+使用较小的"草稿"模型提出 token，较大的模型验证。
 
-**Speed improvement**:
+**速度提升**：
 ```
-Standard: Generate 1 token per forward pass
-Speculative: Generate 3-5 tokens per forward pass
-= 2-3x faster generation
+标准：每次前向传播生成 1 个 token
+推测：每次前向传播生成 3-5 个 token
+= 2-3 倍更快的生成
 ```
 
-**How it works**:
-1. Draft model proposes K tokens (fast)
-2. Target model verifies all K tokens in parallel (one pass)
-3. Accept verified tokens, restart from first rejection
+**工作原理**：
+1. 草稿模型提出 K 个 token（快速）
+2. 目标模型并行验证所有 K 个 token（一次传播）
+3. 接受已验证的 token，从第一个拒绝处重新开始
 
-**Setup with separate draft model**:
+**使用单独草稿模型设置**：
 ```bash
 vllm serve meta-llama/Llama-3-70B-Instruct \
   --speculative-model TinyLlama/TinyLlama-1.1B-Chat-v1.0 \
   --num-speculative-tokens 5
 ```
 
-**Setup with n-gram draft** (no separate model):
+**使用 n-gram 草稿设置**（无需单独模型）：
 ```bash
 vllm serve MODEL \
   --speculative-method ngram \
   --num-speculative-tokens 3
 ```
 
-**When to use**:
-- Output length > 100 tokens
-- Draft model 5-10x smaller than target
-- Acceptable 2-3% accuracy trade-off
+**何时使用**：
+- 输出长度 > 100 token
+- 草稿模型比目标小 5-10 倍
+- 可接受 2-3% 准确度权衡
 
-## Benchmark results
+## 基准测试结果
 
-**vLLM vs HuggingFace Transformers** (Llama 3 8B, A100):
+**vLLM vs HuggingFace Transformers**（Llama 3 8B，A100）：
 ```
-Metric                  | HF Transformers | vLLM   | Improvement
+指标                    | HF Transformers | vLLM   | 提升
 ------------------------|-----------------|--------|------------
-Throughput (req/sec)    | 12              | 280    | 23x
-TTFT (ms)              | 850             | 120    | 7x
-Tokens/sec             | 45              | 2,100  | 47x
-GPU Memory (GB)        | 28              | 16     | 1.75x less
+吞吐量（请求/秒）       | 12              | 280    | 23 倍
+TTFT（毫秒）            | 850             | 120    | 7 倍
+Token/秒                | 45              | 2,100  | 47 倍
+GPU 内存（GB）          | 28              | 16     | 少 1.75 倍
 ```
 
-**vLLM vs TensorRT-LLM** (Llama 2 70B, 4x A100):
+**vLLM vs TensorRT-LLM**（Llama 2 70B，4x A100）：
 ```
-Metric                  | TensorRT-LLM | vLLM   | Notes
+指标                    | TensorRT-LLM | vLLM   | 备注
 ------------------------|--------------|--------|------------------
-Throughput (req/sec)    | 320          | 285    | TRT 12% faster
-Setup complexity        | High         | Low    | vLLM much easier
-NVIDIA-only            | Yes          | No     | vLLM multi-platform
-Quantization support    | FP8, INT8    | AWQ/GPTQ/FP8 | vLLM more options
+吞吐量（请求/秒）       | 320          | 285    | TRT 快 12%
+设置复杂度              | 高           | 低     | vLLM 更简单
+仅限 NVIDIA             | 是           | 否     | vLLM 多平台
+量化支持                | FP8, INT8    | AWQ/GPTQ/FP8 | vLLM 选项更多
 ```
 
-## Performance tuning guide
+## 性能调优指南
 
-**Step 1: Measure baseline**
+**步骤 1：测量基线**
 
 ```bash
-# Install benchmarking tool
+# 安装基准测试工具
 pip install locust
 
-# Run baseline benchmark
+# 运行基线基准测试
 vllm bench throughput \
   --model MODEL \
   --input-tokens 128 \
   --output-tokens 256 \
   --num-prompts 1000
 
-# Record: throughput, TTFT, tokens/sec
+# 记录：吞吐量、TTFT、token/秒
 ```
 
-**Step 2: Tune memory utilization**
+**步骤 2：调优内存利用率**
 
 ```bash
-# Try different values: 0.7, 0.85, 0.9, 0.95
+# 尝试不同值：0.7, 0.85, 0.9, 0.95
 vllm serve MODEL --gpu-memory-utilization 0.9
 ```
 
-Higher = more batch capacity = higher throughput, but risk OOM.
+更高 = 更多批次容量 = 更高吞吐量，但有 OOM 风险。
 
-**Step 3: Tune concurrency**
+**步骤 3：调优并发**
 
 ```bash
-# Try values: 128, 256, 512, 1024
+# 尝试值：128, 256, 512, 1024
 vllm serve MODEL --max-num-seqs 256
 ```
 
-Higher = more batching opportunity, but may increase latency.
+更高 = 更多批处理机会，但可能增加延迟。
 
-**Step 4: Enable optimizations**
+**步骤 4：启用优化**
 
 ```bash
 vllm serve MODEL \
-  --enable-prefix-caching \     # For repeated prompts
-  --enable-chunked-prefill \    # For long prompts
+  --enable-prefix-caching \     # 用于重复提示词
+  --enable-chunked-prefill \    # 用于长提示词
   --gpu-memory-utilization 0.9 \
   --max-num-seqs 512
 ```
 
-**Step 5: Re-benchmark and compare**
+**步骤 5：重新基准测试并对比**
 
-Target improvements:
-- Throughput: +30-100%
-- TTFT: -20-50%
-- GPU utilization: >85%
+目标改进：
+- 吞吐量：+30-100%
+- TTFT：-20-50%
+- GPU 利用率：>85%
 
-**Common performance issues**:
+**常见性能问题**：
 
-**Low throughput (<50 req/sec)**:
-- Increase `--max-num-seqs`
-- Enable `--enable-prefix-caching`
-- Check GPU utilization (should be >80%)
+**吞吐量低（<50 请求/秒）**：
+- 增加 `--max-num-seqs`
+- 启用 `--enable-prefix-caching`
+- 检查 GPU 利用率（应 >80%）
 
-**High TTFT (>1 second)**:
-- Enable `--enable-chunked-prefill`
-- Reduce `--max-model-len` if possible
-- Check if model is too large for GPU
+**TTFT 高（>1 秒）**：
+- 启用 `--enable-chunked-prefill`
+- 如可能减少 `--max-model-len`
+- 检查模型是否对 GPU 来说太大
 
-**OOM errors**:
-- Reduce `--gpu-memory-utilization` to 0.7
-- Reduce `--max-model-len`
-- Use quantization (`--quantization awq`)
+**OOM 错误**：
+- 将 `--gpu-memory-utilization` 减少到 0.7
+- 减少 `--max-model-len`
+- 使用量化（`--quantization awq`）

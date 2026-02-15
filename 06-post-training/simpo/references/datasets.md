@@ -1,46 +1,46 @@
-# Datasets
+# 数据集
 
-Complete guide to preference datasets for SimPO training.
+SimPO 训练偏好数据集完整指南。
 
-## Dataset Format
+## 数据集格式
 
-### Required Fields
+### 必填字段
 
-Preference datasets must contain:
+偏好数据集必须包含：
 ```json
 {
-  "prompt": "User question or instruction",
-  "chosen": "Better/preferred response",
-  "rejected": "Worse/rejected response"
+  "prompt": "用户问题或指令",
+  "chosen": "更好/偏好的回复",
+  "rejected": "较差/被拒绝的回复"
 }
 ```
 
-**Alternative field names** (auto-detected):
+**替代字段名**（自动检测）：
 - `prompt` → `question`, `instruction`, `input`
 - `chosen` → `response_chosen`, `winner`, `preferred`
 - `rejected` → `response_rejected`, `loser`
 
-### Example Entry
+### 示例条目
 
 ```json
 {
-  "prompt": "Explain quantum computing in simple terms.",
-  "chosen": "Quantum computing uses quantum bits (qubits) that can exist in multiple states simultaneously through superposition. This allows quantum computers to process many possibilities at once, making them potentially much faster than classical computers for specific tasks like cryptography and optimization.",
-  "rejected": "It's like regular computing but quantum."
+  "prompt": "用简单的语言解释量子计算。",
+  "chosen": "量子计算使用量子比特（qubits），它可以通过叠加同时存在于多种状态。这使得量子计算机能够同时处理多种可能性，在密码学和优化等特定任务上可能比经典计算机快得多。",
+  "rejected": "它就像普通计算，只是量子的。"
 }
 ```
 
-## Popular Datasets
+## 热门数据集
 
-### 1. UltraFeedback (Recommended)
+### 1. UltraFeedback（推荐）
 
 **HuggingFaceH4/ultrafeedback_binarized**:
-- **Size**: 60K preference pairs
-- **Quality**: High (GPT-4 annotations)
-- **Domain**: General instruction following
-- **Format**: Clean, ready-to-use
+- **规模**：6 万个偏好对
+- **质量**：高（GPT-4 标注）
+- **领域**：通用指令遵循
+- **格式**：干净，可直接使用
 
-**Config**:
+**配置**：
 ```yaml
 dataset_mixer:
   HuggingFaceH4/ultrafeedback_binarized: 1.0
@@ -49,15 +49,15 @@ dataset_splits:
   - test_prefs
 ```
 
-### 2. Argilla UltraFeedback (Cleaned)
+### 2. Argilla UltraFeedback（清洗版）
 
 **argilla/ultrafeedback-binarized-preferences-cleaned**:
-- **Size**: 50K pairs (filtered)
-- **Quality**: Very high (deduped, cleaned)
-- **Domain**: General
-- **Format**: Clean
+- **规模**：5 万对（已过滤）
+- **质量**：非常高（去重、清洗）
+- **领域**：通用
+- **格式**：干净
 
-**Config**:
+**配置**：
 ```yaml
 dataset_mixer:
   argilla/ultrafeedback-binarized-preferences-cleaned: 1.0
@@ -66,12 +66,12 @@ dataset_mixer:
 ### 3. Distilabel Math
 
 **argilla/distilabel-math-preference-dpo**:
-- **Size**: 30K pairs
-- **Quality**: High (GSM8K, MATH)
-- **Domain**: Math reasoning
-- **Format**: Math-specific
+- **规模**：3 万对
+- **质量**：高（GSM8K、MATH）
+- **领域**：数学推理
+- **格式**：数学专用
 
-**Config**:
+**配置**：
 ```yaml
 dataset_mixer:
   argilla/distilabel-math-preference-dpo: 1.0
@@ -80,12 +80,12 @@ dataset_mixer:
 ### 4. HelpSteer
 
 **nvidia/HelpSteer**:
-- **Size**: 38K samples
-- **Quality**: High (human ratings)
-- **Domain**: Helpfulness alignment
-- **Format**: Multi-attribute ratings
+- **规模**：3.8 万样本
+- **质量**：高（人工评分）
+- **领域**：有用性对齐
+- **格式**：多属性评分
 
-**Config**:
+**配置**：
 ```yaml
 dataset_mixer:
   nvidia/HelpSteer: 1.0
@@ -94,29 +94,29 @@ dataset_mixer:
 ### 5. Anthropic HH-RLHF
 
 **Anthropic/hh-rlhf**:
-- **Size**: 161K samples
-- **Quality**: High (human preferences)
-- **Domain**: Harmless + helpful
-- **Format**: Conversational
+- **规模**：16.1 万样本
+- **质量**：高（人工偏好）
+- **领域**：无害 + 有用
+- **格式**：对话式
 
-**Config**:
+**配置**：
 ```yaml
 dataset_mixer:
   Anthropic/hh-rlhf: 1.0
 ```
 
-## Dataset Mixing
+## 数据集混合
 
-### Multiple Datasets
+### 多数据集组合
 
-**Equal mix**:
+**等比例混合**：
 ```yaml
 dataset_mixer:
   HuggingFaceH4/ultrafeedback_binarized: 0.5
   Anthropic/hh-rlhf: 0.5
 ```
 
-**Weighted mix**:
+**加权混合**：
 ```yaml
 dataset_mixer:
   HuggingFaceH4/ultrafeedback_binarized: 0.7
@@ -124,44 +124,44 @@ dataset_mixer:
   nvidia/HelpSteer: 0.1
 ```
 
-**Domain-specific emphasis**:
+**领域特定侧重**：
 ```yaml
-# 80% general + 20% math
+# 80% 通用 + 20% 数学
 dataset_mixer:
   HuggingFaceH4/ultrafeedback_binarized: 0.8
   argilla/distilabel-math-preference-dpo: 0.2
 ```
 
-## Data Quality
+## 数据质量
 
-### Quality Indicators
+### 质量指标
 
-**Good preference data**:
-- ✅ Clear quality difference between chosen/rejected
-- ✅ Diverse prompts
-- ✅ Minimal noise/annotation errors
-- ✅ Appropriate difficulty level
+**好的偏好数据**：
+- ✅ chosen/rejected 之间有明显的质量差异
+- ✅ 多样化的提示词
+- ✅ 最少的噪声/标注错误
+- ✅ 适当的难度级别
 
-**Poor preference data**:
-- ❌ Ambiguous preferences
-- ❌ Repetitive prompts
-- ❌ Annotation noise
-- ❌ Too easy/hard prompts
+**差的偏好数据**：
+- ❌ 偏好模棱两可
+- ❌ 重复的提示词
+- ❌ 标注噪声
+- ❌ 过于简单/困难的提示词
 
-### Quality Filtering
+### 质量过滤
 
-**Filter by length difference**:
+**按长度差异过滤**：
 ```python
 def filter_by_length(example):
     chosen_len = len(example['chosen'].split())
     rejected_len = len(example['rejected'].split())
-    # Reject if chosen is much shorter (potential low-effort)
+    # 如果 chosen 明显较短则拒绝（可能是低质量）
     return chosen_len >= rejected_len * 0.5
 
 dataset = dataset.filter(filter_by_length)
 ```
 
-**Filter by diversity**:
+**按多样性过滤**：
 ```python
 seen_prompts = set()
 
@@ -175,72 +175,72 @@ def filter_duplicates(example):
 dataset = dataset.filter(filter_duplicates)
 ```
 
-## Custom Dataset Creation
+## 自定义数据集创建
 
-### Format 1: JSON Lines
+### 格式 1：JSON Lines
 
-**File** (`preferences.jsonl`):
+**文件**（`preferences.jsonl`）：
 ```jsonl
-{"prompt": "What is Python?", "chosen": "Python is a high-level programming language...", "rejected": "It's a snake."}
-{"prompt": "Explain AI.", "chosen": "AI refers to systems that can...", "rejected": "It's computers that think."}
+{"prompt": "什么是 Python？", "chosen": "Python 是一种高级编程语言...", "rejected": "它是一种蛇。"}
+{"prompt": "解释 AI。", "chosen": "AI 指的是能够...", "rejected": "它是会思考的计算机。"}
 ```
 
-**Load**:
+**加载**：
 ```yaml
 dataset_mixer:
   json:
     data_files: preferences.jsonl
 ```
 
-### Format 2: HuggingFace Dataset
+### 格式 2：HuggingFace 数据集
 
-**Create from dict**:
+**从字典创建**：
 ```python
 from datasets import Dataset
 
 data = {
-    "prompt": ["What is Python?", "Explain AI."],
-    "chosen": ["Python is...", "AI refers to..."],
-    "rejected": ["It's a snake.", "It's computers..."]
+    "prompt": ["什么是 Python？", "解释 AI。"],
+    "chosen": ["Python 是...", "AI 指的是..."],
+    "rejected": ["它是一种蛇。", "它是计算机..."]
 }
 
 dataset = Dataset.from_dict(data)
 dataset.push_to_hub("username/my-preferences")
 ```
 
-**Use in config**:
+**在配置中使用**：
 ```yaml
 dataset_mixer:
   username/my-preferences: 1.0
 ```
 
-### Format 3: ChatML
+### 格式 3：ChatML
 
-**For conversational data**:
+**用于对话数据**：
 ```json
 {
   "prompt": [
-    {"role": "user", "content": "What is quantum computing?"}
+    {"role": "user", "content": "什么是量子计算？"}
   ],
   "chosen": [
-    {"role": "assistant", "content": "Quantum computing uses qubits..."}
+    {"role": "assistant", "content": "量子计算使用量子比特..."}
   ],
   "rejected": [
-    {"role": "assistant", "content": "It's like regular computing but quantum."}
+    {"role": "assistant", "content": "它就像普通计算，只是量子的。"}
   ]
 }
 ```
 
-**Apply chat template**:
+**应用聊天模板**：
 ```yaml
-dataset_text_field: null  # Will apply chat template
+dataset_text_field: null  # 将应用聊天模板
 ```
 
-## Synthetic Data Generation
+## 合成数据生成
 
-### Using GPT-4
+### 使用 GPT-4
 
-**Prompt template**:
+**提示词模板**：
 ```
 Given the following question:
 {prompt}
@@ -252,7 +252,7 @@ Generate two responses:
 Format as JSON with "chosen" and "rejected" fields.
 ```
 
-**Example code**:
+**示例代码**：
 ```python
 import openai
 
@@ -266,21 +266,21 @@ def generate_pair(prompt):
     )
     return json.loads(response.choices[0].message.content)
 
-# Generate dataset
+# 生成数据集
 prompts = load_prompts()
 dataset = [generate_pair(p) for p in prompts]
 ```
 
-### Using Local Model
+### 使用本地模型
 
-**With vLLM**:
+**使用 vLLM**：
 ```python
 from vllm import LLM
 
 llm = LLM(model="meta-llama/Meta-Llama-3-70B-Instruct")
 
 def generate_variations(prompt):
-    # Generate multiple completions
+    # 生成多个补全
     outputs = llm.generate(
         [prompt] * 4,
         sampling_params={
@@ -290,7 +290,7 @@ def generate_variations(prompt):
         }
     )
 
-    # Select best/worst
+    # 选择最好/最差
     chosen = max(outputs, key=lambda x: len(x.outputs[0].text))
     rejected = min(outputs, key=lambda x: len(x.outputs[0].text))
 
@@ -301,28 +301,28 @@ def generate_variations(prompt):
     }
 ```
 
-## Data Preprocessing
+## 数据预处理
 
-### Truncation
+### 截断
 
-**Limit sequence length**:
+**限制序列长度**：
 ```yaml
 max_prompt_length: 512
 max_completion_length: 512
-max_length: 1024  # Total
+max_length: 1024  # 总计
 ```
 
-**Implementation**:
+**实现**：
 ```python
 def truncate_example(example):
-    tokenizer.truncation_side = "left"  # For prompts
+    tokenizer.truncation_side = "left"  # 对于提示词
     prompt_tokens = tokenizer(
         example['prompt'],
         max_length=512,
         truncation=True
     )
 
-    tokenizer.truncation_side = "right"  # For completions
+    tokenizer.truncation_side = "right"  # 对于补全
     chosen_tokens = tokenizer(
         example['chosen'],
         max_length=512,
@@ -337,14 +337,14 @@ def truncate_example(example):
 dataset = dataset.map(truncate_example)
 ```
 
-### Deduplication
+### 去重
 
-**Remove exact duplicates**:
+**移除完全重复**：
 ```python
 dataset = dataset.unique('prompt')
 ```
 
-**Remove near-duplicates** (MinHash):
+**移除近似重复**（MinHash）：
 ```python
 from datasketch import MinHash, MinHashLSH
 
@@ -366,17 +366,17 @@ def deduplicate_lsh(dataset, threshold=0.8):
 dataset = deduplicate_lsh(dataset)
 ```
 
-## Data Augmentation
+## 数据增强
 
-### Paraphrasing Prompts
+### 提示词改写
 
 ```python
 def paraphrase_prompt(example):
-    # Use paraphrasing model
+    # 使用改写模型
     paraphrased = paraphrase_model(example['prompt'])
 
     return [
-        example,  # Original
+        example,  # 原始
         {
             "prompt": paraphrased,
             "chosen": example['chosen'],
@@ -387,9 +387,9 @@ def paraphrase_prompt(example):
 dataset = dataset.map(paraphrase_prompt, batched=False, remove_columns=[])
 ```
 
-### Difficulty Balancing
+### 难度平衡
 
-**Mix easy/medium/hard**:
+**混合简单/中等/困难**：
 ```python
 def categorize_difficulty(example):
     prompt_len = len(example['prompt'].split())
@@ -402,7 +402,7 @@ def categorize_difficulty(example):
 
 dataset = dataset.map(lambda x: {"difficulty": categorize_difficulty(x)})
 
-# Sample balanced dataset
+# 采样平衡数据集
 easy = dataset.filter(lambda x: x['difficulty'] == 'easy').shuffle().select(range(1000))
 medium = dataset.filter(lambda x: x['difficulty'] == 'medium').shuffle().select(range(1000))
 hard = dataset.filter(lambda x: x['difficulty'] == 'hard').shuffle().select(range(1000))
@@ -410,9 +410,9 @@ hard = dataset.filter(lambda x: x['difficulty'] == 'hard').shuffle().select(rang
 balanced = concatenate_datasets([easy, medium, hard]).shuffle()
 ```
 
-## Dataset Statistics
+## 数据集统计
 
-### Compute Stats
+### 计算统计信息
 
 ```python
 def compute_stats(dataset):
@@ -420,58 +420,58 @@ def compute_stats(dataset):
     chosen_lens = [len(x['chosen'].split()) for x in dataset]
     rejected_lens = [len(x['rejected'].split()) for x in dataset]
 
-    print(f"Dataset size: {len(dataset)}")
-    print(f"Avg prompt length: {np.mean(prompt_lens):.1f} words")
-    print(f"Avg chosen length: {np.mean(chosen_lens):.1f} words")
-    print(f"Avg rejected length: {np.mean(rejected_lens):.1f} words")
+    print(f"数据集大小: {len(dataset)}")
+    print(f"平均提示词长度: {np.mean(prompt_lens):.1f} 词")
+    print(f"平均 chosen 长度: {np.mean(chosen_lens):.1f} 词")
+    print(f"平均 rejected 长度: {np.mean(rejected_lens):.1f} 词")
     print(f"Chosen > Rejected: {sum(c > r for c, r in zip(chosen_lens, rejected_lens)) / len(dataset):.1%}")
 
 compute_stats(dataset)
 ```
 
-**Expected output**:
+**预期输出**：
 ```
-Dataset size: 50000
-Avg prompt length: 45.2 words
-Avg chosen length: 180.5 words
-Avg rejected length: 120.3 words
+数据集大小: 50000
+平均提示词长度: 45.2 词
+平均 chosen 长度: 180.5 词
+平均 rejected 长度: 120.3 词
 Chosen > Rejected: 85.2%
 ```
 
-## Best Practices
+## 最佳实践
 
-### 1. Data Quality Over Quantity
+### 1. 质量优于数量
 
-- **Prefer**: 10K high-quality pairs
-- **Over**: 100K noisy pairs
+- **优先选择**：1 万对高质量配对
+- **而非**：10 万对噪声配对
 
-### 2. Clear Preference Signals
+### 2. 清晰的偏好信号
 
-- Chosen should be noticeably better
-- Avoid marginal differences
-- Remove ambiguous pairs
+- chosen 应该明显更好
+- 避免边际差异
+- 移除模棱两可的配对
 
-### 3. Domain Matching
+### 3. 领域匹配
 
-- Match dataset domain to target use case
-- Mix datasets for broader coverage
-- Include safety-filtered data
+- 将数据集领域与目标用例匹配
+- 混合数据集以获得更广泛的覆盖
+- 包含安全过滤的数据
 
-### 4. Validate Before Training
+### 4. 训练前验证
 
 ```python
-# Sample 10 random examples
+# 随机采样 10 个样本
 samples = dataset.shuffle().select(range(10))
 
 for ex in samples:
-    print(f"Prompt: {ex['prompt']}")
+    print(f"提示词: {ex['prompt']}")
     print(f"Chosen: {ex['chosen'][:100]}...")
     print(f"Rejected: {ex['rejected'][:100]}...")
-    print(f"Preference clear: {'✓' if len(ex['chosen']) > len(ex['rejected']) else '?'}")
+    print(f"偏好清晰: {'✓' if len(ex['chosen']) > len(ex['rejected']) else '?'}")
     print()
 ```
 
-## References
+## 参考资料
 
 - HuggingFace Datasets: https://huggingface.co/datasets
 - Alignment Handbook: https://github.com/huggingface/alignment-handbook

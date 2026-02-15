@@ -1,49 +1,49 @@
-# Creating Custom Tasks in BigCode Evaluation Harness
+# 在 BigCode Evaluation Harness 中创建自定义任务
 
-Guide to implementing custom evaluation tasks for code generation models.
+为代码生成模型实现自定义评估任务的指南。
 
-## Task Architecture
+## 任务架构
 
-All tasks inherit from a base `Task` class and implement standard methods:
+所有任务继承自基础 `Task` 类并实现标准方法：
 
 ```python
 class Task:
-    DATASET_PATH: str  # HuggingFace dataset ID
-    DATASET_NAME: str  # Dataset configuration (or None)
+    DATASET_PATH: str  # HuggingFace 数据集 ID
+    DATASET_NAME: str  # 数据集配置（或 None）
 
     def __init__(self, stop_words, requires_execution):
-        """Initialize task with stop words and execution flag."""
+        """使用停止词和执行标志初始化任务。"""
 
     def get_dataset(self):
-        """Return the evaluation dataset."""
+        """返回评估数据集。"""
 
     def get_prompt(self, doc):
-        """Format document into model prompt."""
+        """将文档格式化为模型提示词。"""
 
     def get_reference(self, doc):
-        """Extract reference solution from document."""
+        """从文档中提取参考解决方案。"""
 
     def postprocess_generation(self, generation, idx):
-        """Clean up model output."""
+        """清理模型输出。"""
 
     def process_results(self, generations, references):
-        """Evaluate and return metrics."""
+        """评估并返回指标。"""
 ```
 
-## Step-by-Step Implementation
+## 分步实现
 
-### Step 1: Create Task File
+### 第 1 步：创建任务文件
 
-Copy template to `bigcode_eval/tasks/<task_name>.py`:
+将模板复制到 `bigcode_eval/tasks/<task_name>.py`：
 
 ```python
 """
-<Paper Title>
-<Paper URL>
+<论文标题>
+<论文 URL>
 
-<Task Description>
+<任务描述>
 
-Homepage: <Homepage URL>
+主页：<主页 URL>
 """
 
 import json
@@ -51,19 +51,19 @@ from evaluate import load
 from bigcode_eval.base import Task
 
 class MyCustomTask(Task):
-    """Custom code evaluation task."""
+    """自定义代码评估任务。"""
 
-    DATASET_PATH = "username/dataset-name"  # HuggingFace dataset
-    DATASET_NAME = None  # or specific config name
+    DATASET_PATH = "username/dataset-name"  # HuggingFace 数据集
+    DATASET_NAME = None  # 或特定配置名称
 
     def __init__(self):
         super().__init__(
             stop_words=["\nclass", "\ndef", "\n#", "\nif", "\nprint"],
-            requires_execution=True,  # Set True if running unit tests
+            requires_execution=True,  # 如果运行单元测试则设为 True
         )
 
     def get_dataset(self):
-        """Load evaluation split."""
+        """加载评估集。"""
         from datasets import load_dataset
         return load_dataset(
             self.DATASET_PATH,
@@ -72,23 +72,23 @@ class MyCustomTask(Task):
         )
 
     def get_prompt(self, doc):
-        """Format problem into prompt for model."""
+        """将问题格式化为模型提示词。"""
         return doc["prompt"]
 
     def get_reference(self, doc):
-        """Return test cases or reference solution."""
+        """返回测试用例或参考解决方案。"""
         return doc["test"]
 
     def postprocess_generation(self, generation, idx):
-        """Clean model output (remove extra text after solution)."""
-        # Common: stop at first occurrence of stop words
+        """清理模型输出（移除解决方案后的额外文本）。"""
+        # 常见做法：在首次出现停止词时停止
         for stop_word in self.stop_words:
             if stop_word in generation:
                 generation = generation[:generation.index(stop_word)]
         return generation
 
     def process_results(self, generations, references):
-        """Execute tests and compute pass@k."""
+        """执行测试并计算 pass@k。"""
         code_metric = load("code_eval")
         results, _ = code_metric.compute(
             references=references,
@@ -98,26 +98,26 @@ class MyCustomTask(Task):
         return results
 ```
 
-### Step 2: Register Task
+### 第 2 步：注册任务
 
-Add to `bigcode_eval/tasks/__init__.py`:
+添加到 `bigcode_eval/tasks/__init__.py`：
 
 ```python
 from bigcode_eval.tasks import my_custom_task
 
 TASK_REGISTRY = {
-    # ... existing tasks ...
+    # ... 现有任务 ...
     "my-custom-task": my_custom_task.MyCustomTask,
 }
 ```
 
-### Step 3: Test Task
+### 第 3 步：测试任务
 
 ```bash
-# Verify task loads correctly
+# 验证任务正确加载
 python -c "from bigcode_eval.tasks import get_task; t = get_task('my-custom-task'); print(t)"
 
-# Run small evaluation
+# 运行小规模评估
 accelerate launch main.py \
   --model bigcode/starcoder2-7b \
   --tasks my-custom-task \
@@ -125,22 +125,22 @@ accelerate launch main.py \
   --allow_code_execution
 ```
 
-## Implementation Patterns
+## 实现模式
 
-### Pattern 1: Code Execution with Unit Tests
+### 模式 1：带单元测试的代码执行
 
-For benchmarks that verify functional correctness:
+用于验证功能正确性的基准测试：
 
 ```python
 class CodeExecutionTask(Task):
     def __init__(self):
         super().__init__(
             stop_words=["\nclass", "\ndef", "\n#"],
-            requires_execution=True,  # CRITICAL: Enable execution
+            requires_execution=True,  # 关键：启用执行
         )
 
     def get_reference(self, doc):
-        """Return test code to execute."""
+        """返回要执行的测试代码。"""
         return f"\n{doc['test']}\ncheck({doc['entry_point']})"
 
     def process_results(self, generations, references):
@@ -149,32 +149,32 @@ class CodeExecutionTask(Task):
             references=references,
             predictions=generations,
             k=[1, 10, 100],
-            timeout=10.0,  # Seconds per test
+            timeout=10.0,  # 每个测试的秒数
         )
         return results
 ```
 
-### Pattern 2: BLEU Score Evaluation
+### 模式 2：BLEU 分数评估
 
-For benchmarks without executable tests:
+用于无可执行测试的基准测试：
 
 ```python
 class BLEUTask(Task):
     def __init__(self):
         super().__init__(
             stop_words=["\n\n"],
-            requires_execution=False,  # No code execution
+            requires_execution=False,  # 无代码执行
         )
 
     def get_reference(self, doc):
-        """Return reference code string."""
+        """返回参考代码字符串。"""
         return doc["canonical_solution"]
 
     def process_results(self, generations, references):
         from evaluate import load
         bleu = load("bleu")
 
-        # Flatten generations (one per problem for BLEU)
+        # 展平生成结果（BLEU 每个问题一个）
         predictions = [g[0] for g in generations]
 
         results = bleu.compute(
@@ -184,9 +184,9 @@ class BLEUTask(Task):
         return {"bleu": results["bleu"]}
 ```
 
-### Pattern 3: Few-Shot Prompting
+### 模式 3：少样本提示
 
-For tasks requiring in-context examples:
+用于需要上下文示例的任务：
 
 ```python
 class FewShotTask(Task):
@@ -195,7 +195,7 @@ class FewShotTask(Task):
         self.examples = self._load_examples()
 
     def _load_examples(self):
-        """Load few-shot examples from JSON."""
+        """从 JSON 加载少样本示例。"""
         import os
         path = os.path.join(
             os.path.dirname(__file__),
@@ -206,17 +206,17 @@ class FewShotTask(Task):
             return json.load(f)
 
     def get_prompt(self, doc):
-        """Build few-shot prompt."""
+        """构建少样本提示词。"""
         prompt = ""
-        for ex in self.examples[:3]:  # 3-shot
+        for ex in self.examples[:3]:  # 3 样本
             prompt += f"Problem: {ex['problem']}\nSolution: {ex['solution']}\n\n"
         prompt += f"Problem: {doc['problem']}\nSolution:"
         return prompt
 ```
 
-### Pattern 4: Fill-in-the-Middle (FIM)
+### 模式 4：中间填充（FIM）
 
-For infilling tasks:
+用于填充任务：
 
 ```python
 class FIMTask(Task):
@@ -226,26 +226,26 @@ class FIMTask(Task):
 
     def __init__(self):
         super().__init__(
-            stop_words=["<|endoftext|>", self.FIM_MIDDLE],
+            stop_words=["</s>", self.FIM_MIDDLE],
             requires_execution=False,
         )
 
     def get_prompt(self, doc):
-        """Format as FIM prompt."""
+        """格式化为 FIM 提示词。"""
         prefix = doc["prefix"]
         suffix = doc["suffix"]
         return f"{self.FIM_PREFIX}{prefix}{self.FIM_SUFFIX}{suffix}{self.FIM_MIDDLE}"
 
     def postprocess_generation(self, generation, idx):
-        """Extract middle portion."""
+        """提取中间部分。"""
         if self.FIM_MIDDLE in generation:
             generation = generation.split(self.FIM_MIDDLE)[0]
         return generation.strip()
 ```
 
-### Pattern 5: Instruction-Tuned Models
+### 模式 5：指令微调模型
 
-For chat/instruction models:
+用于聊天/指令模型：
 
 ```python
 class InstructTask(Task):
@@ -256,7 +256,7 @@ class InstructTask(Task):
         )
 
     def get_prompt(self, doc):
-        """Format as instruction prompt."""
+        """格式化为指令提示词。"""
         instruction = f"""Write a Python function that {doc['description']}.
 
 Function signature: {doc['signature']}
@@ -268,11 +268,11 @@ Write only the function implementation:"""
         return instruction
 ```
 
-## Dataset Format Requirements
+## 数据集格式要求
 
-### For HuggingFace Datasets
+### HuggingFace 数据集
 
-Your dataset should include:
+您的数据集应包含：
 
 ```python
 {
@@ -283,13 +283,13 @@ Your dataset should include:
 }
 ```
 
-### Creating Dataset Factories
+### 创建数据集工厂
 
-For tasks with multiple configurations:
+用于多配置任务：
 
 ```python
 def create_all_tasks():
-    """Create task variants for all languages."""
+    """为所有语言创建任务变体。"""
     tasks = {}
     for lang in ["python", "javascript", "java", "cpp"]:
         tasks[f"my-task-{lang}"] = create_task_class(lang)
@@ -299,20 +299,20 @@ def create_task_class(language):
     class LanguageTask(Task):
         DATASET_PATH = "username/dataset"
         DATASET_NAME = language
-        # ... implementation
+        # ... 实现
     return LanguageTask
 
-# In __init__.py:
+# 在 __init__.py 中：
 TASK_REGISTRY = {
     **my_module.create_all_tasks(),
 }
 ```
 
-## Testing Your Task
+## 测试您的任务
 
-### Unit Tests
+### 单元测试
 
-Create `tests/test_my_task.py`:
+创建 `tests/test_my_task.py`：
 
 ```python
 import pytest
@@ -341,15 +341,15 @@ def test_postprocess():
     assert "class Bar" not in processed
 ```
 
-Run tests:
+运行测试：
 ```bash
 pytest tests/test_my_task.py -v
 ```
 
-### Integration Test
+### 集成测试
 
 ```bash
-# Small-scale evaluation
+# 小规模评估
 accelerate launch main.py \
   --model bigcode/santacoder \
   --tasks my-custom-task \
@@ -359,18 +359,18 @@ accelerate launch main.py \
   --save_generations
 ```
 
-## Common Pitfalls
+## 常见陷阱
 
-### 1. Missing `requires_execution=True`
+### 1. 缺少 `requires_execution=True`
 
-If your task uses unit tests, you MUST set:
+如果您的任务使用单元测试，必须设置：
 ```python
 super().__init__(requires_execution=True, ...)
 ```
 
-### 2. Incorrect Stop Words
+### 2. 停止词不正确
 
-Stop words should match your programming language:
+停止词应匹配您的编程语言：
 
 ```python
 # Python
@@ -383,42 +383,42 @@ stop_words=["\nfunction", "\nconst", "\nlet", "\n//"]
 stop_words=["\npublic", "\nprivate", "\nclass", "\n//"]
 ```
 
-### 3. Not Handling Edge Cases in Postprocessing
+### 3. 后处理中未处理边界情况
 
 ```python
 def postprocess_generation(self, generation, idx):
-    # Handle empty generation
+    # 处理空生成
     if not generation or not generation.strip():
         return ""
 
-    # Handle multiple stop words
+    # 处理多个停止词
     for sw in self.stop_words:
         if sw in generation:
             generation = generation[:generation.index(sw)]
 
-    # Remove trailing whitespace
+    # 移除尾部空白
     return generation.rstrip()
 ```
 
-### 4. Timeout Issues
+### 4. 超时问题
 
-For complex tests, increase timeout:
+对于复杂测试，增加超时：
 ```python
 results, _ = code_metric.compute(
     references=references,
     predictions=generations,
-    timeout=30.0,  # Increase from default
+    timeout=30.0,  # 从默认值增加
 )
 ```
 
-## Contributing Your Task
+## 贡献您的任务
 
-1. Fork the repository
-2. Create feature branch
-3. Implement task following patterns above
-4. Add tests
-5. Update documentation
-6. Submit PR with:
-   - Task description
-   - Example usage
-   - Expected results range
+1. Fork 仓库
+2. 创建功能分支
+3. 按照上述模式实现任务
+4. 添加测试
+5. 更新文档
+6. 提交 PR，包含：
+   - 任务描述
+   - 示例用法
+   - 预期结果范围

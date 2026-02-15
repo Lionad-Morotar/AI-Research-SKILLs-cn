@@ -1,6 +1,6 @@
 ---
 name: whisper
-description: OpenAI's general-purpose speech recognition model. Supports 99 languages, transcription, translation to English, and language identification. Six model sizes from tiny (39M params) to large (1550M params). Use for speech-to-text, podcast transcription, or multilingual audio processing. Best for robust, multilingual ASR.
+description: OpenAI 的通用语音识别模型。支持 99 种语言、转录、翻译为英语以及语言识别。六种模型规格，从 tiny（3900 万参数）到 large（15.5 亿参数）。适用于语音转文字、播客转录或多语言音频处理。最适合稳健的多语言 ASR。
 version: 1.0.0
 author: Orchestra Research
 license: MIT
@@ -8,75 +8,75 @@ tags: [Whisper, Speech Recognition, ASR, Multimodal, Multilingual, OpenAI, Speec
 dependencies: [openai-whisper, transformers, torch]
 ---
 
-# Whisper - Robust Speech Recognition
+# Whisper - 稳健的语音识别
 
-OpenAI's multilingual speech recognition model.
+OpenAI 的多语言语音识别模型。
 
-## When to use Whisper
+## 何时使用 Whisper
 
-**Use when:**
-- Speech-to-text transcription (99 languages)
-- Podcast/video transcription
-- Meeting notes automation
-- Translation to English
-- Noisy audio transcription
-- Multilingual audio processing
+**使用场景：**
+- 语音转文字转录（99 种语言）
+- 播客/视频转录
+- 会议记录自动化
+- 翻译为英语
+- 嘈杂音频转录
+- 多语言音频处理
 
-**Metrics**:
-- **72,900+ GitHub stars**
-- 99 languages supported
-- Trained on 680,000 hours of audio
-- MIT License
+**指标**：
+- **72,900+ GitHub 星标**
+- 支持 99 种语言
+- 基于 680,000 小时音频训练
+- MIT 许可证
 
-**Use alternatives instead**:
-- **AssemblyAI**: Managed API, speaker diarization
-- **Deepgram**: Real-time streaming ASR
-- **Google Speech-to-Text**: Cloud-based
+**替代方案**：
+- **AssemblyAI**：托管 API、说话人分离
+- **Deepgram**：实时流式 ASR
+- **Google Speech-to-Text**：云端方案
 
-## Quick start
+## 快速开始
 
-### Installation
+### 安装
 
 ```bash
-# Requires Python 3.8-3.11
+# 需要 Python 3.8-3.11
 pip install -U openai-whisper
 
-# Requires ffmpeg
+# 需要 ffmpeg
 # macOS: brew install ffmpeg
 # Ubuntu: sudo apt install ffmpeg
 # Windows: choco install ffmpeg
 ```
 
-### Basic transcription
+### 基础转录
 
 ```python
 import whisper
 
-# Load model
+# 加载模型
 model = whisper.load_model("base")
 
-# Transcribe
+# 转录
 result = model.transcribe("audio.mp3")
 
-# Print text
+# 打印文本
 print(result["text"])
 
-# Access segments
+# 访问分段
 for segment in result["segments"]:
     print(f"[{segment['start']:.2f}s - {segment['end']:.2f}s] {segment['text']}")
 ```
 
-## Model sizes
+## 模型规格
 
 ```python
-# Available models
+# 可用模型
 models = ["tiny", "base", "small", "medium", "large", "turbo"]
 
-# Load specific model
-model = whisper.load_model("turbo")  # Fastest, good quality
+# 加载特定模型
+model = whisper.load_model("turbo")  # 最快，质量好
 ```
 
-| Model | Parameters | English-only | Multilingual | Speed | VRAM |
+| 模型 | 参数量 | 仅英语 | 多语言 | 速度 | 显存 |
 |-------|------------|--------------|--------------|-------|------|
 | tiny | 39M | ✓ | ✓ | ~32x | ~1 GB |
 | base | 74M | ✓ | ✓ | ~16x | ~1 GB |
@@ -85,52 +85,52 @@ model = whisper.load_model("turbo")  # Fastest, good quality
 | large | 1550M | ✗ | ✓ | 1x | ~10 GB |
 | turbo | 809M | ✗ | ✓ | ~8x | ~6 GB |
 
-**Recommendation**: Use `turbo` for best speed/quality, `base` for prototyping
+**推荐**：使用 `turbo` 获得最佳速度/质量平衡，使用 `base` 进行原型开发
 
-## Transcription options
+## 转录选项
 
-### Language specification
+### 语言指定
 
 ```python
-# Auto-detect language
+# 自动检测语言
 result = model.transcribe("audio.mp3")
 
-# Specify language (faster)
+# 指定语言（更快）
 result = model.transcribe("audio.mp3", language="en")
 
-# Supported: en, es, fr, de, it, pt, ru, ja, ko, zh, and 89 more
+# 支持：en, es, fr, de, it, pt, ru, ja, ko, zh 等 89 种以上
 ```
 
-### Task selection
+### 任务选择
 
 ```python
-# Transcription (default)
+# 转录（默认）
 result = model.transcribe("audio.mp3", task="transcribe")
 
-# Translation to English
+# 翻译为英语
 result = model.transcribe("spanish.mp3", task="translate")
-# Input: Spanish audio → Output: English text
+# 输入：西班牙语音频 → 输出：英文文本
 ```
 
-### Initial prompt
+### 初始提示
 
 ```python
-# Improve accuracy with context
+# 使用上下文提高准确度
 result = model.transcribe(
     "audio.mp3",
     initial_prompt="This is a technical podcast about machine learning and AI."
 )
 
-# Helps with:
-# - Technical terms
-# - Proper nouns
-# - Domain-specific vocabulary
+# 有助于：
+# - 技术术语
+# - 专有名词
+# - 领域特定词汇
 ```
 
-### Timestamps
+### 时间戳
 
 ```python
-# Word-level timestamps
+# 词级时间戳
 result = model.transcribe("audio.mp3", word_timestamps=True)
 
 for segment in result["segments"]:
@@ -138,39 +138,39 @@ for segment in result["segments"]:
         print(f"{word['word']} ({word['start']:.2f}s - {word['end']:.2f}s)")
 ```
 
-### Temperature fallback
+### 温度回退
 
 ```python
-# Retry with different temperatures if confidence low
+# 如果置信度低，使用不同温度重试
 result = model.transcribe(
     "audio.mp3",
     temperature=(0.0, 0.2, 0.4, 0.6, 0.8, 1.0)
 )
 ```
 
-## Command line usage
+## 命令行使用
 
 ```bash
-# Basic transcription
+# 基础转录
 whisper audio.mp3
 
-# Specify model
+# 指定模型
 whisper audio.mp3 --model turbo
 
-# Output formats
-whisper audio.mp3 --output_format txt     # Plain text
-whisper audio.mp3 --output_format srt     # Subtitles
+# 输出格式
+whisper audio.mp3 --output_format txt     # 纯文本
+whisper audio.mp3 --output_format srt     # 字幕
 whisper audio.mp3 --output_format vtt     # WebVTT
-whisper audio.mp3 --output_format json    # JSON with timestamps
+whisper audio.mp3 --output_format json    # 带时间戳的 JSON
 
-# Language
+# 语言
 whisper audio.mp3 --language Spanish
 
-# Translation
+# 翻译
 whisper spanish.mp3 --task translate
 ```
 
-## Batch processing
+## 批量处理
 
 ```python
 import os
@@ -178,61 +178,61 @@ import os
 audio_files = ["file1.mp3", "file2.mp3", "file3.mp3"]
 
 for audio_file in audio_files:
-    print(f"Transcribing {audio_file}...")
+    print(f"正在转录 {audio_file}...")
     result = model.transcribe(audio_file)
 
-    # Save to file
+    # 保存到文件
     output_file = audio_file.replace(".mp3", ".txt")
     with open(output_file, "w") as f:
         f.write(result["text"])
 ```
 
-## Real-time transcription
+## 实时转录
 
 ```python
-# For streaming audio, use faster-whisper
+# 对于流式音频，使用 faster-whisper
 # pip install faster-whisper
 
 from faster_whisper import WhisperModel
 
 model = WhisperModel("base", device="cuda", compute_type="float16")
 
-# Transcribe with streaming
+# 流式转录
 segments, info = model.transcribe("audio.mp3", beam_size=5)
 
 for segment in segments:
     print(f"[{segment.start:.2f}s -> {segment.end:.2f}s] {segment.text}")
 ```
 
-## GPU acceleration
+## GPU 加速
 
 ```python
 import whisper
 
-# Automatically uses GPU if available
+# 如果可用，自动使用 GPU
 model = whisper.load_model("turbo")
 
-# Force CPU
+# 强制使用 CPU
 model = whisper.load_model("turbo", device="cpu")
 
-# Force GPU
+# 强制使用 GPU
 model = whisper.load_model("turbo", device="cuda")
 
-# 10-20× faster on GPU
+# GPU 上快 10-20 倍
 ```
 
-## Integration with other tools
+## 与其他工具集成
 
-### Subtitle generation
+### 字幕生成
 
 ```bash
-# Generate SRT subtitles
+# 生成 SRT 字幕
 whisper video.mp4 --output_format srt --language English
 
-# Output: video.srt
+# 输出：video.srt
 ```
 
-### With LangChain
+### 与 LangChain 集成
 
 ```python
 from langchain.document_loaders import WhisperTranscriptionLoader
@@ -240,78 +240,78 @@ from langchain.document_loaders import WhisperTranscriptionLoader
 loader = WhisperTranscriptionLoader(file_path="audio.mp3")
 docs = loader.load()
 
-# Use transcription in RAG
+# 在 RAG 中使用转录结果
 from langchain_chroma import Chroma
 from langchain_openai import OpenAIEmbeddings
 
 vectorstore = Chroma.from_documents(docs, OpenAIEmbeddings())
 ```
 
-### Extract audio from video
+### 从视频中提取音频
 
 ```bash
-# Use ffmpeg to extract audio
+# 使用 ffmpeg 提取音频
 ffmpeg -i video.mp4 -vn -acodec pcm_s16le audio.wav
 
-# Then transcribe
+# 然后转录
 whisper audio.wav
 ```
 
-## Best practices
+## 最佳实践
 
-1. **Use turbo model** - Best speed/quality for English
-2. **Specify language** - Faster than auto-detect
-3. **Add initial prompt** - Improves technical terms
-4. **Use GPU** - 10-20× faster
-5. **Batch process** - More efficient
-6. **Convert to WAV** - Better compatibility
-7. **Split long audio** - <30 min chunks
-8. **Check language support** - Quality varies by language
-9. **Use faster-whisper** - 4× faster than openai-whisper
-10. **Monitor VRAM** - Scale model size to hardware
+1. **使用 turbo 模型** - 英语最佳速度/质量
+2. **指定语言** - 比自动检测更快
+3. **添加初始提示** - 改善技术术语识别
+4. **使用 GPU** - 快 10-20 倍
+5. **批量处理** - 更高效
+6. **转换为 WAV** - 更好的兼容性
+7. **分割长音频** - <30 分钟的片段
+8. **检查语言支持** - 质量因语言而异
+9. **使用 faster-whisper** - 比 openai-whisper 快 4 倍
+10. **监控显存** - 根据硬件调整模型规格
 
-## Performance
+## 性能
 
-| Model | Real-time factor (CPU) | Real-time factor (GPU) |
+| 模型 | 实时因子（CPU） | 实时因子（GPU） |
 |-------|------------------------|------------------------|
 | tiny | ~0.32 | ~0.01 |
 | base | ~0.16 | ~0.01 |
 | turbo | ~0.08 | ~0.01 |
 | large | ~1.0 | ~0.05 |
 
-*Real-time factor: 0.1 = 10× faster than real-time*
+*实时因子：0.1 = 比实时快 10 倍*
 
-## Language support
+## 语言支持
 
-Top-supported languages:
-- English (en)
-- Spanish (es)
-- French (fr)
-- German (de)
-- Italian (it)
-- Portuguese (pt)
-- Russian (ru)
-- Japanese (ja)
-- Korean (ko)
-- Chinese (zh)
+支持最好的语言：
+- 英语 (en)
+- 西班牙语 (es)
+- 法语 (fr)
+- 德语 (de)
+- 意大利语 (it)
+- 葡萄牙语 (pt)
+- 俄语 (ru)
+- 日语 (ja)
+- 韩语 (ko)
+- 中文 (zh)
 
-Full list: 99 languages total
+完整列表：共 99 种语言
 
-## Limitations
+## 限制
 
-1. **Hallucinations** - May repeat or invent text
-2. **Long-form accuracy** - Degrades on >30 min audio
-3. **Speaker identification** - No diarization
-4. **Accents** - Quality varies
-5. **Background noise** - Can affect accuracy
-6. **Real-time latency** - Not suitable for live captioning
+1. **幻觉** - 可能重复或虚构文本
+2. **长音频准确度** - 超过 30 分钟的音频质量下降
+3. **说话人识别** - 无说话人分离功能
+4. **口音** - 质量因口音而异
+5. **背景噪音** - 可能影响准确度
+6. **实时延迟** - 不适合实时字幕
 
-## Resources
+## 资源
 
 - **GitHub**: https://github.com/openai/whisper ⭐ 72,900+
-- **Paper**: https://arxiv.org/abs/2212.04356
-- **Model Card**: https://github.com/openai/whisper/blob/main/model-card.md
-- **Colab**: Available in repo
-- **License**: MIT
+- **论文**: https://arxiv.org/abs/2212.04356
+- **模型卡片**: https://github.com/openai/whisper/blob/main/model-card.md
+- **Colab**: 仓库中可用
+- **许可证**: MIT
 
 

@@ -1,162 +1,162 @@
-# NPM Package Plan: @orchestra-research/skills
+# NPM 包计划：@orchestra-research/skills
 
-## Overview
+## 概述
 
-Create an npm/npx package that allows users to easily install AI research skills to their preferred coding agents (Claude Code, Cursor, Codex, Windsurf, etc.).
+创建一个 npm/npx 包，允许用户轻松地将 AI 研究 skill 安装到他们首选的编码智能体（Claude Code、Cursor、Codex、Windsurf 等）。
 
-## Package Name Options
+## 包名选项
 
-- `@orchestra-research/skills` (recommended - scoped, professional)
-- `ai-research-skills` (simple, may conflict)
-- `orchestra-skills` (short, brandable)
+- `@orchestra-research/skills`（推荐 - 作用域包，专业）
+- `ai-research-skills`（简单，可能冲突）
+- `orchestra-skills`（简短，品牌化）
 
-## Architecture
+## 架构
 
-### Inspired By
+### 灵感来源
 
-Based on research of existing solutions:
-- **vercel-labs/skills**: Canonical storage + symlinks, 27 agent support, lock file
-- **openskills**: Universal loader, AGENTS.md generation
-- **add-skill**: Zero-dependency, auto-detection
+基于对现有解决方案的研究：
+- **vercel-labs/skills**：规范存储 + 符号链接，支持 27 个智能体，锁文件
+- **openskills**：通用加载器，AGENTS.md 生成
+- **add-skill**：零依赖，自动检测
 
-### Core Components
+### 核心组件
 
 ```
 @orchestra-research/skills/
 ├── bin/
-│   └── cli.js                 # CLI entry point
+│   └── cli.js                 # CLI 入口点
 ├── src/
-│   ├── agents/                # Agent-specific handlers
+│   ├── agents/                # 智能体特定的处理器
 │   │   ├── claude.js          # .claude/skills/
 │   │   ├── cursor.js          # .cursor/skills/
 │   │   ├── codex.js           # .codex/skills/
 │   │   ├── windsurf.js        # .windsurf/skills/
 │   │   ├── copilot.js         # .github/copilot-instructions.md
-│   │   └── index.js           # Agent registry
+│   │   └── index.js           # 智能体注册表
 │   ├── commands/
-│   │   ├── install.js         # Install skills
-│   │   ├── list.js            # List available/installed skills
-│   │   ├── update.js          # Update skills
-│   │   ├── remove.js          # Remove skills
-│   │   └── detect.js          # Detect installed agents
+│   │   ├── install.js         # 安装 skill
+│   │   ├── list.js            # 列出可用/已安装的 skill
+│   │   ├── update.js          # 更新 skill
+│   │   ├── remove.js          # 移除 skill
+│   │   └── detect.js          # 检测已安装的智能体
 │   ├── storage/
-│   │   ├── canonical.js       # ~/.orchestra-skills/ management
-│   │   ├── lock.js            # Lock file management
-│   │   └── symlink.js         # Symlink utilities
+│   │   ├── canonical.js       # ~/.orchestra-skills/ 管理
+│   │   ├── lock.js            # 锁文件管理
+│   │   └── symlink.js         # 符号链接工具
 │   ├── registry/
-│   │   └── skills.json        # Skill manifest (or fetch from GitHub)
+│   │   └── skills.json        # Skill 清单（或从 GitHub 获取）
 │   └── utils/
-│       ├── fetch.js           # Download skills from GitHub
-│       └── format.js          # Format for different agents
+│       ├── fetch.js           # 从 GitHub 下载 skill
+│       └── format.js          # 为不同智能体格式化
 ├── package.json
 └── README.md
 ```
 
-## Supported Agents (7 Verified)
+## 支持的智能体（7 个已验证）
 
-All agents below have been verified to support SKILL.md files with the same format.
+以下所有智能体都已验证支持相同格式的 SKILL.md 文件。
 
-| Agent | Config Location | Skills Location | Source |
+| 智能体 | 配置位置 | Skills 位置 | 来源 |
 |-------|-----------------|-----------------|--------|
-| Claude Code | `~/.claude/` | `.claude/skills/` | Verified locally |
+| Claude Code | `~/.claude/` | `.claude/skills/` | 本地验证 |
 | Cursor | `~/.cursor/` | `.cursor/skills/` | [DeepWiki](https://deepwiki.com/getcursor/cursor) |
 | Codex (OpenAI) | `~/.codex/` | `.codex/skills/` | [DeepWiki](https://deepwiki.com/openai/codex) |
-| Windsurf | `~/.windsurf/` | `.windsurf/skills/` | [Windsurf Docs](https://docs.windsurf.com/windsurf/cascade/skills) |
+| Windsurf | `~/.windsurf/` | `.windsurf/skills/` | [Windsurf 文档](https://docs.windsurf.com/windsurf/cascade/skills) |
 | Gemini CLI | `~/.gemini/` | `.gemini/skills/` | [DeepWiki](https://deepwiki.com/google-gemini/gemini-cli) |
-| Kilo Code | `~/.kilocode/` | `.kilocode/skills/` | [Kilo Docs](https://kilo.ai/docs/agent-behavior/skills) |
-| Qwen Code | `~/.qwen/` | `.qwen/skills/` | [Qwen Docs](https://qwenlm.github.io/qwen-code-docs/)
+| Kilo Code | `~/.kilocode/` | `.kilocode/skills/` | [Kilo 文档](https://kilo.ai/docs/agent-behavior/skills) |
+| Qwen Code | `~/.qwen/` | `.qwen/skills/` | [Qwen 文档](https://qwenlm.github.io/qwen-code-docs/)
 
-## CLI Commands
+## CLI 命令
 
-### Installation
+### 安装
 
 ```bash
-# Install globally
+# 全局安装
 npm install -g @orchestra-research/skills
 
-# Or use npx (recommended)
+# 或使用 npx（推荐）
 npx @orchestra-research/skills <command>
 ```
 
-### Commands
+### 命令
 
 ```bash
-# Detect installed coding agents
+# 检测已安装的编码智能体
 npx @orchestra-research/skills detect
 
-# List all available skills
+# 列出所有可用的 skill
 npx @orchestra-research/skills list
 
-# List skills by category
+# 按分类列出 skill
 npx @orchestra-research/skills list --category post-training
 
-# List available categories
+# 列出可用的分类
 npx @orchestra-research/skills categories
 
-# Install all skills for detected agents
+# 为检测到的智能体安装所有 skill
 npx @orchestra-research/skills install --all
 
-# Install specific category (user selects from list)
+# 安装特定分类（用户从列表中选择）
 npx @orchestra-research/skills install --category post-training
 
-# Install multiple categories
+# 安装多个分类
 npx @orchestra-research/skills install --category post-training,fine-tuning,inference
 
-# Install specific skill
+# 安装特定 skill
 npx @orchestra-research/skills install verl
 
-# Install for specific agent only
+# 仅安装到特定智能体
 npx @orchestra-research/skills install verl --agent claude
 
-# Install to project scope (current directory)
+# 安装到项目作用域（当前目录）
 npx @orchestra-research/skills install verl --scope project
 
-# Install to global scope (home directory)
+# 安装到全局作用域（主目录）
 npx @orchestra-research/skills install verl --scope global
 
-# Interactive mode - prompts user to select categories/skills
+# 交互模式 - 提示用户选择分类/skill
 npx @orchestra-research/skills install --interactive
 
-# Update all skills
+# 更新所有 skill
 npx @orchestra-research/skills update
 
-# Remove a skill
+# 移除 skill
 npx @orchestra-research/skills remove verl
 
-# Show skill info
+# 显示 skill 信息
 npx @orchestra-research/skills info verl
 ```
 
-### Interactive Installation Flow
+### 交互式安装流程
 
-When running `npx @orchestra-research/skills install --interactive`:
+当运行 `npx @orchestra-research/skills install --interactive` 时：
 
 ```
-? What would you like to install?
-  ○ All skills (83 skills)
-  ○ Select by category
-  ○ Select individual skills
+? 你想安装什么？
+  ○ 所有 skill（83 个 skill）
+  ○ 按分类选择
+  ○ 选择单个 skill
 
-? Select categories to install: (Space to select, Enter to confirm)
-  ◉ 01-model-architecture (6 skills)
-  ◯ 02-tokenization (2 skills)
-  ◯ 03-fine-tuning (5 skills)
-  ◉ 06-post-training (8 skills)
-  ◯ 20-ml-paper-writing (1 skill)
+? 选择要安装的分类：（空格选择，回车确认）
+  ◉ 01-model-architecture（6 个 skill）
+  ◯ 02-tokenization（2 个 skill）
+  ◯ 03-fine-tuning（5 个 skill）
+  ◉ 06-post-training（8 个 skill）
+  ◯ 20-ml-paper-writing（1 个 skill）
   ...
 
-? Confirm installation of 14 skills to Claude Code, Cursor, Gemini CLI? (Y/n)
+? 确认将 14 个 skill 安装到 Claude Code、Cursor、Gemini CLI？（Y/n）
 ```
 
-## Storage Strategy
+## 存储策略
 
-### Canonical Storage (Recommended)
+### 规范存储（推荐）
 
-Single source of truth with symlinks:
+单一事实来源配合符号链接：
 
 ```
-~/.orchestra-skills/                    # Canonical storage
-├── .lock.json                          # Lock file for versioning
+~/.orchestra-skills/                    # 规范存储
+├── .lock.json                          # 版本控制的锁文件
 ├── 01-model-architecture/
 │   ├── megatron-core/
 │   │   └── SKILL.md
@@ -170,17 +170,17 @@ Single source of truth with symlinks:
 │   └── ...
 └── ...
 
-~/.claude/skills/                       # Symlinks to canonical
+~/.claude/skills/                       # 指向规范存储的符号链接
 ├── verl -> ~/.orchestra-skills/06-post-training/verl
 ├── slime -> ~/.orchestra-skills/06-post-training/slime
 └── ...
 
-~/.cursor/skills/                       # Same symlinks
+~/.cursor/skills/                       # 相同的符号链接
 ├── verl -> ~/.orchestra-skills/06-post-training/verl
 └── ...
 ```
 
-### Lock File Format
+### 锁文件格式
 
 ```json
 {
@@ -204,11 +204,11 @@ Single source of truth with symlinks:
 }
 ```
 
-## Skill Structure Patterns
+## Skill 结构模式
 
-The repository has two skill organization patterns:
+仓库有两种 skill 组织模式：
 
-### Pattern 1: Nested Skills (Most Categories)
+### 模式 1：嵌套 Skill（大多数分类）
 ```
 XX-category/
 ├── skill-name-1/
@@ -219,9 +219,9 @@ XX-category/
 └── ...
 ```
 
-Example: `06-post-training/verl/SKILL.md`
+示例：`06-post-training/verl/SKILL.md`
 
-### Pattern 2: Standalone Skills (Single Skill = Category)
+### 模式 2：独立 Skill（单个 Skill = 分类）
 ```
 XX-category-name/
 ├── SKILL.md
@@ -229,17 +229,17 @@ XX-category-name/
 └── templates/
 ```
 
-Example: `20-ml-paper-writing/SKILL.md` (the category IS the skill)
+示例：`20-ml-paper-writing/SKILL.md`（分类本身就是 skill）
 
-The npm package must handle both patterns when fetching skills.
+npm 包在获取 skill 时必须处理这两种模式。
 
 ---
 
-## Skill Registry
+## Skill 注册表
 
-### Option A: Embedded (Simpler)
+### 选项 A：嵌入式（更简单）
 
-Include skill manifest in npm package, update with releases:
+将 skill 清单包含在 npm 包中，随发布更新：
 
 ```json
 // src/registry/skills.json
@@ -266,9 +266,9 @@ Include skill manifest in npm package, update with releases:
 }
 ```
 
-### Option B: Remote Fetch (More Flexible)
+### 选项 B：远程获取（更灵活）
 
-Fetch skill manifest from GitHub API on each run:
+每次运行时从 GitHub API 获取 skill 清单：
 
 ```javascript
 const REPO = 'orchestra-research/AI-research-SKILLs';
@@ -280,9 +280,9 @@ async function fetchSkillManifest() {
 }
 ```
 
-**Recommendation**: Start with embedded, add remote fetch as update mechanism.
+**建议**：从嵌入式开始，将远程获取作为更新机制添加。
 
-## Installation Flow
+## 安装流程
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
@@ -291,40 +291,40 @@ async function fetchSkillManifest() {
                               │
                               ▼
 ┌─────────────────────────────────────────────────────────────┐
-│ 1. Detect installed agents                                  │
-│    - Check ~/.claude exists → Claude Code detected          │
-│    - Check ~/.cursor exists → Cursor detected               │
-│    - Check ~/.codex exists → Codex detected                 │
+│ 1. 检测已安装的智能体                                        │
+│    - 检查 ~/.claude 是否存在 → 检测到 Claude Code            │
+│    - 检查 ~/.cursor 是否存在 → 检测到 Cursor                 │
+│    - 检查 ~/.codex 是否存在 → 检测到 Codex                   │
 └─────────────────────────────────────────────────────────────┘
                               │
                               ▼
 ┌─────────────────────────────────────────────────────────────┐
-│ 2. Download skill to canonical storage                      │
-│    - Fetch from GitHub: AI-research-SKILLs/06-post-training/verl │
-│    - Save to: ~/.orchestra-skills/06-post-training/verl     │
-│    - Update lock file                                       │
+│ 2. 下载 skill 到规范存储                                     │
+│    - 从 GitHub 获取：AI-research-SKILLs/06-post-training/verl │
+│    - 保存到：~/.orchestra-skills/06-post-training/verl       │
+│    - 更新锁文件                                              │
 └─────────────────────────────────────────────────────────────┘
                               │
                               ▼
 ┌─────────────────────────────────────────────────────────────┐
-│ 3. Create symlinks for each detected agent                  │
-│    - ~/.claude/skills/verl → ~/.orchestra-skills/.../verl   │
-│    - ~/.cursor/skills/verl → ~/.orchestra-skills/.../verl   │
+│ 3. 为每个检测到的智能体创建符号链接                           │
+│    - ~/.claude/skills/verl → ~/.orchestra-skills/.../verl    │
+│    - ~/.cursor/skills/verl → ~/.orchestra-skills/.../verl    │
 └─────────────────────────────────────────────────────────────┘
                               │
                               ▼
 ┌─────────────────────────────────────────────────────────────┐
-│ 4. Output success message                                   │
-│    ✓ Installed verl for: Claude Code, Cursor                │
-│    Skills location: ~/.orchestra-skills/06-post-training/verl │
+│ 4. 输出成功消息                                              │
+│    ✓ 已为 Claude Code、Cursor 安装 verl                      │
+│    Skills 位置：~/.orchestra-skills/06-post-training/verl    │
 └─────────────────────────────────────────────────────────────┘
 ```
 
-## Agent-Specific Handling
+## 智能体特定处理
 
-### All 7 Verified Agents
+### 所有 7 个已验证的智能体
 
-All agents use the same SKILL.md format and symlink pattern:
+所有智能体使用相同的 SKILL.md 格式和符号链接模式：
 
 ```javascript
 // src/agents/index.js
@@ -373,7 +373,7 @@ export const agents = {
   },
 };
 
-// Common install function for all agents
+// 所有智能体的通用安装函数
 function installSkill(agent, skillName, canonicalPath, scope) {
   const targetDir = scope === 'project'
     ? agent.projectSkillsDir
@@ -384,33 +384,33 @@ function installSkill(agent, skillName, canonicalPath, scope) {
 }
 ```
 
-## User Experience
+## 用户体验
 
-### First Run
+### 首次运行
 
 ```bash
 $ npx @orchestra-research/skills detect
 
-🔍 Detecting installed coding agents...
+🔍 正在检测已安装的编码智能体...
 
 ✓ Claude Code     ~/.claude
 ✓ Cursor          ~/.cursor
-✗ Codex           not found
-✗ Windsurf        not found
-✓ GitHub Copilot  available for projects
+✗ Codex           未找到
+✗ Windsurf        未找到
+✓ GitHub Copilot  可用于项目
 
-Found 2 global agents, 1 project-only agent.
-Run 'npx @orchestra-research/skills install --all' to install all skills.
+发现 2 个全局智能体，1 个仅限项目的智能体。
+运行 'npx @orchestra-research/skills install --all' 安装所有 skill。
 ```
 
-### Installing Skills
+### 安装 Skill
 
 ```bash
 $ npx @orchestra-research/skills install post-training
 
-📦 Installing post-training skills...
+📦 正在安装 post-training skill...
 
-Downloading skills from GitHub...
+从 GitHub 下载 skill...
   ✓ trl (1.2 KB)
   ✓ grpo (15.3 KB)
   ✓ openrlhf (8.7 KB)
@@ -420,119 +420,119 @@ Downloading skills from GitHub...
   ✓ miles (9.8 KB)
   ✓ torchforge (11.2 KB)
 
-Creating symlinks...
-  ✓ Claude Code: 8 skills installed
-  ✓ Cursor: 8 skills installed
+创建符号链接...
+  ✓ Claude Code：已安装 8 个 skill
+  ✓ Cursor：已安装 8 个 skill
 
-✨ Done! Installed 8 skills for 2 agents.
+✨ 完成！已为 2 个智能体安装 8 个 skill。
 
-Skills are stored in: ~/.orchestra-skills/06-post-training/
-Symlinks created in: ~/.claude/skills/, ~/.cursor/skills/
+Skills 存储在：~/.orchestra-skills/06-post-training/
+符号链接创建在：~/.claude/skills/、~/.cursor/skills/
 ```
 
-### Listing Skills
+### 列出 Skill
 
 ```bash
 $ npx @orchestra-research/skills list
 
-📚 AI Research Skills (81 total)
+📚 AI 研究 Skill（共 81 个）
 
-Model Architecture (5)
-  ○ megatron-core    Megatron-Core for large-scale model training
-  ○ litgpt           LitGPT for efficient LLM development
-  ○ mamba            Mamba state space models
-  ○ rwkv             RWKV linear attention models
-  ○ nanogpt          NanoGPT for learning/prototyping
+模型架构（5）
+  ○ megatron-core    用于大规模模型训练的 Megatron-Core
+  ○ litgpt           用于高效大语言模型开发的 LitGPT
+  ○ mamba            Mamba 状态空间模型
+  ○ rwkv             RWKV 线性注意力模型
+  ○ nanogpt          用于学习/原型的 NanoGPT
 
-Post-Training (8)
-  ● verl             Volcano Engine RL for LLM post-training
-  ● slime            Megatron-SGLang RL training framework
-  ● miles            Enterprise-grade RL for large MoE models
-  ● torchforge       PyTorch-native agentic RL library
-  ○ trl              Transformer Reinforcement Learning
-  ○ grpo             Group Relative Policy Optimization
-  ○ openrlhf         OpenRLHF training framework
-  ○ simpo            Simple Preference Optimization
+后训练（8）
+  ● verl             火山引擎 RL，用于大语言模型后训练
+  ● slime            Megatron-SGLang RL 训练框架
+  ● miles            企业级 RL，用于大型 MoE 模型
+  ● torchforge       PyTorch 原生智能体 RL 库
+  ○ trl              Transformer 强化学习
+  ○ grpo             组相对策略优化
+  ○ openrlhf         OpenRLHF 训练框架
+  ○ simpo            简单偏好优化
 
-● = installed, ○ = available
+● = 已安装，○ = 可用
 ```
 
-## Implementation Phases
+## 实现阶段
 
-### Phase 1: MVP (Week 1)
+### 阶段 1：MVP（第 1 周）
 
-- [ ] Basic CLI structure with commander.js
-- [ ] Agent detection (Claude, Cursor, Codex)
-- [ ] Download skills from GitHub
-- [ ] Symlink installation to detected agents
-- [ ] Basic list and install commands
+- [ ] 使用 commander.js 的基本 CLI 结构
+- [ ] 智能体检测（Claude、Cursor、Codex）
+- [ ] 从 GitHub 下载 skill
+- [ ] 符号链接安装到检测到的智能体
+- [ ] 基本的 list 和 install 命令
 
-### Phase 2: Full Features (Week 2)
+### 阶段 2：完整功能（第 2 周）
 
-- [ ] Canonical storage with lock file
-- [ ] Update and remove commands
-- [ ] Category filtering
-- [ ] Project vs global scope
-- [ ] Copilot special handling
+- [ ] 带锁文件的规范存储
+- [ ] update 和 remove 命令
+- [ ] 分类过滤
+- [ ] 项目与全局作用域
+- [ ] Copilot 特殊处理
 
-### Phase 3: Polish (Week 3)
+### 阶段 3：完善（第 3 周）
 
-- [ ] Interactive mode (inquirer.js prompts)
-- [ ] Progress bars and better UX
-- [ ] Error handling and recovery
-- [ ] Documentation and README
-- [ ] npm publish and GitHub Actions for releases
+- [ ] 交互模式（inquirer.js 提示）
+- [ ] 进度条和更好的用户体验
+- [ ] 错误处理和恢复
+- [ ] 文档和 README
+- [ ] npm 发布和用于发布的 GitHub Actions
 
-## Dependencies
+## 依赖
 
 ```json
 {
   "dependencies": {
-    "commander": "^12.0.0",      // CLI framework
-    "chalk": "^5.3.0",           // Colored output
-    "ora": "^8.0.0",             // Spinners
-    "fs-extra": "^11.2.0",       // File utilities
-    "node-fetch": "^3.3.0",      // HTTP requests
-    "inquirer": "^9.2.0"         // Interactive prompts (optional)
+    "commander": "^12.0.0",      // CLI 框架
+    "chalk": "^5.3.0",           // 彩色输出
+    "ora": "^8.0.0",             // 加载动画
+    "fs-extra": "^11.2.0",       // 文件工具
+    "node-fetch": "^3.3.0",      // HTTP 请求
+    "inquirer": "^9.2.0"         // 交互式提示（可选）
   }
 }
 ```
 
-## Publishing
+## 发布
 
 ```bash
-# Login to npm
+# 登录 npm
 npm login
 
-# Publish scoped package (public)
+# 发布作用域包（公开）
 npm publish --access public
 ```
 
-## Alternatives Considered
+## 考虑过的替代方案
 
-### 1. Shell Script (Rejected)
+### 1. Shell 脚本（已拒绝）
 
-PR #6 approach - too limited, no cross-platform support, poor UX.
+PR #6 的方法 - 太受限，没有跨平台支持，用户体验差。
 
-### 2. Python Package (Possible Alternative)
+### 2. Python 包（可能的替代方案）
 
-Could work with `pipx install orchestra-skills`, but npm/npx is more common for dev tools.
+可以通过 `pipx install orchestra-skills` 工作，但 npm/npx 对于开发工具更常见。
 
-### 3. Homebrew Formula (Future)
+### 3. Homebrew Formula（未来）
 
-Could add `brew install orchestra-skills` later for Mac users.
+以后可以为 Mac 用户添加 `brew install orchestra-skills`。
 
-## Next Steps
+## 后续步骤
 
-1. Create new repository or directory for npm package
-2. Implement Phase 1 MVP
-3. Test with Claude Code and Cursor
-4. Publish to npm
-5. Update main README with installation instructions
-6. Close PR #6 with reference to new approach
+1. 为 npm 包创建新仓库或目录
+2. 实现阶段 1 MVP
+3. 使用 Claude Code 和 Cursor 测试
+4. 发布到 npm
+5. 更新主 README 添加安装说明
+6. 关闭 PR #6 并引用新方法
 
-## References
+## 参考
 
-- [vercel-labs/skills](https://github.com/vercel-labs/skills) - Multi-agent skill installer
-- [openskills](https://github.com/OpenAgentsInc/openskills) - Universal skill loader
-- [add-skill](https://github.com/iamnbutler/add-skill) - Zero-dependency installer
+- [vercel-labs/skills](https://github.com/vercel-labs/skills) - 多智能体 skill 安装器
+- [openskills](https://github.com/OpenAgentsInc/openskills) - 通用 skill 加载器
+- [add-skill](https://github.com/iamnbutler/add-skill) - 零依赖安装器

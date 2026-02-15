@@ -1,6 +1,6 @@
 ---
 name: hqq-quantization
-description: Half-Quadratic Quantization for LLMs without calibration data. Use when quantizing models to 4/3/2-bit precision without needing calibration datasets, for fast quantization workflows, or when deploying with vLLM or HuggingFace Transformers.
+description: 大语言模型的半二次量化,无需校准数据。当需要将模型量化为 4/3/2-bit 精度而无需校准数据集、需要快速量化工作流,或使用 vLLM 或 HuggingFace Transformers 部署时使用。
 version: 1.0.0
 author: Orchestra Research
 license: MIT
@@ -8,113 +8,113 @@ tags: [Quantization, HQQ, Optimization, Memory Efficiency, Inference, Model Comp
 dependencies: [hqq>=0.2.0, torch>=2.0.0]
 ---
 
-# HQQ - Half-Quadratic Quantization
+# HQQ - 半二次量化
 
-Fast, calibration-free weight quantization supporting 8/4/3/2/1-bit precision with multiple optimized backends.
+快速、无校准的权重量化,支持 8/4/3/2/1-bit 精度以及多种优化后端。
 
-## When to use HQQ
+## 何时使用 HQQ
 
-**Use HQQ when:**
-- Quantizing models without calibration data (no dataset needed)
-- Need fast quantization (minutes vs hours for GPTQ/AWQ)
-- Deploying with vLLM or HuggingFace Transformers
-- Fine-tuning quantized models with LoRA/PEFT
-- Experimenting with extreme quantization (2-bit, 1-bit)
+**使用 HQQ 的场景:**
+- 无校准数据量化模型(无需数据集)
+- 需要快速量化(相比 GPTQ/AWQ 的数小时,只需数分钟)
+- 使用 vLLM 或 HuggingFace Transformers 部署
+- 使用 LoRA/PEFT 微调量化模型
+- 尝试极限量化(2-bit, 1-bit)
 
-**Key advantages:**
-- **No calibration**: Quantize any model instantly without sample data
-- **Multiple backends**: PyTorch, ATEN, TorchAO, Marlin, BitBlas for optimized inference
-- **Flexible precision**: 8/4/3/2/1-bit with configurable group sizes
-- **Framework integration**: Native HuggingFace and vLLM support
-- **PEFT compatible**: Fine-tune quantized models with LoRA
+**主要优势:**
+- **无需校准**: 无需样本数据即可即时量化任何模型
+- **多种后端**: PyTorch、ATEN、TorchAO、Marlin、BitBlas 优化推理
+- **灵活精度**: 8/4/3/2/1-bit,可配置分组大小
+- **框架集成**: 原生支持 HuggingFace 和 vLLM
+- **兼容 PEFT**: 使用 LoRA 微调量化模型
 
-**Use alternatives instead:**
-- **AWQ**: Need calibration-based accuracy, production serving
-- **GPTQ**: Maximum accuracy with calibration data available
-- **bitsandbytes**: Simple 8-bit/4-bit without custom backends
-- **llama.cpp/GGUF**: CPU inference, Apple Silicon deployment
+**替代方案:**
+- **AWQ**: 需要基于校准的精度,生产环境服务
+- **GPTQ**: 有校准数据时追求最大精度
+- **bitsandbytes**: 简单的 8-bit/4-bit,无需自定义后端
+- **llama.cpp/GGUF**: CPU 推理,Apple Silicon 部署
 
-## Quick start
+## 快速开始
 
-### Installation
+### 安装
 
 ```bash
 pip install hqq
 
-# With specific backend
-pip install hqq[torch]      # PyTorch backend
-pip install hqq[torchao]    # TorchAO int4 backend
-pip install hqq[bitblas]    # BitBlas backend
-pip install hqq[marlin]     # Marlin backend
+# 特定后端
+pip install hqq[torch]      # PyTorch 后端
+pip install hqq[torchao]    # TorchAO int4 后端
+pip install hqq[bitblas]    # BitBlas 后端
+pip install hqq[marlin]     # Marlin 后端
 ```
 
-### Basic quantization
+### 基础量化
 
 ```python
 from hqq.core.quantize import BaseQuantizeConfig, HQQLinear
 import torch.nn as nn
 
-# Configure quantization
+# 配置量化
 config = BaseQuantizeConfig(
-    nbits=4,           # 4-bit quantization
-    group_size=64,     # Group size for quantization
-    axis=1             # Quantize along output dimension
+    nbits=4,           # 4-bit 量化
+    group_size=64,     # 量化分组大小
+    axis=1             # 沿输出维度量化
 )
 
-# Quantize a linear layer
+# 量化线性层
 linear = nn.Linear(4096, 4096)
 hqq_linear = HQQLinear(linear, config)
 
-# Use normally
+# 正常使用
 output = hqq_linear(input_tensor)
 ```
 
-### Quantize full model with HuggingFace
+### 使用 HuggingFace 量化完整模型
 
 ```python
 from transformers import AutoModelForCausalLM, HqqConfig
 
-# Configure HQQ
+# 配置 HQQ
 quantization_config = HqqConfig(
     nbits=4,
     group_size=64,
     axis=1
 )
 
-# Load and quantize
+# 加载并量化
 model = AutoModelForCausalLM.from_pretrained(
     "meta-llama/Llama-3.1-8B",
     quantization_config=quantization_config,
     device_map="auto"
 )
 
-# Model is quantized and ready to use
+# 模型已量化,可直接使用
 ```
 
-## Core concepts
+## 核心概念
 
-### Quantization configuration
+### 量化配置
 
-HQQ uses `BaseQuantizeConfig` to define quantization parameters:
+HQQ 使用 `BaseQuantizeConfig` 定义量化参数:
 
 ```python
 from hqq.core.quantize import BaseQuantizeConfig
 
-# Standard 4-bit config
+# 标准 4-bit 配置
 config_4bit = BaseQuantizeConfig(
-    nbits=4,           # Bits per weight (1-8)
-    group_size=64,     # Weights per quantization group
-    axis=1             # 0=input dim, 1=output dim
+    nbits=4,           # 每权重位数 (1-8)
+    group_size=64,     # 每个量化分组的权重数
+    axis=1             # 0=输入维度, 1=输出维度
 )
 
-# Aggressive 2-bit config
+# 激进的 2-bit 配置
 config_2bit = BaseQuantizeConfig(
     nbits=2,
-    group_size=16,     # Smaller groups for low-bit
+    group_size=16,     # 低位宽使用更小的分组
     axis=1
 )
 
-# Mixed precision per layer type
+# 按层类型混合精度
 layer_configs = {
     "self_attn.q_proj": BaseQuantizeConfig(nbits=4, group_size=64),
     "self_attn.k_proj": BaseQuantizeConfig(nbits=4, group_size=64),
@@ -125,87 +125,87 @@ layer_configs = {
 }
 ```
 
-### HQQLinear layer
+### HQQLinear 层
 
-The core quantized layer that replaces `nn.Linear`:
+替换 `nn.Linear` 的核心量化层:
 
 ```python
 from hqq.core.quantize import HQQLinear
 import torch
 
-# Create quantized layer
+# 创建量化层
 linear = torch.nn.Linear(4096, 4096)
 hqq_layer = HQQLinear(linear, config)
 
-# Access quantized weights
-W_q = hqq_layer.W_q           # Quantized weights
-scale = hqq_layer.scale       # Scale factors
-zero = hqq_layer.zero         # Zero points
+# 访问量化权重
+W_q = hqq_layer.W_q           # 量化后的权重
+scale = hqq_layer.scale       # 缩放因子
+zero = hqq_layer.zero         # 零点
 
-# Dequantize for inspection
+# 反量化以供检查
 W_dequant = hqq_layer.dequantize()
 ```
 
-### Backends
+### 后端
 
-HQQ supports multiple inference backends for different hardware:
+HQQ 支持多种推理后端以适应不同硬件:
 
 ```python
 from hqq.core.quantize import HQQLinear
 
-# Available backends
+# 可用后端
 backends = [
-    "pytorch",          # Pure PyTorch (default)
-    "pytorch_compile",  # torch.compile optimized
-    "aten",            # Custom CUDA kernels
-    "torchao_int4",    # TorchAO int4 matmul
-    "gemlite",         # GemLite CUDA kernels
-    "bitblas",         # BitBlas optimized
-    "marlin",          # Marlin 4-bit kernels
+    "pytorch",          # 纯 PyTorch (默认)
+    "pytorch_compile",  # torch.compile 优化
+    "aten",            # 自定义 CUDA 内核
+    "torchao_int4",    # TorchAO int4 矩阵乘法
+    "gemlite",         # GemLite CUDA 内核
+    "bitblas",         # BitBlas 优化
+    "marlin",          # Marlin 4-bit 内核
 ]
 
-# Set backend globally
+# 全局设置后端
 HQQLinear.set_backend("torchao_int4")
 
-# Or per layer
+# 或按层设置
 hqq_layer.set_backend("marlin")
 ```
 
-**Backend selection guide:**
-| Backend | Best For | Requirements |
-|---------|----------|--------------|
-| pytorch | Compatibility | Any GPU |
-| pytorch_compile | Moderate speedup | torch>=2.0 |
-| aten | Good balance | CUDA GPU |
-| torchao_int4 | 4-bit inference | torchao installed |
-| marlin | Maximum 4-bit speed | Ampere+ GPU |
-| bitblas | Flexible bit-widths | bitblas installed |
+**后端选择指南:**
+| Backend | 最适合场景 | 要求 |
+|---------|-----------|------|
+| pytorch | 兼容性 | 任意 GPU |
+| pytorch_compile | 中等加速 | torch>=2.0 |
+| aten | 良好平衡 | CUDA GPU |
+| torchao_int4 | 4-bit 推理 | 已安装 torchao |
+| marlin | 最大 4-bit 速度 | Ampere+ GPU |
+| bitblas | 灵活位宽 | 已安装 bitblas |
 
-## HuggingFace integration
+## HuggingFace 集成
 
-### Load pre-quantized models
+### 加载预量化模型
 
 ```python
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-# Load HQQ-quantized model from Hub
+# 从 Hub 加载 HQQ 量化模型
 model = AutoModelForCausalLM.from_pretrained(
     "mobiuslabsgmbh/Llama-3.1-8B-HQQ-4bit",
     device_map="auto"
 )
 tokenizer = AutoTokenizer.from_pretrained("meta-llama/Llama-3.1-8B")
 
-# Use normally
+# 正常使用
 inputs = tokenizer("Hello, world!", return_tensors="pt").to(model.device)
 outputs = model.generate(**inputs, max_new_tokens=50)
 ```
 
-### Quantize and save
+### 量化并保存
 
 ```python
 from transformers import AutoModelForCausalLM, HqqConfig
 
-# Quantize
+# 量化
 config = HqqConfig(nbits=4, group_size=64)
 model = AutoModelForCausalLM.from_pretrained(
     "meta-llama/Llama-3.1-8B",
@@ -213,24 +213,24 @@ model = AutoModelForCausalLM.from_pretrained(
     device_map="auto"
 )
 
-# Save quantized model
+# 保存量化模型
 model.save_pretrained("./llama-8b-hqq-4bit")
 
-# Push to Hub
+# 推送到 Hub
 model.push_to_hub("my-org/Llama-3.1-8B-HQQ-4bit")
 ```
 
-### Mixed precision quantization
+### 混合精度量化
 
 ```python
 from transformers import AutoModelForCausalLM, HqqConfig
 
-# Different precision per layer type
+# 按层类型设置不同精度
 config = HqqConfig(
     nbits=4,
     group_size=64,
-    # Attention layers: higher precision
-    # MLP layers: lower precision for memory savings
+    # 注意力层: 更高精度
+    # MLP 层: 更低精度以节省内存
     dynamic_config={
         "attn": {"nbits": 4, "group_size": 64},
         "mlp": {"nbits": 2, "group_size": 32}
@@ -238,26 +238,26 @@ config = HqqConfig(
 )
 ```
 
-## vLLM integration
+## vLLM 集成
 
-### Serve HQQ models with vLLM
+### 使用 vLLM 服务 HQQ 模型
 
 ```python
 from vllm import LLM, SamplingParams
 
-# Load HQQ-quantized model
+# 加载 HQQ 量化模型
 llm = LLM(
     model="mobiuslabsgmbh/Llama-3.1-8B-HQQ-4bit",
     quantization="hqq",
     dtype="float16"
 )
 
-# Generate
+# 生成
 sampling_params = SamplingParams(temperature=0.7, max_tokens=100)
 outputs = llm.generate(["What is machine learning?"], sampling_params)
 ```
 
-### vLLM with custom HQQ config
+### 使用自定义 HQQ 配置的 vLLM
 
 ```python
 from vllm import LLM
@@ -272,15 +272,15 @@ llm = LLM(
 )
 ```
 
-## PEFT/LoRA fine-tuning
+## PEFT/LoRA 微调
 
-### Fine-tune quantized models
+### 微调量化模型
 
 ```python
 from transformers import AutoModelForCausalLM, HqqConfig
 from peft import LoraConfig, get_peft_model
 
-# Load quantized model
+# 加载量化模型
 quant_config = HqqConfig(nbits=4, group_size=64)
 model = AutoModelForCausalLM.from_pretrained(
     "meta-llama/Llama-3.1-8B",
@@ -288,7 +288,7 @@ model = AutoModelForCausalLM.from_pretrained(
     device_map="auto"
 )
 
-# Apply LoRA
+# 应用 LoRA
 lora_config = LoraConfig(
     r=16,
     lora_alpha=32,
@@ -300,10 +300,10 @@ lora_config = LoraConfig(
 
 model = get_peft_model(model, lora_config)
 
-# Train normally with Trainer or custom loop
+# 使用 Trainer 或自定义循环正常训练
 ```
 
-### QLoRA-style training
+### QLoRA 风格训练
 
 ```python
 from transformers import TrainingArguments, Trainer
@@ -329,17 +329,17 @@ trainer = Trainer(
 trainer.train()
 ```
 
-## Quantization workflows
+## 量化工作流
 
-### Workflow 1: Quick model compression
+### 工作流 1: 快速模型压缩
 
 ```python
 from transformers import AutoModelForCausalLM, AutoTokenizer, HqqConfig
 
-# 1. Configure quantization
+# 1. 配置量化
 config = HqqConfig(nbits=4, group_size=64)
 
-# 2. Load and quantize (no calibration needed!)
+# 2. 加载并量化(无需校准!)
 model = AutoModelForCausalLM.from_pretrained(
     "meta-llama/Llama-3.1-8B",
     quantization_config=config,
@@ -347,24 +347,24 @@ model = AutoModelForCausalLM.from_pretrained(
 )
 tokenizer = AutoTokenizer.from_pretrained("meta-llama/Llama-3.1-8B")
 
-# 3. Verify quality
+# 3. 验证质量
 prompt = "The capital of France is"
 inputs = tokenizer(prompt, return_tensors="pt").to(model.device)
 outputs = model.generate(**inputs, max_new_tokens=20)
 print(tokenizer.decode(outputs[0]))
 
-# 4. Save
+# 4. 保存
 model.save_pretrained("./llama-8b-hqq")
 tokenizer.save_pretrained("./llama-8b-hqq")
 ```
 
-### Workflow 2: Optimize for inference speed
+### 工作流 2: 优化推理速度
 
 ```python
 from hqq.core.quantize import HQQLinear
 from transformers import AutoModelForCausalLM, HqqConfig
 
-# 1. Quantize with optimal backend
+# 1. 使用最优后端量化
 config = HqqConfig(nbits=4, group_size=64)
 model = AutoModelForCausalLM.from_pretrained(
     "meta-llama/Llama-3.1-8B",
@@ -372,74 +372,74 @@ model = AutoModelForCausalLM.from_pretrained(
     device_map="auto"
 )
 
-# 2. Set fast backend
-HQQLinear.set_backend("marlin")  # or "torchao_int4"
+# 2. 设置快速后端
+HQQLinear.set_backend("marlin")  # 或 "torchao_int4"
 
-# 3. Compile for additional speedup
+# 3. 编译以获得额外加速
 import torch
 model = torch.compile(model)
 
-# 4. Benchmark
+# 4. 基准测试
 import time
 inputs = tokenizer("Hello", return_tensors="pt").to(model.device)
 start = time.time()
 for _ in range(10):
     model.generate(**inputs, max_new_tokens=100)
-print(f"Avg time: {(time.time() - start) / 10:.2f}s")
+print(f"平均时间: {(time.time() - start) / 10:.2f}s")
 ```
 
-## Best practices
+## 最佳实践
 
-1. **Start with 4-bit**: Best quality/size tradeoff for most models
-2. **Use group_size=64**: Good balance; smaller for extreme quantization
-3. **Choose backend wisely**: Marlin for 4-bit Ampere+, TorchAO for flexibility
-4. **Verify quality**: Always test generation quality after quantization
-5. **Mixed precision**: Keep attention at higher precision, compress MLP more
-6. **PEFT training**: Use LoRA r=16-32 for good fine-tuning results
+1. **从 4-bit 开始**: 大多数模型的质量/大小最佳平衡
+2. **使用 group_size=64**: 良好平衡;极限量化时使用更小值
+3. **明智选择后端**: Ampere+ 用 Marlin 做 4-bit,灵活场景用 TorchAO
+4. **验证质量**: 量化后始终测试生成质量
+5. **混合精度**: 保持注意力层较高精度,更多压缩 MLP
+6. **PEFT 训练**: 使用 LoRA r=16-32 获得良好微调效果
 
-## Common issues
+## 常见问题
 
-**Out of memory during quantization:**
+**量化时内存不足:**
 ```python
-# Quantize layer-by-layer
+# 逐层量化
 from hqq.models.hf.base import AutoHQQHFModel
 
 model = AutoHQQHFModel.from_pretrained(
     "meta-llama/Llama-3.1-8B",
     quantization_config=config,
-    device_map="sequential"  # Load layers sequentially
+    device_map="sequential"  # 顺序加载层
 )
 ```
 
-**Slow inference:**
+**推理速度慢:**
 ```python
-# Switch to optimized backend
+# 切换到优化后端
 from hqq.core.quantize import HQQLinear
-HQQLinear.set_backend("marlin")  # Requires Ampere+ GPU
+HQQLinear.set_backend("marlin")  # 需要 Ampere+ GPU
 
-# Or compile
+# 或编译
 model = torch.compile(model, mode="reduce-overhead")
 ```
 
-**Poor quality at 2-bit:**
+**2-bit 质量差:**
 ```python
-# Use smaller group size
+# 使用更小的分组大小
 config = BaseQuantizeConfig(
     nbits=2,
-    group_size=16,  # Smaller groups help at low bits
+    group_size=16,  # 低位宽时更小的分组有帮助
     axis=1
 )
 ```
 
-## References
+## 参考资料
 
-- **[Advanced Usage](references/advanced-usage.md)** - Custom backends, mixed precision, optimization
-- **[Troubleshooting](references/troubleshooting.md)** - Common issues, debugging, benchmarks
+- **[高级用法](references/advanced-usage.md)** - 自定义后端、混合精度、优化
+- **[故障排除](references/troubleshooting.md)** - 常见问题、调试、基准测试
 
-## Resources
+## 资源
 
-- **Repository**: https://github.com/mobiusml/hqq
-- **Paper**: Half-Quadratic Quantization
-- **HuggingFace Models**: https://huggingface.co/mobiuslabsgmbh
-- **Version**: 0.2.0+
-- **License**: Apache 2.0
+- **仓库**: https://github.com/mobiusml/hqq
+- **论文**: Half-Quadratic Quantization
+- **HuggingFace 模型**: https://huggingface.co/mobiuslabsgmbh
+- **版本**: 0.2.0+
+- **许可证**: Apache 2.0

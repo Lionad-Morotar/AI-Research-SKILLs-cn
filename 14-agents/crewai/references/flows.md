@@ -1,66 +1,66 @@
-# CrewAI Flows Guide
+# CrewAI Flows 指南
 
-## Overview
+## 概述
 
-Flows provide event-driven orchestration with precise control over execution paths, state management, and conditional branching. Use Flows when you need more control than Crews provide.
+Flows 提供事件驱动的编排，可精确控制执行路径、状态管理和条件分支。当需要比 Crews 更多的控制时，请使用 Flows。
 
-## When to Use Flows vs Crews
+## 何时使用 Flows vs Crews
 
-| Scenario | Use Crews | Use Flows |
+| 场景 | 使用 Crews | 使用 Flows |
 |----------|-----------|-----------|
-| Simple multi-agent collaboration | ✅ | |
-| Sequential/hierarchical tasks | ✅ | |
-| Conditional branching | | ✅ |
-| Complex state management | | ✅ |
-| Event-driven workflows | | ✅ |
-| Hybrid (Crews inside Flow steps) | | ✅ |
+| 简单的多智能体协作 | ✅ | |
+| 顺序/分层任务 | ✅ | |
+| 条件分支 | | ✅ |
+| 复杂状态管理 | | ✅ |
+| 事件驱动工作流 | | ✅ |
+| 混合（Crews 在 Flow 步骤中） | | ✅ |
 
-## Flow Basics
+## Flow 基础
 
-### Creating a Flow
+### 创建 Flow
 
 ```python
 from crewai.flow.flow import Flow, listen, start, router, or_, and_
 from pydantic import BaseModel
 
-# Define state model
+# 定义状态模型
 class MyState(BaseModel):
     counter: int = 0
     data: str = ""
     results: list = []
 
-# Create flow with typed state
+# 创建带类型状态的 flow
 class MyFlow(Flow[MyState]):
 
     @start()
     def initialize(self):
-        """Entry point - runs first"""
+        """入口点 - 最先运行"""
         self.state.counter = 1
         return {"initialized": True}
 
     @listen(initialize)
     def process(self, data):
-        """Runs after initialize completes"""
+        """在 initialize 完成后运行"""
         self.state.counter += 1
-        return f"Processed: {data}"
+        return f"已处理: {data}"
 
-# Run flow
+# 运行 flow
 flow = MyFlow()
 result = flow.kickoff()
-print(flow.state.counter)  # Access final state
+print(flow.state.counter)  # 访问最终状态
 ```
 
-### Flow Decorators
+### Flow 装饰器
 
-#### @start() - Entry Point
+#### @start() - 入口点
 
 ```python
 @start()
 def begin(self):
-    """First method(s) to execute"""
+    """最先执行的方法"""
     return {"status": "started"}
 
-# Multiple start points (run in parallel)
+# 多个起点（并行运行）
 @start()
 def start_a(self):
     return "A"
@@ -70,28 +70,28 @@ def start_b(self):
     return "B"
 ```
 
-#### @listen() - Event Trigger
+#### @listen() - 事件触发器
 
 ```python
-# Listen to single method
+# 监听单个方法
 @listen(initialize)
 def after_init(self, result):
-    """Runs when initialize completes"""
+    """当 initialize 完成时运行"""
     return process(result)
 
-# Listen to string name
+# 监听字符串名称
 @listen("high_confidence")
 def handle_high(self):
-    """Runs when router returns 'high_confidence'"""
+    """当路由器返回 'high_confidence' 时运行"""
     pass
 ```
 
-#### @router() - Conditional Branching
+#### @router() - 条件分支
 
 ```python
 @router(analyze)
 def decide_path(self):
-    """Returns string to route to specific listener"""
+    """返回字符串以路由到特定监听器"""
     if self.state.confidence > 0.8:
         return "high_confidence"
     elif self.state.confidence > 0.5:
@@ -111,70 +111,70 @@ def handle_low(self):
     pass
 ```
 
-#### or_() and and_() - Conditional Combinations
+#### or_() 和 and_() - 条件组合
 
 ```python
 from crewai.flow.flow import or_, and_
 
-# Triggers when EITHER condition is met
+# 当任一条件满足时触发
 @listen(or_("success", "partial_success"))
 def handle_any_success(self):
     pass
 
-# Triggers when BOTH conditions are met
+# 当两个条件都满足时触发
 @listen(and_(task_a, task_b))
 def after_both_complete(self):
     pass
 ```
 
-## State Management
+## 状态管理
 
-### Pydantic State Model
+### Pydantic 状态模型
 
 ```python
 from pydantic import BaseModel, Field
 from typing import Optional
 
 class WorkflowState(BaseModel):
-    # Required fields
+    # 必需字段
     input_data: str
 
-    # Optional with defaults
+    # 带默认值的可选字段
     processed: bool = False
     confidence: float = 0.0
     results: list = Field(default_factory=list)
     error: Optional[str] = None
 
-    # Nested models
+    # 嵌套模型
     metadata: dict = Field(default_factory=dict)
 
 class MyFlow(Flow[WorkflowState]):
     @start()
     def init(self):
-        # Access state
+        # 访问状态
         print(self.state.input_data)
 
-        # Modify state
+        # 修改状态
         self.state.processed = True
         self.state.results.append("item")
         self.state.metadata["timestamp"] = "2025-01-01"
 ```
 
-### State Initialization
+### 状态初始化
 
 ```python
-# Initialize with inputs
+# 使用输入初始化
 flow = MyFlow()
 result = flow.kickoff(inputs={"input_data": "my data"})
 
-# Or set state before kickoff
+# 或在 kickoff 前设置状态
 flow.state.input_data = "my data"
 result = flow.kickoff()
 ```
 
-## Integrating Crews in Flows
+## 在 Flows 中集成 Crews
 
-### Crew as Flow Step
+### Crew 作为 Flow 步骤
 
 ```python
 from crewai import Crew, Agent, Task, Process
@@ -188,7 +188,7 @@ class ResearchFlow(Flow[ResearchState]):
 
     @listen(gather_requirements)
     def run_research_crew(self, requirements):
-        # Define crew
+        # 定义 crew
         researcher = Agent(
             role="Researcher",
             goal="Research {topic}",
@@ -207,18 +207,18 @@ class ResearchFlow(Flow[ResearchState]):
             process=Process.sequential
         )
 
-        # Execute crew within flow
+        # 在 flow 中执行 crew
         result = crew.kickoff(inputs=requirements)
         self.state.research_output = result.raw
         return result
 
     @listen(run_research_crew)
     def process_results(self, crew_result):
-        # Process crew output
+        # 处理 crew 输出
         return {"summary": self.state.research_output[:500]}
 ```
 
-### Multiple Crews in Flow
+### Flow 中的多个 Crews
 
 ```python
 class MultiCrewFlow(Flow[MultiState]):
@@ -240,9 +240,9 @@ class MultiCrewFlow(Flow[MultiState]):
         return review_crew.kickoff(inputs={"draft": draft.raw})
 ```
 
-## Complex Flow Patterns
+## 复杂 Flow 模式
 
-### Parallel Execution
+### 并行执行
 
 ```python
 class ParallelFlow(Flow[ParallelState]):
@@ -251,7 +251,7 @@ class ParallelFlow(Flow[ParallelState]):
     def init(self):
         return {"ready": True}
 
-    # These run in parallel after init
+    # 这些在 init 之后并行运行
     @listen(init)
     def branch_a(self, data):
         return crew_a.kickoff()
@@ -264,7 +264,7 @@ class ParallelFlow(Flow[ParallelState]):
     def branch_c(self, data):
         return crew_c.kickoff()
 
-    # Waits for all branches
+    # 等待所有分支
     @listen(and_(branch_a, branch_b, branch_c))
     def merge_results(self):
         return {
@@ -274,7 +274,7 @@ class ParallelFlow(Flow[ParallelState]):
         }
 ```
 
-### Error Handling
+### 错误处理
 
 ```python
 class RobustFlow(Flow[RobustState]):
@@ -302,11 +302,11 @@ class RobustFlow(Flow[RobustState]):
 
     @listen("failure")
     def handle_error(self):
-        # Retry, alert, or graceful degradation
+        # 重试、告警或优雅降级
         pass
 ```
 
-### Loops and Retries
+### 循环和重试
 
 ```python
 class RetryFlow(Flow[RetryState]):
@@ -328,7 +328,7 @@ class RetryFlow(Flow[RetryState]):
 
     @listen("retry")
     def retry_task(self):
-        # Recursively call start
+        # 递归调用 start
         return self.attempt_task()
 
     @listen("success")
@@ -337,35 +337,35 @@ class RetryFlow(Flow[RetryState]):
 
     @listen("max_retries")
     def fail(self):
-        return {"error": "Max retries exceeded"}
+        return {"error": "超过最大重试次数"}
 ```
 
-## Flow Visualization
+## Flow 可视化
 
 ```bash
-# Create flow project
+# 创建 flow 项目
 crewai create flow my_flow
 cd my_flow
 
-# Plot flow diagram
+# 绘制 flow 图
 crewai flow plot
 ```
 
-This generates a visual representation of your flow's execution paths.
+这会生成 flow 执行路径的可视化表示。
 
-## Best Practices
+## 最佳实践
 
-1. **Use typed state** - Pydantic models catch errors early
-2. **Keep methods focused** - Single responsibility per method
-3. **Clear routing logic** - Router decisions should be simple
-4. **Handle errors** - Add error paths for robustness
-5. **Test incrementally** - Test each path independently
-6. **Use logging** - Add verbose output for debugging
-7. **Manage state carefully** - Don't mutate state in unexpected ways
+1. **使用类型化状态** - Pydantic 模型可及早捕获错误
+2. **保持方法专注** - 每个方法单一职责
+3. **清晰的路由逻辑** - 路由器决策应简单明了
+4. **处理错误** - 添加错误路径以增强健壮性
+5. **增量测试** - 独立测试每条路径
+6. **使用日志** - 添加详细输出用于调试
+7. **小心管理状态** - 不要以意外的方式修改状态
 
-## Common Patterns
+## 常见模式
 
-### Data Pipeline
+### 数据管道
 
 ```python
 class DataPipeline(Flow[PipelineState]):
@@ -382,7 +382,7 @@ class DataPipeline(Flow[PipelineState]):
         return load_data(data)
 ```
 
-### Approval Workflow
+### 审批工作流
 
 ```python
 class ApprovalFlow(Flow[ApprovalState]):
@@ -409,7 +409,7 @@ class ApprovalFlow(Flow[ApprovalState]):
         return send_notification()
 ```
 
-### Multi-Stage Analysis
+### 多阶段分析
 
 ```python
 class AnalysisFlow(Flow[AnalysisState]):
@@ -434,5 +434,5 @@ class AnalysisFlow(Flow[AnalysisState]):
     @listen("needs_review")
     def request_human_review(self):
         self.state.needs_human = True
-        return "Awaiting human review"
+        return "等待人工审核"
 ```

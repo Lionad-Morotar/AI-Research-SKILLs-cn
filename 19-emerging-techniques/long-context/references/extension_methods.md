@@ -1,70 +1,70 @@
-# Context Extension Methods
+# 上下文扩展方法
 
-Comprehensive comparison of YaRN, ALiBi, and Position Interpolation based on published research.
+基于已发表研究的 YaRN、ALiBi 和位置插值综合比较。
 
-## Table of Contents
-- YaRN (Yet another RoPE extensioN)
-- ALiBi (Attention with Linear Biases)
-- Position Interpolation
-- Method Comparison
+## 目录
+- YaRN（Yet another RoPE extensioN）
+- ALiBi（Attention with Linear Biases）
+- 位置插值
+- 方法比较
 
-## YaRN: Yet another RoPE extensioN
+## YaRN：Yet another RoPE extensioN
 
-**Paper**: arXiv 2309.00071 (2023)
-**Authors**: Bowen Peng, Jeffrey Quesnelle, Honglu Fan, Enrico Shippole
+**论文**：arXiv 2309.00071 (2023)
+**作者**：Bowen Peng, Jeffrey Quesnelle, Honglu Fan, Enrico Shippole
 
-### Overview
+### 概述
 
-YaRN extends RoPE-based models to 128k+ context with 10× less training data than previous methods.
+YaRN 将基于 RoPE 的模型扩展到 128k+ 上下文，训练数据量比以前的方法少 10 倍。
 
-### Key Innovations
+### 关键创新
 
-1. **NTK-aware interpolation**: Scales different frequency components differently
-2. **Attention temperature scaling**: Adjusts attention sharpness
-3. **NTK-by-parts**: Hybrid interpolation/extrapolation
+1. **NTK 感知插值**：对不同频率分量进行不同缩放
+2. **注意力温度缩放**：调整注意力锐度
+3. **NTK 分段**：混合插值/外推
 
-### Technical Details
+### 技术细节
 
-**Problem**: Naive position interpolation compresses all frequencies uniformly, losing high-frequency information.
+**问题**：朴素位置插值均匀压缩所有频率，丢失高频信息。
 
-**Solution**: Different treatment for different frequencies.
+**解决方案**：对不同频率进行不同处理。
 
 ```python
-# Frequency decomposition
-# Low frequencies (< 1/β_slow): Interpolate (compress)
-# High frequencies (> 1/β_fast): Extrapolate (extend as-is)
-# Middle frequencies: Smooth ramp between the two
+# 频率分解
+# 低频（< 1/β_slow）：插值（压缩）
+# 高频（> 1/β_fast）：外推（原样扩展）
+# 中频：平滑过渡
 
 def yarn_get_mscale(scale=1.0):
-    """Attention temperature scaling."""
+    """注意力温度缩放。"""
     if scale <= 1:
         return 1.0
     return 0.1 * math.log(scale) + 1.0
 
 def yarn_find_correction_dim(num_rotations, dim, base=10000, max_position_embeddings=2048):
-    """Find dimension cutoffs for NTK-by-parts."""
+    """查找 NTK 分段的维度截止点。"""
     return (dim * math.log(max_position_embeddings / (num_rotations * 2 * math.pi))) / (2 * math.log(base))
 
 def yarn_find_correction_range(low_rot, high_rot, dim, base=10000, max_position_embeddings=2048):
-    """Find frequency ranges for interpolation."""
+    """查找插值的频率范围。"""
     low = math.floor(yarn_find_correction_dim(low_rot, dim, base, max_position_embeddings))
     high = math.ceil(yarn_find_correction_dim(high_rot, dim, base, max_position_embeddings))
     return max(low, 0), min(high, dim - 1)
 
 def yarn_linear_ramp_mask(min_val, max_val, dim):
-    """Create smooth ramp between interpolation and extrapolation."""
+    """在插值和外推之间创建平滑过渡。"""
     if min_val == max_val:
-        max_val += 0.001  # Avoid division by zero
+        max_val += 0.001  # 避免除零
     linear_func = (torch.arange(dim, dtype=torch.float32) - min_val) / (max_val - min_val)
     ramp_func = torch.clamp(linear_func, 0, 1)
     return ramp_func
 ```
 
-### Complete YaRN Implementation
+### 完整 YaRN 实现
 
 ```python
 class YaRNScaledRoPE(nn.Module):
-    """Full YaRN implementation."""
+    """完整的 YaRN 实现。"""
 
     def __init__(
         self,
@@ -90,10 +90,10 @@ class YaRNScaledRoPE(nn.Module):
         self.beta_fast = beta_fast
         self.beta_slow = beta_slow
 
-        # Compute mscale (attention temperature)
+        # 计算 mscale（注意力温度）
         self.mscale = float(yarn_get_mscale(self.scale) * self.attn_factor)
 
-        # Compute frequency bands
+        # 计算频段
         self.low, self.high = yarn_find_correction_range(
             self.beta_fast,
             self.beta_slow,
@@ -102,10 +102,10 @@ class YaRNScaledRoPE(nn.Module):
             self.original_max_position_embeddings
         )
 
-        # Compute inverse frequencies
+        # 计算逆频率
         inv_freq = 1.0 / (self.base ** (torch.arange(0, self.dim, 2, dtype=torch.float32) / self.dim))
 
-        # Create ramp mask
+        # 创建过渡掩码
         inv_freq_mask = 1.0 - yarn_linear_ramp_mask(self.low, self.high, self.dim // 2)
         inv_freq = inv_freq / ((1 - inv_freq_mask) * self.extrapolation_factor + inv_freq_mask)
 
@@ -114,10 +114,10 @@ class YaRNScaledRoPE(nn.Module):
     def forward(self, seq_len, device):
         t = torch.arange(seq_len, device=device, dtype=self.inv_freq.dtype)
 
-        # Apply YaRN scaling
+        # 应用 YaRN 缩放
         freqs = torch.outer(t, self.inv_freq)
 
-        # Attention temperature scaling
+        # 注意力温度缩放
         emb = torch.cat((freqs, freqs), dim=-1)
         cos = emb.cos() * self.mscale
         sin = emb.sin() * self.mscale
@@ -125,72 +125,72 @@ class YaRNScaledRoPE(nn.Module):
         return cos, sin
 ```
 
-### YaRN Parameters
+### YaRN 参数
 
 ```python
-# Default YaRN configuration (from paper)
+# 默认 YaRN 配置（来自论文）
 yarn_config = {
-    "scale": 16,                    # 16× extension (2k → 32k)
-    "original_max_position": 2048,  # Original context length
-    "extrapolation_factor": 1.0,    # How much to extrapolate high freqs
-    "attn_factor": 1.0,             # Base attention temperature
-    "beta_fast": 32,                # High-frequency threshold
-    "beta_slow": 1,                 # Low-frequency threshold
+    "scale": 16,                    # 16 倍扩展（2k → 32k）
+    "original_max_position": 2048,  # 原始上下文长度
+    "extrapolation_factor": 1.0,    # 高频外推程度
+    "attn_factor": 1.0,             # 基础注意力温度
+    "beta_fast": 32,                # 高频阈值
+    "beta_slow": 1,                 # 低频阈值
 }
 
-# For larger extensions (64k, 128k)
+# 更大的扩展（64k、128k）
 yarn_config_large = {
     "scale": 64,
-    "beta_fast": 64,   # Increase for larger scales
+    "beta_fast": 64,   # 更大缩放时增加
     "beta_slow": 2,
 }
 ```
 
-### Performance
+### 性能
 
-**Results from paper (LLaMA 7B)**:
+**论文结果（LLaMA 7B）**：
 
-| Method | Training Tokens | Steps | Final Perplexity | Context Length |
-|--------|----------------|-------|------------------|----------------|
-| Full Fine-tune | 10B | 10000 | 11.2 | 32k |
-| Position Interpolation | 1B | 1000 | 12.5 | 32k |
+| 方法 | 训练 Token 数 | 步数 | 最终困惑度 | 上下文长度 |
+|------|--------------|------|-----------|-----------|
+| 完全微调 | 10B | 10000 | 11.2 | 32k |
+| 位置插值 | 1B | 1000 | 12.5 | 32k |
 | **YaRN** | **100M** | **400** | **11.8** | **32k** |
 
-**10× less data, 2.5× less steps than Position Interpolation!**
+**比位置插值少 10 倍数据、2.5 倍步数！**
 
-## ALiBi: Attention with Linear Biases
+## ALiBi：Attention with Linear Biases
 
-**Paper**: arXiv 2108.12409 (ICLR 2022)
-**Authors**: Ofir Press, Noah A. Smith, Mike Lewis
-**Title**: "Train Short, Test Long: Attention with Linear Biases Enables Input Length Extrapolation"
+**论文**：arXiv 2108.12409 (ICLR 2022)
+**作者**：Ofir Press, Noah A. Smith, Mike Lewis
+**标题**："Train Short, Test Long: Attention with Linear Biases Enables Input Length Extrapolation"
 
-### Core Concept
+### 核心概念
 
-**Key idea**: Don't add positional embeddings. Instead, bias attention scores based on distance.
+**关键思想**：不添加位置嵌入。而是基于距离偏置注意力分数。
 
 ```
 attention_score[i, j] = q_i · k_j + bias[i, j]
 
-where bias[i, j] = -m * |i - j|
-      m = slope for each head
+其中 bias[i, j] = -m * |i - j|
+      m = 每个头的斜率
 ```
 
-### Mathematical Formulation
+### 数学公式
 
-**Standard attention**:
+**标准注意力**：
 ```
 Attention(Q, K, V) = softmax(QK^T / √d_k) V
 ```
 
-**ALiBi attention**:
+**ALiBi 注意力**：
 ```
 Attention(Q, K, V) = softmax((QK^T + m · L) / √d_k) V
 
-where L[i,j] = -(i - j)  (lower triangular)
-      m = head-specific slope
+其中 L[i,j] = -(i - j)  （下三角）
+      m = 头特定斜率
 ```
 
-### Implementation
+### 实现
 
 ```python
 import math
@@ -198,271 +198,271 @@ import torch
 import torch.nn.functional as F
 
 def get_alibi_slopes(num_heads):
-    """Compute ALiBi slope for each attention head.
+    """计算每个注意力头的 ALiBi 斜率。
 
-    Source: Official ALiBi implementation
+    来源：官方 ALiBi 实现
     """
     def get_slopes_power_of_2(n):
         start = 2 ** (-(2 ** -(math.log2(n) - 3)))
         ratio = start
         return [start * (ratio ** i) for i in range(n)]
 
-    # If power of 2
+    # 如果是 2 的幂
     if math.log2(num_heads).is_integer():
         return get_slopes_power_of_2(num_heads)
 
-    # If not power of 2, use closest power of 2 and interpolate
+    # 如果不是 2 的幂，使用最接近的 2 的幂并插值
     closest_power_of_2 = 2 ** math.floor(math.log2(num_heads))
     slopes = get_slopes_power_of_2(closest_power_of_2)
 
-    # Add extra slopes from next power of 2
+    # 从下一个 2 的幂添加额外斜率
     extra_slopes = get_slopes_power_of_2(2 * closest_power_of_2)
     slopes.extend(extra_slopes[0::2][:num_heads - closest_power_of_2])
 
     return slopes
 
 def create_alibi_bias(seq_len, num_heads, device='cpu'):
-    """Create ALiBi attention bias matrix."""
-    # Relative positions: L[i, j] = -(i - j)
+    """创建 ALiBi 注意力偏置矩阵。"""
+    # 相对位置：L[i, j] = -(i - j)
     context_position = torch.arange(seq_len, device=device)[:, None]
     memory_position = torch.arange(seq_len, device=device)[None, :]
 
-    # Distance matrix (negative for causal)
+    # 距离矩阵（因果性取负）
     relative_position = memory_position - context_position
     relative_position = torch.abs(relative_position).unsqueeze(0)  # (1, seq_len, seq_len)
 
-    # Get slopes for each head
+    # 获取每个头的斜率
     slopes = torch.tensor(get_alibi_slopes(num_heads), device=device).unsqueeze(-1).unsqueeze(-1)
 
-    # Apply slopes: (num_heads, seq_len, seq_len)
+    # 应用斜率：(num_heads, seq_len, seq_len)
     alibi = -slopes * relative_position
 
     return alibi
 
 def alibi_attention(query, key, value, num_heads, scale=None):
-    """Multi-head attention with ALiBi."""
+    """使用 ALiBi 的多头注意力。"""
     batch_size, seq_len, embed_dim = query.shape
     head_dim = embed_dim // num_heads
 
     if scale is None:
         scale = head_dim ** -0.5
 
-    # Reshape for multi-head: (batch, num_heads, seq_len, head_dim)
+    # 重塑为多头：(batch, num_heads, seq_len, head_dim)
     query = query.reshape(batch_size, seq_len, num_heads, head_dim).transpose(1, 2)
     key = key.reshape(batch_size, seq_len, num_heads, head_dim).transpose(1, 2)
     value = value.reshape(batch_size, seq_len, num_heads, head_dim).transpose(1, 2)
 
-    # Attention scores: (batch, num_heads, seq_len, seq_len)
+    # 注意力分数：(batch, num_heads, seq_len, seq_len)
     attn_scores = torch.matmul(query, key.transpose(-2, -1)) * scale
 
-    # Add ALiBi bias
+    # 添加 ALiBi 偏置
     alibi_bias = create_alibi_bias(seq_len, num_heads, device=query.device)
     attn_scores = attn_scores + alibi_bias
 
-    # Softmax and apply to values
+    # Softmax 并应用到值
     attn_weights = F.softmax(attn_scores, dim=-1)
     output = torch.matmul(attn_weights, value)
 
-    # Reshape back: (batch, seq_len, embed_dim)
+    # 重塑回：(batch, seq_len, embed_dim)
     output = output.transpose(1, 2).reshape(batch_size, seq_len, embed_dim)
 
     return output
 ```
 
-### Slope Values
+### 斜率值
 
-**Example slopes for 8 heads**:
+**8 个头的示例斜率**：
 ```python
 slopes = get_alibi_slopes(8)
-# Output: [0.0625, 0.125, 0.25, 0.5, 1.0, 2.0, 4.0, 8.0]
+# 输出：[0.0625, 0.125, 0.25, 0.5, 1.0, 2.0, 4.0, 8.0]
 
-# Each head has different slope
-# → Different heads attend to different distance ranges
-# → Head 1: Strong recency bias (slope=8.0)
-# → Head 8: Weak recency bias (slope=0.0625)
+# 每个头有不同的斜率
+# → 不同的头关注不同的距离范围
+# → 头 1：强近期偏置（斜率=8.0）
+# → 头 8：弱近期偏置（斜率=0.0625）
 ```
 
-### Advantages
+### 优点
 
-1. **No position limit**: Works for any sequence length
-2. **Efficient**: 11% less memory than sinusoidal embeddings
-3. **Fast**: 11% faster training
-4. **Extrapolates well**: Train 1k, test 2k+ tokens
-5. **Simple**: No learned parameters for position
+1. **无位置限制**：适用于任意序列长度
+2. **高效**：比正弦嵌入少 11% 内存
+3. **快速**：训练快 11%
+4. **外推良好**：训练 1k，测试 2k+ token
+5. **简单**：位置无学习参数
 
-### Disadvantages
+### 缺点
 
-1. **Requires pre-training**: Can't retrofit existing models
-2. **Recency bias**: Always biases toward recent tokens (may not suit all tasks)
+1. **需要预训练**：无法改造现有模型
+2. **近期偏置**：总是偏向近期 token（可能不适合所有任务）
 
-## Position Interpolation
+## 位置插值
 
-**Paper**: arXiv 2306.15595 (2023)
-**Authors**: Shouyuan Chen, Sherman Wong, Liangjian Chen, Yuandong Tian
-**Title**: "Extending Context Window of Large Language Models via Positional Interpolation"
+**论文**：arXiv 2306.15595 (2023)
+**作者**：Shouyuan Chen, Sherman Wong, Liangjian Chen, Yuandong Tian
+**标题**："Extending Context Window of Large Language Models via Positional Interpolation"
 
-### Core Idea
+### 核心思想
 
-Instead of extrapolating positions beyond training range, interpolate within trained range.
+不是在训练范围外外推位置，而是在训练范围内插值。
 
 ```
-# Extrapolation (bad): positions [0, 1, 2, ..., 2048, 2049, ..., 32768]
-# Positions > 2048 are out-of-distribution
+# 外推（不好）：位置 [0, 1, 2, ..., 2048, 2049, ..., 32768]
+# 位置 > 2048 是分布外的
 
-# Interpolation (good): positions [0, 0.0625, 0.125, ..., 2048]
-# All positions within [0, 2048] (in-distribution)
+# 插值（好）：位置 [0, 0.0625, 0.125, ..., 2048]
+# 所有位置在 [0, 2048] 内（分布内）
 ```
 
-### Mathematical Formulation
+### 数学公式
 
-**Original RoPE**:
+**原始 RoPE**：
 ```
 position_ids = [0, 1, 2, 3, ..., L-1]
 ```
 
-**Position Interpolation** (scale factor s):
+**位置插值**（缩放因子 s）：
 ```
 position_ids = [0, 1/s, 2/s, 3/s, ..., (L-1)/s]
 ```
 
-### Implementation
+### 实现
 
 ```python
 class InterpolatedRoPE(nn.Module):
-    """RoPE with position interpolation."""
+    """带位置插值的 RoPE。"""
 
     def __init__(self, dim, max_seq_len=2048, base=10000, scaling_factor=1.0):
         super().__init__()
         self.scaling_factor = scaling_factor
 
-        # Standard RoPE frequencies
+        # 标准 RoPE 频率
         inv_freq = 1.0 / (base ** (torch.arange(0, dim, 2).float() / dim))
         self.register_buffer("inv_freq", inv_freq)
 
     def forward(self, seq_len, device):
-        # Position indices
+        # 位置索引
         t = torch.arange(seq_len, device=device).type_as(self.inv_freq)
 
-        # Interpolate positions
-        t = t / self.scaling_factor  # KEY LINE
+        # 插值位置
+        t = t / self.scaling_factor  # 关键行
 
-        # Standard RoPE
+        # 标准 RoPE
         freqs = torch.outer(t, self.inv_freq)
         emb = torch.cat((freqs, freqs), dim=-1)
         return emb.cos(), emb.sin()
 ```
 
-### Fine-tuning Requirements
+### 微调需求
 
-**Minimal fine-tuning needed**:
+**需要最小微调**：
 
 ```python
-# Extension: 2k → 32k (16× scale)
+# 扩展：2k → 32k（16 倍缩放）
 scaling_factor = 16.0
 
-# Training config
+# 训练配置
 training_args = {
-    "max_steps": 1000,      # Only 1000 steps!
-    "learning_rate": 2e-5,  # Small LR
+    "max_steps": 1000,      # 仅 1000 步！
+    "learning_rate": 2e-5,  # 小学习率
     "batch_size": 1,
     "gradient_accumulation_steps": 16,
 }
 
-# Results: Near-perfect perplexity retention
+# 结果：近乎完美的困惑度保持
 ```
 
-### Theoretical Analysis
+### 理论分析
 
-**Interpolation bound** (from paper):
+**插值界**（来自论文）：
 
-Upper bound of interpolation error is ~600× smaller than extrapolation error.
+插值误差上界比外推误差小约 600 倍。
 
 ```
-Extrapolation error: O(L^2)  # Grows quadratically
-Interpolation error: O(1/s)  # Shrinks linearly with scale
+外推误差：O(L^2)  # 二次增长
+插值误差：O(1/s)  # 随缩放线性缩小
 ```
 
-### Results
+### 结果
 
-**LLaMA models extended to 32k**:
+**LLaMA 模型扩展到 32k**：
 
-| Model | Original Context | Extended Context | Fine-tune Steps | Perplexity |
-|-------|-----------------|------------------|----------------|------------|
+| 模型 | 原始上下文 | 扩展上下文 | 微调步数 | 困惑度 |
+|------|-----------|-----------|---------|--------|
 | LLaMA 7B | 2048 | 32768 | 1000 | 2.72 |
 | LLaMA 13B | 2048 | 32768 | 1000 | 2.55 |
 | LLaMA 33B | 2048 | 32768 | 1000 | 2.38 |
 | LLaMA 65B | 2048 | 32768 | 1000 | 2.26 |
 
-**Passkey retrieval**: 100% accuracy up to 32k tokens
+**密钥检索**：在 32k token 内 100% 准确率
 
-### Advantages
+### 优点
 
-1. **Minimal training**: 1000 steps sufficient
-2. **Stable**: Interpolation more stable than extrapolation
-3. **Simple**: One-line code change
-4. **Effective**: Works across all LLaMA sizes
+1. **最小训练**：1000 步足够
+2. **稳定**：插值比外推更稳定
+3. **简单**：一行代码更改
+4. **有效**：适用于所有 LLaMA 尺寸
 
-### Disadvantages
+### 缺点
 
-1. **Limited extrapolation**: Can't go beyond trained range without fine-tuning
-2. **Information compression**: All positions compressed into trained range
+1. **有限外推**：不经微调无法超出训练范围
+2. **信息压缩**：所有位置压缩到训练范围内
 
-## Method Comparison
+## 方法比较
 
-### Training Requirements
+### 训练需求
 
-| Method | Pre-training Needed | Fine-tuning Steps | Training Tokens |
-|--------|---------------------|-------------------|-----------------|
-| **ALiBi** | Yes (from scratch) | 0 | Full (100B+) |
-| **Position Interpolation** | No | 1,000 | ~100M |
-| **YaRN** | No | 400 | ~100M |
-| **Linear RoPE Scaling** | No | 1,000-5,000 | ~1B |
+| 方法 | 需要预训练 | 微调步数 | 训练 Token 数 |
+|------|-----------|---------|--------------|
+| **ALiBi** | 是（从头开始） | 0 | 完整（100B+） |
+| **位置插值** | 否 | 1,000 | ~100M |
+| **YaRN** | 否 | 400 | ~100M |
+| **线性 RoPE 缩放** | 否 | 1,000-5,000 | ~1B |
 
-### Extrapolation Performance
+### 外推性能
 
-**Test**: Train on 2k, test on 8k, 16k, 32k
+**测试**：在 2k 上训练，在 8k、16k、32k 上测试
 
-| Method | 8k PPL | 16k PPL | 32k PPL | Extrapolation Quality |
-|--------|--------|---------|---------|----------------------|
-| **ALiBi** | 12.1 | 12.3 | 12.5 | Excellent |
-| **YaRN** | 11.8 | 12.0 | 12.2 | Excellent |
-| **Position Interpolation** | 12.5 | 13.2 | 14.8 | Poor |
-| **Linear Scaling** | 13.1 | 15.2 | 19.4 | Poor |
+| 方法 | 8k 困惑度 | 16k 困惑度 | 32k 困惑度 | 外推质量 |
+|------|----------|-----------|-----------|---------|
+| **ALiBi** | 12.1 | 12.3 | 12.5 | 优秀 |
+| **YaRN** | 11.8 | 12.0 | 12.2 | 优秀 |
+| **位置插值** | 12.5 | 13.2 | 14.8 | 较差 |
+| **线性缩放** | 13.1 | 15.2 | 19.4 | 较差 |
 
-### Memory and Speed
+### 内存和速度
 
-| Method | Memory vs Baseline | Speed vs Baseline |
-|--------|--------------------|--------------------|
+| 方法 | 内存 vs 基线 | 速度 vs 基线 |
+|------|-------------|-------------|
 | **ALiBi** | -11% | +11% |
-| **Position Interpolation** | 0% | 0% |
+| **位置插值** | 0% | 0% |
 | **YaRN** | 0% | -5% |
-| **Linear Scaling** | 0% | 0% |
+| **线性缩放** | 0% | 0% |
 
-### Use Case Recommendations
+### 使用场景推荐
 
 ```python
-# New model from scratch → ALiBi
+# 从头训练新模型 → ALiBi
 if training_from_scratch:
     use_method = "ALiBi"
 
-# Extending existing RoPE model with best quality → YaRN
+# 扩展现有 RoPE 模型且追求最佳质量 → YaRN
 elif need_sota_quality:
     use_method = "YaRN"
 
-# Quick extension with minimal compute → Position Interpolation
+# 最小计算量快速扩展 → 位置插值
 elif need_quick_solution:
     use_method = "Position Interpolation"
 
-# Moderate extension, simple implementation → Linear Scaling
+# 中等扩展，简单实现 → 线性缩放
 else:
     use_method = "Linear RoPE Scaling"
 ```
 
-## Resources
+## 资源
 
-- **YaRN Paper**: https://arxiv.org/abs/2309.00071
-- **ALiBi Paper**: https://arxiv.org/abs/2108.12409
-- **Position Interpolation Paper**: https://arxiv.org/abs/2306.15595
-- **YaRN Implementation**: https://github.com/jquesnelle/yarn
-- **ALiBi Implementation**: https://github.com/ofirpress/attention_with_linear_biases
-- **Together AI Blog**: https://www.together.ai/blog/llama-2-7b-32k
+- **YaRN 论文**：https://arxiv.org/abs/2309.00071
+- **ALiBi 论文**：https://arxiv.org/abs/2108.12409
+- **位置插值论文**：https://arxiv.org/abs/2306.15595
+- **YaRN 实现**：https://github.com/jquesnelle/yarn
+- **ALiBi 实现**：https://github.com/ofirpress/attention_with_linear_biases
+- **Together AI 博客**：https://www.together.ai/blog/llama-2-7b-32k

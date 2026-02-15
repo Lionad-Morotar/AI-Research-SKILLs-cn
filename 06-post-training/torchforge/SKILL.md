@@ -8,83 +8,83 @@ tags: [Reinforcement Learning, PyTorch, GRPO, SFT, Monarch, TorchTitan, Meta]
 dependencies: [torch>=2.9.0, torchtitan>=0.2.0, vllm, monarch]
 ---
 
-# torchforge: PyTorch-Native Agentic RL Library
+# torchforge: PyTorch 原生智能体强化学习库
 
-torchforge is Meta's PyTorch-native RL library that separates infrastructure concerns from algorithm concerns. It enables rapid RL research by letting you focus on algorithms while handling distributed training, inference, and weight sync automatically.
+torchforge 是 Meta 的 PyTorch 原生强化学习库，它将基础设施关注点与算法关注点分离。它通过自动处理分布式训练、推理和权重同步，让你专注于算法本身，从而实现快速的强化学习研究。
 
-## When to Use torchforge
+## 何时使用 torchforge
 
-**Choose torchforge when you need:**
-- Clean separation between RL algorithms and infrastructure
-- PyTorch-native abstractions (no Ray dependency)
-- Easy algorithm experimentation (GRPO, DAPO, SAPO in ~100 lines)
-- Scalable training with Monarch actor system
-- Integration with TorchTitan for model parallelism
+**在以下情况下选择 torchforge:**
+- 需要清晰的强化学习算法与基础设施分离
+- 需要 PyTorch 原生抽象（无 Ray 依赖）
+- 需要轻松进行算法实验（约 100 行代码实现 GRPO、DAPO、SAPO）
+- 需要通过 Monarch actor 系统进行可扩展训练
+- 需要与 TorchTitan 集成以实现模型并行
 
-**Consider alternatives when:**
-- You need production-ready stability → use **miles** or **verl**
-- You want Megatron-native training → use **slime**
-- torchforge is experimental and APIs may change
+**在以下情况下考虑替代方案:**
+- 需要生产级稳定性 → 使用 **miles** 或 **verl**
+- 需要 Megatron 原生训练 → 使用 **slime**
+- torchforge 是实验性的，API 可能会变化
 
-## Key Features
+## 核心特性
 
-- **Algorithm isolation**: Implement RL algorithms without touching infrastructure
-- **Scalability**: From single GPU to thousands via Monarch
-- **Modern stack**: TorchTitan (training), vLLM (inference), TorchStore (sync)
-- **Loss functions**: GRPO, DAPO, CISPO, GSPO, SAPO built-in
+- **算法隔离**: 无需接触基础设施即可实现强化学习算法
+- **可扩展性**: 通过 Monarch 从单 GPU 扩展到数千 GPU
+- **现代技术栈**: TorchTitan（训练）、vLLM（推理）、TorchStore（同步）
+- **损失函数**: 内置 GRPO、DAPO、CISPO、GSPO、SAPO
 
-## Architecture Overview
+## 架构概览
 
 ```
 ┌─────────────────────────────────────────────────────────┐
-│ Application Layer (Your Code)                           │
-│ - Define reward models, loss functions, sampling        │
+│ 应用层（你的代码）                                        │
+│ - 定义奖励模型、损失函数、采样策略                        │
 └─────────────────────┬───────────────────────────────────┘
                       │
 ┌─────────────────────▼───────────────────────────────────┐
-│ Forge API Layer                                         │
-│ - Episode, Group dataclasses                           │
-│ - Service interfaces (async/await)                      │
+│ Forge API 层                                            │
+│ - Episode, Group 数据类                                 │
+│ - 服务接口 (async/await)                                │
 └─────────────────────┬───────────────────────────────────┘
                       │
 ┌─────────────────────▼───────────────────────────────────┐
-│ Distributed Services (Monarch)                          │
+│ 分布式服务 (Monarch)                                    │
 │ ├── Trainer (TorchTitan FSDP)                          │
-│ ├── Generator (vLLM inference)                          │
-│ ├── Reference Model (frozen KL baseline)               │
-│ └── Reward Actors (compute rewards)                    │
+│ ├── Generator (vLLM 推理)                              │
+│ ├── Reference Model (冻结的 KL 基线)                    │
+│ └── Reward Actors (计算奖励)                            │
 └─────────────────────────────────────────────────────────┘
 ```
 
-## Installation
+## 安装
 
 ```bash
-# Create environment
+# 创建环境
 conda create -n forge python=3.12
 conda activate forge
 
-# Install (handles PyTorch nightly + dependencies)
+# 安装（处理 PyTorch nightly + 依赖）
 ./scripts/install.sh
 
-# Verify
+# 验证
 python -c "import torch, forge, vllm; print('OK')"
 ```
 
-### ROCm Installation
+### ROCm 安装
 
 ```bash
 ./scripts/install_rocm.sh
 ```
 
-## Quick Start
+## 快速开始
 
-### SFT Training (2+ GPUs)
+### SFT 训练（2+ GPU）
 
 ```bash
 python -m apps.sft.main --config apps/sft/llama3_8b.yaml
 ```
 
-### GRPO Training (3+ GPUs)
+### GRPO 训练（3+ GPU）
 
 ```bash
 python -m apps.grpo.main --config apps/grpo/qwen3_1_7b.yaml
@@ -92,16 +92,16 @@ python -m apps.grpo.main --config apps/grpo/qwen3_1_7b.yaml
 
 ---
 
-## Workflow 1: GRPO Training for Math Reasoning
+## 工作流 1: 数学推理的 GRPO 训练
 
-Use this workflow for training reasoning models with group-relative advantages.
+此工作流用于训练具有组相对优势的推理模型。
 
-### Prerequisites Checklist
-- [ ] 3+ GPUs (GPU0: trainer, GPU1: ref_model, GPU2: generator)
-- [ ] Model from HuggingFace Hub
-- [ ] Training dataset (GSM8K, MATH, etc.)
+### 前置条件检查清单
+- [ ] 3+ GPU（GPU0: trainer, GPU1: ref_model, GPU2: generator）
+- [ ] 来自 HuggingFace Hub 的模型
+- [ ] 训练数据集（GSM8K、MATH 等）
 
-### Step 1: Create Configuration
+### 步骤 1: 创建配置
 
 ```yaml
 # config/grpo_math.yaml
@@ -120,10 +120,10 @@ training:
   gradient_accumulation_steps: 4
 
 grpo:
-  n_samples: 8           # Responses per prompt
+  n_samples: 8           # 每个 prompt 的响应数
   clip_low: 0.2
   clip_high: 0.28
-  beta: 0.1              # KL penalty coefficient
+  beta: 0.1              # KL 惩罚系数
   temperature: 0.7
 
 services:
@@ -141,18 +141,18 @@ services:
     with_gpus: true
 ```
 
-### Step 2: Define Reward Function
+### 步骤 2: 定义奖励函数
 
 ```python
 # rewards.py
-# Reward functions are in forge.data.rewards
+# 奖励函数位于 forge.data.rewards
 from forge.data.rewards import MathReward, ThinkingReward
 import re
 
-# Or define your own reward function
+# 或者定义你自己的奖励函数
 class CustomMathReward:
     def __call__(self, prompt: str, response: str, target: str) -> float:
-        # Extract answer from response
+        # 从响应中提取答案
         match = re.search(r'\\boxed{([^}]+)}', response)
         if not match:
             return 0.0
@@ -161,24 +161,24 @@ class CustomMathReward:
         return 1.0 if answer == target else 0.0
 ```
 
-### Step 3: Launch Training
+### 步骤 3: 启动训练
 
 ```bash
 python -m apps.grpo.main --config config/grpo_math.yaml
 ```
 
-### Step 4: Monitor Progress
-- [ ] Check W&B dashboard for loss curves
-- [ ] Verify entropy is decreasing (policy becoming more deterministic)
-- [ ] Monitor KL divergence (should stay bounded)
+### 步骤 4: 监控进度
+- [ ] 检查 W&B 仪表盘中的损失曲线
+- [ ] 验证熵值是否在下降（策略变得更确定）
+- [ ] 监控 KL 散度（应保持有界）
 
 ---
 
-## Workflow 2: Custom Loss Function
+## 工作流 2: 自定义损失函数
 
-Use this workflow to implement new RL algorithms.
+此工作流用于实现新的强化学习算法。
 
-### Step 1: Create Loss Class
+### 步骤 1: 创建损失类
 
 ```python
 # src/forge/losses/custom_loss.py
@@ -198,10 +198,10 @@ class CustomLoss(nn.Module):
         advantages: torch.Tensor,
         padding_mask: torch.Tensor,
     ) -> torch.Tensor:
-        # Compute importance ratio
+        # 计算重要性比率
         ratio = torch.exp(logprobs - ref_logprobs)
 
-        # Clipped policy gradient
+        # 裁剪的策略梯度
         clipped_ratio = torch.clamp(
             ratio,
             1 - self.clip_range,
@@ -209,17 +209,17 @@ class CustomLoss(nn.Module):
         )
         pg_loss = -torch.min(ratio * advantages, clipped_ratio * advantages)
 
-        # KL penalty
+        # KL 惩罚
         kl = ref_logprobs - logprobs
 
-        # Apply mask and aggregate
+        # 应用掩码并聚合
         masked_loss = (pg_loss + self.beta * kl) * padding_mask
         loss = masked_loss.sum() / padding_mask.sum()
 
         return loss
 ```
 
-### Step 2: Integrate into Application
+### 步骤 2: 集成到应用中
 
 ```python
 # apps/custom/main.py
@@ -227,7 +227,7 @@ from forge.losses.custom_loss import CustomLoss
 
 loss_fn = CustomLoss(clip_range=0.2, beta=0.1)
 
-# In training loop
+# 在训练循环中
 loss = loss_fn(
     logprobs=logprobs,
     ref_logprobs=ref_logprobs,
@@ -238,24 +238,24 @@ loss = loss_fn(
 
 ---
 
-## Workflow 3: Multi-GPU Distributed Training
+## 工作流 3: 多 GPU 分布式训练
 
-Use this workflow for scaling to multiple GPUs or nodes.
+此工作流用于扩展到多个 GPU 或节点。
 
-### Configuration for Distributed
+### 分布式配置
 
 ```yaml
 # config/distributed.yaml
 model: "meta-llama/Meta-Llama-3.1-8B-Instruct"
 
 parallelism:
-  tensor_parallel_degree: 2    # Split model across GPUs
+  tensor_parallel_degree: 2    # 跨 GPU 切分模型
   pipeline_parallel_degree: 1
   data_parallel_shard_degree: 2
 
 services:
   generator:
-    procs: 2                   # 2 processes for TP=2
+    procs: 2                   # TP=2 需要 2 个进程
     num_replicas: 1
     with_gpus: true
   trainer:
@@ -264,17 +264,17 @@ services:
     with_gpus: true
 ```
 
-### Launch with SLURM
+### 使用 SLURM 启动
 
 ```bash
-# Submit job
+# 提交作业
 sbatch --nodes=2 --gpus-per-node=8 run_grpo.sh
 ```
 
-### Launch Locally (Multi-GPU)
+### 本地启动（多 GPU）
 
 ```bash
-# 8 GPU setup
+# 8 GPU 配置
 python -m apps.grpo.main \
     --config config/distributed.yaml \
     --trainer.procs 4 \
@@ -283,17 +283,17 @@ python -m apps.grpo.main \
 
 ---
 
-## Core API Reference
+## 核心 API 参考
 
-### Training Batch Format
+### 训练批格式
 
-torchforge uses dictionary-based batches for training:
+torchforge 使用基于字典的批次进行训练:
 
 ```python
-# inputs: list of dicts with torch.Tensor values
+# inputs: 包含 torch.Tensor 值的字典列表
 inputs = [{"tokens": torch.Tensor}]
 
-# targets: list of dicts with training signals
+# targets: 包含训练信号的字典列表
 targets = [{
     "response": torch.Tensor,
     "ref_logprobs": torch.Tensor,
@@ -301,38 +301,38 @@ targets = [{
     "padding_mask": torch.Tensor
 }]
 
-# train_step returns loss as float
+# train_step 返回 loss 作为浮点数
 loss = trainer.train_step(inputs, targets)
 ```
 
 ### Completion
 
-Generated output from vLLM:
+来自 vLLM 的生成输出:
 
 ```python
 @dataclass
 class Completion:
-    text: str              # Generated text
-    token_ids: list[int]   # Token IDs
-    logprobs: list[float]  # Log probabilities
-    metadata: dict         # Custom metadata
+    text: str              # 生成的文本
+    token_ids: list[int]   # Token ID
+    logprobs: list[float]  # 对数概率
+    metadata: dict         # 自定义元数据
 ```
 
 ---
 
-## Built-in Loss Functions
+## 内置损失函数
 
-### Loss Functions
+### 损失函数
 
-Loss functions are in the `forge.losses` module:
+损失函数位于 `forge.losses` 模块:
 
 ```python
 from forge.losses import SimpleGRPOLoss, ReinforceLoss
 
-# SimpleGRPOLoss for GRPO training
+# SimpleGRPOLoss 用于 GRPO 训练
 loss_fn = SimpleGRPOLoss(beta=0.1)
 
-# Forward pass
+# 前向传播
 loss = loss_fn(
     logprobs=logprobs,
     ref_logprobs=ref_logprobs,
@@ -346,21 +346,21 @@ loss = loss_fn(
 ```python
 from forge.losses.reinforce_loss import ReinforceLoss
 
-# With optional importance ratio clipping
+# 带可选的重要性比率裁剪
 loss_fn = ReinforceLoss(clip_ratio=0.2)
 ```
 
 ---
 
-## Common Issues and Solutions
+## 常见问题与解决方案
 
-### Issue: Not Enough GPUs
+### 问题: GPU 不足
 
-**Symptoms**: "Insufficient GPU resources" error
+**症状**: "Insufficient GPU resources" 错误
 
-**Solutions**:
+**解决方案**:
 ```yaml
-# Reduce service requirements
+# 减少服务需求
 services:
   generator:
     procs: 1
@@ -368,64 +368,64 @@ services:
   trainer:
     procs: 1
     with_gpus: true
-  # Remove ref_model (uses generator weights)
+  # 移除 ref_model（使用 generator 权重）
 ```
 
-Or use CPU for reference model:
+或者对参考模型使用 CPU:
 ```yaml
 ref_model:
   with_gpus: false
 ```
 
-### Issue: OOM During Generation
+### 问题: 生成期间 OOM
 
-**Symptoms**: CUDA OOM in vLLM
+**症状**: vLLM 中 CUDA OOM
 
-**Solutions**:
+**解决方案**:
 ```yaml
-# Reduce batch size
+# 减少批次大小
 grpo:
-  n_samples: 4  # Reduce from 8
+  n_samples: 4  # 从 8 减少
 
-# Or reduce sequence length
+# 或者减少序列长度
 training:
   seq_len: 2048
 ```
 
-### Issue: Slow Weight Sync
+### 问题: 权重同步缓慢
 
-**Symptoms**: Long pauses between training and generation
+**症状**: 训练和生成之间长时间暂停
 
-**Solutions**:
+**解决方案**:
 ```bash
-# Enable RDMA (if available)
+# 启用 RDMA（如果可用）
 export TORCHSTORE_USE_RDMA=1
 
-# Or reduce sync frequency
+# 或者减少同步频率
 training:
-  sync_interval: 10  # Sync every 10 steps
+  sync_interval: 10  # 每 10 步同步一次
 ```
 
-### Issue: Policy Collapse
+### 问题: 策略崩溃
 
-**Symptoms**: Entropy drops to zero, reward stops improving
+**症状**: 熵降为零，奖励停止提升
 
-**Solutions**:
+**解决方案**:
 ```yaml
-# Increase KL penalty
+# 增加 KL 惩罚
 grpo:
-  beta: 0.2  # Increase from 0.1
+  beta: 0.2  # 从 0.1 增加
 
-# Or add entropy bonus
+# 或者添加熵奖励
 training:
   entropy_coef: 0.01
 ```
 
 ---
 
-## Resources
+## 资源
 
-- **Documentation**: https://meta-pytorch.org/torchforge
+- **文档**: https://meta-pytorch.org/torchforge
 - **GitHub**: https://github.com/meta-pytorch/torchforge
 - **Discord**: https://discord.gg/YsTYBh6PD9
 - **TorchTitan**: https://github.com/pytorch/torchtitan

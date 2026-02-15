@@ -1,156 +1,156 @@
-# CrewAI Troubleshooting Guide
+# CrewAI 故障排除指南
 
-## Installation Issues
+## 安装问题
 
-### Missing Dependencies
+### 缺少依赖
 
-**Error**: `ModuleNotFoundError: No module named 'crewai_tools'`
+**错误**：`ModuleNotFoundError: No module named 'crewai_tools'`
 
-**Fix**:
+**修复**：
 ```bash
 pip install 'crewai[tools]'
 ```
 
-### Python Version
+### Python 版本
 
-**Error**: `Python version not supported`
+**错误**：`Python version not supported`
 
-**Fix**: CrewAI requires Python 3.10-3.13:
+**修复**：CrewAI 需要 Python 3.10-3.13：
 ```bash
-python --version  # Check current version
+python --version  # 检查当前版本
 
-# Use pyenv to switch
+# 使用 pyenv 切换
 pyenv install 3.11
 pyenv local 3.11
 ```
 
-### UV Package Manager
+### UV 包管理器
 
-**Error**: Poetry-related errors
+**错误**：Poetry 相关错误
 
-**Fix**: CrewAI migrated from Poetry to UV:
+**修复**：CrewAI 已从 Poetry 迁移到 UV：
 ```bash
 crewai update
 
-# Or manually install UV
+# 或手动安装 UV
 pip install uv
 ```
 
-## Agent Issues
+## 智能体问题
 
-### Agent Stuck in Loop
+### 智能体陷入循环
 
-**Problem**: Agent keeps iterating without completing.
+**问题**：智能体持续迭代而不完成。
 
-**Solutions**:
+**解决方案**：
 
-1. **Set max iterations**:
+1. **设置最大迭代次数**：
 ```python
 agent = Agent(
     role="...",
-    max_iter=10,  # Limit iterations
-    max_rpm=5     # Rate limit
+    max_iter=10,  # 限制迭代次数
+    max_rpm=5     # 速率限制
 )
 ```
 
-2. **Clearer task description**:
+2. **更清晰的任务描述**：
 ```python
 task = Task(
-    description="Research AI trends. Return EXACTLY 5 bullet points.",
-    expected_output="A list of 5 bullet points, nothing more."
+    description="研究 AI 趋势。返回恰好 5 个要点。",
+    expected_output="5 个要点的列表，仅此而已。"
 )
 ```
 
-3. **Enable verbose to debug**:
+3. **启用详细模式调试**：
 ```python
 agent = Agent(role="...", verbose=True)
 ```
 
-### Agent Not Using Tools
+### 智能体未使用工具
 
-**Problem**: Agent ignores available tools.
+**问题**：智能体忽略可用工具。
 
-**Solutions**:
+**解决方案**：
 
-1. **Better tool descriptions**:
+1. **更好的工具描述**：
 ```python
 class MyTool(BaseTool):
     name: str = "Calculator"
-    description: str = "Use this to perform mathematical calculations. Input: math expression like '2+2'"
+    description: str = "使用此工具执行数学计算。输入：数学表达式如 '2+2'"
 ```
 
-2. **Include tool in goal/backstory**:
+2. **在目标/背景中包含工具**：
 ```python
 agent = Agent(
     role="Data Analyst",
-    goal="Calculate metrics using the Calculator tool",
-    backstory="You are skilled at using calculation tools."
+    goal="使用 Calculator 工具计算指标",
+    backstory="你擅长使用计算工具。"
 )
 ```
 
-3. **Limit tools** (3-5 max):
+3. **限制工具**（最多 3-5 个）：
 ```python
 agent = Agent(
     role="...",
-    tools=[tool1, tool2, tool3]  # Don't overload with tools
+    tools=[tool1, tool2, tool3]  # 不要用工具过载
 )
 ```
 
-### Agent Using Wrong Tool
+### 智能体使用错误工具
 
-**Problem**: Agent picks incorrect tool for task.
+**问题**：智能体为任务选择了不正确的工具。
 
-**Fix**: Make descriptions distinct:
+**修复**：使描述更清晰：
 ```python
 search_tool = SerperDevTool()
-search_tool.description = "Search the web for current news and information. Use for recent events."
+search_tool.description = "搜索网络获取当前新闻和信息。用于近期事件。"
 
 pdf_tool = PDFSearchTool()
-pdf_tool.description = "Search within PDF documents. Use for document-specific queries."
+pdf_tool.description = "在 PDF 文档中搜索。用于文档特定查询。"
 ```
 
-## Task Issues
+## 任务问题
 
-### Task Not Receiving Context
+### 任务未接收上下文
 
-**Problem**: Task doesn't use output from previous task.
+**问题**：任务不使用上一个任务的输出。
 
-**Fix**: Explicitly pass context:
+**修复**：显式传递上下文：
 ```python
 task1 = Task(
-    description="Research AI trends",
-    expected_output="List of trends",
+    description="研究 AI 趋势",
+    expected_output="趋势列表",
     agent=researcher
 )
 
 task2 = Task(
-    description="Write about the research findings",
-    expected_output="Blog post",
+    description="撰写研究发现",
+    expected_output="博客文章",
     agent=writer,
-    context=[task1]  # Must explicitly reference
+    context=[task1]  # 必须显式引用
 )
 ```
 
-### Output Not Matching Expected
+### 输出不匹配预期
 
-**Problem**: Task output doesn't match expected_output format.
+**问题**：任务输出不匹配 expected_output 格式。
 
-**Solutions**:
+**解决方案**：
 
-1. **Be specific in expected_output**:
+1. **在 expected_output 中具体说明**：
 ```python
 task = Task(
     description="...",
     expected_output="""
-    A JSON object with:
-    - 'title': string
-    - 'points': array of 5 strings
-    - 'summary': string under 100 words
+    一个 JSON 对象，包含：
+    - 'title': 字符串
+    - 'points': 5 个字符串的数组
+    - 'summary': 100 字以内的字符串
     """
 )
 ```
 
-2. **Use output_pydantic for structure**:
+2. **使用 output_pydantic 获得结构**：
 ```python
 from pydantic import BaseModel
 
@@ -161,16 +161,16 @@ class Report(BaseModel):
 
 task = Task(
     description="...",
-    expected_output="Structured report",
+    expected_output="结构化报告",
     output_pydantic=Report
 )
 ```
 
-### Task Timeout
+### 任务超时
 
-**Problem**: Task takes too long.
+**问题**：任务耗时太长。
 
-**Fix**: Set timeouts and limits:
+**修复**：设置超时和限制：
 ```python
 agent = Agent(
     role="...",
@@ -181,56 +181,56 @@ agent = Agent(
 crew = Crew(
     agents=[agent],
     tasks=[task],
-    max_rpm=20  # Crew-level limit
+    max_rpm=20  # Crew 级别限制
 )
 ```
 
-## Crew Issues
+## Crew 问题
 
-### CUDA/Memory Errors
+### CUDA/内存错误
 
-**Problem**: Out of memory with local models.
+**问题**：本地模型内存不足。
 
-**Fix**: Use cloud LLM or smaller model:
+**修复**：使用云端 LLM 或更小的模型：
 ```python
 from crewai import LLM
 
-# Use cloud API instead of local
+# 使用云端 API 而非本地
 llm = LLM(model="gpt-4o")
 
-# Or smaller local model
+# 或更小的本地模型
 llm = LLM(model="ollama/llama3.1:7b")
 
 agent = Agent(role="...", llm=llm)
 ```
 
-### Rate Limiting
+### 速率限制
 
-**Problem**: API rate limit errors.
+**问题**：API 速率限制错误。
 
-**Fix**: Configure rate limits:
+**修复**：配置速率限制：
 ```python
 agent = Agent(
     role="...",
-    max_rpm=5  # 5 requests per minute
+    max_rpm=5  # 每分钟 5 个请求
 )
 
 crew = Crew(
     agents=[agent1, agent2],
-    max_rpm=10  # Total crew limit
+    max_rpm=10  # Crew 总限制
 )
 ```
 
-### Memory Errors
+### 内存错误
 
-**Problem**: Memory storage issues.
+**问题**：内存存储问题。
 
-**Fix**: Set storage directory:
+**修复**：设置存储目录：
 ```python
 import os
 os.environ["CREWAI_STORAGE_DIR"] = "./my_storage"
 
-# Or disable memory
+# 或禁用内存
 crew = Crew(
     agents=[...],
     tasks=[...],
@@ -238,18 +238,18 @@ crew = Crew(
 )
 ```
 
-## Flow Issues
+## Flow 问题
 
-### State Not Persisting
+### 状态未持久化
 
-**Problem**: Flow state resets between methods.
+**问题**：Flow 状态在方法之间重置。
 
-**Fix**: Use self.state correctly:
+**修复**：正确使用 self.state：
 ```python
 class MyFlow(Flow[MyState]):
     @start()
     def init(self):
-        self.state.data = "initialized"  # Correct
+        self.state.data = "initialized"  # 正确
         return {}
 
     @listen(init)
@@ -257,73 +257,73 @@ class MyFlow(Flow[MyState]):
         print(self.state.data)  # "initialized"
 ```
 
-### Router Not Triggering Listener
+### 路由器未触发监听器
 
-**Problem**: Router returns string but listener not triggered.
+**问题**：路由器返回字符串但监听器未触发。
 
-**Fix**: Match names exactly:
+**修复**：完全匹配名称：
 ```python
 @router(analyze)
 def decide(self):
-    return "high_confidence"  # Must match exactly
+    return "high_confidence"  # 必须完全匹配
 
-@listen("high_confidence")  # Match the router return value
+@listen("high_confidence")  # 匹配路由器返回值
 def handle_high(self):
     pass
 ```
 
-### Multiple Start Methods
+### 多个启动方法
 
-**Problem**: Confusion with multiple @start methods.
+**问题**：对多个 @start 方法感到困惑。
 
-**Note**: Multiple starts run in parallel:
+**注意**：多个启动方法并行运行：
 ```python
 @start()
 def start_a(self):
     return "A"
 
 @start()
-def start_b(self):  # Runs parallel with start_a
+def start_b(self):  # 与 start_a 并行运行
     return "B"
 
 @listen(and_(start_a, start_b))
-def after_both(self):  # Waits for both
+def after_both(self):  # 等待两者
     pass
 ```
 
-## Tool Issues
+## 工具问题
 
-### Tool Not Found
+### 工具未找到
 
-**Error**: `Tool 'X' not found`
+**错误**：`Tool 'X' not found`
 
-**Fix**: Verify tool installation:
+**修复**：验证工具安装：
 ```python
-# Check available tools
+# 检查可用工具
 from crewai_tools import *
 
-# Install specific tool
+# 安装特定工具
 pip install 'crewai[tools]'
 
-# Some tools need extra deps
+# 某些工具需要额外依赖
 pip install 'crewai-tools[selenium]'
 pip install 'crewai-tools[firecrawl]'
 ```
 
-### API Key Missing
+### API Key 缺失
 
-**Error**: `API key not found`
+**错误**：`API key not found`
 
-**Fix**: Set environment variables:
+**修复**：设置环境变量：
 ```bash
-# .env file
+# .env 文件
 OPENAI_API_KEY=sk-...
 SERPER_API_KEY=...
 TAVILY_API_KEY=...
 ```
 
 ```python
-# Or in code
+# 或在代码中
 import os
 os.environ["SERPER_API_KEY"] = "your-key"
 
@@ -331,120 +331,120 @@ from crewai_tools import SerperDevTool
 search = SerperDevTool()
 ```
 
-### Tool Returns Error
+### 工具返回错误
 
-**Problem**: Tool consistently fails.
+**问题**：工具持续失败。
 
-**Fix**: Test tool independently:
+**修复**：独立测试工具：
 ```python
 from crewai_tools import SerperDevTool
 
-# Test tool directly
+# 直接测试工具
 tool = SerperDevTool()
 result = tool._run("test query")
-print(result)  # Check output
+print(result)  # 检查输出
 
-# Add error handling
+# 添加错误处理
 class SafeTool(BaseTool):
     def _run(self, query: str) -> str:
         try:
             return actual_operation(query)
         except Exception as e:
-            return f"Error: {str(e)}"
+            return f"错误: {str(e)}"
 ```
 
-## Performance Issues
+## 性能问题
 
-### Slow Execution
+### 执行缓慢
 
-**Problem**: Crew takes too long.
+**问题**：Crew 耗时太长。
 
-**Solutions**:
+**解决方案**：
 
-1. **Use faster model**:
+1. **使用更快的模型**：
 ```python
-llm = LLM(model="gpt-4o-mini")  # Faster than gpt-4o
+llm = LLM(model="gpt-4o-mini")  # 比 gpt-4o 更快
 ```
 
-2. **Reduce iterations**:
+2. **减少迭代**：
 ```python
 agent = Agent(role="...", max_iter=10)
 ```
 
-3. **Enable caching**:
+3. **启用缓存**：
 ```python
 crew = Crew(
     agents=[...],
-    cache=True  # Cache tool results
+    cache=True  # 缓存工具结果
 )
 ```
 
-4. **Parallel tasks** (where possible):
+4. **并行任务**（如可能）：
 ```python
 task1 = Task(..., async_execution=True)
 task2 = Task(..., async_execution=True)
 ```
 
-### High Token Usage
+### 高 Token 使用
 
-**Problem**: Excessive API costs.
+**问题**：API 成本过高。
 
-**Solutions**:
+**解决方案**：
 
-1. **Use smaller context**:
+1. **使用更小的上下文**：
 ```python
 task = Task(
-    description="Brief research on X",  # Keep descriptions short
-    expected_output="3 bullet points"    # Limit output
+    description="对 X 进行简要研究",  # 保持描述简短
+    expected_output="3 个要点"    # 限制输出
 )
 ```
 
-2. **Disable verbose in production**:
+2. **在生产中禁用详细模式**：
 ```python
 agent = Agent(role="...", verbose=False)
 crew = Crew(agents=[...], verbose=False)
 ```
 
-3. **Use cheaper models**:
+3. **使用更便宜的模型**：
 ```python
-llm = LLM(model="gpt-4o-mini")  # Cheaper than gpt-4o
+llm = LLM(model="gpt-4o-mini")  # 比 gpt-4o 便宜
 ```
 
-## Debugging Tips
+## 调试技巧
 
-### Enable Verbose Output
+### 启用详细输出
 
 ```python
 agent = Agent(role="...", verbose=True)
 crew = Crew(agents=[...], verbose=True)
 ```
 
-### Check Crew Output
+### 检查 Crew 输出
 
 ```python
 result = crew.kickoff(inputs={"topic": "AI"})
 
-# Check all outputs
-print(result.raw)            # Final output
-print(result.tasks_output)   # All task outputs
-print(result.token_usage)    # Token consumption
+# 检查所有输出
+print(result.raw)            # 最终输出
+print(result.tasks_output)   # 所有任务输出
+print(result.token_usage)    # Token 消耗
 
-# Check individual tasks
+# 检查单个任务
 for task_output in result.tasks_output:
-    print(f"Task: {task_output.description}")
-    print(f"Output: {task_output.raw}")
-    print(f"Agent: {task_output.agent}")
+    print(f"任务: {task_output.description}")
+    print(f"输出: {task_output.raw}")
+    print(f"智能体: {task_output.agent}")
 ```
 
-### Test Agents Individually
+### 单独测试智能体
 
 ```python
-# Test single agent
+# 测试单个智能体
 agent = Agent(role="Researcher", goal="...", verbose=True)
 
 task = Task(
-    description="Simple test task",
-    expected_output="Test output",
+    description="简单测试任务",
+    expected_output="测试输出",
     agent=agent
 )
 
@@ -452,29 +452,29 @@ crew = Crew(agents=[agent], tasks=[task], verbose=True)
 result = crew.kickoff()
 ```
 
-### Logging
+### 日志
 
 ```python
 import logging
 
-# Enable CrewAI logging
+# 启用 CrewAI 日志
 logging.basicConfig(level=logging.DEBUG)
 logger = logging.getLogger("crewai")
 logger.setLevel(logging.DEBUG)
 ```
 
-## Getting Help
+## 获取帮助
 
-1. **Documentation**: https://docs.crewai.com
-2. **GitHub Issues**: https://github.com/crewAIInc/crewAI/issues
-3. **Discord**: https://discord.gg/crewai
-4. **Examples**: https://github.com/crewAIInc/crewAI-examples
+1. **文档**：https://docs.crewai.com
+2. **GitHub Issues**：https://github.com/crewAIInc/crewAI/issues
+3. **Discord**：https://discord.gg/crewai
+4. **示例**：https://github.com/crewAIInc/crewAI-examples
 
-### Reporting Issues
+### 报告问题
 
-Include:
-- CrewAI version: `pip show crewai`
-- Python version: `python --version`
-- Full error traceback
-- Minimal reproducible code
-- Expected vs actual behavior
+请包含：
+- CrewAI 版本：`pip show crewai`
+- Python 版本：`python --version`
+- 完整错误回溯
+- 最小可复现代码
+- 预期 vs 实际行为

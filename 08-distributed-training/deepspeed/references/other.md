@@ -1,172 +1,172 @@
 # Deepspeed - Other
 
-**Pages:** 15
+**页数：** 15
 
 ---
 
-## Training Overview and Features
+## 训练概述与功能
 
 **URL:** https://www.deepspeed.ai/training/
 
-**Contents:**
-- Training Overview and Features
-    - Contents
-- Overview
-- Distributed, Effective, and Efficient Training with Ease
-- Speed
-- Memory efficiency
-- Scalability
-- Communication efficiency
-- Data efficiency
-- Supporting long sequence length
+**目录：**
+- 训练概述与功能
+    - 目录
+- 概述
+- 轻松实现分布式、高效且有效的训练
+- 速度
+- 内存效率
+- 可扩展性
+- 通信效率
+- 数据效率
+- 支持长序列长度
 
-Training advanced deep learning models is challenging. Beyond model design, model scientists also need to set up the state-of-the-art training techniques such as distributed training, mixed precision, gradient accumulation, and checkpointing. Yet still, scientists may not achieve the desired system performance and convergence rate. Large model sizes are even more challenging: a large model easily runs out of memory with pure data parallelism and it is difficult to use model parallelism. DeepSpeed addresses these challenges to accelerate model development and training.
+训练高级深度学习模型具有挑战性。除了模型设计之外，模型科学家还需要设置最先进的训练技术，如分布式训练、混合精度、梯度累积和检查点。然而，科学家们可能仍然无法获得期望的系统性能和收敛速度。大模型尺寸更具挑战性：纯数据并行的大模型很容易耗尽内存，而且难以使用模型并行。DeepSpeed 解决了这些挑战，以加速模型开发和训练。
 
-The DeepSpeed API is a lightweight wrapper on PyTorch. This means that you can use everything you love in PyTorch and without learning a new platform. In addition, DeepSpeed manages all of the boilerplate state-of-the-art training techniques, such as distributed training, mixed precision, gradient accumulation, and checkpoints so that you can focus on your model development. Most importantly, you can leverage the distinctive efficiency and effectiveness benefit of DeepSpeed to boost speed and scale with just a few lines of code changes to your PyTorch models.
+DeepSpeed API 是 PyTorch 的轻量级封装。这意味着你可以使用 PyTorch 中你喜欢的一切，而无需学习新平台。此外，DeepSpeed 管理所有样板最先进的训练技术，如分布式训练、混合精度、梯度累积和检查点，让你可以专注于模型开发。最重要的是，你只需对 PyTorch 模型进行几行代码更改，就可以利用 DeepSpeed 独特的效率和有效性优势来提升速度和规模。
 
-DeepSpeed achieves high performance and fast convergence through a combination of efficiency optimizations on compute/communication/memory/IO and effectiveness optimizations on advanced hyperparameter tuning and optimizers. For example:
+DeepSpeed 通过计算/通信/内存/IO 上的效率优化以及高级超参数调整和优化器上的有效性优化的组合来实现高性能和快速收敛。例如：
 
-DeepSpeed trains BERT-large to parity in 44 mins using 1024 V100 GPUs (64 DGX-2 boxes) and in 2.4 hours using 256 GPUs (16 DGX-2 boxes).
+DeepSpeed 使用 1024 个 V100 GPU（64 个 DGX-2 机箱）在 44 分钟内将 BERT-large 训练至同等水平，使用 256 个 GPU（16 个 DGX-2 机箱）在 2.4 小时内完成。
 
-BERT-large Training Times
+BERT-large 训练时间
 
-BERT code and tutorials will be available soon.
+BERT 代码和教程即将推出。
 
-DeepSpeed trains GPT2 (1.5 billion parameters) 3.75x faster than state-of-art, NVIDIA Megatron on Azure GPUs.
+DeepSpeed 在 Azure GPU 上训练 GPT2（15 亿参数）的速度比最先进的 NVIDIA Megatron 快 3.75 倍。
 
-Read more: GPT tutorial
+了解更多：GPT 教程
 
-DeepSpeed provides memory-efficient data parallelism and enables training models without model parallelism. For example, DeepSpeed can train models with up to 13 billion parameters on a single GPU. In comparison, existing frameworks (e.g., PyTorch’s Distributed Data Parallel) run out of memory with 1.4 billion parameter models.
+DeepSpeed 提供内存高效的数据并行，并支持无需模型并行即可训练模型。例如，DeepSpeed 可以在单个 GPU 上训练最多 130 亿参数的模型。相比之下，现有框架（如 PyTorch 的分布式数据并行）在 14 亿参数模型上就会耗尽内存。
 
-DeepSpeed reduces the training memory footprint through a novel solution called Zero Redundancy Optimizer (ZeRO). Unlike basic data parallelism where memory states are replicated across data-parallel processes, ZeRO partitions model states and gradients to save significant memory. Furthermore, it also reduces activation memory and fragmented memory. The current implementation (ZeRO-2) reduces memory by up to 8x relative to the state-of-art. You can read more about ZeRO in our paper, and in our blog posts related to ZeRO-1 and ZeRO-2.
+DeepSpeed 通过一种称为零冗余优化器（ZeRO）的新颖解决方案减少训练内存占用。与在数据并行进程中复制内存状态的基本数据并行不同，ZeRO 对模型状态和梯度进行分区以节省大量内存。此外，它还减少激活内存和碎片内存。当前实现（ZeRO-2）相对于最先进技术减少了高达 8 倍的内存。你可以在我们的论文以及与 ZeRO-1 和 ZeRO-2 相关的博客文章中了解更多关于 ZeRO 的内容。
 
-With this impressive memory reduction, early adopters of DeepSpeed have already produced a language model (LM) with over 17B parameters called Turing-NLG, establishing a new SOTA in the LM category.
+凭借这一令人印象深刻的内存减少，DeepSpeed 的早期采用者已经创建了一个超过 17B 参数的语言模型（LM），称为 Turing-NLG，在 LM 类别中建立了新的 SOTA。
 
-For model scientists with limited GPU resources, ZeRO-Offload leverages both CPU and GPU memory for training large models. Using a machine with a single GPU, our users can run models of up to 13 billion parameters without running out of memory, 10x bigger than the existing approaches, while obtaining competitive throughput. This feature democratizes multi-billion-parameter model training and opens the window for many deep learning practitioners to explore bigger and better models.
+对于 GPU 资源有限的模型科学家，ZeRO-Offload 利用 CPU 和 GPU 内存来训练大模型。使用配备单个 GPU 的机器，我们的用户可以运行最多 130 亿参数的模型而不会耗尽内存，比现有方法大 10 倍，同时获得有竞争力的吞吐量。这一功能使数十亿参数模型训练民主化，为许多深度学习从业者打开了探索更大更好模型的窗口。
 
-DeepSpeed supports efficient data parallelism, model parallelism, pipeline parallelism and their combinations, which we call 3D parallelism.
+DeepSpeed 支持高效的数据并行、模型并行、流水线并行及其组合，我们称之为 3D 并行。
 
-DeepSpeed can run large models more efficiently, up to 10x faster for models with various sizes spanning 1.5B to hundred billion. More specifically, the data parallelism powered by ZeRO is complementary and can be combined with different types of model parallelism. It allows DeepSpeed to fit models using lower degree of model parallelism and higher batch size, offering significant performance gains compared to using model parallelism alone.
+DeepSpeed 可以更高效地运行大模型，对于 1.5B 到千亿级别的各种大小的模型，速度提升高达 10 倍。具体而言，由 ZeRO 驱动的数据并行与不同类型的模型并行互补并且可以组合。它允许 DeepSpeed 使用较低程度的模型并行和较大的批量大小来适应模型，与单独使用模型并行相比提供显著的性能提升。
 
-Read more: ZeRO paper, and GPT tutorial.
+了解更多：ZeRO 论文和 GPT 教程。
 
-The figure depicts system throughput improvements of DeepSpeed (combining ZeRO-powered data parallelism with model parallelism of NVIDIA Megatron-LM) over using Megatron-LM alone.
+该图展示了 DeepSpeed（结合 ZeRO 驱动的数据并行与 NVIDIA Megatron-LM 的模型并行）相对于单独使用 Megatron-LM 的系统吞吐量改进。
 
-Pipeline parallelism of DeepSpeed reduce communication volume during distributed training, which allows users to train multi-billion-parameter models 2–7x faster on clusters with limited network bandwidth.
+DeepSpeed 的流水线并行减少了分布式训练期间的通信量，允许用户在网络带宽有限的集群上以 2-7 倍的速度训练数十亿参数的模型。
 
-1-bit Adam, 0/1 Adam and 1-bit LAMB reduce communication volume by up to 26x while achieving similar convergence efficiency to Adam, allowing for scaling to different types of GPU clusters and networks. 1-bit Adam blog post, 1-bit Adam tutorial, 0/1 Adam tutorial, 1-bit LAMB tutorial.
+1-bit Adam、0/1 Adam 和 1-bit LAMB 将通信量减少高达 26 倍，同时实现与 Adam 相似的收敛效率，允许扩展到不同类型的 GPU 集群和网络。1-bit Adam 博客文章、1-bit Adam 教程、0/1 Adam 教程、1-bit LAMB 教程。
 
-DeepSpeed Data Efficiency Library provides efficient data sampling via curriculum learning and efficient data routing via random layerwise token dropping. The composed solution enables up to 2x data and 2x time saving during GPT-3/BERT pretraining and GPT/ViT finetuning, or further improve model quality under the same data/time. See more in the tutorial.
+DeepSpeed 数据效率库通过课程学习提供高效的数据采样，通过随机分层标记丢弃（random layerwise token dropping）提供高效的数据路由。组合解决方案在 GPT-3/BERT 预训练和 GPT/ViT 微调期间实现高达 2 倍的数据和 2 倍的时间节省，或在相同数据/时间下进一步提高模型质量。详见教程。
 
-DeepSpeed offers sparse attention kernels—an instrumental technology to support long sequences of model inputs, whether for text, image, or sound. Compared with the classic dense Transformers, it powers an order-of-magnitude longer input sequence and obtains up to 6x faster execution with comparable accuracy. It also outperforms state-of-the-art sparse implementations with 1.5–3x faster execution. Furthermore, our sparse kernels support efficient execution of flexible sparse format and empower users to innovate on their custom sparse structures. Read more here.
+DeepSpeed 提供稀疏注意力内核——这是支持模型长序列输入的关键技术，无论是文本、图像还是声音。与经典的密集 Transformer 相比，它支持数量级更长的输入序列，并以相当的精度获得高达 6 倍的更快执行速度。它还以 1.5-3 倍的更快执行速度超越最先进的稀疏实现。此外，我们的稀疏内核支持高效执行灵活的稀疏格式，使用户能够创新其自定义稀疏结构。在此阅读更多内容。
 
-DeepSpeed supports advanced hyperparameter tuning and large batch size optimizers such as LAMB. These improve the effectiveness of model training and reduce the number of samples required to convergence to desired accuracy.
+DeepSpeed 支持高级超参数调整和大批量优化器，如 LAMB。这些提高了模型训练的有效性，并减少了收敛到所需精度所需的样本数量。
 
-Read more: Tuning tutorial.
+了解更多：调优教程。
 
-Only a few lines of code changes are needed to enable a PyTorch model to use DeepSpeed and ZeRO. Compared to current model parallelism libraries, DeepSpeed does not require a code redesign or model refactoring. It also does not put limitations on model dimensions (such as number of attention heads, hidden sizes, and others), batch size, or any other training parameters. For models of up to 13 billion parameters, you can use ZeRO-powered data parallelism conveniently without requiring model parallelism, while in contrast, standard data parallelism will run out of memory for models with more than 1.4 billion parameters. In addition, DeepSpeed conveniently supports flexible combination of ZeRO-powered data parallelism with custom model parallelisms, such as tensor slicing of NVIDIA’s Megatron-LM.
+只需几行代码更改即可使 PyTorch 模型使用 DeepSpeed 和 ZeRO。与当前的模型并行库相比，DeepSpeed 不需要代码重新设计或模型重构。它也不对模型维度（如注意力头数、隐藏大小等）、批量大小或任何其他训练参数施加限制。对于最多 130 亿参数的模型，你可以方便地使用 ZeRO 驱动的数据并行而无需模型并行，相比之下，标准数据并行在超过 14 亿参数的模型上就会耗尽内存。此外，DeepSpeed 方便地支持 ZeRO 驱动的数据并行与自定义模型并行的灵活组合，如 NVIDIA Megatron-LM 的张量切片。
 
-Below we provide a brief feature list, see our detailed feature overview for descriptions and usage.
+下面我们提供简要的功能列表，请参阅我们的详细功能概述以获取描述和用法。
 
-title: “Feature Overview” layout: single permalink: /features/ toc: true toc_label: “Contents” —
+title: "功能概述" layout: single permalink: /features/ toc: true toc_label: "目录" —
 
-Enable 16-bit (FP16) training by in the deepspeed_config JSON.
+在 deepspeed_config JSON 中启用 16 位（FP16）训练。
 
-Easily switch between single-GPU, single-node multi-GPU, or multi-node multi-GPU execution by specifying resources with a hostfile.
+通过使用 hostfile 指定资源，轻松在单 GPU、单节点多 GPU 或多节点多 GPU 执行之间切换。
 
-The script <client_entry.py> will execute on the resources specified in <hostfile>.
+脚本 <client_entry.py> 将在 <hostfile> 中指定的资源上执行。
 
-DeepSpeed provides pipeline parallelism for memory- and communication- efficient training. DeepSpeed supports a hybrid combination of data, model, and pipeline parallelism and has scaled to over one trillion parameters using 3D parallelism. Pipeline parallelism can also improve communication efficiency and has accelerated training by up to 7x on low-bandwidth clusters.
+DeepSpeed 为内存和通信高效的训练提供流水线并行。DeepSpeed 支持数据、模型和流水线并行的混合组合，并使用 3D 并行扩展到超过一万亿参数。流水线并行还可以提高通信效率，并在低带宽集群上加速训练高达 7 倍。
 
-DeepSpeed supports all forms of model parallelism including tensor slicing based approaches such as the Megatron-LM. It does so by only requiring the model parallelism framework to provide a model parallelism unit (mpu) that implements a few bookkeeping functionalities:
+DeepSpeed 支持所有形式的模型并行，包括基于张量切片的方法，如 Megatron-LM。它只需要模型并行框架提供实现少量簿记功能的模型并行单元（mpu）：
 
-DeepSpeed is fully compatible with Megatron. Please see the Megatron-LM tutorial for details.
+DeepSpeed 与 Megatron 完全兼容。请参阅 Megatron-LM 教程了解详情。
 
-The Zero Redundancy Optimizer (ZeRO) is at the heart of DeepSpeed and enables large model training at a scale that is simply not possible with model parallelism alone. When enabled, ZeRO allows training models with over 13 billion parameters without any model parallelism, and up to 200 billion parameter models with model parallelism on current generation hardware.
+零冗余优化器（ZeRO）是 DeepSpeed 的核心，使得仅靠模型并行无法实现的大规模模型训练成为可能。启用后，ZeRO 允许在没有任何模型并行的情况下训练超过 130 亿参数的模型，并在当前一代硬件上使用模型并行训练最多 2000 亿参数的模型。
 
-For more details see the ZeRO paper, GPT tutorial on integration with DeepSpeed.
+有关更多详细信息，请参阅 ZeRO 论文和与 DeepSpeed 集成的 GPT 教程。
 
-Optimizer State and Gradient Partitioning in ZeRO reduces the memory consumption of the model states (optimizer states, gradients and parameters) by 8x compared to standard data parallelism by partitioning these states across data parallel process instead of replicating them.
+ZeRO 中的优化器状态和梯度分区通过跨数据并行进程分区这些状态而不是复制它们，将模型状态（优化器状态、梯度和参数）的内存消耗相比标准数据并行减少 8 倍。
 
-Activation Partitioning is a memory optimization in ZeRO that can reduce the memory consumed by activations during model parallel training (MP). In MP certain activations maybe required by all MP processes, resulting in a replication of activations across MP GPUs. Activation Partitioning stores these activations in a partitioned state once they are used for computation in the forward propagation. These activations are allgathered right before they are needed again during the backward propagation. By storing activations in a partitioned state, ZeRO in DeepSpeed can reduce the activation memory footprint proportional to the MP degree.
+激活分区是 ZeRO 中的一项内存优化，可以减少模型并行训练（MP）期间激活消耗的内存。在 MP 中，某些激活可能被所有 MP 进程需要，导致激活在 MP GPU 之间复制。激活分区在前向传播中用于计算后立即将这些激活以分区状态存储。在反向传播期间再次需要它们之前，这些激活会被 allgather。通过以分区状态存储激活，DeepSpeed 中的 ZeRO 可以按 MP 程度成比例减少激活内存占用。
 
-CBO enables high network and memory throughput while restricting memory usage to a constant size. For memory- and network-bound operations such as normalization or allreduce collectives, the performance depends on the size of the operand. Simply fusing all operands into a single large operand can enable great throughput at the expense of unnecessary memory overhead. CBO in DeepSpeed fuses smaller operands into approximately a pre-defined sized buffer large enough to achieve great performance without the unnecessary memory overhead.
+CBO 在限制内存使用为恒定大小的同时实现高网络和内存吞吐量。对于内存和网络受限的操作（如归一化或 allreduce 集合），性能取决于操作数的大小。简单地将所有操作数融合为单个大操作数可以以不必要的内存开销为代价实现良好的吞吐量。DeepSpeed 中的 CBO 将较小的操作数融合为大约预定义大小的缓冲区，该缓冲区足够大以实现良好的性能而没有不必要的内存开销。
 
-CMO reduces memory fragmentation during training, preventing out of memory errors due to lack of contiguous memory. Memory fragmentation is a result of interleaving between short lived and long lived memory objects. During the forward propagation activation checkpoints are long lived but the activations that recomputed are short lived. Similarly, during the backward computation, the activation gradients are short lived while the parameter gradients are long lived. CMO transfers activation checkpoints and parameter gradients to contiguous buffers preventing memory fragmentation.
+CMO 减少训练期间的内存碎片，防止由于缺少连续内存而导致的内存不足错误。内存碎片是短生命周期和长生命周期内存对象交错的结果。在前向传播期间，激活检查点是长生命周期的，但重新计算的激活是短生命周期的。同样，在反向计算期间，激活梯度是短生命周期的，而参数梯度是长生命周期的。CMO 将激活检查点和参数梯度传输到连续缓冲区，防止内存碎片。
 
-ZeRO-Offload pushes the boundary of the maximum model size that can be trained efficiently using minimal GPU resources, by exploiting computational and memory resources on both GPUs and their host CPUs. It allows training up to 13-billion-parameter models on a single NVIDIA V100 GPU, 10x larger than the state-of-the-art, while retaining high training throughput of over 30 teraflops per GPU.
+ZeRO-Offload 通过利用 GPU 及其主机 CPU 上的计算和内存资源，推动使用最小 GPU 资源可以高效训练的最大模型尺寸的边界。它允许在单个 NVIDIA V100 GPU 上训练最多 130 亿参数的模型，比最先进技术大 10 倍，同时保持每个 GPU 超过 30 teraflops 的高训练吞吐量。
 
-For more details see the ZeRO-Offload release blog, and tutorial on integration with DeepSpeed.
+有关更多详细信息，请参阅 ZeRO-Offload 发布博客和与 DeepSpeed 集成的教程。
 
-Gradient accumulation allows running larger batch size with limited memory by breaking an effective batch into several sequential micro-batches, and averaging the parameter gradients across these micro-batches. Furthermore, instead of averaging the gradients of each micro-batch across all GPUs, the gradients are averaged locally during each step of the sequence, and a single allreduce is done at the end of the sequence to produce the averaged gradients for the effective batch across all GPUs. This strategy significantly reduces the communication involved over the approach of averaging globally for each micro-batch, specially when the number of micro-batches per effective batch is large.
+梯度累积允许通过将有效批量分解为多个顺序微批量，并跨这些微批量平均参数梯度，在有限内存下运行更大的批量大小。此外，不是对每个微批量在所有 GPU 上平均梯度，而是在序列的每一步本地平均梯度，在序列结束时执行单个 allreduce 以生成跨所有 GPU 的有效批量的平均梯度。这种策略显著减少了涉及的通信，特别是当每个有效批量的微批量数量很大时。
 
-During back propagation, DeepSpeed can overlap the communication required for averaging parameter gradients that have already been computed with the ongoing gradient computation. This computation-communication overlap allows DeepSpeed to achieve higher throughput even at modest batch sizes.
+在反向传播期间，DeepSpeed 可以将已计算参数梯度的平均所需通信与正在进行的梯度计算重叠。这种计算-通信重叠允许 DeepSpeed 即使在适度的批量大小下也能实现更高的吞吐量。
 
-The DeepSpeed core API consists of just a handful of methods:
+DeepSpeed 核心 API 仅包含少量方法：
 
-DeepSpeed supports most of the features described in this document, via the use of these API, along with a deepspeed_config JSON file for enabling and disabling the features. Please see the core API doc for more details.
+DeepSpeed 通过使用这些 API 以及用于启用和禁用功能的 deepspeed_config JSON 文件，支持本文档中描述的大部分功能。请参阅核心 API 文档了解更多详细信息。
 
-DeepSpeed’s Activation Checkpointing API supports activation checkpoint partitioning, cpu checkpointing, and contiguous memory optimizations, while also allowing layerwise profiling. Please see the core API doc for more details.
+DeepSpeed 的激活检查点 API 支持激活检查点分区、CPU 检查点和连续内存优化，同时允许分层分析。请参阅核心 API 文档了解更多详细信息。
 
-DeepSpeed handles gradient clipping under the hood based on the max gradient norm specified by the user. Please see the core API doc for more details.
+DeepSpeed 根据用户指定的最大梯度范数在底层处理梯度裁剪。请参阅核心 API 文档了解更多详细信息。
 
-DeepSpeed internally handles loss scaling for mixed precision training. The parameters for loss scaling can be specified in the deepspeed_config JSON file. Please see the core API doc for more details.
+DeepSpeed 内部处理混合精度训练的损失缩放。损失缩放的参数可以在 deepspeed_config JSON 文件中指定。请参阅核心 API 文档了解更多详细信息。
 
-DeepSpeed has three communication-efficient optimizers called 1-bit Adam, 0/1 Adam and 1-bit LAMB. They offer the same convergence as Adam/LAMB, incur up to 26x less communication that enables up to 6.6x higher throughput for BERT-Large pretraining and up to 2.7x higher throughput for SQuAD fine-tuning on bandwidth-limited clusters. For more details on usage and performance, please refer to the 1-bit Adam tutorial, 1-bit Adam blog post, 0/1 Adam tutorial and 1-bit LAMB tutorial. For technical details, please refer to the 1-bit Adam paper, 0/1 Adam paper and 1-bit LAMB paper.
+DeepSpeed 有三种通信高效优化器，称为 1-bit Adam、0/1 Adam 和 1-bit LAMB。它们提供与 Adam/LAMB 相同的收敛性，通信量减少高达 26 倍，在带宽有限的集群上为 BERT-Large 预训练提供高达 6.6 倍的吞吐量提升，为 SQuAD 微调提供高达 2.7 倍的吞吐量提升。有关用法和性能的更多详细信息，请参阅 1-bit Adam 教程、1-bit Adam 博客文章、0/1 Adam 教程和 1-bit LAMB 教程。有关技术详细信息，请参阅 1-bit Adam 论文、0/1 Adam 论文和 1-bit LAMB 论文。
 
-With DeepSpeed, the user can choose to use a high performance implementation of ADAM from NVIDIA, or any training optimizer that extends torch’s torch.optim.Optimizer class.
+使用 DeepSpeed，用户可以选择使用 NVIDIA 的高性能 ADAM 实现，或任何扩展 torch 的 torch.optim.Optimizer 类的训练优化器。
 
-We introduce an efficient implementation of Adam optimizer on CPU that improves the parameter-update performance by nearly an order of magnitude. We use the AVX SIMD instructions on Intel-x86 architecture for the CPU-Adam implementation. We support both AVX-512 and AVX-2 instruction sets. DeepSpeed uses AVX-2 by default which can be switched to AVX-512 by setting the build flag, DS_BUILD_AVX512 to 1 when installing DeepSpeed. Using AVX-512, we observe 5.1x to 6.5x speedups considering the model-size between 1 to 10 billion parameters with respect to torch-adam.
+我们介绍了在 CPU 上高效实现的 Adam 优化器，将参数更新性能提高近一个数量级。我们在 Intel-x86 架构上使用 AVX SIMD 指令实现 CPU-Adam。我们支持 AVX-512 和 AVX-2 指令集。DeepSpeed 默认使用 AVX-2，可以通过在安装 DeepSpeed 时将构建标志 DS_BUILD_AVX512 设置为 1 来切换到 AVX-512。使用 AVX-512，我们观察到对于 1 到 100 亿参数的模型大小，相对于 torch-adam 有 5.1 倍到 6.5 倍的加速。
 
-Mixed precision training is handled by the DeepSpeed FP16 Optimizer. This optimizer not only handles FP16 training but is also highly efficient. The performance of weight update is primarily dominated by the memory bandwidth, and the achieved memory bandwidth is dependent on the size of the input operands. The FP16 Optimizer is designed to maximize the achievable memory bandwidth by merging all the parameters of the model into a single large buffer, and applying the weight updates in a single kernel, allowing it to achieve high memory bandwidth.
+混合精度训练由 DeepSpeed FP16 优化器处理。该优化器不仅处理 FP16 训练，而且非常高效。权重更新的性能主要由内存带宽主导，实现的内存带宽取决于输入操作数的大小。FP16 优化器旨在通过将模型的所有参数合并为单个大缓冲区并在单个内核中应用权重更新来最大化可实现的内存带宽，从而实现高内存带宽。
 
-DeepSpeed makes it easy to train with large batch sizes by enabling the LAMB Optimizer. For more details on LAMB, see the LAMB paper.
+DeepSpeed 通过启用 LAMB 优化器使大批量训练变得容易。有关 LAMB 的更多详细信息，请参阅 LAMB 论文。
 
-DeepSpeed can train models with up to 13 billion parameters without model parallelism, and models with up to 200 billion parameters with 16-way model parallelism. This leap in model size is possible through the memory efficiency achieved via the ZeRO Optimizer. For more details see ZeRO paper .
+DeepSpeed 可以在没有模型并行的情况下训练最多 130 亿参数的模型，使用 16 路模型并行可以训练最多 2000 亿参数的模型。这种模型尺寸的飞跃是通过 ZeRO 优化器实现的内存效率实现的。有关更多详细信息，请参阅 ZeRO 论文。
 
-DeepSpeed can simplify checkpointing for you regardless of whether you are using data parallel training, model parallel training, mixed-precision training, a mix of these three, or using the zero optimizer to enable larger model sizes. Please see the Getting Started guide and the core API doc for more details.
+无论你是使用数据并行训练、模型并行训练、混合精度训练、这三种的混合，还是使用零优化器来启用更大的模型尺寸，DeepSpeed 都可以为你简化检查点。请参阅入门指南和核心 API 文档了解更多详细信息。
 
-DeepSpeed supports multiple Learning Rate Schedules to enable faster convergence for large batch scaling.
+DeepSpeed 支持多种学习率调度，以实现大批量扩展的更快收敛。
 
-Please refer to the Learning Rate Range Test tutorial.
+请参阅学习率范围测试教程。
 
-Please refer to the 1Cycle Learning Rate Schedule tutorial.
+请参阅 1Cycle 学习率调度教程。
 
-DeepSpeed abstracts away data parallelism and model parallelism from the user when it comes to data loading. Users simply provide a PyTorch dataset, and DeepSpeed data loader can automatically handle batch creation appropriately.
+DeepSpeed 在数据加载方面为用户抽象了数据并行和模型并行。用户只需提供 PyTorch 数据集，DeepSpeed 数据加载器可以自动适当地处理批量创建。
 
-Please refer to the Data Efficiency tutorial.
+请参阅数据效率教程。
 
-Please refer to the Curriculum Learning tutorial. Note that the Data Efficiency Library above provides more general curriculum learning support. This legacy curriculum learning feature is still supported but we recommend to use the Data Efficiency Library.
+请参阅课程学习教程。请注意，上面的数据效率库提供了更通用的课程学习支持。此旧版课程学习功能仍受支持，但我们建议使用数据效率库。
 
-DeepSpeed provides a set of tools for performance analysis and debugging.
+DeepSpeed 提供一组用于性能分析和调试的工具。
 
-DeepSpeed provides a detailed breakdown of the time spent in different parts of the training. This can be enabled by setting the following in the deepspeed_config file.
+DeepSpeed 提供训练中不同部分花费时间的详细分解。可以通过在 deepspeed_config 文件中设置以下内容来启用此功能。
 
-When activation checkpointing is enabled, profiling the forward and backward time of each checkpoint function can be enabled in the deepspeed_config file.
+启用激活检查点时，可以在 deepspeed_config 文件中启用对每个检查点函数的前向和反向时间的分析。
 
-The DeepSpeed flops profiler measures the time, flops and parameters of a PyTorch model and shows which modules or layers are the bottleneck. When used with the DeepSpeed runtime, the flops profiler can be configured in the deepspeed_config file as follows:
+DeepSpeed flops profiler 测量 PyTorch 模型的时间、flops 和参数，并显示哪些模块或层是瓶颈。与 DeepSpeed 运行时一起使用时，可以在 deepspeed_config 文件中配置 flops profiler，如下所示：
 
-The flops profiler can also be used as a standalone package. Please refer to the Flops Profiler tutorial for more details.
+flops profiler 也可以作为独立包使用。请参阅 Flops Profiler 教程了解更多详细信息。
 
-The DeepSpeed Autotuner uses model information, system information, and heuristics to efficiently tune Zero stage, micro batch size, and other Zero configurations. Using the autotuning feature requires no code change from DeepSpeed users. While "autotuning": {"enabled": true} is the minimal required to enable autotuning, there are other parameters users can define to configure the autotuning process. Below shows major parameters and their default values in the autotuning configuration. Please refer to the Autotuning tutorial for more details.
+DeepSpeed Autotuner 使用模型信息、系统信息和启发式方法来高效调整 Zero 阶段、微批量大小和其他 Zero 配置。使用自动调整功能不需要 DeepSpeed 用户进行代码更改。虽然 "autotuning": {"enabled": true} 是启用自动调整的最低要求，但用户可以定义其他参数来配置自动调整过程。下面显示了自动调整配置中的主要参数及其默认值。请参阅自动调整教程了解更多详细信息。
 
-The flops profiler can also be used as a standalone package. Please refer to the Flops Profiler tutorial for more details.
+flops profiler 也可以作为独立包使用。请参阅 Flops Profiler 教程了解更多详细信息。
 
-The DeepSpeed Monitor logs live training metrics to one or more monitoring backends, including PyTorch’s TensorBoard, WandB, or simply to CSV files. The Monitor can be configured with one or more backends in the deepspeed_config file as follows:
+DeepSpeed Monitor 将实时训练指标记录到一个或多个监控后端，包括 PyTorch 的 TensorBoard、WandB，或简单地记录到 CSV 文件。可以在 deepspeed_config 文件中使用一个或多个后端配置 Monitor，如下所示：
 
-The Monitor can also be added to log custom metrics and client codes. Please refer to the Monitor tutorial for more details.
+Monitor 也可以添加到日志自定义指标和客户端代码中。请参阅 Monitor 教程了解更多详细信息。
 
-DeepSpeed provides logging of all communication operations launched within deepspeed.comm. The communication logger can be configured in the deepspeed_config file as follows:
+DeepSpeed 提供 deepspeed.comm 中启动的所有通信操作的日志记录。可以在 deepspeed_config 文件中配置通信日志记录器，如下所示：
 
-Client codes can then print a summary with a call to deepspeed.comm.log_summary(). For more details and example usage, see the Communication Logging tutorial.
+然后客户端代码可以通过调用 deepspeed.comm.log_summary() 打印摘要。有关更多详细信息和示例用法，请参阅通信日志记录教程。
 
-DeepSpeed offers sparse attention to support long sequences. Please refer to the Sparse Attention tutorial.
+DeepSpeed 提供稀疏注意力以支持长序列。请参阅稀疏注意力教程。
 
-To learn more about training Mixture of Experts (MoE) models with DeepSpeed, see our tutorial for more details.
+要了解更多关于使用 DeepSpeed 训练混合专家（MoE）模型的信息，请参阅我们的教程了解更多详细信息。
 
-**Examples:**
+**示例：**
 
-Example 1 (unknown):
+示例 1 (unknown):
 ```unknown
 "fp16": {
     "enabled": true,
@@ -178,14 +178,14 @@ Example 1 (unknown):
 }
 ```
 
-Example 2 (unknown):
+示例 2 (unknown):
 ```unknown
 deepspeed --hostfile=<hostfile> \
 	<client_entry.py> <client args> \
 	--deepspeed --deepspeed_config ds_config.json
 ```
 
-Example 3 (unknown):
+示例 3 (unknown):
 ```unknown
 mpu.get_model_parallel_rank()
 mpu.get_model_parallel_group()
@@ -196,7 +196,7 @@ mpu.get_data_parallel_group()
 mpu.get_data_parallel_world_size()
 ```
 
-Example 4 (unknown):
+示例 4 (unknown):
 ```unknown
 {
   "gradient_clipping": 1.0
@@ -205,987 +205,295 @@ Example 4 (unknown):
 
 ---
 
-## Latest News
+## 最新消息
 
 **URL:** https://www.deepspeed.ai/
 
-**Contents:**
-- Latest News
-    - Contents
-- Extreme Speed and Scale for DL Training
-- DeepSpeed Adoption
-- Contributing
-- Contributor License Agreement
-- Code of Conduct
-- Publications
-- Videos
+**目录：**
+- 最新消息
+    - 目录
+- 深度学习训练的极致速度和规模
+- DeepSpeed 采用
+- 贡献
+- 贡献者许可协议
+- 行为准则
+- 出版物
+- 视频
 
-[2025/10] SuperOffload: Unleashing the Power of Large-Scale LLM Training on Superchips
+[2025/10] SuperOffload：在超级芯片上释放大规模 LLM 训练的力量
 
-[2025/10] Study of ZenFlow and ZeRO offload performance with DeepSpeed CPU core binding
+[2025/10] ZenFlow 和 ZeRO offload 与 DeepSpeed CPU 核心绑定的性能研究
 
-[2025/08] ZenFlow: Stall-Free Offloading Engine for LLM Training
+[2025/08] ZenFlow：LLM 训练的无停顿卸载引擎
 
-[2025/06] Arctic Long Sequence Training (ALST) with DeepSpeed: Scalable And Efficient Training For Multi-Million Token Sequences
+[2025/06] 使用 DeepSpeed 的 Arctic 长序列训练（ALST）：多百万标记序列的可扩展高效训练
 
-[2025/06] DeepNVMe: Affordable I/O scaling for Deep Learning Applications
+[2025/06] DeepNVMe：深度学习应用的经济高效 I/O 扩展
 
-DeepSpeed enabled the world’s most powerful language models (at the time of this writing) such as MT-530B and BLOOM. DeepSpeed offers a confluence of system innovations, that has made large scale DL training effective, and efficient, greatly improved ease of use, and redefined the DL training landscape in terms of scale that is possible. These innovations include ZeRO, 3D-Parallelism, DeepSpeed-MoE, ZeRO-Infinity, etc.
+DeepSpeed 支持了世界上最强大的语言模型（截至本文撰写时），如 MT-530B 和 BLOOM。DeepSpeed 提供了一系列系统创新的融合，使大规模深度学习训练变得有效和高效，大大提高了易用性，并重新定义了深度学习训练在可能规模方面的格局。这些创新包括 ZeRO、3D-Parallelism、DeepSpeed-MoE、ZeRO-Infinity 等。
 
-DeepSpeed has been used to train many different large-scale models. Below is a list of several examples that we are aware of (if you’d like to include your model please submit a PR):
+DeepSpeed 已被用于训练许多不同的大规模模型。以下是我们知道的几个示例列表（如果你想包含你的模型，请提交 PR）：
 
-DeepSpeed has been integrated with several different popular open-source DL frameworks such as:
+DeepSpeed 已与几个不同的流行开源深度学习框架集成：
 
-DeepSpeed is an integral part of Microsoft’s AI at Scale initiative to enable next-generation AI capabilities at scale.
+DeepSpeed 是 Microsoft 的 AI at Scale 计划的核心部分，旨在大规模实现下一代 AI 能力。
 
-DeepSpeed welcomes your contributions! Please see our contributing guide for more details on formatting, testing, etc.
+DeepSpeed 欢迎你的贡献！有关格式、测试等的更多详细信息，请参阅我们的贡献指南。
 
-This project welcomes contributions and suggestions. Most contributions require you to agree to a Contributor License Agreement (CLA) declaring that you have the right to, and actually do, grant us the rights to use your contribution. For details, visit https://cla.opensource.microsoft.com.
+该项目欢迎贡献和建议。大多数贡献需要你同意贡献者许可协议（CLA），声明你有权并且确实授予我们使用你的贡献的权利。有关详细信息，请访问 https://cla.opensource.microsoft.com。
 
-When you submit a pull request, a CLA bot will automatically determine whether you need to provide a CLA and decorate the PR appropriately (e.g., status check, comment). Simply follow the instructions provided by the bot. You will only need to do this once across all repos using our CLA.
+当你提交拉取请求时，CLA 机器人将自动确定你是否需要提供 CLA 并适当地装饰 PR（例如，状态检查、评论）。只需按照机器人提供的说明操作即可。你只需要在使用我们 CLA 的所有仓库中执行一次此操作。
 
-This project has adopted the Microsoft Open Source Code of Conduct. For more information see the Code of Conduct FAQ or contact opencode@microsoft.com with any additional questions or comments.
+该项目采用了 Microsoft 开源行为准则。有关更多信息，请参阅行为准则常见问题解答或联系 opencode@microsoft.com 提出任何其他问题或评论。
 
 Xinyu Lian, Sam Ade Jacobs, Lev Kurilenko, Masahiro Tanaka, Stas Bekman, Olatunji Ruwase, Minjia Zhang. (2024) Universal Checkpointing: Efficient and Flexible Checkpointing for Large Scale Distributed Training arXiv:2406.18820
 
 ---
 
-## Supporting efficient large model training on AMD Instinct GPUs with DeepSpeed
+## 在 AMD Instinct GPU 上使用 DeepSpeed 支持高效大模型训练
 
 **URL:** https://www.deepspeed.ai/2022/03/20/amd-support.html
 
-**Contents:**
-- Supporting efficient large model training on AMD Instinct GPUs with DeepSpeed
-    - Contents
+**目录：**
+- 在 AMD Instinct GPU 上使用 DeepSpeed 支持高效大模型训练
+    - 目录
 
-Updated: March 20, 2022
+更新日期：2022 年 3 月 20 日
 
 ---
 
-## DeepSpeed Configuration JSON
+## DeepSpeed 配置 JSON
 
 **URL:** https://www.deepspeed.ai/docs/config-json/
 
-**Contents:**
-- DeepSpeed Configuration JSON
-    - Contents
-  - Batch Size Related Parameters
-  - Optimizer Parameters
-  - Scheduler Parameters
-  - Communication options
-  - FP16 training options
-  - BFLOAT16 training options
-  - Automatic mixed precision (AMP) training options
-  - Gradient Clipping
+**目录：**
+- DeepSpeed 配置 JSON
+    - 目录
+  - 批量大小相关参数
+  - 优化器参数
+  - 调度器参数
+  - 通信选项
+  - FP16 训练选项
+  - BFLOAT16 训练选项
+  - 自动混合精度（AMP）训练选项
+  - 梯度裁剪
 
-Note: train_batch_size must be equal to train_micro_batch_size_per_gpu * gradient_accumulation_steps * number of GPUs. For simplicity, you can choose to only specify two of the three parameters, the last one will be inferred automatically by DeepSpeed.
+注意：train_batch_size 必须等于 train_micro_batch_size_per_gpu * gradient_accumulation_steps * GPU 数量。为简单起见，你可以选择只指定三个参数中的两个，最后一个将由 DeepSpeed 自动推断。
 
-train_batch_size: [integer]
+train_batch_size: [整数]
 
-train_micro_batch_size_per_gpu: [integer]
+train_micro_batch_size_per_gpu: [整数]
 
-gradient_accumulation_steps: [integer]
+gradient_accumulation_steps: [整数]
 
-optimizer: [dictionary]
+optimizer: [字典]
 
-Example of optimizer with Adam
+使用 Adam 的优化器示例
 
-The Adam optimizer also supports the following two params keys/values in addition to the standard parameters from torch.optim.Adam:
+Adam 优化器除了 torch.optim.Adam 的标准参数外，还支持以下两个 params 键/值：
 
-Another example of optimizer with 1-bit Adam specific parameters is as follows.
+另一个使用 1-bit Adam 特定参数的优化器示例如下。
 
-The 1-bit Adam optimizer supports the following three params keys/values in addition to the standard Adam (learn more in our tutorial):
+1-bit Adam 优化器除了标准 Adam 外还支持以下三个 params 键/值（在我们的教程中了解更多）：
 
-A variant optimizer for 1-bit Adam is 0/1 Adam, which further optimizes 1-bit Adam via adaptive variance freezing and 1-bit synchronization over optimizer states.
+1-bit Adam 的变体优化器是 0/1 Adam，它通过自适应方差冻结和优化器状态的 1-bit 同步进一步优化 1-bit Adam。
 
-0/1 Adam supports the following params key/values in addition to standard Adam (learn more in our tutorial.)
+0/1 Adam 除了标准 Adam 外还支持以下 params 键/值（在我们的教程中了解更多）。
 
-Another example of optimizer with 1-bit LAMB
+另一个使用 1-bit LAMB 的优化器示例
 
-The 1-bit LAMB optimizer supports the following params keys/values in addition to the standard LAMB (learn more in our tutorial):
+1-bit LAMB 优化器除了标准 LAMB 外还支持以下 params 键/值（在我们的教程中了解更多）：
 
-DeepSpeed calls the step() method of the scheduler at every training step when model_engine.step() is executed.
+当执行 model_engine.step() 时，DeepSpeed 在每个训练步骤调用调度器的 step() 方法。
 
-scheduler: [dictionary]
+scheduler: [字典]
 
-communication_data_type: [string]
+communication_data_type: [字符串]
 
-prescale_gradients: [boolean]
+prescale_gradients: [布尔值]
 
-gradient_predivide_factor: [float]
+gradient_predivide_factor: [浮点数]
 
-sparse_gradients: [boolean]
+sparse_gradients: [布尔值]
 
-Note: this mode cannot be combined with the amp mode described below.
+注意：此模式不能与下面描述的 amp 模式结合使用。
 
-fp16:enabled: [boolean]
+fp16:enabled: [布尔值]
 
-fp16:auto_cast: [boolean]
+fp16:auto_cast: [布尔值]
 
-fp16:loss_scale: [float]
+fp16:loss_scale: [浮点数]
 
-fp16:initial_scale_power: [integer]
+fp16:initial_scale_power: [整数]
 
-fp16:loss_scale_window: [integer]
+fp16:loss_scale_window: [整数]
 
-fp16:hysteresis: [integer]
+fp16:hysteresis: [整数]
 
-fp16:consecutive_hysteresis: [boolean]
+fp16:consecutive_hysteresis: [布尔值]
 
-fp16:min_loss_scale: [integer]
+fp16:min_loss_scale: [整数]
 
-Note: this mode cannot be combined with the amp mode described below.
+注意：此模式不能与下面描述的 amp 模式结合使用。
 
-Note: this mode cannot be combined with the fp16 mode described above.
+注意：此模式不能与上面描述的 fp16 模式结合使用。
 
-bf16:enabled: [boolean]
+bf16:enabled: [布尔值]
 
-Note: this mode cannot be combined with the fp16 mode described above. In addition this mode is not currently compatible with ZeRO.
+注意：此模式不能与上面描述的 fp16 模式结合使用。此外，此模式目前与 ZeRO 不兼容。
 
-amp:enabled: [boolean]
+amp:enabled: [布尔值]
 
-amp params: [various]
+amp params: [各种类型]
 
-gradient_clipping: [float]
+gradient_clipping: [浮点数]
 
-Enabling and configuring ZeRO memory optimizations
+启用和配置 ZeRO 内存优化
 
-zero_optimization: [dictionary]
+zero_optimization: [字典]
 
-allgather_partitions: [boolean]
+allgather_partitions: [布尔值]
 
-allgather_bucket_size: [integer]
+allgather_bucket_size: [整数]
 
-overlap_comm: [boolean]
+overlap_comm: [布尔值]
 
-reduce_scatter: [boolean]
+reduce_scatter: [布尔值]
 
-reduce_bucket_size: [integer]
+reduce_bucket_size: [整数]
 
-contiguous_gradients: [boolean]
+contiguous_gradients: [布尔值]
 
-load_from_fp32_weights: [boolean]
+load_from_fp32_weights: [布尔值]
 
-grad_hooks: [boolean]
+grad_hooks: [布尔值]
 
-round_robin_gradients: [boolean]
+round_robin_gradients: [布尔值]
 
-offload_param: [dictionary]
+offload_param: [字典]
 
-offload_optimizer: [dictionary]
+offload_optimizer: [字典]
 
-stage3_max_live_parameters: [integer]
+stage3_max_live_parameters: [整数]
 
-stage3_max_reuse_distance: [integer]
+stage3_max_reuse_distance: [整数]
 
-stage3_prefetch_bucket_size: [integer]
+stage3_prefetch_bucket_size: [整数]
 
-stage3_param_persistence_threshold: [integer]
+stage3_param_persistence_threshold: [整数]
 
-stage3_gather_16bit_weights_on_model_save: [boolean]
+stage3_gather_16bit_weights_on_model_save: [布尔值]
 
-stage3_module_granularity_threshold: [integer] | Description | Default | |——————————————————————————————————————————————————————————————————————————————————————————–| ——- | | The granularity of a module is determined by the ratio of parameter_count / (1 + descendant_count). ZeRO3 classifies modules with a granularity below the threshold as fine-grained, treating them as integral units during parameter fetching. This reduces host and communication overhead from separate hooks. | 0 |
+stage3_module_granularity_threshold: [整数] | 描述 | 默认值 | |——————————————————————————————————————————————————————————————————————————————————————————–| ——- | | 模块的粒度由参数计数 / (1 + 后代计数) 的比率确定。ZeRO3 将粒度低于阈值的模块分类为细粒度，在参数获取期间将它们视为整体单元。这减少了来自单独钩子的主机和通信开销。| 0 |
 
-zero_hpz_partition_size: [integer]
+zero_hpz_partition_size: [整数]
 
-zero_quantized_weights: [boolean]
+zero_quantized_weights: [布尔值]
 
-zero_quantized_gradients: [boolean]
+zero_quantized_gradients: [布尔值]
 
-log_trace_cache_warnings: [boolean]
+log_trace_cache_warnings: [布尔值]
 
-cpu_offload: [boolean]
+cpu_offload: [布尔值]
 
-Deprecated: cpu_offload is deprecated and will be removed in future, please use offload_optimizer instead.
+已弃用：cpu_offload 已弃用，将来会被删除，请改用 offload_optimizer。
 
-Enabling and configuring ZeRO optimization of parameter offloading to CPU/NVMe. Available only with ZeRO stage 3. Note that if the value of “device” is not specified or not supported, an assertion will be triggered.
+启用和配置参数卸载到 CPU/NVMe 的 ZeRO 优化。仅适用于 ZeRO 阶段 3。请注意，如果未指定或不支持"device"的值，将触发断言。
 
-pin_memory: [boolean]
+pin_memory: [布尔值]
 
-buffer_count: [integer]
+buffer_count: [整数]
 
-buffer_size: [integer]
+buffer_size: [整数]
 
-max_in_cpu: [integer]
+max_in_cpu: [整数]
 
-Enabling and configuring ZeRO optimization of offloading optimizer computation to CPU and state to CPU/NVMe. CPU offloading is available with ZeRO stage 1, 2, 3. NVMe offloading is available only with ZeRO stage 3. Note that if the value of “device” is not specified or not supported, an assertion will be triggered.
+启用和配置优化器计算卸载到 CPU 和状态卸载到 CPU/NVMe 的 ZeRO 优化。CPU 卸载适用于 ZeRO 阶段 1、2、3。NVMe 卸载仅适用于 ZeRO 阶段 3。请注意，如果未指定或不支持"device"的值，将触发断言。
 
-pin_memory: [boolean]
+pin_memory: [布尔值]
 
-buffer_count: [integer]
+buffer_count: [整数]
 
-Configuring the asynchronous I/O module for offloading parameter and optimizer states to persistent (NVMe) storage. This module uses Linux native asynchronous I/O (libaio).
+配置用于将参数和优化器状态卸载到持久（NVMe）存储的异步 I/O 模块。此模块使用 Linux 原生异步 I/O（libaio）。
 
-block_size: [integer]
+block_size: [整数]
 
-queue_depth: [integer]
+queue_depth: [整数]
 
-thread_count: [integer]
+thread_count: [整数]
 
-single_submit: [boolean]
+single_submit: [布尔值]
 
-overlap_events: [boolean]
+overlap_events: [布尔值]
 
-ignore_unused_parameters: [boolean]
+ignore_unused_parameters: [布尔值]
 
-steps_per_print: [integer]
+steps_per_print: [整数]
 
-wall_clock_breakdown: [boolean]
+wall_clock_breakdown: [布尔值]
 
-dump_state: [boolean]
+dump_state: [布尔值]
 
-results_dir: [string]
+results_dir: [字符串]
 
-start_profile_step: [integer]
+start_profile_step: [整数]
 
-end_profile_step: [integer]
+end_profile_step: [整数]
 
-max_train_batch_size: [int]
+max_train_batch_size: [整数]
 
-num_tuning_micro_batch_sizes: [integer]
+num_tuning_micro_batch_sizes: [整数]
 
-tuner_early_stopping: [integer]
+tuner_early_stopping: [整数]
 
-tuner_num_trials: [integer]
+tuner_num_trials: [整数]
 
-profile_step: [integer]
+profile_step: [整数]
 
-module_depth: [integer]
+module_depth: [整数]
 
-top_modules: [integer]
+top_modules: [整数]
 
-output_file: [string]
+output_file: [字符串]
 
-partition_activations: [boolean]
+partition_activations: [布尔值]
 
-cpu_checkpointing: [boolean]
+cpu_checkpointing: [布尔值]
 
-contiguous_memory_optimization: [boolean]
+contiguous_memory_optimization: [布尔值]
 
-number_checkpoints: [integer]
+number_checkpoints: [整数]
 
-synchronize_checkpoint_boundary: [boolean]
+synchronize_checkpoint_boundary: [布尔值]
 
-sparse_attention: [dictionary]
+sparse_attention: [字典]
 
-Example of sparse_attention
+sparse_attention 示例
 
-DeepSpeed Data Efficiency Library includes two techniques: curriculum learning and random layerwise token dropping (random-LTD). Read more about how to use the DeepSpeed Data Efficiency Library in our tutorial.
+DeepSpeed 数据效率库包括两种技术：课程学习和随机分层标记丢弃（random-LTD）。在我们的教程中阅读更多关于如何使用 DeepSpeed 数据效率库的信息。
 
-data_efficiency: [dictionary]
+data_efficiency: [字典]
 
-data_routing: [dictionary]
+data_routing: [字典]
 
-data_sampling: [dictionary]
+data_sampling: [字典]
 
-random_ltd: [dictionary]
+random_ltd: [字典]
 
-curriculum_learning: [dictionary]
+curriculum_learning: [字典]
 
-Note: On 12/12/2022, we released DeepSpeed Data Efficiency Library which provides a more general curriculum learning support. This legacy curriculum learning feature below is still supported but we recommend to use the Data Efficiency Library.
+注意：2022 年 12 月 12 日，我们发布了 DeepSpeed 数据效率库，提供更通用的课程学习支持。下面的旧版课程学习功能仍受支持，但我们建议使用数据效率库。
 
-curriculum_type: [string]
+curriculum_type: [字符串]
 
-min_difficulty: [integer]
+min_difficulty: [整数]
 
-max_difficulty: [integer]
+max_difficulty: [整数]
 
-schedule_type: [string]
+schedule_type: [字符串]
 
-total_curriculum_step: [integer]
+total_curriculum_step: [整数]
 
-difficulty_step: [integer]
+difficulty_step: [整数]
 
-root_degree: [integer]
-
-difficulty: [list of integer]
-
-max_step: [list of integer]
-
-Note: Deepspeed logs to TensorBoard through PyTorch. Logging to TensorBoard requires that the tensorboard package is installed (read more in the PyTorch documentation).
-
-Note: Logging to WandB requires that the wandb package is installed (read more in the WandB documentation).
-
-Note: Logging to Comet requires that the comet_ml package is installed (read more in the Comet documentation).
-
-Deepspeed’s Monitor module can log training details into a Tensorboard-compatible file, to WandB, to Comet or to simple CSV files. Below is an overview of what DeepSpeed will log automatically.
-
-tensorboard: [dictionary]
-
-Example of tensorboard configuration:
-
-Example of wandb configuration:
-
-Example of comet configuration:
-
-csv_monitor: [dictionary]
-
-Example of csv_monitor configuration:
-
-DeepSpeed provides a flexible communication logging tool which can automatically detect and record communication operations launched via deepspeed.comm. NOTE: All logging communication calls are synchronized in order to provide accurate timing information. This may hamper performance if your model heavily uses asynchronous communication operations.
-
-Once the logs are populated, they can be summarized with deepspeed.comm.log_summary(). For more detail and example usage, see the tutorial
-
-comms_logger: [dictionary]
-
-Example of recommended comms_logger configuration:
-
-Example of comms_logger configuration for logging specific operations only:
-
-Note: Compression has seven different components, including layer reduction, weight quantization, activation quantization, sparse pruning, row pruning, head pruning, and channel pruning. We explain them one by one with simple json examples. Read more about how to use the DeepSpeed Compression library in our tutorial.
-
-Note: Layer reduction works much better when using knowledage distillation (learn more in our tutorial):
-
-layer_reduction: [dictionary]
-
-shared_parameters: [dictionary]
-
-Shared parameters for all weight quantization groups.
-
-different_groups: [dictionary]
-
-Different quantization sets, this is used for different quantization parameters. In this example, we give two different sets. In practice, you can choose the number of sets based on your requirements.
-
-shared_parameters: [dictionary]
-
-Shared parameters for all activation quantization groups.
-
-different_groups: [dictionary]
-
-Different quantization sets, this is used for different quantization parameters. In this example, we give one set. In practice, you can choose the number of sets based on your requirements.
-
-shared_parameters: [dictionary]
-
-Shared parameters for all sparse pruning groups.
-
-different_groups: [dictionary]
-
-Different pruning sets, this is used for different pruning parameters. In this example, we give one set. In practice, you can choose the number of sets based on your requirements. Note for snip_momentum method, you can leave it as empty.
-
-Note: Row Pruning is a feature designed for two back-to-back linear layers (e.g., Feed Forward Network in Transformers). As such, we suggested use row pruning for the first linear layer (i.e., the intermediate.dense layer for BERT). Reducing the row dimension of this matrix can help reducing the column of the follow-up matrix (i.e., layer.\\w+.output.dense layer for BERT). It should also work for other linear layers as well.
-
-shared_parameters: [dictionary]
-
-Shared parameters for all row pruning groups.
-
-different_groups: [dictionary]
-
-Different pruning sets, this is used for different pruning parameters. In this example, we give one set. In practice, you can choose the number of sets based on your requirements.
-
-Note: Head Pruning is a feature designed for two attention layers (e.g., Multi Head Attention in Transformers). For now, it can only be applied to output matrix of the Transformer (i.e., attention.output.dense in BERT). Pruning the output matrix can lead to the pruning of Query/Key/Value matrix as well.
-
-shared_parameters: [dictionary]
-
-Shared parameters for all head pruning groups.
-
-different_groups: [dictionary]
-
-Different pruning sets, this is used for different pruning parameters. In this example, we give one set. In practice, you can choose the number of sets based on your requirements.
-
-Note: Channel Pruning is a feature designed for two back-to-back CONV2d layers (e.g., residual connection in ResNet). As such, we suggested use channel pruning for the first CONV2d layer. Reducing the number of output channels of this layer can help reducing the number of input channels the follow-up layer. It should also work for other CONV2d layers as well.
-
-shared_parameters: [dictionary]
-
-Shared parameters for all channel pruning groups.
-
-different_groups: [dictionary]
-
-Different pruning sets, this is used for different pruning parameters. In this example, we give one set. In practice, you can choose the number of sets based on your requirements.
-
-load_universal: [boolean]
-
-use_node_local_storage: [boolean]
-
-pipeline_stage: [boolean]
-
-**Examples:**
-
-Example 1 (unknown):
-```unknown
-"optimizer": {
-    "type": "Adam",
-    "params": {
-      "lr": 0.001,
-      "betas": [
-        0.8,
-        0.999
-      ],
-      "eps": 1e-8,
-      "weight_decay": 3e-7
-    }
-  }
-```
-
-Example 2 (unknown):
-```unknown
-"optimizer": {
-    "type": "OneBitAdam",
-    "params": {
-      "lr": 0.001,
-      "betas": [
-        0.8,
-        0.999
-      ],
-      "eps": 1e-8,
-      "weight_decay": 3e-7,
-      "freeze_step": 400,
-      "cuda_aware": false,
-      "comm_backend_name": "nccl"
-    }
-  }
-```
-
-Example 3 (unknown):
-```unknown
-"optimizer": {
-    "type": "ZeroOneAdam",
-    "params": {
-      "lr": 1e-3,
-      "weight_decay": 0.01,
-      "bias_correction": false,
-      "var_freeze_step": 1000,
-      "var_update_scaler": 16,
-      "local_step_scaler": 1000,
-      "local_step_clipper": 16,
-      "cuda_aware": false,
-      "comm_backend_name": "nccl"
-    }
-  }
-```
-
-Example 4 (unknown):
-```unknown
-"optimizer": {
-    "type": "OneBitLamb",
-    "params": {
-      "lr": 11e-3,
-      "weight_decay": 0.01,
-      "bias_correction": false,
-      "max_coeff": 0.3,
-      "min_coeff": 0.01,
-      "freeze_step": 1000,
-      "cuda_aware": false,
-      "comm_backend_name": "nccl",
-      "coeff_beta": 0.9,
-      "factor_max": 4.0,
-      "factor_min": 0.5,
-      "factor_threshold": 0.1
-    }
-  }
-```
-
----
-
-## DeepSpeed ZeRO-3 Offload
-
-**URL:** https://www.deepspeed.ai/2021/03/07/zero3-offload.html
-
-**Contents:**
-- DeepSpeed ZeRO-3 Offload
-    - Contents
-- Overview of ZeRO family of technology
-- ZeRO-3 Offload
-- Unprecedented model scale
-- Ease of supporting very large models
-- Excellent training efficiency
-- How to use ZeRO-3 Offload
-
-Today we are announcing the release of ZeRO-3 Offload, a highly efficient and easy to use implementation of ZeRO Stage 3 and ZeRO Offload combined, geared towards our continued goal of democratizing AI by making efficient large-scale DL training available to everyone. The key benefits of ZeRO-3 Offload are:
-
-The ZeRO Redundancy Optimizer (abbreviated ZeRO) is a family of memory optimization technologies for large-scale distributed deep learning. Unlike data parallelism (that is efficient but can only support a limited model size) or model parallelism (that can support larger model sizes but requires significant code refactoring while adding communication overhead that limits efficiency), ZeRO allows fitting larger models in memory without requiring code refactoring while remaining very efficient. ZeRO does so by eliminating the memory redundancy that is inherent in data parallelism while limiting the communication overhead to a minimum. ZeRO removes the memory redundancies across data-parallel processes by partitioning the three model states (optimizer states, gradients, and parameters) across data-parallel processes instead of replicating them. By doing this, it boosts memory efficiency compared to classic data-parallelism while retaining its computational granularity and communication efficiency. There are three stages in ZeRO corresponding to three model states, as shown in the Figure 1: the first stage (ZeRO-1) partitions only the optimizer states, the second stage (ZeRO-2) partitions both the optimizer states and the gradients and the final stage (ZeRO-3) partitions all three model states (for more details see the ZeRO paper).
-
-Figure 1. Overview of ZeRO memory savings
-
-In addition to these three stages, ZeRO family of technology also consists of ZeRO-2 Offload. ZeRO-2 Offload is a heterogeneous DL training technology that works in conjunction with ZeRO-2 to offload partitioned optimizer states and gradients to CPU memory. ZeRO-2 Offload offers the full memory advantage of ZeRO-2 even on a single GPU, while at the same time offering great scalability of ZeRO-2 on multi-GPU setup. DeepSpeed library has been offering ZeRO-2 Offload since Sept 2020. For details, please see below:
-
-With today’s release of ZeRO-3 Offload, we are adding support for partitioning and offloading parameters in addition to optimizer states and gradients partitioning already supported by ZeRO-2 Offload in DeepSpeed. With parameter partitioning ZeRO-3 Offload implements the full set of features in the three stages of ZeRO, that allows for a linear growth in model size with the number of GPUs. In addition, ZeRO-3 Offload can also optionally offload all these model states to CPU to further reduce GPU memory consumption, leveraging both CPU and GPU to maximize memory and compute efficiency of the entire system.
-
-We believe ZeRO-3 Offload offers a massive leap for large model training, in three regards:
-
-i) Unprecedented model scale,
-
-ii) Ease of supporting very-large models, and
-
-iii) Achieving excellent training efficiency.
-
-Unlike ZeRO-2 and ZeRO-Offload where the parameters have to fit in the memory of a single GPU, ZeRO-3 Offload can partition the parameters across GPUs, and offload them to CPU, supporting model sizes that are much larger than the memory on a single GPU. Furthermore, ZeRO-3 Offload goes beyond the state-of-the-art hybrid 3D-parallelism (data, model and pipeline parallelism combined). While 3D Parallelism is limited by the aggregate GPU memory, ZeRO-3 Offload can exploit both GPU and CPU memory, the latter of which is much larger and cheaper compared to GPU memory. This allows ZeRO-3 Offload to train larger model sizes with the given GPU and CPU resources than any other currently available technology.
-
-Model Scale on Single GPU: ZeRO-3 Offload can train models with over 40B parameters efficiently on a single GPU (e.g., 32GB V100 GPU + 1.5TB CPU memory). This is 3x larger than what is possible with ZeRO-2 Offload, the current state-of-the art.
-
-Model Scale on Multi-GPUs: With ZeRO-3 Offload you can train a trillion and two trillion parameter models on NVIDIA 32GB V100 DGX-2 cluster with 256 GPUs and 512 GPUs, respectively. In contrast, the state-of-art 3D Parallelism requires 800 GPUs, and 1600 GPUs, respectively, to fit the same sized models. This represents a 3x reduction in GPUs required to fit models with over a trillion parameters.
-
-From a system perspective, training models with hundreds of billions and trillions of parameters is extremely challenging. Data parallelism cannot scale the model size much further beyond a billion parameters, model parallelism (with tensor slicing) cannot be used to scale model size efficiently beyond a single node boundary due to massive communication overheads, and pipeline parallelism cannot scale beyond the number of layers available in a model, which limits both the model size and the number of GPUs that it can scale to.
-
-The only existing parallel technology available that can scale to over a trillion parameters on massively parallel GPU clusters is the 3D parallelism that combines data, model and pipeline parallelism in complex ways. While such a system can be very efficient, it requires major model code refactoring from data scientists to split the model into load balanced pipeline stages. This also makes 3D parallelism inflexible in the type of models that it can support, since models with complex dependency graphs cannot be easily converted into a load balanced pipeline.
-
-ZeRO-3 Offload address these challenges in two ways:
-
-i) With ground-breaking memory efficiency, ZeRO-3 and ZeRO-3 Offload are the only DL parallel technology that can efficiently scale to over a trillion parameters by itself, without requiring a hybrid parallelism strategy, greatly simplifying the system stack for DL training.
-
-ii) ZeRO-3 Offload requires virtually no model refactoring from model scientists, liberating data scientists to scale up complex models to hundreds of billions to trillions of parameters.
-
-High-performance per-GPU throughput on multiple nodes: ZeRO-3 Offload offers excellent training efficiency for multi-billion and trillion parameter models on multiple nodes. It achieves a sustained throughput of up to 50 Tflops per GPU running on 32 DGX2 nodes comprising 512 NVIDIA V100 GPUs (see Figure 2). In comparison, the standard data parallel training with PyTorch can only achieve 30 TFlops per GPU for a 1.2B parameter model, the largest model that can be trained using data parallelism alone.
-
-Figure 2. ZeRO-3 Offload: Multi-billion and trillion parameter model throughput on 512 V100 GPUs
-
-ZeRO-3 Offload obtains high efficiency despite the 50% communication overhead of ZeRO Stage 3 compared to standard data parallel training for a fixed batch size. This is made possible through a communication overlap centric design and implementation, which allows ZeRO-3 Offload to hide nearly all of the communication volume with computation, while taking advantage of a larger batch size for improved efficiency resulting from better GPU memory efficiency.
-
-Efficient multi-billion parameter model training on a single GPU: ZeRO-3 Offload further democratizes AI by enabling efficient training of multi-billion parameter models on a single GPU. For single GPU training, ZeRO-3 Offload provides benefits over ZeRO-2 Offload along two dimensions. First, ZeRO-3 Offload increases the size of models trainable on a single V100 from 13B to 40B. Second, for ZeRO-3 Offload provides speedups (e.g., 2.3X for 13B) compared to ZeRO-2 Offload for model sizes trainable by both solutions. These results are summarized in Figure 3.
-
-Figure 3. Multi-billion parameter model training on one V100 GPU
-
-Super-Linear scalability across GPUs: Additionally, ZeRO-3 Offload also preserves the super-linear scalability characteristics that we have demonstrated with all our previous ZeRO technologies (ZeRO Stage 1, ZeRO Stage 2 and ZeRO Offload). ZeRO-3 Offload can exploit the aggregate PCI-E bandwidth between GPU and CPU across all the GPUs in multi-GPU training configuration, and at the same time, it can also exploit the aggregate CPU compute across all the nodes. As a result, the CPU-GPU-CPU communication time as well as the optimizer update time decreases linearly with number of GPUs and nodes, respectively, allowing ZeRO-3 Offload to exhibit super-linear scaling (see Figure 4).
-
-Figure 4. ZeRO-3 Offload Superlinear Scalability for a 200B parameter model.
-
-As with many other existing DeepSpeed features, once the user model has been converted to use DeepSpeed, enabling ZeRO-3 Offload is as easy as turning on a couple of flags in DeepSpeed Config file. Supporting advanced features like weight sharing, or enabling extremely large models that requires to be partitioned across GPUs/nodes to fit in GPU/CPU memory, can be done with just a couple of additional lines of code change using the ZeRO-3 Offload API.
-
-If you are already a DeepSpeed user, you can find our detailed tutorial on ZeRO-3 Offload below. If you are new to DeepSpeed, we recommend that you start at the getting started page before trying out our ZeRO-3 Offload Tutorial.
-
-DeepSpeed: Getting Started Page
-
-ZeRO-3 Offload Documentation, Tutorial
-
-The DeepSpeed Team is very excited to share ZeRO-3 Offload with the DL community.
-
-Updated: March 7, 2021
-
----
-
-## DeepSpeed: Advancing MoE inference and training to power next-generation AI scale
-
-**URL:** https://www.deepspeed.ai/2022/01/18/moe-inference.html
-
-**Contents:**
-- DeepSpeed: Advancing MoE inference and training to power next-generation AI scale
-    - Contents
-
-Updated: January 18, 2022
-
----
-
-## Azure empowers easy-to-use, high-performance, and hyperscale model training using DeepSpeed
-
-**URL:** https://www.deepspeed.ai/2022/07/25/deepspeed-azure.html
-
-**Contents:**
-- Azure empowers easy-to-use, high-performance, and hyperscale model training using DeepSpeed
-    - Contents
-- Introduction
-- Making distributed training faster and easier on Azure using DeepSpeed
-- Key Performance Benefits
-- Experimental Setup
-  - Hardware (Azure instances)
-  - Training setup using AzureML
-  - Training setup using Azure VMSS
-- Performance Evaluation on Various Model Configurations
-
-Large-scale transformer-based deep learning models trained on large amounts of data have shown great results in recent years in several cognitive tasks and are behind new products and features that augment human capabilities. These models have grown several orders of magnitude in size during the last five years. Starting from a few million parameters of the original transformer model all the way to the latest 530 billion-parameter Megatron-Turing model as shown in Figure 1. There is a growing need for customers to train and fine tune large models at an unprecedented scale.
-
-Figure 1: Landscape of large models and hardware capabilities
-
-To train these models, users needed to set up and maintain a complex distributed training infrastructure that usually required several manual and error-prone steps. These lead to a subpar experience both in terms of usability and performance. We recently announced how we are making great strides to simplify this and enable easy-to-use and high-performance training at 1K+ GPU scale on Azure.
-
-In this extended post, we share the details of how DeepSpeed users can train trillion-parameter models with a new easy-to-use, streamlined, scalable, and high-performance distributed training experience on Azure. We also share details of the experimental setup, model configurations, additional performance trends, and guide our users on how to run these experiments in their own environments.
-
-We compare the existing manual and error-prone workflow with our proposed easy-to-use workflow for DeepSpeed on Azure in Figure 2. Customers can now use easy-to-use training pipelines to launch training jobs at scale. The new workflow reduces the number of steps from 11 to just 1 if users rely on the recommended AzureML recipes.
-
-Figure 2: An easy-to-use and streamlined distributed training experience with DeepSpeed on Azure
-
-For users who have custom environments built using Azure VMs or Azure VMSS, only two steps are needed:
-
-We already shared a summary of our key performance results in the Azure announcement. We enable the capability to train 2x larger model sizes (2 trillion vs. 1 trillion parameters), scale to 2x more GPUs (1024 vs. 512), and offer up to 1.8x higher compute throughput/GPU (150 TFLOPs vs. 81 TFLOPs) compared to other cloud providers.
-
-DeepSpeed on Azure offers near-linear scalability both in terms of increase in model size as well as increase in number of GPUs. As shown in Figure 3a, together with the DeepSpeed ZeRO-3, its novel CPU offloading capabilities, and a high-performance Azure stack powered by InfiniBand interconnects and A100 GPUs, we were able to maintain an efficient throughput/GPU (>157 TFLOPs) in a near-linear fashion as the model size increases from 175 billion parameters to 2 trillion parameters. On the other hand, for a given model size, e.g., 175B, we achieve near-linear scaling as we increase the number of GPUs from 128 all the way to 1024 as shown in Figure 3b. The key takeaway is that Azure and DeepSpeed together are breaking the GPU memory wall and enabling our customers to easily and efficiently train trillion-parameter models at scale.
-
-Figure 3: (a) Near-perfect throughput/GPU as we increase the model size from 175 billion to 2 trillion parameters (BS/GPU=8). (b) Near-perfect performance scaling with the increase in number of GPU devices for the 175B model (BS/GPU=16). The sequence length is 1024 for both cases.
-
-We share the details of our experimental setup and some of the best practices we followed. The users can either directly use them to reproduce our results or modify them to fit their own setup in terms of model scale as well as the scale of Azure hardware being provisioned.
-
-We used NDm A100 v4-series instances in our experiments. Each instance includes two socket AMD EPYC 7V12 64-Core CPUs, 1.7TB main memory and eight A100 80GB GPUs. The system has a balanced PCIe topology connecting 4 GPU devices to each CPU socket. Each GPU within the VM is provided with its own dedicated, topology-agnostic 200 Gb/s NVIDIA Mellanox HDR InfiniBand connection providing an accelerated 200 Gbps high speed fabric. The DeepSpeed library exploits offload capabilities where the activation and optimizer states are allocated in the main memory. Hence, 1.7TB memory capacity per node helps us to scale to large model sizes.
-
-Users can directly use the AzureML studio and use our published recipes to run experiments without any additional setup. This is the easiest and recommended way of running experiments on Azure.
-
-Existing VMSS customers and others who have custom Azure VM based environments can follow the setup as follows. The scripts to make these steps easy will be released in the coming weeks. A cluster is created using Azure Virtual Machine Scale Sets (VMSS) to provision the desired number of compute nodes running the new Azure HPAI VM image specialized for extreme-scale deep learning applications using the software stack listed in Table 1.
-
-Table 1: Detailed version information of the software packages in the Azure HPC VM image
-
-Users can create a VMSS with up to 600 VM instances enabling up to 4,800 A100 GPUs. In addition to the VMSS for the compute nodes, we provision a distinct login node using an inexpensive D4s v4 (or similar) instance with 4-core Intel VCPU, running the same image, for compiling, launching, and monitoring jobs. The login node, compute nodes, and a shared storage filesystem are grouped within an Azure Virtual Network (vnet) allowing VMs to connect to each other over SSH and to shared NFS volume shown in Figure 4.
-
-Figure 4: Organization of our VMSS-based experimental setup
-
-We ran our experiments with four different model sizes – 175B, 530B, 1T, and 2T – using the configurations shown in Table 2.
-
-Table 2: Model configuration
-
-For each of these configurations, we report peak throughput of the system using TFLOPs/GPU as the main performance metric. To calculate TFLOPs, we use the formula used by the Megatron paper as shown below.
-
-FLOPs/GPU = 96 * B * s * l * h2 * (1 + s/6h + V/(16*l*h))
-
-B is batch size, s is sequence length, l is the number of layers, h is hidden size, and V is vocabulary size.
-
-Figures 5a and 5b show the results of 175B model with sequence length 512 and 1024, respectively. We only scale to 512 GPUs for seq-length 512 as adding more GPUs shows similar performance. On the other hand, with sequence length 1024, we saw linear performance increase to 1024 GPUs. Overall, the peak throughput of 204.49 TFLOPs/GPU was achieved on 256 GPUs with a micro batch size of 32 and sequence length of 512.
-
-Figure 5: Performance characteristics of 175B model on 512 and 1K GPUs respectively. The colored columns signify different micro batch sizes.
-
-Next, we report the 530B model scaling. Previous results on the 530B MT-NLG model using DeepSpeed and Megatron-LM on 280 DGX A100 servers on the Selene supercomputer showed the peak throughput of 126 TFLOPS/GPU. However, we were able to surpass that throughput and achieved up to 171.37 TFLOPs/GPU on 128 NDm A100 v4-series A100 systems (i.e., 1024 GPUs) as shown in Figure 6.
-
-The benefit of this 530B model is its simpler parallelization configuration as there is no tensor/pipeline parallelism. With ZeRO powered data parallelism, there are fewer heuristics required to optimally configure the distributed model. In addition, the consistent steady state performance of more than 140 TFLOPs/GPU for micro batch sizes >1 demonstrates a robust software and hardware platform.
-
-Figure 6: Throughput achieved with a 530B parameter model on 512 and 1024 GPUs for micro-batch sizes per GPU of 1, 2, 4, and 8, with sequence length 1,024.
-
-The 1T parameter model contains 128 layers with 160 attention heads. Training such an extreme-scale model is not an easy task. Figure 7 shows the throughput achieved for each of the model configurations we explored on 512 and 1024 GPUs. Peak throughput achieved was 165.36 TFLOPs/GPU for micro batch size of 8 across 1024 GPUs and the model reached steady state performance within the first 3-4 iterations.
-
-Figure 7: Performance characteristics of 1T parameter model on 512 and 1024 GPUs with 1, 2, 4, and 8 micro batch sizes, with sequence length 1,024.
-
-The 2T parameter model consists of 160 layers, 32k hidden dimension, and 128 attention heads. Given the large size of the model and the significant time required on 1024 GPUs, we limited our benchmark runs for the 2T model to a batch size of 8 per GPU with a sequence length of 1024. We were able to achieve 157 TFLOPs/GPU on 1,024 GPUs.
-
-We recognize that DeepSpeed users are diverse and have different environments. In this tutorial, our focus is on making things simpler for users who plan to run large model training experiments on Azure.
-
-The easiest way to do model training on Azure is via the Azure ML recipes. The job submission and data preparation scripts have been made available here. Users simply need to setup their Azure ML workspace following the guide and submit experiment using the aml_submit.py file.
-
-Some users have customized environments built on top of Azure VMs and VMSS based clusters. To simplify training on such setups, we are working on an easy-to-use cluster setup script that will be published in the next few weeks. If you already have a cluster setup running, you can use the azure recipes for the 175B and the 1T model. The recipes can easily be modified to train other model configurations.
-
-This blog post was written by the DeepSpeed team in collaboration with the AzureML and the AzureHPC team. We would like to acknowledge several individuals who made this work possible:
-
-Updated: July 25, 2022
-
----
-
-## DeepSpeed Data Efficiency: A composable library that makes better use of data, increases training efficiency, and improves model quality
-
-**URL:** https://www.deepspeed.ai/2022/12/11/data-efficiency.html
-
-**Contents:**
-- DeepSpeed Data Efficiency: A composable library that makes better use of data, increases training efficiency, and improves model quality
-    - Contents
-- Efficient Data Sampling via Curriculum Learning
-- Motivation
-- Design
-- Evaluation Results
-- Efficient Data Routing via Random Layerwise Token Dropping
-- Motivation
-- Design
-- Evaluation Results
-
-Recently, large-scale deep learning models are empowering us to achieve more in many ways, such as improving programming efficiency by code generation and providing art inspiration by text-to-image generation. To enable these services and keep improving the quality, deep learning model architecture evolves rapidly, and the model size is also growing at a tremendous speed. For example, from GPT to GPT-3 the model size increased 1500x in 2 years. The increasing model size leads to unprecedented training cost, making it challenging for many AI practitioners to train their own models. On the other hand, a less-emphasized perspective is that data scale is actually increasing at a similar speed as model scale, and the training cost is proportional to both of them. In Figure 1 below we plot the model and data scales of several representative language models in the last 5 years. From the oldest model on the left to the newest models on the right, both the model and data scales increase at similar speed. This demonstrates the importance of improving data efficiency: achieve same model quality with less data and reduced training cost, or achieve better model quality with the same amount of data and similar training cost.
-
-Figure 1: Model scale (number of parameters) and data scale (number of tokens consumed during training) of representative language models in the last 5 years.
-
-There are two popular research directions among existing data efficiency techniques: Data sampling techniques aim to improve the convergence speed by sampling the most suitable next data batch from the whole data pool; Data routing techniques aim to reduce the computation by routing each data to only a subset of the model components. These techniques improve data and training efficiency, but existing solutions on them have limitations on extensibility, flexibility, and composability. They are commonly designed for specific training tasks, making them hard to be extended with customized strategies and making them less flexible to be applied on diverse workloads from different users. Furthermore, different techniques are implemented separately, making it challenging to compose multiple solutions to further improve data and training efficiency.
-
-To address these challenges, we, the DeepSpeed team as part of Microsoft’s AI at Scale initiative, are proud to announce DeepSpeed Data Efficiency Library – a composable framework that makes better use of data, increases training efficiency, and improves model quality. DeepSpeed Data Efficiency takes extensibility, flexibility, and composability into consideration, and it specifically demonstrates the following innovations:
-
-Efficient data sampling via curriculum learning. Curriculum learning (CL) improves data efficiency by sampling from easier data. We present a general curriculum learning library which enables users to employ curriculum learning to their models at maximum extensibility: users can easily analyze, index, and sample their training data based on various customizable strategies. Using this library, we were able to explore different CL strategies for GPT-3 and BERT pretraining and identify the best solution that provides up to 1.5x data saving while still maintaining similar model quality.
-
-Efficient data routing via random layerwise token dropping. We present a novel data routing technique called random layerwise token dropping (random-LTD) to skip the computation of a subset of the input tokens at all middle layers. Random-LTD employs a simple yet effective routing strategy and requires minimal model architecture change. It is flexible to apply random-LTD to various tasks (GPT-3/BERT pretraining and GPT/ViT finetuning), and we achieve great data efficiency improvement (up to 1.5x data saving while still maintaining the model quality).
-
-Seamlessly composing multiple methods. The proposed DeepSpeed Data Efficiency framework seamlessly composes the curriculum learning and random-LTD techniques, and only requires minimal changes on the user code side. Furthermore, by composing both methods we can achieve even better data and training efficiency: for GPT-3 1.3B pretraining, we achieve 2x data and 2x time savings together with better or similar model quality compared to the baseline training. When using the same amount of data, our approach further improves the model quality over the baseline. Users can also extend and contribute to the library by adding additional data efficiency techniques to compose together.
-
-Each of these advances is explored further in the blog post below. For more about the technical details, please read our papers, “Random-LTD: Random and Layerwise Token Dropping Brings Efficient Training for Large-scale Transformers” which describes the random-LTD technique, and “DeepSpeed Data Efficiency: Improving Deep Learning Model Quality and Training Efficiency via Efficient Data Sampling and Routing” which describes the curriculum learning technique and overall DeepSpeed Data Efficiency framework.
-
-Curriculum learning aims to improve training convergence speed by presenting relatively easier or simpler examples earlier during training. Building a curriculum learning solution usually requires two components: the difficulty metric (i.e., how to quantify the difficulty of each data sample) and the pacing function (i.e., how to decide the curriculum difficulty range when sampling next training data batch). Curriculum learning has been successfully applied to various training tasks, and last year we also released a specific curriculum learning technique (sequence length warmup) for GPT-style model pretraining (see technical details in our paper “The Stability-Efficiency Dilemma: Investigating Sequence Length Warmup for Training GPT Models” published in NeurIPS 2022). However, one common limitation among existing works is that there does not exist a generalized and extensible curriculum learning library, which allows practitioners to easily apply custom curriculum difficulty metrics, the combination of metrics, and pacing functions.
-
-To solve the limitation of existing solutions, we design and implement a general curriculum learning library emphasizing the extensibility. It consists of three components as shown in Figure 2 below (top part). First, we use a data analyzer to perform the offline CPU-only data analysis which indexes the whole data pool based on any difficulty metric such as the sequence length, the vocabulary rarity, or anything defined by user. Next, during training, the curriculum scheduler determines the difficulty threshold for the current step based on a pacing function such as linear, rooted, or any strategy provided by users. Then the data sampler will sample the data with desired difficulty from the indexed data pool. Overall, this general implementation would enable users to explore curriculum learning on their workloads with maximum customizability (more technical details in our DeepSpeed Data Efficiency paper).
-
-Figure 2: Design of the DeepSpeed Data Efficiency framework.
-
-Using this general and extensible curriculum learning solution for GPT-3 and BERT-Large model pretraining, we are able to easily analyze and index the huge training data based on up to 7 difficulty metrics and enable better data and training efficiency. For GPT-3 pretraining, our solution with the best difficulty metric (combination of truncation-based sequence length and vocabulary rarity) achieves 1.5x data and training cost saving while still maintaining model quality as baseline (Table 1 Case (8) vs. (1)). For BERT-Large pretraining, our solution with the best difficulty metric (vocabulary rarity) achieves 1.5x saving while still maintaining model quality (Table 2 Case (8) vs. (1)). On the other hand, our solutions can further improve model quality when using the same amount of data as baseline (Table 1 Case (2) to (6), Table 2 Case (2) to (6)).
-
-Table 1: GPT-3 1.3B pretraining data consumption and average evaluation accuracy on 19 tasks.
-
-Table 2: BERT-Large pretraining data consumption and average GLUE finetuning score on 8 tasks.
-
-Standard data routing usually feeds the full images/sequences into all layers of a model. However, this process may not be optimal for training efficiency since some parts of an image (or words of a sentence) do not require a frequent feature update. As such, the token dropping method has been proposed, which is illustrated in Figure 3 (b) below, to skip the compute of some tokens/words (i.e., G-2 tokens in Figure 3 (b)) of a sentence in order to save the compute cost.
-
-Although existing methods show promising results, they also exhibit several caveats: (1) most works solely focus on BERT (encoder-only on text data) pretraining and do not include decoder pretraining and/or other modalities (e.g., images); (2) the ability to skip layers is limited, which bounds the total amount of compute saving. By analyzing existing methods, we found out the potential main issue that limits their skipping and coverage abilities is the loss of attention mechanism for G-2 tokens for all skipped layers, since multi-head attention focuses on different tokens at different layer depths and the attention map aligns with the dependency relation most strongly in the middle of transformer architectures.
-
-To resolve this main issue, we propose random-LTD, a random and layerwise token dropping mechanism, which processes only a subset of tokens among the entire data batch for all middle layers in order to save compute cost (see more details in our Random-LTD paper). As such, each token rarely bypasses all middle layers and its dependency with other tokens can be captured by the model. The illustration of random-LTD compared to baseline is shown in Figure 3 below, where random-LTD splits the input tokens into two groups and only the first group involves the compute.
-
-Figure 3: Comparison between baseline, existing token dropping methods, and random-LTD. Note that for random-LTD, only part of the inputs (Group 1) is used for Layer i.
-
-Random-LTD is simple yet very effective. Particularly, compared to other existing token dropping methods, random-LTD (1) does a purely random selection for each layer for two different groups, as such we do not require any expert design for the selection criterion; (2) is able to apply to all middle layers to achieve better saving ratio; (3) demonstrates great generalizability for both encoder and decoder models; and (4) is easy to use without much modeling change. These advantages enable maximum flexibility when applying random-LTD to various workloads.
-
-Thanks to its great flexibility, we were able to apply random-LTD method to broader applications, including BERT and GPT pretraining as well as ViT and GPT finetuning tasks. For all cases, random-LTD achieves similar model quality as baseline while using less data, and/or achieve better model quality while using the same amount of data (Table 3 to 6). For GPT-3 and BERT-Large pretraining, random-LTD achieves 1.5-2x data saving while still maintaining the same model quality. For GPT-3 we also tested random-LTD with full data which further improves the model quality compared to baseline.
-
-Table 3: GPT-3 1.3B pretraining data consumption and average evaluation accuracy on 19 tasks.
-
-Table 4: BERT-Large pretraining data consumption and average GLUE finetuning score on 8 tasks.
-
-Table 5: Finetuning result of ViT on ImageNet.
-
-Table 6: GPT-2 350M finetuning result on the PTB task.
-
-The curriculum learning and random-LTD techniques are complementary. Inside DeepSpeed Data Efficiency framework, we seamlessly compose the two techniques as shown in Figure 2 above, where curriculum learning helps to sample the next data batch and random-LTD helps to decide how to route each sampled data inside the model. DeepSpeed Data Efficiency solves several complexities when composing the two techniques so that users can easily apply each technique or both to their training pipeline. The composability of DeepSpeed Data Efficiency also applies to data sampling and routing techniques in general, so that it provides a platform to implement and compose additional data efficiency techniques.
-
-The composed DeepSpeed Data Efficiency solution leverages both data efficiency techniques and achieves even better data and training efficiency. Take the GPT-3 pretraining task as an example, composing CL and random-LTD, with 100% data, leads to the best model quality in our experiments (Table 7 Case (1) to (4)). When pretraining with 50% data, the baseline training results in worse zero-shot and 10-shot evaluation accuracy, and using either CL or random-LTD can only recover part of the 10-shot accuracy loss. On the other hand, the composed data efficiency solution achieves the same or better accuracy results as baseline with 100% data, demonstrating a 2x data and 2x time saving (Case (5) to (8)). Similar benefit such as 2x data saving was also observed when applying our solution to BERT pretraining.
-
-Table 7: GPT-3 1.3B pretraining data/time consumption and average evaluation accuracy on 19 tasks.
-
-We are very excited to share DeepSpeed Data Efficiency library with the community and improve it with your feedback. Please find the code, tutorial, and documents at the DeepSpeed GitHub, and website. And for more technical details please read our Random-LTD paper and DeepSpeed Data Efficiency paper. We believe that our composable library and novel data efficiency techniques will help users reduce training cost while maintaining model quality or achieve better quality under similar cost. And we hope DeepSpeed Data Efficiency could become a platform that motivates and accelerates future research on deep learning data efficiency.
-
-Updated: December 11, 2022
-
----
-
-## DeepSpeed Inference: Multi-GPU inference with customized inference kernels and quantization support
-
-**URL:** https://www.deepspeed.ai/2021/03/15/inference-kernel-optimization.html
-
-**Contents:**
-- DeepSpeed Inference: Multi-GPU inference with customized inference kernels and quantization support
-    - Contents
-- Multi-GPU Inference with Adaptive Parallelism
-- Customized Inference Kernels for Boosted Compute Efficiency of Transformer Blocks
-- Kernel-Fusion
-- Seamless pipeline from training to inference with automatic kernel-injection
-- Flexible quantization support
-- Performance results
-
-While DeepSpeed supports training advanced large-scale models, using these trained models in the desired application scenarios is still challenging due to three major limitations in existing inference solutions: 1) lack of support for multi-GPU inference to fit large models and meet latency requirements, 2) limited GPU kernel performance when running inference with small batch sizes, and 3) difficulties in exploiting quantization, which includes both quantizing the model to reduce the model size and latency as well as supporting high-performance inference of quantized models without specialized hardware.
-
-To handle these challenges, we introduce DeepSpeed Inference, which seamlessly adds high-performance inference support to large models trained in DeepSpeed with three key features: inference-adapted parallelism for multi-GPU inference, inference-optimized kernels tuned for small batch sizes, and flexible support for quantize-aware training and inference kernels for quantized models.
-
-Parallelism is an effective approach to fit large models and reduce per-device memory consumption for both training and inference. However, simply applying training parallelism choices and degree to inference does not work well. The MP and PP configuration is normally set during the model training, apart from the data parallelism (DP), based on the memory footprint and computation style, and resource budget. On one hand, inference computation intrinsically requires less memory, so it can afford a larger partition per device. It helps reduce the degree of parallelism needed for model deployment. On the other hand, optimizing latency or meeting latency requirements is often a first-class citizen in inference while training optimizes throughput.
-
-To obtain desired latency, DeepSpeed Inference automatically adapts MP as an effective approach to reduce model latency, and its parallelism degree is often determined first. With MP, we can split the mode and parallelize computational operations across multiple devices (GPUs) to reduce latency, but it reduces computation granularity and increases communication that may hurt throughput. Once the latency target has been met, DeepSpeed can apply pipeline parallelism to maximize the throughput. Overall, DeepSpeed Inference supports flexible adaptation of both parallelism approach and degree choices from training to inference, minimizing latency while saving deployment costs.
-
-To achieve high compute efficiency, DeepSpeed-inference offers inference kernels tailored for Transformer blocks through operator fusion, taking model-parallelism for multi-GPU into account. The main difference between our kernel-fusion scheme and similar approaches is that we not only fuse element-wise operations (such as bias-add, residual, and activation function), but also merge the General matrix multiply (GeMM) operations with other operations. To do this, we design an efficient implementation for the vector-matrix or skinny matrix-matrix multiplication that allows us to fuse more operations at the reduction boundary of GeMM operations.
-
-We take two main policies for fusing operations: 1) keeping the access-pattern of inputs and outputs intact throughout the sequence of operations fused together; 2) fusing operations at each all-reduce boundary. The first policy ensures that different thread-blocks won’t encounter transferring data between Streaming-Multiprocessors (SMs). This is due to no straight-forward communication among SMs other than using the main memory which adds the block-synching overhead because of non-deterministic behavior of memory access. The reason behind the second policy is that we cannot continue the execution unless the partial results are reduced among the model-parallel GPUs.
-
-Figure 1: Transformer Layer with Megatron-style model-parallelism all-reduce components. The figure illustrates the parts of layer fused together with broken lines (width of line shows the fusion depth).
-
-Figure 1 shows the different components of a Transformer layer, and the groups of operations considered for fusion in our inference optimization. We also consider the NVIDIA Megatron-LM style of parallelism that partitions attention (Attn) and feed-forward (FF) blocks across multiple GPUs. Thus, we include the two all-reduce operations that reduce the results among parallel GPUs after Attn and FF blocks. As Figure 1 shows, we fuse the operations inside a Transformer layer at four main regions:
-
-To fuse these operations, we exploit shared-memory as an intermediate cache for transferring data between reduction operations used in layer-norm and GeMM, and the element-wise operations. Moreover, we use the warp-level instructions to communicate data between threads when reducing partial computations. In addition, we use a new schedule for GeMM operations, which allows for fusing as many operations as needed for the third kernel-fusion. We also combine the GeMMs for the attention computation in the second kernel-fusion, by using an implicit matrix transformation in order to reduce the memory pressure. Compared to the unfused computation style using cuBLAS GeMM, we improve the performance by 1.5x, 2.9x. 3x, and 1.2x for all these kernel-fusions, respectively.
-
-To run the model in Inference mode, DeepSpeed simply requires the location of the model checkpoints and the desired parallelism configuration, i.e., MP/PP degree. DeepSpeed Inference kernels can also be enabled for many well-known model architectures such as HuggingFace (Bert and GPT-2) or Megatron GPT-based models using a pre-defined policy map that maps the original parameters to the parameters in the inference kernels. For other transformer-based models, user can specify their own policy map. Note that DS-Inference can run independent of the training pipeline as long as it receives all model checkpoints, and the DeepSpeed Transformer kernels for inference can be injected into any Transformer model if the right mapping policy is defined. For more information on how to enable Transformer inference kernel as well as specifying parallelism, please refer to out inference tutorial.
-
-To further reduce the inference cost for large-scale models, we created the DeepSpeed Quantization Toolkit, supporting flexible quantize-aware training and high-performance kernels for quantized inference.
-
-For training, we introduce a novel approach called Mixture of Quantization (MoQ), which is inspired by mixed-precision training while seamlessly applying quantization. With MoQ, we can control the precision of the model by simulating the impact of quantization when updating the parameters at each step of training. Moreover, it supports flexible quantization policies and schedules—we find that by dynamically adjusting the number of quantization bits during training, the final quantized model provides higher accuracy under the same compression ratio. To adapt to different tasks, MoQ can also leverage the second order information of models to detect their sensitivity to precision and adjust the quantization schedule and target accordingly.
-
-To maximize the performance gains from the quantization model, we provide inference kernels tailored for quantized models that reduce latency through optimizing data movement but do not require specialized hardware. Finally, our toolkit does not require any code changes on the client side, making it easy to use.
-
-Boosting throughput and reducing inference cost. Figure 3 shows the inference throughput per GPU for the three model sizes corresponding to the three Transformer networks, GPT-2, Turing-NLG, and GPT-3. DeepSpeed Inference increases in per-GPU throughput by 2 to 4 times when using the same precision of FP16 as the baseline. By enabling quantization, we boost throughput further. We reach a throughput improvement of 3x for GPT-2, 5x for Turing-NLG, and 3x for a model that is similar in characteristics and size to GPT-3, which directly translates to 3–5x inference cost reduction on serving these large models. In addition, we achieve these throughput and cost improvements without compromising latency as shown in Figure 5.
-
-Figure 3: Inference throughput for different model sizes. DeepSpeed Inference achieves 3x to 5x higher throughput than baseline.
-
-One source of inference cost reduction is through reducing the number of GPUs for hosting large models as shown in Figure 4. The optimized GPU resources comes from 1) using inference-adapted parallelism, allowing users to adjust the model and pipeline parallelism degree from the trained model checkpoints, and 2) shrinking model memory footprint by half with INT8 quantization. As shown in this figure, we use 2x less GPUs to run inference for the 17B model size by adapting the parallelism. Together with INT8 quantization through DeepSpeed MoQ, we use 4x and 2x fewer GPUs for 17B and 175B sizes respectively.
-
-Figure 4: Number of GPUs used for running inference on the different model sizes shown in Figure 4.
-
-Reducing inference latency. For the application scenarios where inference latency is critical, we can increase model parallelism degree in DeepSpeed Inference to reduce inference latency further. As Figure 5 depicts, we can reduce the latency by 2.3x compared to PyTorch as we increase the model-parallelism size to 4. Furthermore, we can still have high latency improvement with a fewer number of GPUs by adapting the parallelism at inference and using MoQ to quantize the model. We obtain 1.3x and 1.9x speedups while using 4x and 2x lower resources than baseline, respectively.
-
-For the application scenarios where inference latency is critical, we can increase model parallelism degree in DeepSpeed Inference to reduce inference latency further. As Figure 5 depicts, we can reduce the latency by 2.3x compared to PyTorch as we increase the model-parallelism size to 4. Furthermore, we can still have high latency improvement with a fewer number of GPUs by adapting the parallelism at inference and using MoQ to quantize the model. We obtain 1.3x and 1.9x speedups while using 4x and 2x lower resources than baseline, respectively.
-
-Figure 5. Inference latency for the 17B model using different parallelism configuration to optimize latency.
-
-Updated: March 15, 2021
-
----
-
-## Inference Overview and Features
-
-**URL:** https://www.deepspeed.ai/inference/
-
-**Contents:**
-- Inference Overview and Features
-    - Contents
-
-DeepSpeed-Inference v2 is here and it’s called DeepSpeed-FastGen! For the best performance, latest features, and newest model support please see our DeepSpeed-FastGen release blog!
-
-DeepSpeed-Inference introduces several features to efficiently serve transformer-based PyTorch models. It supports model parallelism (MP) to fit large models that would otherwise not fit in GPU memory. Even for smaller models, MP can be used to reduce latency for inference. To further reduce latency and cost, we introduce inference-customized kernels. Finally, we propose a novel approach to quantize models, called MoQ, to both shrink the model and reduce the inference cost at production. For more details on the inference related optimizations in DeepSpeed, please refer to our blog post.
-
-DeepSpeed provides a seamless inference mode for compatible transformer based models trained using DeepSpeed, Megatron, and HuggingFace, meaning that we don’t require any change on the modeling side such as exporting the model or creating a different checkpoint from your trained checkpoints. To run inference on multi-GPU for compatible models, provide the model parallelism degree and the checkpoint information or the model which is already loaded from a checkpoint, and DeepSpeed will do the rest. It will automatically partition the model as necessary, inject compatible high performance kernels into your model and manage the inter-gpu communication. For list of compatible models please see here.
-
-To get started with DeepSpeed-Inference, please checkout our tutorial.
-
----
-
-## Mixture-of-Quantization: A novel quantization approach for reducing model size with minimal accuracy impact
-
-**URL:** https://www.deepspeed.ai/2021/05/04/MoQ.html
-
-**Contents:**
-- Mixture-of-Quantization: A novel quantization approach for reducing model size with minimal accuracy impact
-    - Contents
-- A unified suite for quantization-aware training and inference
-- Quantization methodology
-- Quantized Inference Kernels
-- Ease of use
-- Improving quantization accuracy.
-
-Running large-scale models on multi-GPU might help reduce latency but increases the deployment cost significantly, especially as the model size grows bigger. To mitigate this issue, we resort to model compression techniques and introduce a new methodology that quantizes Transformer networks with a minimal impact on accuracy. Our technique achieves similar or better performance thanFP16 models through customized inference kernels on lower or equal number of GPUs.
-
-Our scheme is flexible in the sense that it provides users the ability to experiment with any quantization configuration, such as the target number of bits used for quantization precision, and the scheduling by which the model gets quantized during training. Furthermore, we combine both the FP16 and quantized precision as a mixed-precision mechanism to smooth the transition from a high to low precision. Finally, we use the second-order gradient (eigenvalue) of the parameters to adjust the quantization schedule during training.
-
-There are two main approaches of applying quantization: offline quantization on the trained model and quantization-aware training (QAT) that reduces the data-precision during training. Unlike the former scheme, QAT gets the model trained by taking the impact of precision loss into account during the training optimization. This will result in significant improvement of the quantized model accuracy. MoQ is designed on top QAT approach, with the difference that we use a mixture of precisions to train the model toward target quantization, as well as defining a scheduling for reducing the precision.
-
-All existing QAT approaches quantize the model with a certain precision (number of bits) from the beginning of training until completion. However, even by using a relatively high quantization precision (8-bit), there will be some drop in model accuracy, which might not be acceptable for some downstream tasks. For instance, the Q8BERT work tries QAT for the BERT network, which results in good accuracy for some tasks while others (like SQuAD) lose 0.8% in the F1 score. Other techniques, such as Q-BERT, use grouped quantization with a large grouping size (128) when quantizing a parameter matrix to gain higher accuracy, but they are still inferior to the baseline.
-
-Here, we present MoQ as a flexible solution for linear quantization that allows users to define a schedule as the model trains. Similar to iterative pruning to inject sparsity, we start quantization from a higher precision (16-bit quantization or FP16) and gradually reduce the quantization bits or the mixed-precision ratio for the FP16 part until reaching a target precision (8-bit). To control the precision transition, we define a hyperparameter, called quantization period, that indicates when the precision reduction should happen. We observe that by using such a schedule, we get the closest accuracy to the baseline. Note that in order to reach a certain precision, we need to define the starting bits and period in a way that within the number of samples to train, the model eventually gets quantized using the target number of bits. Please refer to the quantization tutorial for more information.
-
-In order to dynamically adjust quantization precision, we employ eigenvalue as a metric that shows the sensitivity of training to the precision change. Eigenvalue has been previously used (Q-BERT) for quantization to choose the precision bits on different parts of the network. To combine this with MoQ, we cluster the eigenvalues into several regions based on their absolute values and tune the quantization period for each region accordingly, the higher the magnitude of eigenvalue, the larger the factor and the slower the precision decreases.
-
-Figure 1. Quantization scheduling of one of the GLUE tasks (QNLI), using the eigenvalue of different layers. Different colors show the layers from 0 to 11 for Bert-Base.
-
-Figure 1 shows the result of combining eigenvalue with MoQ for a 12-layer Bert Base model. As we see, the first few layers (0-4) tend to be more sensitive to reduced precision than the last layers, as their quantization period is an order of magnitude larger than the rest. Another observation from this figure is that the neighbor layers reduce the precision in the same way. For instance, layers 9, 10, and 11 on the left chart, and layers 0 and 4 and 1 and 3 on the right chart of Figure 1 get similar schedule. This is due to having similar eigenvalues for these layers throughout the training.
-
-Figure 2: Mixed-precision quantization for the QNLI using target quantization period as 4 bits.
-
-Figure 2 shows another mixed-precision quantization that sets target bits as 4, however the quantization period keeps updated through the eigenvalues of each layer. As we see, the end quantization bits are different for all layers. The first layers still get to 8-bit quantization as the training samples is not enough to decrease the quantization bits. On the other hand, the last layers keep reducing the precision. We finally reduce the average precision to 6 bits for the entire network while maintaining the accuracy of the model (0.3% drop in accuracy).
-
-Figure 3: Mixed-precision quantization with MoQ for Bert SQuAD plus.
-
-As another example, we use eigenvalue-based MoQ to quantize Bert-Large for SQuAD finetuning. Figure 3 shows the number of bits we get to at the end of finetuning on each layer. Here, we see slightly different precision spectrum compared to BertBase on GLUE tasks. As the figure shows, we can reduce the precision on the first few layers more aggressively than the middle ones. Also, the last few layers can tolerate very low precision similar to the beginning layers. This way of quantization finally results in 90.56 F1 Score which is pretty similar to the baseline.
-
-By using other quantization methodologies, after the model is quantized, it can only have performance benefit if there is hardware support for integer-based operations. For this reason, the inputs and output of all GeMM operations need to be quantized. However, since the range of input may vary request by request, finding a range of data for each input at inference time is challenging. On the other hand, using a static range for all inputs can impact the inference accuracy.
-
-To alleviate this problem, we introduce inference custom kernels that neither require the hardware support nor the input quantization. These kernels read quantized parameters and dequantize them on-the-fly and use the floating-point units of GPU cores for the GeMM operations. The main benefit of using these kernels is that they reduce the memory footprint required to load a model so that we can run inference on fewer number of GPUs, while improving the performance by saving the memory bandwidth required to run the inference on GPU.
-
-Regarding the quantization implementation, we use different algorithms to quantize a value based on the range of data and the rounding policy. We support both symmetric and asymmetric quantization as the two mostly used schemes. We applied both techniques for QAT and see very similar results, however since symmetric approach is simpler to implement, we implement our inference kernels based on that. Regarding the rounding, we support stochastic rounding as another option besides the normal rounding. We have seen that for reducing the precision to as low as 4-bit or lower, stochastic rounding is more helpful as it has an unbiased random behavior during training.
-
-For enabling quantization through Deepspeed, we only need to pass the scheduling through a JSON configuration file. To add the impact of quantization, we quantize and dequantize the parameters just before they are updated in the optimizer. Thus, we do not incur any change on the modeling side to quantize a model. Instead, we simulate the quantization impact by lowering the precision of data saved in FP16 format. By using this kind of implementation, we have the full flexibility of changing the precision using the training characteristics such as number of steps, and eigenvalue of the parameters and the original FP16 data format. As shown in this blog post, we can improve the quality of a quantized model by adaptively changing the scheduling of the quantization throughout training. For more information on how to use MoQ scheme, please look at our quantization tutorial.
-
-To show how our quantization scheme preserves accuracy, we have experimented MoQ on several tasks and networks: GLUE tasks on Bert-Base and SQuAD on Bert-Large. Table 1 shows the accuracy results for the baseline without quantization (w/o Quant), basic quantization without using any scheduling during training (Basic Quant), and our MoQ scheme. Without using any scheduling, the accuracy for 8-bit quantization is often inferior to the baseline, and in this workload, it suffers from a drop of 1.02 point in accuracy (ACC). In contrast, MoQ powers 8-bit quantization to obtain comparable accuracy as the FP16 baseline, even with a slightly higher ACC, demonstrating the effectiveness of our quantization approach.
-
----
-
-## DeepSpeed: Accelerating large-scale model inference and training via system optimizations and compression
-
-**URL:** https://www.deepspeed.ai/2021/05/14/inference-release.html
-
-**Contents:**
-- DeepSpeed: Accelerating large-scale model inference and training via system optimizations and compression
-    - Contents
-
-Updated: May 14, 2021
-
----
-
-## Autotuning: Automatically discover the optimal DeepSpeed configuration that delivers good training speed
-
-**URL:** https://www.deepspeed.ai/2021/11/16/autotuning.html
-
-**Contents:**
-- Autotuning: Automatically discover the optimal DeepSpeed configuration that delivers good training speed
-
-We introduce a new feature called Autotuning to automatically discover the optimal DeepSpeed configuration that delivers good training speed. One pain point in model training is to figure out good performance-relevant configurations such as micro-batch size to fully utilize the hardware and achieve a high throughput number. This configuration exploring process is commonly done manually but is important since model training is repeated many times and benefits from using a good configuration. Not only is the hand-tuning process time-consuming, but the outcome is hardware-dependent. This means that a good configuration on one hardware might not be the best on another different hardware. The user thus has to hand tune the configuration again. With DeepSpeed, there are more configuration parameters that could potentially affect the training speed, thus making it more tedious to manually tune the configuration.
-
-The DeepSpeed Autotuner mitigates this pain point and automatically discovers the optimal DeepSpeed configuration that delivers good training speed. It not only reduces the time and resources users spend on tuning, but also can discover configurations better than hand-tuned methods. DeepSpeedExamples would demonstrate the effectiveness of autotuning across different models.
-
-Updated: November 16, 2021
-
----
-
-## Contributing
-
-**URL:** https://www.deepspeed.ai/contributing/
-
-**Contents:**
-- Contributing
-    - Contents
-- Prerequisites
-- Testing
-  - Unit Tests
-  - Model Tests
-- Contributor License Agreement
-- Code of Conduct
-
-DeepSpeed welcomes your contributions!
-
-DeepSpeed uses pre-commit to ensure that formatting is consistent across DeepSpeed. First, ensure that pre-commit is installed from either installing DeepSpeed or pip install pre-commit. Next, the pre-commit hooks must be installed once before commits can be made:
-
-Afterwards, our suite of formatting tests run automatically before each git commit. You can also run these manually:
-
-If a formatting test fails, it will fix the modified code in place and abort the git commit. After looking over the changes, you can git add <modified files> and then repeat the previous git commit command.
-
-DeepSpeed tracks two types of tests: unit tests and more costly model convergence tests. The model convergence tests train DeepSpeedExamples and measure end-to-end convergence and related metrics. Unit tests are found in tests/unit/ and the model convergence tests are found in tests/model/.
-
-PyTest is used to execute tests. PyTest can be installed from PyPI via pip install pytest. Simply invoke pytest --forked to run the unit tests:
-
-You can also provide the -v flag to pytest to see additional information about the tests. Note that pytest-forked and the --forked flag are required to test CUDA functionality in distributed tests.
-
-Model tests require four GPUs and training data downloaded for DeepSpeedExamples.
-
-To execute model tests, first install DeepSpeed. The DeepSpeedExamples repository is cloned as part of this process. Next, execute the model test driver:
-
-Note that the --forked flag is not necessary for the model tests.
-
-This project welcomes contributions and suggestions. Most contributions require you to agree to a Contributor License Agreement (CLA) declaring that you have the right to, and actually do, grant us the rights to use your contribution. For details, visit https://cla.opensource.microsoft.com.
-
-When you submit a pull request, a CLA bot will automatically determine whether you need to provide a CLA and decorate the PR appropriately (e.g., status check, comment). Simply follow the instructions provided by the bot. You will only need to do this once across all repos using our CLA.
-
-This project has adopted the Microsoft Open Source Code of Conduct. For more information see the Code of Conduct FAQ or contact opencode@microsoft.com with any additional questions or comments.
-
-**Examples:**
-
-Example 1 (unknown):
-```unknown
-pre-commit install
-```
-
-Example 2 (unknown):
-```unknown
-pre-commit run --all-files
-```
-
-Example 3 (unknown):
-```unknown
-pytest --forked tests/unit/
-```
-
-Example 4 (unknown):
-```unknown
-cd tests/model/
-pytest run_sanity_check.py
-```
-
----
-
-## Latest News
-
-**URL:** https://www.deepspeed.ai
-
-**Contents:**
-- Latest News
-    - Contents
-- Extreme Speed and Scale for DL Training
-- DeepSpeed Adoption
-- Contributing
-- Contributor License Agreement
-- Code of Conduct
-- Publications
-- Videos
-
-[2025/10] SuperOffload: Unleashing the Power of Large-Scale LLM Training on Superchips
-
-[2025/10] Study of ZenFlow and ZeRO offload performance with DeepSpeed CPU core binding
-
-[2025/08] ZenFlow: Stall-Free Offloading Engine for LLM Training
-
-[2025/06] Arctic Long Sequence Training (ALST) with DeepSpeed: Scalable And Efficient Training For Multi-Million Token Sequences
-
-[2025/06] DeepNVMe: Affordable I/O scaling for Deep Learning Applications
-
-DeepSpeed enabled the world’s most powerful language models (at the time of this writing) such as MT-530B and BLOOM. DeepSpeed offers a confluence of system innovations, that has made large scale DL training effective, and efficient, greatly improved ease of use, and redefined the DL training landscape in terms of scale that is possible. These innovations include ZeRO, 3D-Parallelism, DeepSpeed-MoE, ZeRO-Infinity, etc.
-
-DeepSpeed has been used to train many different large-scale models. Below is a list of several examples that we are aware of (if you’d like to include your model please submit a PR):
-
-DeepSpeed has been integrated with several different popular open-source DL frameworks such as:
-
-DeepSpeed is an integral part of Microsoft’s AI at Scale initiative to enable next-generation AI capabilities at scale.
-
-DeepSpeed welcomes your contributions! Please see our contributing guide for more details on formatting, testing, etc.
-
-This project welcomes contributions and suggestions. Most contributions require you to agree to a Contributor License Agreement (CLA) declaring that you have the right to, and actually do, grant us the rights to use your contribution. For details, visit https://cla.opensource.microsoft.com.
-
-When you submit a pull request, a CLA bot will automatically determine whether you need to provide a CLA and decorate the PR appropriately (e.g., status check, comment). Simply follow the instructions provided by the bot. You will only need to do this once across all repos using our CLA.
-
-This project has adopted the Microsoft Open Source Code of Conduct. For more information see the Code of Conduct FAQ or contact opencode@microsoft.com with any additional questions or comments.
-
-Xinyu Lian, Sam Ade Jacobs, Lev Kurilenko, Masahiro Tanaka, Stas Bekman, Olatunji Ruwase, Minjia Zhang. (2024) Universal Checkpointing: Efficient and Flexible Checkpointing for Large Scale Distributed Training arXiv:2406.18820
-
----
+root_degree: [整数]

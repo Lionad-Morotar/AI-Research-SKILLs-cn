@@ -1,32 +1,32 @@
-# Ray Data Integration Guide
+# Ray Data 集成指南
 
-Integration with Ray Train and ML frameworks.
+与 Ray Train 和机器学习框架的集成。
 
-## Ray Train integration
+## Ray Train 集成
 
-### Basic training with datasets
+### 使用数据集进行基础训练
 
 ```python
 import ray
 from ray.train import ScalingConfig
 from ray.train.torch import TorchTrainer
 
-# Create datasets
+# 创建数据集
 train_ds = ray.data.read_parquet("s3://data/train/")
 val_ds = ray.data.read_parquet("s3://data/val/")
 
 def train_func(config):
-    # Get dataset shards
+    # 获取数据集分片
     train_ds = ray.train.get_dataset_shard("train")
     val_ds = ray.train.get_dataset_shard("val")
 
     for epoch in range(config["epochs"]):
-        # Iterate over batches
+        # 遍历批次
         for batch in train_ds.iter_batches(batch_size=32):
-            # Train on batch
+            # 训练批次
             pass
 
-# Launch training
+# 启动训练
 trainer = TorchTrainer(
     train_func,
     train_loop_config={"epochs": 10},
@@ -37,12 +37,12 @@ trainer = TorchTrainer(
 result = trainer.fit()
 ```
 
-## PyTorch integration
+## PyTorch 集成
 
-### Convert to PyTorch Dataset
+### 转换为 PyTorch Dataset
 
 ```python
-# Option 1: to_torch (recommended)
+# 方式 1：to_torch（推荐）
 torch_ds = ds.to_torch(
     label_column="label",
     batch_size=32,
@@ -52,15 +52,15 @@ torch_ds = ds.to_torch(
 for batch in torch_ds:
     inputs = batch["features"]
     labels = batch["label"]
-    # Train model
+    # 训练模型
 
-# Option 2: iter_torch_batches
+# 方式 2：iter_torch_batches
 for batch in ds.iter_torch_batches(batch_size=32):
-    # batch is dict of tensors
+    # batch 是张量字典
     pass
 ```
 
-## TensorFlow integration
+## TensorFlow 集成
 
 ```python
 tf_ds = ds.to_tf(
@@ -70,13 +70,13 @@ tf_ds = ds.to_tf(
 )
 
 for features, labels in tf_ds:
-    # Train TensorFlow model
+    # 训练 TensorFlow 模型
     pass
 ```
 
-## Best practices
+## 最佳实践
 
-1. **Shard datasets in Ray Train** - Automatic with `get_dataset_shard()`
-2. **Use streaming** - Don't load entire dataset to memory
-3. **Preprocess in Ray Data** - Distribute preprocessing across cluster
-4. **Cache preprocessed data** - Write to Parquet, read in training
+1. **在 Ray Train 中分片数据集** - 使用 `get_dataset_shard()` 自动分片
+2. **使用流式处理** - 不要将整个数据集加载到内存
+3. **在 Ray Data 中预处理** - 将预处理分布到集群
+4. **缓存预处理后的数据** - 写入 Parquet，在训练时读取

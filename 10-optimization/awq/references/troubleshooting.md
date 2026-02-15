@@ -1,72 +1,72 @@
-# AWQ Troubleshooting Guide
+# AWQ 故障排除指南
 
-## Installation Issues
+## 安装问题
 
-### CUDA Version Mismatch
+### CUDA 版本不匹配
 
-**Error**: `RuntimeError: CUDA error: no kernel image is available for execution`
+**错误**: `RuntimeError: CUDA error: no kernel image is available for execution`
 
-**Fix**: Install matching CUDA version:
+**修复**: 安装匹配的 CUDA 版本：
 ```bash
-# Check your CUDA version
+# 检查您的 CUDA 版本
 nvcc --version
 
-# Install matching autoawq
-pip install autoawq --extra-index-url https://download.pytorch.org/whl/cu118  # For CUDA 11.8
-pip install autoawq --extra-index-url https://download.pytorch.org/whl/cu121  # For CUDA 12.1
+# 安装匹配的 autoawq
+pip install autoawq --extra-index-url https://download.pytorch.org/whl/cu118  # 用于 CUDA 11.8
+pip install autoawq --extra-index-url https://download.pytorch.org/whl/cu121  # 用于 CUDA 12.1
 ```
 
-### Compute Capability Too Low
+### 计算能力过低
 
-**Error**: `AssertionError: Compute capability must be >= 7.5`
+**错误**: `AssertionError: Compute capability must be >= 7.5`
 
-**Fix**: AWQ requires NVIDIA GPUs with compute capability 7.5+ (Turing or newer):
-- RTX 20xx series: 7.5 (supported)
-- RTX 30xx series: 8.6 (supported)
-- RTX 40xx series: 8.9 (supported)
-- A100/H100: 8.0/9.0 (supported)
+**修复**: AWQ 需要计算能力 7.5+ 的 NVIDIA GPU（Turing 或更新）：
+- RTX 20xx 系列：7.5（支持）
+- RTX 30xx 系列：8.6（支持）
+- RTX 40xx 系列：8.9（支持）
+- A100/H100：8.0/9.0（支持）
 
-Older GPUs (GTX 10xx, V100) are not supported.
+较旧的 GPU（GTX 10xx、V100）不受支持。
 
-### Transformers Version Conflict
+### Transformers 版本冲突
 
-**Error**: `ImportError: cannot import name 'AwqConfig'`
+**错误**: `ImportError: cannot import name 'AwqConfig'`
 
-**Fix**: AutoAWQ may downgrade transformers. Reinstall correct version:
+**修复**: AutoAWQ 可能降级了 transformers。重新安装正确版本：
 ```bash
 pip install autoawq
 pip install transformers>=4.45.0 --upgrade
 ```
 
-### Triton Not Found (Linux)
+### Triton 未找到（Linux）
 
-**Error**: `ModuleNotFoundError: No module named 'triton'`
+**错误**: `ModuleNotFoundError: No module named 'triton'`
 
-**Fix**:
+**修复**:
 ```bash
 pip install triton
-# Or install with kernels
+# 或安装带内核的版本
 pip install autoawq[kernels]
 ```
 
-## Quantization Issues
+## 量化问题
 
-### CUDA Out of Memory During Quantization
+### 量化期间 CUDA 内存不足
 
-**Error**: `torch.cuda.OutOfMemoryError: CUDA out of memory`
+**错误**: `torch.cuda.OutOfMemoryError: CUDA out of memory`
 
-**Solutions**:
+**解决方案**:
 
-1. **Reduce calibration samples**:
+1. **减少校准样本**:
 ```python
 model.quantize(
     tokenizer,
     quant_config=quant_config,
-    max_calib_samples=64  # Reduce from 128
+    max_calib_samples=64  # 从 128 减少
 )
 ```
 
-2. **Use CPU offloading**:
+2. **使用 CPU 卸载**:
 ```python
 model = AutoAWQForCausalLM.from_pretrained(
     model_path,
@@ -74,7 +74,7 @@ model = AutoAWQForCausalLM.from_pretrained(
 )
 ```
 
-3. **Multi-GPU quantization**:
+3. **多 GPU 量化**:
 ```python
 model = AutoAWQForCausalLM.from_pretrained(
     model_path,
@@ -82,15 +82,15 @@ model = AutoAWQForCausalLM.from_pretrained(
 )
 ```
 
-### NaN in Weights After Quantization
+### 量化后权重出现 NaN
 
-**Error**: `AssertionError: NaN detected in weights`
+**错误**: `AssertionError: NaN detected in weights`
 
-**Cause**: Calibration data issues or numerical instability.
+**原因**: 校准数据问题或数值不稳定。
 
-**Fix**:
+**修复**:
 ```python
-# Use more calibration samples
+# 使用更多校准样本
 model.quantize(
     tokenizer,
     quant_config=quant_config,
@@ -99,44 +99,44 @@ model.quantize(
 )
 ```
 
-### Empty Calibration Samples
+### 空校准样本
 
-**Error**: `ValueError: Calibration samples are empty`
+**错误**: `ValueError: Calibration samples are empty`
 
-**Fix**: Ensure tokenizer produces valid output:
+**修复**: 确保 tokenizer 产生有效输出：
 ```python
-# Check tokenizer
+# 检查 tokenizer
 test = tokenizer("test", return_tensors="pt")
-print(f"Token count: {test.input_ids.shape[1]}")
+print(f"Token 数量: {test.input_ids.shape[1]}")
 
-# Use explicit calibration data
-calib_data = ["Your sample text here..."] * 128
+# 使用显式校准数据
+calib_data = ["您的示例文本..."] * 128
 model.quantize(tokenizer, quant_config=quant_config, calib_data=calib_data)
 ```
 
-### Unsupported Model Architecture
+### 不支持的模型架构
 
-**Error**: `TypeError: 'model_type' is not supported`
+**错误**: `TypeError: 'model_type' is not supported`
 
-**Cause**: Model architecture not in AWQ registry.
+**原因**: 模型架构不在 AWQ 注册表中。
 
-**Check supported models**:
+**检查支持的模型**:
 ```python
 from awq.models import AWQ_CAUSAL_LM_MODEL_MAP
 print(list(AWQ_CAUSAL_LM_MODEL_MAP.keys()))
 ```
 
-**Supported**: llama, mistral, qwen2, falcon, mpt, phi, gemma, etc.
+**支持的**: llama、mistral、qwen2、falcon、mpt、phi、gemma 等。
 
-## Inference Issues
+## 推理问题
 
-### Slow Inference Speed
+### 推理速度慢
 
-**Problem**: Inference slower than expected.
+**问题**: 推理比预期慢。
 
-**Solutions**:
+**解决方案**:
 
-1. **Enable layer fusion**:
+1. **启用层融合**:
 ```python
 model = AutoAWQForCausalLM.from_quantized(
     model_name,
@@ -144,41 +144,41 @@ model = AutoAWQForCausalLM.from_quantized(
 )
 ```
 
-2. **Use correct kernel for batch size**:
+2. **根据批大小使用正确内核**:
 ```python
-# For batch_size=1
+# 对于批大小=1
 quant_config = {"version": "GEMV"}
 
-# For batch_size>1
+# 对于批大小>1
 quant_config = {"version": "GEMM"}
 ```
 
-3. **Use Marlin on Ampere+ GPUs**:
+3. **在 Ampere+ GPU 上使用 Marlin**:
 ```python
 from transformers import AwqConfig
 config = AwqConfig(bits=4, version="marlin")
 ```
 
-### Wrong Output / Garbage Text
+### 输出错误/乱码文本
 
-**Problem**: Model produces nonsensical output after quantization.
+**问题**: 量化后模型产生无意义输出。
 
-**Causes and fixes**:
+**原因和修复**:
 
-1. **Poor calibration data**: Use domain-relevant data
+1. **校准数据不佳**: 使用领域相关数据
 ```python
 calib_data = [
-    "Relevant examples from your use case...",
+    "来自您用例的相关示例...",
 ]
 model.quantize(tokenizer, quant_config=quant_config, calib_data=calib_data)
 ```
 
-2. **Tokenizer mismatch**: Ensure same tokenizer
+2. **Tokenizer 不匹配**: 确保使用相同的 tokenizer
 ```python
 tokenizer = AutoTokenizer.from_pretrained(model_name, use_fast=True)
 ```
 
-3. **Check generation config**:
+3. **检查生成配置**:
 ```python
 outputs = model.generate(
     **inputs,
@@ -189,16 +189,16 @@ outputs = model.generate(
 )
 ```
 
-### FlashAttention2 Incompatibility
+### FlashAttention2 不兼容
 
-**Error**: `ValueError: Cannot use FlashAttention2 with fused modules`
+**错误**: `ValueError: Cannot use FlashAttention2 with fused modules`
 
-**Fix**: Disable one or the other:
+**修复**: 禁用其中一个：
 ```python
-# Option 1: Use fused modules (recommended for AWQ)
+# 选项 1：使用融合模块（AWQ 推荐）
 model = AutoAWQForCausalLM.from_quantized(model_name, fuse_layers=True)
 
-# Option 2: Use FlashAttention2 without fusion
+# 选项 2：使用 FlashAttention2 但不融合
 from transformers import AutoModelForCausalLM
 model = AutoModelForCausalLM.from_pretrained(
     model_name,
@@ -207,11 +207,11 @@ model = AutoModelForCausalLM.from_pretrained(
 )
 ```
 
-### AMD GPU Issues
+### AMD GPU 问题
 
-**Error**: `RuntimeError: ROCm/HIP not found`
+**错误**: `RuntimeError: ROCm/HIP not found`
 
-**Fix**: Use ExLlama backend for AMD:
+**修复**: 使用 ExLlama 后端用于 AMD：
 ```python
 from transformers import AwqConfig
 
@@ -222,26 +222,26 @@ model = AutoModelForCausalLM.from_pretrained(
 )
 ```
 
-## Loading Issues
+## 加载问题
 
-### Model Not Found
+### 模型未找到
 
-**Error**: `OSError: model_name is not a valid model identifier`
+**错误**: `OSError: model_name is not a valid model identifier`
 
-**Fix**: Check HuggingFace model exists:
+**修复**: 检查 HuggingFace 模型是否存在：
 ```bash
-# Search AWQ models
+# 搜索 AWQ 模型
 https://huggingface.co/models?library=awq
 
-# Common AWQ model providers
+# 常见 AWQ 模型提供者
 TheBloke, teknium, Qwen, NousResearch
 ```
 
-### Safetensors Error
+### Safetensors 错误
 
-**Error**: `safetensors_rust.SafetensorError: Error while deserializing`
+**错误**: `safetensors_rust.SafetensorError: Error while deserializing`
 
-**Fix**: Try loading without safetensors:
+**修复**: 尝试不使用 safetensors 加载：
 ```python
 model = AutoAWQForCausalLM.from_quantized(
     model_name,
@@ -249,55 +249,55 @@ model = AutoAWQForCausalLM.from_quantized(
 )
 ```
 
-### Device Map Conflicts
+### 设备映射冲突
 
-**Error**: `ValueError: You cannot use device_map with max_memory`
+**错误**: `ValueError: You cannot use device_map with max_memory`
 
-**Fix**: Use one or the other:
+**修复**: 使用其中一个：
 ```python
-# Auto device map
+# 自动设备映射
 model = AutoAWQForCausalLM.from_quantized(model_name, device_map="auto")
 
-# OR manual memory limits
+# 或手动内存限制
 model = AutoAWQForCausalLM.from_quantized(
     model_name,
     max_memory={0: "20GB", 1: "20GB"}
 )
 ```
 
-## vLLM Integration Issues
+## vLLM 集成问题
 
-### Quantization Not Detected
+### 量化未检测到
 
-**Error**: vLLM loads model in FP16 instead of quantized.
+**错误**: vLLM 以 FP16 而非量化格式加载模型。
 
-**Fix**: Explicitly specify quantization:
+**修复**: 显式指定量化：
 ```python
 from vllm import LLM
 
 llm = LLM(
     model="TheBloke/Llama-2-7B-AWQ",
-    quantization="awq",  # Explicitly set
+    quantization="awq",  # 显式设置
     dtype="half"
 )
 ```
 
-### Marlin Kernel Error in vLLM
+### vLLM 中 Marlin 内核错误
 
-**Error**: `RuntimeError: Marlin kernel not supported`
+**错误**: `RuntimeError: Marlin kernel not supported`
 
-**Fix**: Check GPU compatibility:
+**修复**: 检查 GPU 兼容性：
 ```python
 import torch
-print(torch.cuda.get_device_capability())  # Must be >= (8, 0)
+print(torch.cuda.get_device_capability())  # 必须 >= (8, 0)
 
-# If not supported, use GEMM
-llm = LLM(model="...", quantization="awq")  # Uses GEMM by default
+# 如不支持，使用 GEMM
+llm = LLM(model="...", quantization="awq")  # 默认使用 GEMM
 ```
 
-## Performance Debugging
+## 性能调试
 
-### Memory Usage Check
+### 内存使用检查
 
 ```python
 import torch
@@ -306,12 +306,12 @@ def print_gpu_memory():
     for i in range(torch.cuda.device_count()):
         allocated = torch.cuda.memory_allocated(i) / 1e9
         reserved = torch.cuda.memory_reserved(i) / 1e9
-        print(f"GPU {i}: {allocated:.2f}GB allocated, {reserved:.2f}GB reserved")
+        print(f"GPU {i}: {allocated:.2f}GB 已分配, {reserved:.2f}GB 已保留")
 
 print_gpu_memory()
 ```
 
-### Profiling Inference
+### 推理性能分析
 
 ```python
 import time
@@ -319,11 +319,11 @@ import time
 def benchmark_model(model, tokenizer, prompt, n_runs=5):
     inputs = tokenizer(prompt, return_tensors="pt").to("cuda")
 
-    # Warmup
+    # 预热
     model.generate(**inputs, max_new_tokens=10)
     torch.cuda.synchronize()
 
-    # Benchmark
+    # 基准测试
     times = []
     for _ in range(n_runs):
         start = time.perf_counter()
@@ -333,12 +333,12 @@ def benchmark_model(model, tokenizer, prompt, n_runs=5):
 
     tokens = outputs.shape[1] - inputs.input_ids.shape[1]
     avg_time = sum(times) / len(times)
-    print(f"Average: {tokens/avg_time:.2f} tokens/sec")
+    print(f"平均: {tokens/avg_time:.2f} token/秒")
 ```
 
-## Getting Help
+## 获取帮助
 
-1. **Check deprecation notice**: AutoAWQ is deprecated, use llm-compressor for new projects
+1. **检查弃用通知**: AutoAWQ 已弃用，新项目请使用 llm-compressor
 2. **GitHub Issues**: https://github.com/casper-hansen/AutoAWQ/issues
-3. **HuggingFace Forums**: https://discuss.huggingface.co/
-4. **vLLM Discord**: For vLLM integration issues
+3. **HuggingFace 论坛**: https://discuss.huggingface.co/
+4. **vLLM Discord**: 用于 vLLM 集成问题

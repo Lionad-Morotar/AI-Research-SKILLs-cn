@@ -1,176 +1,176 @@
-# AutoGPT Troubleshooting Guide
+# AutoGPT 故障排除指南
 
-## Installation Issues
+## 安装问题
 
-### Docker compose fails
+### Docker compose 失败
 
-**Error**: `Cannot connect to the Docker daemon`
+**错误**：`Cannot connect to the Docker daemon`
 
-**Fix**:
+**修复**：
 ```bash
-# Start Docker daemon
+# 启动 Docker 守护进程
 sudo systemctl start docker
 
-# Or on macOS
+# 或在 macOS 上
 open -a Docker
 
-# Verify Docker is running
+# 验证 Docker 正在运行
 docker ps
 ```
 
-**Error**: `Port already in use`
+**错误**：`Port already in use`
 
-**Fix**:
+**修复**：
 ```bash
-# Find process using port
+# 查找占用端口的进程
 lsof -i :8006
 
-# Kill process
+# 终止进程
 kill -9 <PID>
 
-# Or change port in docker-compose.yml
+# 或在 docker-compose.yml 中更改端口
 ```
 
-### Database migration fails
+### 数据库迁移失败
 
-**Error**: `Migration failed: relation already exists`
+**错误**：`Migration failed: relation already exists`
 
-**Fix**:
+**修复**：
 ```bash
-# Reset database
+# 重置数据库
 docker compose down -v
 docker compose up -d db
 
-# Re-run migrations
+# 重新运行迁移
 cd backend
 poetry run prisma migrate reset --force
 poetry run prisma migrate deploy
 ```
 
-**Error**: `Connection refused to database`
+**错误**：`Connection refused to database`
 
-**Fix**:
+**修复**：
 ```bash
-# Check database is running
+# 检查数据库是否运行
 docker compose ps db
 
-# Check database logs
+# 检查数据库日志
 docker compose logs db
 
-# Verify DATABASE_URL in .env
+# 验证 .env 中的 DATABASE_URL
 echo $DATABASE_URL
 ```
 
-### Frontend build fails
+### 前端构建失败
 
-**Error**: `Module not found: Can't resolve '@/components/...'`
+**错误**：`Module not found: Can't resolve '@/components/...'`
 
-**Fix**:
+**修复**：
 ```bash
-# Clear node modules and reinstall
+# 清除 node modules 并重新安装
 rm -rf node_modules
 rm -rf .next
 npm install
 
-# Or with pnpm
+# 或使用 pnpm
 pnpm install --force
 ```
 
-**Error**: `Supabase client not initialized`
+**错误**：`Supabase client not initialized`
 
-**Fix**:
+**修复**：
 ```bash
-# Verify environment variables
+# 验证环境变量
 cat .env | grep SUPABASE
 
-# Required variables:
+# 必需的变量：
 # NEXT_PUBLIC_SUPABASE_URL=http://localhost:8000
 # NEXT_PUBLIC_SUPABASE_ANON_KEY=your-key
 ```
 
-## Service Issues
+## 服务问题
 
-### Backend services not starting
+### 后端服务无法启动
 
-**Error**: `rest_server exited with code 1`
+**错误**：`rest_server exited with code 1`
 
-**Diagnose**:
+**诊断**：
 ```bash
-# Check logs
+# 检查日志
 docker compose logs rest_server
 
-# Common issues:
-# - Missing environment variables
-# - Database connection failed
-# - Redis connection failed
+# 常见问题：
+# - 缺少环境变量
+# - 数据库连接失败
+# - Redis 连接失败
 ```
 
-**Fix**:
+**修复**：
 ```bash
-# Verify all dependencies are running
+# 验证所有依赖服务正在运行
 docker compose ps
 
-# Restart services in order
+# 按顺序重启服务
 docker compose restart db redis rabbitmq
 sleep 10
 docker compose restart rest_server executor
 ```
 
-### Executor not processing tasks
+### 执行器未处理任务
 
-**Error**: Tasks stuck in QUEUED status
+**错误**：任务卡在 QUEUED 状态
 
-**Diagnose**:
+**诊断**：
 ```bash
-# Check executor logs
+# 检查执行器日志
 docker compose logs executor
 
-# Check RabbitMQ queue
-# Visit http://localhost:15672 (guest/guest)
-# Look at queue depths
+# 检查 RabbitMQ 队列
+# 访问 http://localhost:15672 (guest/guest)
+# 查看队列深度
 ```
 
-**Fix**:
+**修复**：
 ```bash
-# Restart executor
+# 重启执行器
 docker compose restart executor
 
-# If queue is backlogged, scale executors
+# 如果队列积压，扩展执行器
 docker compose up -d --scale executor=3
 ```
 
-### WebSocket connection fails
+### WebSocket 连接失败
 
-**Error**: `WebSocket connection to 'ws://localhost:8001/ws' failed`
+**错误**：`WebSocket connection to 'ws://localhost:8001/ws' failed`
 
-**Fix**:
+**修复**：
 ```bash
-# Check WebSocket server is running
+# 检查 WebSocket 服务器是否运行
 docker compose logs websocket_server
 
-# Verify port is accessible
+# 验证端口可访问
 nc -zv localhost 8001
 
-# Check firewall rules
+# 检查防火墙规则
 sudo ufw allow 8001
 ```
 
-## Agent Execution Issues
+## 智能体执行问题
 
-### Agent stuck in running state
+### 智能体卡在运行状态
 
-**Diagnose**:
+**诊断**：
 ```bash
-# Check execution status via API
+# 通过 API 检查执行状态
 curl http://localhost:8006/api/v1/executions/{execution_id}
 
-# Check node execution logs
+# 检查节点执行日志
 docker compose logs executor | grep {execution_id}
 ```
 
-**Fix**:
+**修复**：
 ```python
-# Cancel stuck execution via API
+# 通过 API 取消卡住的执行
 import requests
 
 response = requests.post(
@@ -179,30 +179,30 @@ response = requests.post(
 )
 ```
 
-### LLM block timeout
+### LLM block 超时
 
-**Error**: `TimeoutError: LLM call exceeded timeout`
+**错误**：`TimeoutError: LLM call exceeded timeout`
 
-**Fix**:
+**修复**：
 ```python
-# Increase timeout in block configuration
+# 在 block 配置中增加超时
 {
     "block_id": "llm-block",
     "config": {
-        "timeout_seconds": 120,  # Increase from default 60
+        "timeout_seconds": 120,  # 从默认 60 增加
         "max_retries": 3
     }
 }
 ```
 
-### Credential errors
+### 凭证错误
 
-**Error**: `CredentialsNotFoundError: No credentials for provider openai`
+**错误**：`CredentialsNotFoundError: No credentials for provider openai`
 
-**Fix**:
-1. Navigate to Profile > Integrations
-2. Add OpenAI API key
-3. Ensure graph has credential mapping
+**修复**：
+1. 导航到 Profile > Integrations
+2. 添加 OpenAI API key
+3. 确保图具有凭证映射
 
 ```json
 {
@@ -212,13 +212,13 @@ response = requests.post(
 }
 ```
 
-### Memory issues during execution
+### 执行期间内存问题
 
-**Error**: `MemoryError` or container killed (OOMKilled)
+**错误**：`MemoryError` 或容器被终止 (OOMKilled)
 
-**Fix**:
+**修复**：
 ```yaml
-# Increase memory limits in docker-compose.yml
+# 在 docker-compose.yml 中增加内存限制
 executor:
     deploy:
         resources:
@@ -228,22 +228,22 @@ executor:
                 memory: 2G
 ```
 
-## Graph/Block Issues
+## 图/Block 问题
 
-### Block not appearing in UI
+### Block 未出现在 UI 中
 
-**Diagnose**:
+**诊断**：
 ```python
-# Check block registration
+# 检查 block 注册
 from backend.data.block import get_all_blocks
 
 blocks = get_all_blocks()
 print([b.name for b in blocks])
 ```
 
-**Fix**:
+**修复**：
 ```python
-# Ensure block is imported in __init__.py
+# 确保 block 在 __init__.py 中导入
 # backend/blocks/__init__.py
 from backend.blocks.my_block import MyBlock
 
@@ -253,31 +253,31 @@ BLOCKS = [
 ]
 ```
 
-### Graph save fails
+### 图保存失败
 
-**Error**: `GraphValidationError: Invalid link configuration`
+**错误**：`GraphValidationError: Invalid link configuration`
 
-**Diagnose**:
+**诊断**：
 ```python
-# Validate graph structure
+# 验证图结构
 from backend.data.graph import validate_graph
 
 errors = validate_graph(graph_data)
 print(errors)
 ```
 
-**Fix**:
-- Ensure all links connect valid nodes
-- Check input/output name matches
-- Verify required inputs are connected
+**修复**：
+- 确保所有链接连接有效节点
+- 检查输入/输出名称匹配
+- 验证必需输入已连接
 
-### Circular dependency detected
+### 检测到循环依赖
 
-**Error**: `GraphValidationError: Circular dependency in graph`
+**错误**：`GraphValidationError: Circular dependency in graph`
 
-**Fix**:
+**修复**：
 ```python
-# Find cycle
+# 查找循环
 import networkx as nx
 
 G = nx.DiGraph()
@@ -285,16 +285,16 @@ for link in graph.links:
     G.add_edge(link.source_id, link.sink_id)
 
 cycles = list(nx.simple_cycles(G))
-print(f"Cycles found: {cycles}")
+print(f"发现循环: {cycles}")
 ```
 
-## Performance Issues
+## 性能问题
 
-### Slow graph execution
+### 图执行缓慢
 
-**Diagnose**:
+**诊断**：
 ```python
-# Profile execution
+# 分析执行
 import cProfile
 
 profiler = cProfile.Profile()
@@ -304,65 +304,65 @@ profiler.disable()
 profiler.print_stats(sort='cumulative')
 ```
 
-**Fix**:
-- Parallelize independent nodes
-- Reduce unnecessary API calls
-- Cache repeated computations
+**修复**：
+- 并行化独立节点
+- 减少不必要的 API 调用
+- 缓存重复计算
 
-### High database query latency
+### 数据库查询延迟高
 
-**Diagnose**:
+**诊断**：
 ```bash
-# Enable query logging in PostgreSQL
+# 在 PostgreSQL 中启用查询日志
 docker exec -it autogpt-db psql -U postgres
 \x
 SHOW log_min_duration_statement;
-SET log_min_duration_statement = 100;  -- Log queries > 100ms
+SET log_min_duration_statement = 100;  -- 记录 > 100ms 的查询
 ```
 
-**Fix**:
+**修复**：
 ```sql
--- Add missing indexes
+-- 添加缺失的索引
 CREATE INDEX CONCURRENTLY idx_executions_user_created
 ON "AgentGraphExecution" ("userId", "createdAt" DESC);
 
 ANALYZE "AgentGraphExecution";
 ```
 
-### Redis memory growing
+### Redis 内存增长
 
-**Diagnose**:
+**诊断**：
 ```bash
-# Check Redis memory usage
+# 检查 Redis 内存使用
 docker exec -it autogpt-redis redis-cli INFO memory
 
-# Check key count
+# 检查键数量
 docker exec -it autogpt-redis redis-cli DBSIZE
 ```
 
-**Fix**:
+**修复**：
 ```bash
-# Clear expired keys
+# 清除过期键
 docker exec -it autogpt-redis redis-cli --scan --pattern "exec:*" | head -1000 | xargs docker exec -i autogpt-redis redis-cli DEL
 
-# Set memory policy
+# 设置内存策略
 docker exec -it autogpt-redis redis-cli CONFIG SET maxmemory-policy volatile-lru
 ```
 
-## Debugging Tips
+## 调试技巧
 
-### Enable debug logging
+### 启用调试日志
 
 ```bash
-# Set in .env
+# 在 .env 中设置
 LOG_LEVEL=DEBUG
 
-# Or for specific module
+# 或针对特定模块
 LOG_LEVEL_EXECUTOR=DEBUG
 LOG_LEVEL_BLOCKS=DEBUG
 ```
 
-### Trace execution flow
+### 追踪执行流程
 
 ```python
 import logging
@@ -370,11 +370,11 @@ import logging
 logging.basicConfig(level=logging.DEBUG)
 logger = logging.getLogger("backend.executor")
 
-# Add to executor
-logger.debug(f"Executing node {node_id} with inputs: {inputs}")
+# 添加到执行器
+logger.debug(f"正在执行节点 {node_id}，输入: {inputs}")
 ```
 
-### Test block in isolation
+### 单独测试 block
 
 ```python
 import asyncio
@@ -390,31 +390,31 @@ async def test_block():
 asyncio.run(test_block())
 ```
 
-### Inspect message queues
+### 检查消息队列
 
 ```bash
-# RabbitMQ management UI
+# RabbitMQ 管理 UI
 # http://localhost:15672 (guest/guest)
 
-# List queues via CLI
+# 通过 CLI 列出队列
 docker exec autogpt-rabbitmq rabbitmqctl list_queues name messages consumers
 
-# Purge a queue
+# 清除队列
 docker exec autogpt-rabbitmq rabbitmqctl purge_queue graph-execution
 ```
 
-## Getting Help
+## 获取帮助
 
-1. **Documentation**: https://docs.agpt.co
-2. **GitHub Issues**: https://github.com/Significant-Gravitas/AutoGPT/issues
-3. **Discord**: https://discord.gg/autogpt
+1. **文档**：https://docs.agpt.co
+2. **GitHub Issues**：https://github.com/Significant-Gravitas/AutoGPT/issues
+3. **Discord**：https://discord.gg/autogpt
 
-### Reporting Issues
+### 报告问题
 
-Include:
-- AutoGPT version: `git describe --tags`
-- Docker version: `docker --version`
-- Error logs: `docker compose logs > logs.txt`
-- Steps to reproduce
-- Graph configuration (sanitized)
-- Environment: OS, hardware specs
+请包含：
+- AutoGPT 版本：`git describe --tags`
+- Docker 版本：`docker --version`
+- 错误日志：`docker compose logs > logs.txt`
+- 复现步骤
+- 图配置（脱敏后）
+- 环境：操作系统、硬件规格

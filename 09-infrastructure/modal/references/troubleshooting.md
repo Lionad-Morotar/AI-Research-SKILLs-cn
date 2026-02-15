@@ -1,157 +1,157 @@
-# Modal Troubleshooting Guide
+# Modal 故障排除指南
 
-## Installation Issues
+## 安装问题
 
-### Authentication fails
+### 认证失败
 
-**Error**: `modal setup` doesn't complete or token is invalid
+**错误**: `modal setup` 未完成或令牌无效
 
-**Solutions**:
+**解决方案**:
 ```bash
-# Re-authenticate
+# 重新认证
 modal token new
 
-# Check current token
+# 检查当前令牌
 modal config show
 
-# Set token via environment
+# 通过环境变量设置令牌
 export MODAL_TOKEN_ID=ak-...
 export MODAL_TOKEN_SECRET=as-...
 ```
 
-### Package installation issues
+### 包安装问题
 
-**Error**: `pip install modal` fails
+**错误**: `pip install modal` 失败
 
-**Solutions**:
+**解决方案**:
 ```bash
-# Upgrade pip
+# 升级 pip
 pip install --upgrade pip
 
-# Install with specific Python version
+# 使用特定 Python 版本安装
 python3.11 -m pip install modal
 
-# Install from wheel
+# 从 wheel 安装
 pip install modal --prefer-binary
 ```
 
-## Container Image Issues
+## 容器镜像问题
 
-### Image build fails
+### 镜像构建失败
 
-**Error**: `ImageBuilderError: Failed to build image`
+**错误**: `ImageBuilderError: Failed to build image`
 
-**Solutions**:
+**解决方案**:
 ```python
-# Pin package versions to avoid conflicts
+# 固定包版本以避免冲突
 image = modal.Image.debian_slim().pip_install(
     "torch==2.1.0",
-    "transformers==4.36.0",  # Pin versions
+    "transformers==4.36.0",  # 固定版本
     "accelerate==0.25.0"
 )
 
-# Use compatible CUDA versions
+# 使用兼容的 CUDA 版本
 image = modal.Image.from_registry(
-    "nvidia/cuda:12.1.0-cudnn8-runtime-ubuntu22.04",  # Match PyTorch CUDA
+    "nvidia/cuda:12.1.0-cudnn8-runtime-ubuntu22.04",  # 匹配 PyTorch CUDA
     add_python="3.11"
 )
 ```
 
-### Dependency conflicts
+### 依赖冲突
 
-**Error**: `ERROR: Cannot install package due to conflicting dependencies`
+**错误**: `ERROR: Cannot install package due to conflicting dependencies`
 
-**Solutions**:
+**解决方案**:
 ```python
-# Layer dependencies separately
+# 分层安装依赖
 base = modal.Image.debian_slim().pip_install("torch")
-ml = base.pip_install("transformers")  # Install after torch
+ml = base.pip_install("transformers")  # 在 torch 之后安装
 
-# Use uv for better resolution
+# 使用 uv 进行更好的解析
 image = modal.Image.debian_slim().uv_pip_install(
     "torch", "transformers"
 )
 ```
 
-### Large image builds timeout
+### 大型镜像构建超时
 
-**Error**: Image build exceeds time limit
+**错误**: 镜像构建超过时间限制
 
-**Solutions**:
+**解决方案**:
 ```python
-# Split into multiple layers (better caching)
-base = modal.Image.debian_slim().pip_install("torch")  # Cached
-ml = base.pip_install("transformers", "datasets")      # Cached
-app = ml.copy_local_dir("./src", "/app")               # Rebuilds on code change
+# 拆分为多个层（更好的缓存）
+base = modal.Image.debian_slim().pip_install("torch")  # 缓存
+ml = base.pip_install("transformers", "datasets")      # 缓存
+app = ml.copy_local_dir("./src", "/app")               # 代码更改时重建
 
-# Download models during build, not runtime
+# 在构建期间而非运行时下载模型
 image = modal.Image.debian_slim().pip_install("transformers").run_commands(
     "python -c 'from transformers import AutoModel; AutoModel.from_pretrained(\"bert-base\")'"
 )
 ```
 
-## GPU Issues
+## GPU 问题
 
-### GPU not available
+### GPU 不可用
 
-**Error**: `RuntimeError: CUDA not available`
+**错误**: `RuntimeError: CUDA not available`
 
-**Solutions**:
+**解决方案**:
 ```python
-# Ensure GPU is specified
-@app.function(gpu="T4")  # Must specify GPU
+# 确保指定了 GPU
+@app.function(gpu="T4")  # 必须指定 GPU
 def my_function():
     import torch
     assert torch.cuda.is_available()
 
-# Check CUDA compatibility in image
+# 在镜像中检查 CUDA 兼容性
 image = modal.Image.from_registry(
     "nvidia/cuda:12.1.0-cudnn8-devel-ubuntu22.04",
     add_python="3.11"
 ).pip_install(
     "torch",
-    index_url="https://download.pytorch.org/whl/cu121"  # Match CUDA
+    index_url="https://download.pytorch.org/whl/cu121"  # 匹配 CUDA
 )
 ```
 
-### GPU out of memory
+### GPU 内存不足
 
-**Error**: `torch.cuda.OutOfMemoryError: CUDA out of memory`
+**错误**: `torch.cuda.OutOfMemoryError: CUDA out of memory`
 
-**Solutions**:
+**解决方案**:
 ```python
-# Use larger GPU
-@app.function(gpu="A100-80GB")  # More VRAM
+# 使用更大的 GPU
+@app.function(gpu="A100-80GB")  # 更多显存
 def train():
     pass
 
-# Enable memory optimization
+# 启用内存优化
 @app.function(gpu="A100")
 def memory_optimized():
     import torch
     torch.backends.cuda.enable_flash_sdp(True)
 
-    # Use gradient checkpointing
+    # 使用梯度检查点
     model.gradient_checkpointing_enable()
 
-    # Mixed precision
+    # 混合精度
     with torch.autocast(device_type="cuda", dtype=torch.float16):
         outputs = model(**inputs)
 ```
 
-### Wrong GPU allocated
+### 分配了错误的 GPU
 
-**Error**: Got different GPU than requested
+**错误**: 获得了与请求不同的 GPU
 
-**Solutions**:
+**解决方案**:
 ```python
-# Use strict GPU selection
-@app.function(gpu="H100!")  # H100! prevents auto-upgrade to H200
+# 使用严格的 GPU 选择
+@app.function(gpu="H100!")  # H100! 防止自动升级到 H200
 
-# Specify exact memory variant
-@app.function(gpu="A100-80GB")  # Not just "A100"
+# 指定确切的内存变体
+@app.function(gpu="A100-80GB")  # 不只是 "A100"
 
-# Check GPU at runtime
+# 在运行时检查 GPU
 @app.function(gpu="A100")
 def check_gpu():
     import subprocess
@@ -159,31 +159,31 @@ def check_gpu():
     print(result.stdout)
 ```
 
-## Cold Start Issues
+## 冷启动问题
 
-### Slow cold starts
+### 冷启动缓慢
 
-**Problem**: First request takes too long
+**问题**: 第一次请求花费太长时间
 
-**Solutions**:
+**解决方案**:
 ```python
-# Keep containers warm
+# 保持容器预热
 @app.function(
-    container_idle_timeout=600,  # Keep warm 10 min
-    keep_warm=1                  # Always keep 1 container ready
+    container_idle_timeout=600,  # 保持预热 10 分钟
+    keep_warm=1                  # 始终保持 1 个容器就绪
 )
 def low_latency():
     pass
 
-# Load model during container start
+# 在容器启动期间加载模型
 @app.cls(gpu="A100")
 class Model:
     @modal.enter()
     def load(self):
-        # This runs once at container start, not per request
+        # 这在容器启动时运行一次，而不是每次请求
         self.model = load_heavy_model()
 
-# Cache model in volume
+# 在卷中缓存模型
 volume = modal.Volume.from_name("models", create_if_missing=True)
 
 @app.function(volumes={"/cache": volume})
@@ -196,23 +196,23 @@ def cached_model():
         volume.commit()
 ```
 
-### Container keeps restarting
+### 容器不断重启
 
-**Problem**: Containers are killed and restarted frequently
+**问题**: 容器频繁被杀死并重启
 
-**Solutions**:
+**解决方案**:
 ```python
-# Increase memory
+# 增加内存
 @app.function(memory=32768)  # 32GB RAM
 def memory_heavy():
     pass
 
-# Increase timeout
-@app.function(timeout=3600)  # 1 hour
+# 增加超时
+@app.function(timeout=3600)  # 1 小时
 def long_running():
     pass
 
-# Handle signals gracefully
+# 优雅处理信号
 import signal
 
 def handler(signum, frame):
@@ -222,13 +222,13 @@ def handler(signum, frame):
 signal.signal(signal.SIGTERM, handler)
 ```
 
-## Volume Issues
+## 卷问题
 
-### Volume changes not persisting
+### 卷更改未持久化
 
-**Error**: Data written to volume disappears
+**错误**: 写入卷的数据消失
 
-**Solutions**:
+**解决方案**:
 ```python
 volume = modal.Volume.from_name("my-volume", create_if_missing=True)
 
@@ -237,58 +237,58 @@ def write_data():
     with open("/data/file.txt", "w") as f:
         f.write("data")
 
-    # CRITICAL: Commit changes!
+    # 关键：提交更改！
     volume.commit()
 ```
 
-### Volume read shows stale data
+### 卷读取显示过期数据
 
-**Error**: Reading outdated data from volume
+**错误**: 从卷读取过时数据
 
-**Solutions**:
+**解决方案**:
 ```python
 @app.function(volumes={"/data": volume})
 def read_data():
-    # Reload to get latest
+    # 重新加载以获取最新数据
     volume.reload()
 
     with open("/data/file.txt", "r") as f:
         return f.read()
 ```
 
-### Volume mount fails
+### 卷挂载失败
 
-**Error**: `VolumeError: Failed to mount volume`
+**错误**: `VolumeError: Failed to mount volume`
 
-**Solutions**:
+**解决方案**:
 ```python
-# Ensure volume exists
+# 确保卷存在
 volume = modal.Volume.from_name("my-volume", create_if_missing=True)
 
-# Use absolute path
-@app.function(volumes={"/data": volume})  # Not "./data"
+# 使用绝对路径
+@app.function(volumes={"/data": volume})  # 不是 "./data"
 def my_function():
     pass
 
-# Check volume in dashboard
+# 在仪表板中检查卷
 # modal volume list
 ```
 
-## Web Endpoint Issues
+## Web 端点问题
 
-### Endpoint returns 502
+### 端点返回 502
 
-**Error**: Gateway timeout or bad gateway
+**错误**: 网关超时或错误网关
 
-**Solutions**:
+**解决方案**:
 ```python
-# Increase timeout
-@app.function(timeout=300)  # 5 min
+# 增加超时
+@app.function(timeout=300)  # 5 分钟
 @modal.web_endpoint()
 def slow_endpoint():
     pass
 
-# Return streaming response for long operations
+# 对于长时间操作返回流式响应
 from fastapi.responses import StreamingResponse
 
 @app.function()
@@ -301,27 +301,27 @@ def streaming_app():
     return StreamingResponse(generate(), media_type="text/event-stream")
 ```
 
-### Endpoint not accessible
+### 端点不可访问
 
-**Error**: 404 or cannot reach endpoint
+**错误**: 404 或无法访问端点
 
-**Solutions**:
+**解决方案**:
 ```bash
-# Check deployment status
+# 检查部署状态
 modal app list
 
-# Redeploy
+# 重新部署
 modal deploy my_app.py
 
-# Check logs
+# 检查日志
 modal app logs my-app
 ```
 
-### CORS errors
+### CORS 错误
 
-**Error**: Cross-origin request blocked
+**错误**: 跨域请求被阻止
 
-**Solutions**:
+**解决方案**:
 ```python
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -341,65 +341,65 @@ def cors_enabled():
     return web_app
 ```
 
-## Secret Issues
+## 密钥问题
 
-### Secret not found
+### 密钥未找到
 
-**Error**: `SecretNotFound: Secret 'my-secret' not found`
+**错误**: `SecretNotFound: Secret 'my-secret' not found`
 
-**Solutions**:
+**解决方案**:
 ```bash
-# Create secret via CLI
+# 通过 CLI 创建密钥
 modal secret create my-secret KEY=value
 
-# List secrets
+# 列出密钥
 modal secret list
 
-# Check secret name matches exactly
+# 检查密钥名称是否完全匹配
 ```
 
-### Secret value not accessible
+### 密钥值不可访问
 
-**Error**: Environment variable is empty
+**错误**: 环境变量为空
 
-**Solutions**:
+**解决方案**:
 ```python
-# Ensure secret is attached
+# 确保密钥已附加
 @app.function(secrets=[modal.Secret.from_name("my-secret")])
 def use_secret():
     import os
-    value = os.environ.get("KEY")  # Use get() to handle missing
+    value = os.environ.get("KEY")  # 使用 get() 处理缺失情况
     if not value:
         raise ValueError("KEY not set in secret")
 ```
 
-## Scheduling Issues
+## 调度问题
 
-### Scheduled job not running
+### 定时任务未运行
 
-**Error**: Cron job doesn't execute
+**错误**: Cron 任务未执行
 
-**Solutions**:
+**解决方案**:
 ```python
-# Verify cron syntax
-@app.function(schedule=modal.Cron("0 0 * * *"))  # Daily at midnight UTC
+# 验证 cron 语法
+@app.function(schedule=modal.Cron("0 0 * * *"))  # 每天 UTC 午夜
 def daily_job():
     pass
 
-# Check timezone (Modal uses UTC)
-# "0 8 * * *" = 8am UTC, not local time
+# 检查时区（Modal 使用 UTC）
+# "0 8 * * *" = UTC 上午 8 点，不是本地时间
 
-# Ensure app is deployed
+# 确保应用已部署
 # modal deploy my_app.py
 ```
 
-### Job runs multiple times
+### 任务多次运行
 
-**Problem**: Scheduled job executes more than expected
+**问题**: 定时任务执行次数超过预期
 
-**Solutions**:
+**解决方案**:
 ```python
-# Implement idempotency
+# 实现幂等性
 @app.function(schedule=modal.Cron("0 * * * *"))
 def hourly_job():
     job_id = get_current_hour_id()
@@ -409,9 +409,9 @@ def hourly_job():
     mark_processed(job_id)
 ```
 
-## Debugging Tips
+## 调试技巧
 
-### Enable debug logging
+### 启用调试日志
 
 ```python
 import logging
@@ -419,33 +419,33 @@ logging.basicConfig(level=logging.DEBUG)
 
 @app.function()
 def debug_function():
-    logging.debug("Debug message")
-    logging.info("Info message")
+    logging.debug("调试消息")
+    logging.info("信息消息")
 ```
 
-### View container logs
+### 查看容器日志
 
 ```bash
-# Stream logs
+# 流式传输日志
 modal app logs my-app
 
-# View specific function
+# 查看特定函数
 modal app logs my-app --function my_function
 
-# View historical logs
+# 查看历史日志
 modal app logs my-app --since 1h
 ```
 
-### Test locally
+### 本地测试
 
 ```python
-# Run function locally without Modal
+# 在不使用 Modal 的情况下本地运行函数
 if __name__ == "__main__":
-    result = my_function.local()  # Runs on your machine
+    result = my_function.local()  # 在您的机器上运行
     print(result)
 ```
 
-### Inspect container
+### 检查容器
 
 ```python
 @app.function(gpu="T4")
@@ -453,42 +453,42 @@ def debug_environment():
     import subprocess
     import sys
 
-    # System info
+    # 系统信息
     print(f"Python: {sys.version}")
     print(subprocess.run(["nvidia-smi"], capture_output=True, text=True).stdout)
     print(subprocess.run(["pip", "list"], capture_output=True, text=True).stdout)
 
-    # CUDA info
+    # CUDA 信息
     import torch
-    print(f"CUDA available: {torch.cuda.is_available()}")
-    print(f"CUDA version: {torch.version.cuda}")
+    print(f"CUDA 可用: {torch.cuda.is_available()}")
+    print(f"CUDA 版本: {torch.version.cuda}")
     print(f"GPU: {torch.cuda.get_device_name(0)}")
 ```
 
-## Common Error Messages
+## 常见错误消息
 
-| Error | Cause | Solution |
+| 错误 | 原因 | 解决方案 |
 |-------|-------|----------|
-| `FunctionTimeoutError` | Function exceeded timeout | Increase `timeout` parameter |
-| `ContainerMemoryExceeded` | OOM killed | Increase `memory` parameter |
-| `ImageBuilderError` | Build failed | Check dependencies, pin versions |
-| `ResourceExhausted` | No GPUs available | Use GPU fallbacks, try later |
-| `AuthenticationError` | Invalid token | Run `modal token new` |
-| `VolumeNotFound` | Volume doesn't exist | Use `create_if_missing=True` |
-| `SecretNotFound` | Secret doesn't exist | Create secret via CLI |
+| `FunctionTimeoutError` | 函数超过超时 | 增加 `timeout` 参数 |
+| `ContainerMemoryExceeded` | OOM 被杀 | 增加 `memory` 参数 |
+| `ImageBuilderError` | 构建失败 | 检查依赖，固定版本 |
+| `ResourceExhausted` | 无可用 GPU | 使用 GPU 回退，稍后尝试 |
+| `AuthenticationError` | 令牌无效 | 运行 `modal token new` |
+| `VolumeNotFound` | 卷不存在 | 使用 `create_if_missing=True` |
+| `SecretNotFound` | 密钥不存在 | 通过 CLI 创建密钥 |
 
-## Getting Help
+## 获取帮助
 
-1. **Documentation**: https://modal.com/docs
-2. **Examples**: https://github.com/modal-labs/modal-examples
+1. **文档**: https://modal.com/docs
+2. **示例**: https://github.com/modal-labs/modal-examples
 3. **Discord**: https://discord.gg/modal
-4. **Status**: https://status.modal.com
+4. **状态**: https://status.modal.com
 
-### Reporting Issues
+### 报告问题
 
-Include:
-- Modal client version: `modal --version`
-- Python version: `python --version`
-- Full error traceback
-- Minimal reproducible code
-- GPU type if relevant
+请包含：
+- Modal 客户端版本: `modal --version`
+- Python 版本: `python --version`
+- 完整错误回溯
+- 最小可复现代码
+- GPU 类型（如相关）

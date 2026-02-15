@@ -1,10 +1,10 @@
-# Structured Generation Guide
+# 结构化生成指南
 
-Complete guide to generating structured outputs with SGLang.
+使用 SGLang 生成结构化输出的完整指南。
 
-## JSON Generation
+## JSON 生成
 
-### Basic JSON output
+### 基本 JSON 输出
 
 ```python
 import sglang as sgl
@@ -14,26 +14,26 @@ def basic_json(s, text):
     s += f"Extract person info from: {text}\n"
     s += "Output as JSON:\n"
 
-    # Simple regex for JSON object
+    # JSON 对象的简单正则
     s += sgl.gen(
         "json",
         max_tokens=150,
-        regex=r'\{[^}]+\}'  # Basic JSON pattern
+        regex=r'\{[^}]+\}'  # 基本 JSON 模式
     )
 
 state = basic_json.run(text="Alice is a 28-year-old doctor")
 print(state["json"])
-# Output: {"name": "Alice", "age": 28, "profession": "doctor"}
+# 输出：{"name": "Alice", "age": 28, "profession": "doctor"}
 ```
 
-### JSON with schema validation
+### 带 Schema 验证的 JSON
 
 ```python
 @sgl.function
 def schema_json(s, description):
     s += f"Create a product from: {description}\n"
 
-    # Detailed JSON schema
+    # 详细的 JSON schema
     schema = {
         "type": "object",
         "properties": {
@@ -60,10 +60,10 @@ state = schema_json.run(
     description="Wireless headphones, $79.99, currently available, audio"
 )
 print(state["product"])
-# Output: Valid JSON matching schema exactly
+# 输出：完全匹配 schema 的有效 JSON
 ```
 
-**Output example**:
+**输出示例**：
 ```json
 {
   "name": "Wireless Headphones",
@@ -74,7 +74,7 @@ print(state["product"])
 }
 ```
 
-### Nested JSON structures
+### 嵌套 JSON 结构
 
 ```python
 schema = {
@@ -114,9 +114,9 @@ def nested_json(s, data):
     s += sgl.gen("output", max_tokens=500, json_schema=schema)
 ```
 
-## Regex-Constrained Generation
+## 正则约束生成
 
-### Email extraction
+### 邮箱提取
 
 ```python
 @sgl.function
@@ -124,16 +124,16 @@ def extract_email(s, text):
     s += f"Find email in: {text}\n"
     s += "Email: "
 
-    # Email regex
+    # 邮箱正则
     email_pattern = r'[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}'
     s += sgl.gen("email", max_tokens=30, regex=email_pattern)
 
 state = extract_email.run(text="Contact support at help@company.com")
 print(state["email"])
-# Output: "help@company.com" (guaranteed valid email format)
+# 输出："help@company.com"（保证有效邮箱格式）
 ```
 
-### Phone number extraction
+### 电话号码提取
 
 ```python
 @sgl.function
@@ -141,16 +141,16 @@ def extract_phone(s, text):
     s += f"Extract phone from: {text}\n"
     s += "Phone: "
 
-    # US phone number pattern
+    # 美国电话号码模式
     phone_pattern = r'\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}'
     s += sgl.gen("phone", max_tokens=20, regex=phone_pattern)
 
 state = extract_phone.run(text="Call me at (555) 123-4567")
 print(state["phone"])
-# Output: "(555) 123-4567"
+# 输出："(555) 123-4567"
 ```
 
-### URL generation
+### URL 生成
 
 ```python
 @sgl.function
@@ -158,16 +158,16 @@ def generate_url(s, domain, path):
     s += f"Create URL for domain {domain} with path {path}\n"
     s += "URL: "
 
-    # URL pattern
+    # URL 模式
     url_pattern = r'https?://[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(/[a-zA-Z0-9._~:/?#\[\]@!$&\'()*+,;=-]*)?'
     s += sgl.gen("url", max_tokens=50, regex=url_pattern)
 
 state = generate_url.run(domain="example.com", path="/api/users")
 print(state["url"])
-# Output: "https://example.com/api/users"
+# 输出："https://example.com/api/users"
 ```
 
-### Date extraction
+### 日期提取
 
 ```python
 @sgl.function
@@ -175,18 +175,18 @@ def extract_date(s, text):
     s += f"Find date in: {text}\n"
     s += "Date (YYYY-MM-DD): "
 
-    # ISO date pattern
+    # ISO 日期模式
     date_pattern = r'\d{4}-\d{2}-\d{2}'
     s += sgl.gen("date", max_tokens=15, regex=date_pattern)
 
 state = extract_date.run(text="Event scheduled for 2025-03-15")
 print(state["date"])
-# Output: "2025-03-15" (always valid format)
+# 输出："2025-03-15"（总是有效格式）
 ```
 
-## Grammar-Based Generation
+## 基于语法的生成
 
-### EBNF grammar for Python
+### Python 的 EBNF 语法
 
 ```python
 python_grammar = """
@@ -243,10 +243,10 @@ state = generate_python.run(
     description="Calculate factorial of a number"
 )
 print(state["code"])
-# Output: Valid Python code following grammar
+# 输出：遵循语法的有效 Python 代码
 ```
 
-### SQL query grammar
+### SQL 查询语法
 
 ```python
 sql_grammar = """
@@ -294,17 +294,17 @@ state = generate_sql.run(
     description="Find all active users sorted by join date"
 )
 print(state["query"])
-# Output: SELECT * FROM users WHERE status = 'active' ORDER BY join_date DESC
+# 输出：SELECT * FROM users WHERE status = 'active' ORDER BY join_date DESC
 ```
 
-## Multi-Step Structured Workflows
+## 多步骤结构化工作流
 
-### Information extraction pipeline
+### 信息提取流水线
 
 ```python
 @sgl.function
 def extract_structured_info(s, article):
-    # Step 1: Extract entities
+    # 步骤 1：提取实体
     s += f"Article: {article}\n\n"
     s += "Extract named entities:\n"
 
@@ -320,7 +320,7 @@ def extract_structured_info(s, article):
 
     s += sgl.gen("entities", max_tokens=200, json_schema=entities_schema)
 
-    # Step 2: Classify sentiment
+    # 步骤 2：分类情感
     s += "\n\nClassify sentiment:\n"
 
     sentiment_schema = {
@@ -333,11 +333,11 @@ def extract_structured_info(s, article):
 
     s += sgl.gen("sentiment", max_tokens=50, json_schema=sentiment_schema)
 
-    # Step 3: Generate summary
+    # 步骤 3：生成摘要
     s += "\n\nGenerate brief summary (max 50 words):\n"
     s += sgl.gen("summary", max_tokens=75, stop=["\n\n"])
 
-# Run pipeline
+# 运行流水线
 state = extract_structured_info.run(article="...")
 
 print("Entities:", state["entities"])
@@ -345,26 +345,26 @@ print("Sentiment:", state["sentiment"])
 print("Summary:", state["summary"])
 ```
 
-### Form filling workflow
+### 表单填写工作流
 
 ```python
 @sgl.function
 def fill_form(s, user_input):
     s += "Fill out the application form based on: " + user_input + "\n\n"
 
-    # Name
+    # 姓名
     s += "Full Name: "
     s += sgl.gen("name", max_tokens=30, regex=r'[A-Z][a-z]+ [A-Z][a-z]+', stop=["\n"])
 
-    # Email
+    # 邮箱
     s += "\nEmail: "
     s += sgl.gen("email", max_tokens=50, regex=r'[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}', stop=["\n"])
 
-    # Phone
+    # 电话
     s += "\nPhone: "
     s += sgl.gen("phone", max_tokens=20, regex=r'\d{3}-\d{3}-\d{4}', stop=["\n"])
 
-    # Address (structured JSON)
+    # 地址（结构化 JSON）
     s += "\nAddress (JSON): "
     address_schema = {
         "type": "object",
@@ -388,9 +388,9 @@ print("Phone:", state["phone"])
 print("Address:", state["address"])
 ```
 
-## Error Handling and Validation
+## 错误处理和验证
 
-### Retry on invalid format
+### 无效格式时重试
 
 ```python
 @sgl.function
@@ -409,20 +409,20 @@ def extract_with_retry(s, text, max_retries=3):
         s += f"Attempt {attempt + 1}:\n"
         s += sgl.gen(f"output_{attempt}", max_tokens=100, json_schema=schema)
 
-        # Validate (in production, check if parsing succeeded)
-        # If valid, break; else continue
+        # 验证（生产环境中，检查解析是否成功）
+        # 如果有效，break；否则继续
 
 state = extract_with_retry.run(text="Package weighs 5.2 kilograms")
 ```
 
-### Fallback to less strict pattern
+### 回退到宽松模式
 
 ```python
 @sgl.function
 def extract_email_flexible(s, text):
     s += f"Extract email from: {text}\n"
 
-    # Try strict pattern first
+    # 先尝试严格模式
     s += "Email (strict): "
     s += sgl.gen(
         "email_strict",
@@ -431,7 +431,7 @@ def extract_email_flexible(s, text):
         temperature=0.0
     )
 
-    # If fails, fallback to looser pattern
+    # 如果失败，回退到宽松模式
     s += "\nEmail (loose): "
     s += sgl.gen(
         "email_loose",
@@ -441,47 +441,47 @@ def extract_email_flexible(s, text):
     )
 ```
 
-## Performance Tips
+## 性能技巧
 
-### Optimize regex patterns
+### 优化正则模式
 
 ```python
-# BAD: Too complex, slow
+# 差：太复杂，慢
 complex_pattern = r'(https?://)?(www\.)?[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)+(/[a-zA-Z0-9._~:/?#\[\]@!$&\'()*+,;=-]*)?'
 
-# GOOD: Simpler, faster
+# 好：更简单，更快
 simple_pattern = r'https?://[a-z0-9.-]+\.[a-z]{2,}'
 ```
 
-### Cache compiled grammars
+### 缓存编译的语法
 
 ```python
-# Compile grammar once
+# 编译语法一次
 from lark import Lark
 compiled_grammar = Lark(python_grammar, start='start')
 
-# Reuse across requests
+# 跨请求复用
 @sgl.function
 def gen_with_cached_grammar(s, desc):
     s += sgl.gen("code", max_tokens=200, grammar=compiled_grammar)
 ```
 
-### Batch structured generation
+### 批量结构化生成
 
 ```python
-# Generate multiple structured outputs in parallel
+# 并行生成多个结构化输出
 results = sgl.run_batch([
     extract_person.bind(text="Alice, 30, engineer"),
     extract_person.bind(text="Bob, 25, doctor"),
     extract_person.bind(text="Carol, 35, teacher")
 ])
 
-# All processed efficiently with RadixAttention
+# 使用 RadixAttention 高效处理
 ```
 
-## Real-World Examples
+## 实际示例
 
-### API response generation
+### API 响应生成
 
 ```python
 @sgl.function
@@ -502,10 +502,10 @@ def api_response(s, query, data):
 
     s += sgl.gen("response", max_tokens=300, json_schema=api_schema)
 
-# Always returns valid API response format
+# 总是返回有效的 API 响应格式
 ```
 
-### Database query builder
+### 数据库查询构建器
 
 ```python
 @sgl.function
@@ -521,10 +521,10 @@ def build_query(s, natural_language):
 state = build_query.run(
     natural_language="Get all names and emails of users who joined after 2024"
 )
-# Output: Valid SQL query
+# 输出：有效的 SQL 查询
 ```
 
-### Code generation with syntax guarantee
+### 带语法保证的代码生成
 
 ```python
 @sgl.function
@@ -537,5 +537,5 @@ def generate_function(s, spec):
     s += "):\n    "
     s += sgl.gen("body", max_tokens=200, grammar=python_grammar)
 
-# Always generates syntactically valid Python
+# 总是生成语法有效的 Python 代码
 ```

@@ -1,6 +1,6 @@
 ---
 name: training-llms-megatron
-description: Trains large language models (2B-462B parameters) using NVIDIA Megatron-Core with advanced parallelism strategies. Use when training models >1B parameters, need maximum GPU efficiency (47% MFU on H100), or require tensor/pipeline/sequence/context/expert parallelism. Production-ready framework used for Nemotron, LLaMA, DeepSeek.
+description: 使用 NVIDIA Megatron-Core 训练大型语言模型（2B-462B 参数），支持高级并行策略。适用于训练超过 10 亿参数的模型、需要最大化 GPU 效率（H100 上达到 47% MFU），或需要张量/流水线/序列/上下文/专家并行。Nemotron、LLaMA、DeepSeek 使用的生产级框架。
 version: 1.0.0
 author: Orchestra Research
 license: MIT
@@ -8,75 +8,75 @@ tags: [Megatron-Core, Large-Scale Training, NVIDIA, Tensor Parallelism, Pipeline
 dependencies: [megatron-core, torch, apex, transformer-engine]
 ---
 
-# Megatron-Core - Large-Scale LLM Training
+# Megatron-Core - 大规模大语言模型训练
 
-## Quick start
+## 快速开始
 
-Megatron-Core trains LLMs from 2B to 462B parameters with up to 47% Model FLOP Utilization on H100 GPUs through advanced parallelism strategies.
+Megatron-Core 通过高级并行策略，在 H100 GPU 上以高达 47% 的模型 FLOP 利用率训练 2B 到 462B 参数的大语言模型。
 
-**Installation**:
+**安装**:
 ```bash
-# Docker (recommended)
+# Docker（推荐）
 docker run --gpus all -it --rm nvcr.io/nvidia/pytorch:25.04-py3
 
-# Or pip
+# 或 pip
 pip install megatron-core
 ```
 
-**Simple distributed training**:
+**简单的分布式训练**:
 ```bash
-# Train with 2 GPUs using data parallelism
+# 使用数据并行在 2 个 GPU 上训练
 torchrun --nproc_per_node=2 examples/run_simple_mcore_train_loop.py
 
-# Or LLaMA-3 8B training
+# 或 LLaMA-3 8B 训练
 ./examples/llama/train_llama3_8b_fp8.sh
 ```
 
-## Common workflows
+## 常用工作流
 
-### Workflow 1: Train LLaMA-style model with 3D parallelism
+### 工作流 1：使用 3D 并行训练 LLaMA 风格模型
 
-Copy this checklist:
+复制此检查清单：
 
 ```
-LLaMA Training Setup:
-- [ ] Step 1: Choose parallelism configuration
-- [ ] Step 2: Configure training hyperparameters
-- [ ] Step 3: Launch distributed training
-- [ ] Step 4: Monitor performance metrics
+LLaMA 训练设置：
+- [ ] 第 1 步：选择并行配置
+- [ ] 第 2 步：配置训练超参数
+- [ ] 第 3 步：启动分布式训练
+- [ ] 第 4 步：监控性能指标
 ```
 
-**Step 1: Choose parallelism configuration**
+**第 1 步：选择并行配置**
 
-Model size determines parallelism strategy:
+模型规模决定并行策略：
 
-| Model Size | GPUs | Tensor Parallel | Pipeline Parallel | Data Parallel | Context Parallel |
+| 模型规模 | GPU 数量 | 张量并行 | 流水线并行 | 数据并行 | 上下文并行 |
 |------------|------|-----------------|-------------------|---------------|------------------|
 | 7B | 8 | 1 | 1 | 8 | 1 |
 | 13B | 8 | 2 | 1 | 4 | 1 |
 | 70B | 64 | 4 | 4 | 4 | 1 |
 | 405B | 128 | 8 | 8 | 2 | 2 |
 
-**Step 2: Configure training hyperparameters**
+**第 2 步：配置训练超参数**
 
 ```bash
 #!/bin/bash
 # train_llama_70b.sh
 
 GPUS_PER_NODE=8
-NNODES=8  # 64 GPUs total
-TP=4      # Tensor parallel
-PP=4      # Pipeline parallel
-CP=1      # Context parallel
+NNODES=8  # 共 64 个 GPU
+TP=4      # 张量并行
+PP=4      # 流水线并行
+CP=1      # 上下文并行
 
-# LLaMA 70B configuration
-MODEL_SIZE=70  # Billion parameters
+# LLaMA 70B 配置
+MODEL_SIZE=70  # 十亿参数
 HIDDEN_SIZE=8192
 NUM_LAYERS=80
 NUM_HEADS=64
 SEQ_LENGTH=4096
 
-# Training hyperparameters
+# 训练超参数
 MICRO_BATCH=1
 GLOBAL_BATCH=1024
 LR=3e-4
@@ -110,51 +110,51 @@ torchrun \
   --merge-file /path/to/merges.txt
 ```
 
-**Step 3: Launch distributed training**
+**第 3 步：启动分布式训练**
 
 ```bash
-# Single node (8 GPUs)
+# 单节点（8 个 GPU）
 bash train_llama_70b.sh
 
-# Multi-node with SLURM
+# 使用 SLURM 多节点
 sbatch --nodes=8 --gpus-per-node=8 train_llama_70b.sh
 ```
 
-**Step 4: Monitor performance metrics**
+**第 4 步：监控性能指标**
 
-Key metrics to track:
+需要跟踪的关键指标：
 ```
-Model FLOP Utilization (MFU): Target >40% on H100
-Throughput: Tokens/sec/GPU
-Memory usage: <80GB per GPU for 70B model
-Loss: Should decrease steadily
-```
-
-### Workflow 2: Configure Mixture of Experts (MoE) training
-
-For sparse MoE models like Mixtral.
-
-```
-MoE Training:
-- [ ] Step 1: Configure expert parallelism
-- [ ] Step 2: Set MoE hyperparameters
-- [ ] Step 3: Launch training with EP
+模型 FLOP 利用率 (MFU)：H100 上目标 >40%
+吞吐量：Tokens/sec/GPU
+内存使用：70B 模型每 GPU <80GB
+损失：应稳定下降
 ```
 
-**Step 1: Configure expert parallelism**
+### 工作流 2：配置混合专家 (MoE) 训练
+
+适用于 Mixtral 等稀疏 MoE 模型。
+
+```
+MoE 训练：
+- [ ] 第 1 步：配置专家并行
+- [ ] 第 2 步：设置 MoE 超参数
+- [ ] 第 3 步：使用 EP 启动训练
+```
+
+**第 1 步：配置专家并行**
 
 ```bash
-# Mixtral 8x7B example
+# Mixtral 8x7B 示例
 TENSOR_PARALLEL=2
 PIPELINE_PARALLEL=1
-EXPERT_PARALLEL=4  # Split 8 experts across 4 GPUs
+EXPERT_PARALLEL=4  # 将 8 个专家分布到 4 个 GPU
 DATA_PARALLEL=4
 
 TOTAL_GPUS=$((TENSOR_PARALLEL * PIPELINE_PARALLEL * EXPERT_PARALLEL * DATA_PARALLEL))
-# = 2 * 1 * 4 * 4 = 32 GPUs
+# = 2 * 1 * 4 * 4 = 32 个 GPU
 ```
 
-**Step 2: Set MoE hyperparameters**
+**第 2 步：设置 MoE 超参数**
 
 ```bash
 torchrun \
@@ -180,187 +180,187 @@ torchrun \
   --merge-file /path/to/merges.txt
 ```
 
-**Step 3: Launch training with EP**
+**第 3 步：使用 EP 启动训练**
 
-Expert parallelism distributes different experts across GPUs, reducing memory while maintaining capacity.
-
-```
-Memory without EP: 8 experts × 7B = 56GB per GPU
-Memory with EP=4: 2 experts × 7B = 14GB per GPU
-Savings: 75% memory reduction
-```
-
-### Workflow 3: Optimize for maximum throughput
-
-Achieve 47% MFU on H100.
+专家并行将不同的专家分布到各个 GPU，在保持容量的同时减少内存。
 
 ```
-Performance Optimization:
-- [ ] Step 1: Enable Flash Attention
-- [ ] Step 2: Use FP8 precision (H100)
-- [ ] Step 3: Optimize micro-batch size
-- [ ] Step 4: Tune parallelism degrees
+无 EP 内存：8 个专家 × 7B = 56GB/GPU
+EP=4 内存：2 个专家 × 7B = 14GB/GPU
+节省：75% 内存减少
 ```
 
-**Step 1: Enable optimizations**
+### 工作流 3：优化以获得最大吞吐量
+
+在 H100 上实现 47% MFU。
+
+```
+性能优化：
+- [ ] 第 1 步：启用 Flash Attention
+- [ ] 第 2 步：使用 FP8 精度 (H100)
+- [ ] 第 3 步：优化 micro-batch 大小
+- [ ] 第 4 步：调整并行度
+```
+
+**第 1 步：启用优化**
 
 ```bash
---use-mcore-models  # Use Megatron Core models
---transformer-impl transformer_engine  # Use Transformer Engine
---sequence-parallel  # Reduce activation memory (use with TP)
+--use-mcore-models  # 使用 Megatron Core 模型
+--transformer-impl transformer_engine  # 使用 Transformer Engine
+--sequence-parallel  # 减少激活内存（与 TP 配合使用）
 ```
 
-**Step 2: Use FP8 precision (H100 only)**
+**第 2 步：使用 FP8 精度（仅限 H100）**
 
 ```bash
---fp8-hybrid  # FP8 mixed precision training
-# Transformer Engine handles FP8 automatically
+--fp8-hybrid  # FP8 混合精度训练
+# Transformer Engine 自动处理 FP8
 ```
 
-Result: 1.5-2x speedup on H100 vs BF16.
+结果：H100 上相比 BF16 提升 1.5-2 倍速度。
 
-**Step 3: Optimize micro-batch size**
+**第 3 步：优化 micro-batch 大小**
 
-Find largest micro-batch that fits in memory:
+找到能放入内存的最大 micro-batch：
 
 ```bash
-# Start with 1, increase until OOM
+# 从 1 开始，逐步增加直到 OOM
 for MBS in 1 2 4 8; do
   echo "Testing micro-batch-size=$MBS"
   torchrun ... --micro-batch-size $MBS
 done
 ```
 
-Typical values:
-- 7B model: 4-8
-- 70B model: 1-2
-- 405B model: 1
+典型值：
+- 7B 模型：4-8
+- 70B 模型：1-2
+- 405B 模型：1
 
-**Step 4: Tune parallelism degrees**
+**第 4 步：调整并行度**
 
-Rules of thumb:
+经验法则：
 ```
-Tensor Parallel: Use ≤8 (limited by NVLink within node)
-Pipeline Parallel: Use for >70B models
-Context Parallel: Use for sequences >8K tokens
-Data Parallel: Fill remaining GPUs
+张量并行：使用 ≤8（受节点内 NVLink 限制）
+流水线并行：用于 >70B 模型
+上下文并行：用于序列长度 >8K tokens
+数据并行：填充剩余 GPU
 ```
 
-Example 405B on 128 H100s:
+128 个 H100 上训练 405B 示例：
 ```
-TP=8 (1 node)
-PP=8 (across nodes)
-CP=2 (long sequences)
+TP=8 (1 个节点)
+PP=8 (跨节点)
+CP=2 (长序列)
 DP=1
-Total = 8 × 8 × 2 × 1 = 128 GPUs
+总计 = 8 × 8 × 2 × 1 = 128 个 GPU
 ```
 
-## When to use vs alternatives
+## 何时使用 vs 替代方案
 
-**Use Megatron-Core when:**
-- Training models >10B parameters
-- Need maximum efficiency (target >40% MFU)
-- Using NVIDIA GPUs (A100, H100)
-- Production training at scale
-- Want fine-grained parallelism control
+**使用 Megatron-Core 的场景：**
+- 训练超过 100 亿参数的模型
+- 需要最大化效率（目标 >40% MFU）
+- 使用 NVIDIA GPU（A100、H100）
+- 大规模生产训练
+- 需要精细的并行控制
 
-**Use alternatives instead:**
-- **PyTorch FSDP**: Models <70B, simpler API, PyTorch native
-- **DeepSpeed**: Easier setup, good for <100B models
-- **HuggingFace Accelerate**: Prototyping, simpler workflows
-- **LitGPT**: Educational, single-file implementations
+**使用替代方案：**
+- **PyTorch FSDP**：模型 <70B，API 更简单，PyTorch 原生
+- **DeepSpeed**：设置更简单，适合 <100B 模型
+- **HuggingFace Accelerate**：原型开发，简单工作流
+- **LitGPT**：教学用途，单文件实现
 
-## Common issues
+## 常见问题
 
-**Issue: Low GPU utilization (<30% MFU)**
+**问题：GPU 利用率低（<30% MFU）**
 
-Causes:
-1. Micro-batch too small
-2. Too much parallelism overhead
-3. Not using Flash Attention
+原因：
+1. Micro-batch 太小
+2. 并行开销过大
+3. 未使用 Flash Attention
 
-Fixes:
+解决方案：
 ```bash
-# Increase micro-batch
---micro-batch-size 4  # Was 1
+# 增加 micro-batch
+--micro-batch-size 4  # 原来是 1
 
-# Enable optimizations
+# 启用优化
 --use-flash-attn
 --sequence-parallel
 
-# Reduce TP if >8
---tensor-model-parallel-size 4  # Was 16
+# 如果 TP >8 则减少
+--tensor-model-parallel-size 4  # 原来是 16
 ```
 
-**Issue: Out of memory**
+**问题：内存不足**
 
-Reduce memory with:
+使用以下方式减少内存：
 ```bash
---tensor-model-parallel-size 2  # Split model across GPUs
---recompute-granularity full  # Gradient checkpointing
---recompute-method block  # Checkpoint transformer blocks
---recompute-num-layers 1  # Checkpoint every layer
+--tensor-model-parallel-size 2  # 将模型分割到多个 GPU
+--recompute-granularity full  # 梯度检查点
+--recompute-method block  # 检查点 transformer 块
+--recompute-num-layers 1  # 检查点每一层
 ```
 
-Or use CPU/NVMe offloading:
+或使用 CPU/NVMe 卸载：
 ```bash
---cpu-optimizer  # Offload optimizer to CPU
---cpu-optimizer-type ADAM  # CPU Adam variant
+--cpu-optimizer  # 将优化器卸载到 CPU
+--cpu-optimizer-type ADAM  # CPU Adam 变体
 ```
 
-**Issue: Training slower than expected**
+**问题：训练速度低于预期**
 
-Check:
-1. **Network bottleneck**: Ensure InfiniBand/NVLink enabled
-2. **Pipeline bubbles**: Use interleaved pipeline schedule
+检查：
+1. **网络瓶颈**：确保启用 InfiniBand/NVLink
+2. **流水线气泡**：使用交错流水线调度
    ```bash
    --num-layers-per-virtual-pipeline-stage 2
    ```
-3. **Data loading**: Use fast data loader
+3. **数据加载**：使用快速数据加载器
    ```bash
    --dataloader-type cyclic
    ```
 
-**Issue: Diverging loss**
+**问题：损失发散**
 
-Stabilize training:
+稳定训练：
 ```bash
---lr-warmup-iters 2000  # Longer warmup
---clip-grad 1.0  # Gradient clipping
---init-method-std 0.006  # Smaller init
---attention-dropout 0.0  # No dropout in attention
---hidden-dropout 0.0  # No dropout in FFN
+--lr-warmup-iters 2000  # 更长的预热
+--clip-grad 1.0  # 梯度裁剪
+--init-method-std 0.006  # 更小的初始化
+--attention-dropout 0.0  # 注意力中无 dropout
+--hidden-dropout 0.0  # FFN 中无 dropout
 ```
 
-## Advanced topics
+## 高级主题
 
-**Parallelism strategies**: See [references/parallelism-guide.md](references/parallelism-guide.md) for detailed comparison of TP/PP/DP/CP/EP with performance analysis and when to use each.
+**并行策略**：详见 [references/parallelism-guide.md](references/parallelism-guide.md)，包含 TP/PP/DP/CP/EP 的详细比较、性能分析及使用场景。
 
-**Performance benchmarks**: See [references/benchmarks.md](references/benchmarks.md) for MFU numbers across different model sizes and GPU configurations.
+**性能基准**：详见 [references/benchmarks.md](references/benchmarks.md)，包含不同模型规模和 GPU 配置的 MFU 数据。
 
-**Production configurations**: See [references/production-examples.md](references/production-examples.md) for real-world setups from LLaMA 3 405B, Nemotron-4 340B, and DeepSeek-V3 671B.
+**生产配置**：详见 [references/production-examples.md](references/production-examples.md)，包含 LLaMA 3 405B、Nemotron-4 340B 和 DeepSeek-V3 671B 的真实配置。
 
-**Training recipes**: See [references/training-recipes.md](references/training-recipes.md) for complete hyperparameter configurations for GPT/LLaMA/Mixtral architectures.
+**训练配方**：详见 [references/training-recipes.md](references/training-recipes.md)，包含 GPT/LLaMA/Mixtral 架构的完整超参数配置。
 
-## Hardware requirements
+## 硬件要求
 
-- **GPU**: NVIDIA Ampere+ (A100, H100, B200)
-  - Turing works but slower
-  - FP8 requires Hopper/Ada/Blackwell
-- **Network**: InfiniBand or 400Gb+ Ethernet for multi-node
-- **Memory per GPU**:
-  - 7B model: 40GB+
-  - 70B model: 80GB (with TP=4)
-  - 405B model: 80GB (with TP=8, PP=8)
-- **Storage**: Fast NVMe for checkpoints (1TB+ for 70B+ models)
+- **GPU**：NVIDIA Ampere+（A100、H100、B200）
+  - Turing 可用但较慢
+  - FP8 需要 Hopper/Ada/Blackwell
+- **网络**：多节点需要 InfiniBand 或 400Gb+ 以太网
+- **每 GPU 内存**：
+  - 7B 模型：40GB+
+  - 70B 模型：80GB（TP=4）
+  - 405B 模型：80GB（TP=8, PP=8）
+- **存储**：快速 NVMe 用于检查点（70B+ 模型需要 1TB+）
 
-## Resources
+## 资源
 
-- Docs: https://docs.nvidia.com/megatron-core/
-- GitHub: https://github.com/NVIDIA/Megatron-LM
-- Papers:
+- 文档：https://docs.nvidia.com/megatron-core/
+- GitHub：https://github.com/NVIDIA/Megatron-LM
+- 论文：
   - "Megatron-LM: Training Multi-Billion Parameter Language Models Using Model Parallelism" (2019)
   - "Efficient Large-Scale Language Model Training on GPU Clusters Using Megatron-LM" (2021)
-- NeMo Framework: https://docs.nvidia.com/nemo-framework/ (built on Megatron-Core)
+- NeMo Framework：https://docs.nvidia.com/nemo-framework/（基于 Megatron-Core 构建）
 
 

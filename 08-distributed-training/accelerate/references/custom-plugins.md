@@ -1,12 +1,12 @@
-# Custom Plugins for Accelerate
+# Accelerate 自定义插件
 
-## Overview
+## 概述
 
-Accelerate allows creating **custom plugins** to extend distributed training strategies beyond built-in options (DDP, FSDP, DeepSpeed).
+Accelerate 允许创建**自定义插件**来扩展分布式训练策略，超越内置选项（DDP、FSDP、DeepSpeed）。
 
-## Plugin Architecture
+## 插件架构
 
-### Base Plugin Structure
+### 基础插件结构
 
 ```python
 from accelerate.utils import DistributedDataParallelKwargs
@@ -14,68 +14,68 @@ from dataclasses import dataclass
 
 @dataclass
 class CustomPlugin:
-    """Custom training plugin."""
+    """自定义训练插件。"""
 
-    # Plugin configuration
+    # 插件配置
     param1: int = 1
     param2: str = "default"
 
     def __post_init__(self):
-        # Validation logic
+        # 验证逻辑
         if self.param1 < 1:
             raise ValueError("param1 must be >= 1")
 ```
 
-### Using Custom Plugin
+### 使用自定义插件
 
 ```python
 from accelerate import Accelerator
 
-# Create plugin
+# 创建插件
 custom_plugin = CustomPlugin(param1=4, param2="value")
 
-# Pass to Accelerator
+# 传递给 Accelerator
 accelerator = Accelerator(
-    custom_plugin=custom_plugin  # Not a real parameter, example only
+    custom_plugin=custom_plugin  # 非真实参数，仅作示例
 )
 ```
 
-## Built-In Plugin Examples
+## 内置插件示例
 
-### 1. GradScalerKwargs (FP16 Configuration)
+### 1. GradScalerKwargs（FP16 配置）
 
 ```python
 from accelerate.utils import GradScalerKwargs
 
-# Configure gradient scaler for FP16
+# 为 FP16 配置梯度缩放器
 scaler_kwargs = GradScalerKwargs(
-    init_scale=2.**16,        # Initial loss scale
-    growth_factor=2.0,        # Scale growth rate
-    backoff_factor=0.5,       # Scale backoff rate
-    growth_interval=2000,     # Steps between scale increases
-    enabled=True              # Enable scaler
+    init_scale=2.**16,        # 初始损失缩放
+    growth_factor=2.0,        # 缩放增长率
+    backoff_factor=0.5,       # 缩放回退率
+    growth_interval=2000,     # 缩放增加之间的步数
+    enabled=True              # 启用缩放器
 )
 
 accelerator = Accelerator(
     mixed_precision='fp16',
-    kwargs_handlers=[scaler_kwargs]  # Pass as kwargs handler
+    kwargs_handlers=[scaler_kwargs]  # 作为 kwargs 处理器传递
 )
 ```
 
-**Use case**: Fine-tune FP16 gradient scaling behavior
+**使用场景**：微调 FP16 梯度缩放行为
 
 ### 2. DistributedDataParallelKwargs
 
 ```python
 from accelerate.utils import DistributedDataParallelKwargs
 
-# Configure DDP behavior
+# 配置 DDP 行为
 ddp_kwargs = DistributedDataParallelKwargs(
-    bucket_cap_mb=25,                 # Gradient bucketing size
-    find_unused_parameters=False,     # Find unused params (slower)
-    check_reduction=False,            # Check gradient reduction
-    gradient_as_bucket_view=True,     # Memory optimization
-    static_graph=False                # Static computation graph
+    bucket_cap_mb=25,                 # 梯度分桶大小
+    find_unused_parameters=False,     # 查找未使用参数（较慢）
+    check_reduction=False,            # 检查梯度归约
+    gradient_as_bucket_view=True,     # 内存优化
+    static_graph=False                # 静态计算图
 )
 
 accelerator = Accelerator(
@@ -83,21 +83,21 @@ accelerator = Accelerator(
 )
 ```
 
-**Use case**: Optimize DDP performance for specific models
+**使用场景**：针对特定模型优化 DDP 性能
 
-### 3. FP8RecipeKwargs (H100 FP8)
+### 3. FP8RecipeKwargs（H100 FP8）
 
 ```python
 from accelerate.utils import FP8RecipeKwargs
 
-# Configure FP8 training (H100)
+# 配置 FP8 训练（H100）
 fp8_recipe = FP8RecipeKwargs(
-    backend="te",              # TransformerEngine backend
-    margin=0,                  # Scaling margin
-    interval=1,                # Scaling interval
-    fp8_format="HYBRID",       # E4M3 + E5M2 hybrid
-    amax_history_len=1024,     # AMAX history length
-    amax_compute_algo="max"    # AMAX computation algorithm
+    backend="te",              # TransformerEngine 后端
+    margin=0,                  # 缩放边距
+    interval=1,                # 缩放间隔
+    fp8_format="HYBRID",       # E4M3 + E5M2 混合
+    amax_history_len=1024,     # AMAX 历史长度
+    amax_compute_algo="max"    # AMAX 计算算法
 )
 
 accelerator = Accelerator(
@@ -106,23 +106,23 @@ accelerator = Accelerator(
 )
 ```
 
-**Use case**: Ultra-fast training on H100 GPUs
+**使用场景**：在 H100 GPU 上进行超快速训练
 
-## Custom DeepSpeed Configuration
+## 自定义 DeepSpeed 配置
 
-### ZeRO-3 with CPU Offload
+### ZeRO-3 与 CPU 卸载
 
 ```python
 from accelerate import Accelerator
 from accelerate.utils import DeepSpeedPlugin
 
-# Custom DeepSpeed config
+# 自定义 DeepSpeed 配置
 ds_plugin = DeepSpeedPlugin(
     zero_stage=3,                     # ZeRO-3
-    offload_optimizer_device="cpu",   # CPU offload optimizer
-    offload_param_device="cpu",       # CPU offload parameters
-    zero3_init_flag=True,             # ZeRO-3 initialization
-    zero3_save_16bit_model=True,      # Save FP16 weights
+    offload_optimizer_device="cpu",   # CPU 卸载优化器
+    offload_param_device="cpu",       # CPU 卸载参数
+    zero3_init_flag=True,             # ZeRO-3 初始化
+    zero3_save_16bit_model=True,      # 保存 FP16 权重
 )
 
 accelerator = Accelerator(
@@ -131,23 +131,23 @@ accelerator = Accelerator(
 )
 ```
 
-### ZeRO-2 with NVMe Offload
+### ZeRO-2 与 NVMe 卸载
 
 ```python
 ds_plugin = DeepSpeedPlugin(
     zero_stage=2,
-    offload_optimizer_device="nvme",  # NVMe offload
+    offload_optimizer_device="nvme",  # NVMe 卸载
     offload_param_device="nvme",
-    nvme_path="/local_nvme",          # NVMe mount path
+    nvme_path="/local_nvme",          # NVMe 挂载路径
 )
 ```
 
-### Custom JSON Config
+### 自定义 JSON 配置
 
 ```python
 import json
 
-# Load custom DeepSpeed config
+# 加载自定义 DeepSpeed 配置
 with open('deepspeed_config.json', 'r') as f:
     ds_config = json.load(f)
 
@@ -156,7 +156,7 @@ ds_plugin = DeepSpeedPlugin(hf_ds_config=ds_config)
 accelerator = Accelerator(deepspeed_plugin=ds_plugin)
 ```
 
-**Example config** (`deepspeed_config.json`):
+**配置示例**（`deepspeed_config.json`）：
 ```json
 {
   "train_batch_size": "auto",
@@ -191,9 +191,9 @@ accelerator = Accelerator(deepspeed_plugin=ds_plugin)
 }
 ```
 
-## Custom FSDP Configuration
+## 自定义 FSDP 配置
 
-### FSDP with Custom Auto-Wrap Policy
+### FSDP 与自定义自动包装策略
 
 ```python
 from accelerate.utils import FullyShardedDataParallelPlugin
@@ -201,23 +201,23 @@ from torch.distributed.fsdp import BackwardPrefetch, ShardingStrategy
 from torch.distributed.fsdp.wrap import size_based_auto_wrap_policy
 import functools
 
-# Custom wrap policy (size-based)
+# 自定义包装策略（基于大小）
 wrap_policy = functools.partial(
     size_based_auto_wrap_policy,
-    min_num_params=1e6  # Wrap layers with 1M+ params
+    min_num_params=1e6  # 包装 1M+ 参数的层
 )
 
 fsdp_plugin = FullyShardedDataParallelPlugin(
-    sharding_strategy=ShardingStrategy.FULL_SHARD,  # ZeRO-3 equivalent
-    backward_prefetch=BackwardPrefetch.BACKWARD_PRE,  # Prefetch strategy
-    mixed_precision_policy=None,  # Use Accelerator's mixed precision
-    auto_wrap_policy=wrap_policy,  # Custom wrapping
+    sharding_strategy=ShardingStrategy.FULL_SHARD,  # 相当于 ZeRO-3
+    backward_prefetch=BackwardPrefetch.BACKWARD_PRE,  # 预取策略
+    mixed_precision_policy=None,  # 使用 Accelerator 的混合精度
+    auto_wrap_policy=wrap_policy,  # 自定义包装
     cpu_offload=False,
-    ignored_modules=None,  # Modules to not wrap
-    state_dict_type="FULL_STATE_DICT",  # Save format
+    ignored_modules=None,  # 不包装的模块
+    state_dict_type="FULL_STATE_DICT",  # 保存格式
     optim_state_dict_config=None,
     limit_all_gathers=False,
-    use_orig_params=True,  # Use original param shapes
+    use_orig_params=True,  # 使用原始参数形状
 )
 
 accelerator = Accelerator(
@@ -226,16 +226,16 @@ accelerator = Accelerator(
 )
 ```
 
-### FSDP with Transformer Auto-Wrap
+### FSDP 与 Transformer 自动包装
 
 ```python
 from torch.distributed.fsdp.wrap import transformer_auto_wrap_policy
 from transformers.models.gpt2.modeling_gpt2 import GPT2Block
 
-# Wrap at transformer block level
+# 在 transformer 块级别包装
 wrap_policy = functools.partial(
     transformer_auto_wrap_policy,
-    transformer_layer_cls={GPT2Block}  # Wrap GPT2Block layers
+    transformer_layer_cls={GPT2Block}  # 包装 GPT2Block 层
 )
 
 fsdp_plugin = FullyShardedDataParallelPlugin(
@@ -243,9 +243,9 @@ fsdp_plugin = FullyShardedDataParallelPlugin(
 )
 ```
 
-## Creating Custom Training Strategy
+## 创建自定义训练策略
 
-### Example: Custom Gradient Accumulation
+### 示例：自定义梯度累积
 
 ```python
 from accelerate import Accelerator
@@ -257,22 +257,22 @@ class CustomGradientAccumulation:
         self.current_step = 0
 
     def should_sync(self, loss):
-        """Decide whether to sync gradients."""
+        """决定是否同步梯度。"""
         self.current_step += 1
 
-        # Adaptive: sync on high loss
+        # 自适应：高损失时同步
         if self.adaptive and loss > threshold:
             self.current_step = 0
             return True
 
-        # Regular: sync every N steps
+        # 常规：每 N 步同步
         if self.current_step >= self.steps:
             self.current_step = 0
             return True
 
         return False
 
-# Usage
+# 使用
 custom_accum = CustomGradientAccumulation(steps=8, adaptive=True)
 accelerator = Accelerator()
 
@@ -280,23 +280,23 @@ for batch in dataloader:
     outputs = model(**batch)
     loss = outputs.loss
 
-    # Scale loss
+    # 缩放损失
     loss = loss / custom_accum.steps
     accelerator.backward(loss)
 
-    # Conditional sync
+    # 条件同步
     if custom_accum.should_sync(loss.item()):
         optimizer.step()
         optimizer.zero_grad()
 ```
 
-### Example: Custom Mixed Precision
+### 示例：自定义混合精度
 
 ```python
 import torch
 
 class CustomMixedPrecision:
-    """Custom mixed precision with dynamic loss scaling."""
+    """具有动态损失缩放的自定义混合精度。"""
 
     def __init__(self, init_scale=2**16, scale_window=2000):
         self.scaler = torch.cuda.amp.GradScaler(
@@ -306,11 +306,11 @@ class CustomMixedPrecision:
         self.scale_history = []
 
     def scale_loss(self, loss):
-        """Scale loss for backward."""
+        """缩放损失用于反向传播。"""
         return self.scaler.scale(loss)
 
     def unscale_and_clip(self, optimizer, max_norm=1.0):
-        """Unscale gradients and clip."""
+        """反缩放梯度并裁剪。"""
         self.scaler.unscale_(optimizer)
         torch.nn.utils.clip_grad_norm_(
             optimizer.param_groups[0]['params'],
@@ -318,17 +318,17 @@ class CustomMixedPrecision:
         )
 
     def step(self, optimizer):
-        """Optimizer step with scaler update."""
+        """带缩放器更新的优化器步骤。"""
         scale_before = self.scaler.get_scale()
         self.scaler.step(optimizer)
         self.scaler.update()
         scale_after = self.scaler.get_scale()
 
-        # Track scale changes
+        # 跟踪缩放变化
         if scale_before != scale_after:
             self.scale_history.append(scale_after)
 
-# Usage
+# 使用
 custom_mp = CustomMixedPrecision()
 
 for batch in dataloader:
@@ -343,47 +343,47 @@ for batch in dataloader:
     optimizer.zero_grad()
 ```
 
-## Advanced: Custom Distributed Backend
+## 高级：自定义分布式后端
 
-### Custom AllReduce Strategy
+### 自定义 AllReduce 策略
 
 ```python
 import torch.distributed as dist
 
 class CustomAllReduce:
-    """Custom all-reduce with compression."""
+    """带压缩的自定义 all-reduce。"""
 
     def __init__(self, compression_ratio=0.1):
         self.compression_ratio = compression_ratio
 
     def compress_gradients(self, tensor):
-        """Top-k gradient compression."""
+        """Top-k 梯度压缩。"""
         k = int(tensor.numel() * self.compression_ratio)
         values, indices = torch.topk(tensor.abs().view(-1), k)
         return values, indices
 
     def all_reduce_compressed(self, tensor):
-        """All-reduce with gradient compression."""
-        # Compress
+        """带梯度压缩的 all-reduce。"""
+        # 压缩
         values, indices = self.compress_gradients(tensor)
 
-        # All-reduce compressed gradients
+        # All-reduce 压缩后的梯度
         dist.all_reduce(values, op=dist.ReduceOp.SUM)
 
-        # Decompress
+        # 解压
         tensor_compressed = torch.zeros_like(tensor).view(-1)
         tensor_compressed[indices] = values / dist.get_world_size()
 
         return tensor_compressed.view_as(tensor)
 
-# Usage in training loop
+# 在训练循环中使用
 custom_ar = CustomAllReduce(compression_ratio=0.1)
 
 for batch in dataloader:
     loss = model(**batch).loss
     loss.backward()
 
-    # Custom all-reduce
+    # 自定义 all-reduce
     for param in model.parameters():
         if param.grad is not None:
             param.grad.data = custom_ar.all_reduce_compressed(param.grad.data)
@@ -392,9 +392,9 @@ for batch in dataloader:
     optimizer.zero_grad()
 ```
 
-## Plugin Best Practices
+## 插件最佳实践
 
-### 1. Validation in `__post_init__`
+### 1. 在 `__post_init__` 中验证
 
 ```python
 @dataclass
@@ -403,17 +403,17 @@ class CustomPlugin:
     warmup_steps: int = 1000
 
     def __post_init__(self):
-        # Validate parameters
+        # 验证参数
         if self.learning_rate <= 0:
             raise ValueError("learning_rate must be positive")
         if self.warmup_steps < 0:
             raise ValueError("warmup_steps must be non-negative")
 
-        # Compute derived values
+        # 计算派生值
         self.min_lr = self.learning_rate * 0.1
 ```
 
-### 2. Compatibility Checks
+### 2. 兼容性检查
 
 ```python
 @dataclass
@@ -421,13 +421,13 @@ class CustomPlugin:
     feature_enabled: bool = True
 
     def is_compatible(self, accelerator):
-        """Check if plugin is compatible with accelerator config."""
+        """检查插件是否与 accelerator 配置兼容。"""
         if self.feature_enabled and accelerator.mixed_precision == 'fp8':
             raise ValueError("Custom plugin not compatible with FP8")
         return True
 ```
 
-### 3. State Management
+### 3. 状态管理
 
 ```python
 @dataclass
@@ -440,14 +440,14 @@ class CustomPlugin:
             self.history = []
 
     def update_state(self, value):
-        """Update plugin state during training."""
+        """在训练期间更新插件状态。"""
         self.counter += 1
         self.history.append(value)
 ```
 
-## Resources
+## 资源
 
-- Accelerate Plugins: https://huggingface.co/docs/accelerate/package_reference/kwargs
-- DeepSpeed Config: https://www.deepspeed.ai/docs/config-json/
-- FSDP Guide: https://pytorch.org/docs/stable/fsdp.html
-- Custom Training Loops: https://huggingface.co/docs/accelerate/usage_guides/training_tpu
+- Accelerate 插件：https://huggingface.co/docs/accelerate/package_reference/kwargs
+- DeepSpeed 配置：https://www.deepspeed.ai/docs/config-json/
+- FSDP 指南：https://pytorch.org/docs/stable/fsdp.html
+- 自定义训练循环：https://huggingface.co/docs/accelerate/usage_guides/training_tpu

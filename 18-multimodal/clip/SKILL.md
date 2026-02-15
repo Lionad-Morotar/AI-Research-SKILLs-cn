@@ -1,120 +1,120 @@
 ---
 name: clip
-description: OpenAI's model connecting vision and language. Enables zero-shot image classification, image-text matching, and cross-modal retrieval. Trained on 400M image-text pairs. Use for image search, content moderation, or vision-language tasks without fine-tuning. Best for general-purpose image understanding.
+description: OpenAI 的连接视觉与语言的模型。支持零样本图像分类、图文匹配和跨模态检索。在 4 亿图文对上训练。无需微调即可用于图像搜索、内容审核或视觉语言任务。最适合通用图像理解。
 version: 1.0.0
 author: Orchestra Research
 license: MIT
-tags: [Multimodal, CLIP, Vision-Language, Zero-Shot, Image Classification, OpenAI, Image Search, Cross-Modal Retrieval, Content Moderation]
+tags: [多模态, CLIP, 视觉语言, 零样本, 图像分类, OpenAI, 图像搜索, 跨模态检索, 内容审核]
 dependencies: [transformers, torch, pillow]
 ---
 
-# CLIP - Contrastive Language-Image Pre-Training
+# CLIP - 对比语言-图像预训练
 
-OpenAI's model that understands images from natural language.
+OpenAI 的通过自然语言理解图像的模型。
 
-## When to use CLIP
+## 何时使用 CLIP
 
-**Use when:**
-- Zero-shot image classification (no training data needed)
-- Image-text similarity/matching
-- Semantic image search
-- Content moderation (detect NSFW, violence)
-- Visual question answering
-- Cross-modal retrieval (image→text, text→image)
+**适用场景：**
+- 零样本图像分类（无需训练数据）
+- 图文相似度/匹配
+- 语义图像搜索
+- 内容审核（检测 NSFW、暴力内容）
+- 视觉问答
+- 跨模态检索（图像→文本，文本→图像）
 
-**Metrics**:
+**指标：**
 - **25,300+ GitHub stars**
-- Trained on 400M image-text pairs
-- Matches ResNet-50 on ImageNet (zero-shot)
-- MIT License
+- 在 4 亿图文对上训练
+- 在 ImageNet 上零样本匹配 ResNet-50 性能
+- MIT 许可证
 
-**Use alternatives instead**:
-- **BLIP-2**: Better captioning
-- **LLaVA**: Vision-language chat
-- **Segment Anything**: Image segmentation
+**替代方案：**
+- **BLIP-2**：更好的图像描述
+- **LLaVA**：视觉语言对话
+- **Segment Anything**：图像分割
 
-## Quick start
+## 快速开始
 
-### Installation
+### 安装
 
 ```bash
 pip install git+https://github.com/openai/CLIP.git
 pip install torch torchvision ftfy regex tqdm
 ```
 
-### Zero-shot classification
+### 零样本分类
 
 ```python
 import torch
 import clip
 from PIL import Image
 
-# Load model
+# 加载模型
 device = "cuda" if torch.cuda.is_available() else "cpu"
 model, preprocess = clip.load("ViT-B/32", device=device)
 
-# Load image
+# 加载图像
 image = preprocess(Image.open("photo.jpg")).unsqueeze(0).to(device)
 
-# Define possible labels
+# 定义可能的标签
 text = clip.tokenize(["a dog", "a cat", "a bird", "a car"]).to(device)
 
-# Compute similarity
+# 计算相似度
 with torch.no_grad():
     image_features = model.encode_image(image)
     text_features = model.encode_text(text)
 
-    # Cosine similarity
+    # 余弦相似度
     logits_per_image, logits_per_text = model(image, text)
     probs = logits_per_image.softmax(dim=-1).cpu().numpy()
 
-# Print results
+# 打印结果
 labels = ["a dog", "a cat", "a bird", "a car"]
 for label, prob in zip(labels, probs[0]):
     print(f"{label}: {prob:.2%}")
 ```
 
-## Available models
+## 可用模型
 
 ```python
-# Models (sorted by size)
+# 模型（按大小排序）
 models = [
     "RN50",           # ResNet-50
     "RN101",          # ResNet-101
-    "ViT-B/32",       # Vision Transformer (recommended)
-    "ViT-B/16",       # Better quality, slower
-    "ViT-L/14",       # Best quality, slowest
+    "ViT-B/32",       # Vision Transformer（推荐）
+    "ViT-B/16",       # 质量更好，速度更慢
+    "ViT-L/14",       # 质量最好，速度最慢
 ]
 
 model, preprocess = clip.load("ViT-B/32")
 ```
 
-| Model | Parameters | Speed | Quality |
+| 模型 | 参数量 | 速度 | 质量 |
 |-------|------------|-------|---------|
-| RN50 | 102M | Fast | Good |
-| ViT-B/32 | 151M | Medium | Better |
-| ViT-L/14 | 428M | Slow | Best |
+| RN50 | 102M | 快 | 好 |
+| ViT-B/32 | 151M | 中 | 更好 |
+| ViT-L/14 | 428M | 慢 | 最好 |
 
-## Image-text similarity
+## 图文相似度
 
 ```python
-# Compute embeddings
+# 计算嵌入向量
 image_features = model.encode_image(image)
 text_features = model.encode_text(text)
 
-# Normalize
+# 归一化
 image_features /= image_features.norm(dim=-1, keepdim=True)
 text_features /= text_features.norm(dim=-1, keepdim=True)
 
-# Cosine similarity
+# 余弦相似度
 similarity = (image_features @ text_features.T).item()
 print(f"Similarity: {similarity:.4f}")
 ```
 
-## Semantic image search
+## 语义图像搜索
 
 ```python
-# Index images
+# 索引图像
 image_paths = ["img1.jpg", "img2.jpg", "img3.jpg"]
 image_embeddings = []
 
@@ -127,14 +127,14 @@ for img_path in image_paths:
 
 image_embeddings = torch.cat(image_embeddings)
 
-# Search with text query
+# 使用文本查询搜索
 query = "a sunset over the ocean"
 text_input = clip.tokenize([query]).to(device)
 with torch.no_grad():
     text_embedding = model.encode_text(text_input)
     text_embedding /= text_embedding.norm(dim=-1, keepdim=True)
 
-# Find most similar images
+# 找到最相似的图像
 similarities = (text_embedding @ image_embeddings.T).squeeze(0)
 top_k = similarities.topk(3)
 
@@ -142,10 +142,10 @@ for idx, score in zip(top_k.indices, top_k.values):
     print(f"{image_paths[idx]}: {score:.3f}")
 ```
 
-## Content moderation
+## 内容审核
 
 ```python
-# Define categories
+# 定义类别
 categories = [
     "safe for work",
     "not safe for work",
@@ -155,22 +155,22 @@ categories = [
 
 text = clip.tokenize(categories).to(device)
 
-# Check image
+# 检查图像
 with torch.no_grad():
     logits_per_image, _ = model(image, text)
     probs = logits_per_image.softmax(dim=-1)
 
-# Get classification
+# 获取分类结果
 max_idx = probs.argmax().item()
 max_prob = probs[0, max_idx].item()
 
 print(f"Category: {categories[max_idx]} ({max_prob:.2%})")
 ```
 
-## Batch processing
+## 批量处理
 
 ```python
-# Process multiple images
+# 处理多张图像
 images = [preprocess(Image.open(f"img{i}.jpg")) for i in range(10)]
 images = torch.stack(images).to(device)
 
@@ -178,7 +178,7 @@ with torch.no_grad():
     image_features = model.encode_image(images)
     image_features /= image_features.norm(dim=-1, keepdim=True)
 
-# Batch text
+# 批量文本
 texts = ["a dog", "a cat", "a bird"]
 text_tokens = clip.tokenize(texts).to(device)
 
@@ -186,21 +186,21 @@ with torch.no_grad():
     text_features = model.encode_text(text_tokens)
     text_features /= text_features.norm(dim=-1, keepdim=True)
 
-# Similarity matrix (10 images × 3 texts)
+# 相似度矩阵（10 张图像 × 3 个文本）
 similarities = image_features @ text_features.T
 print(similarities.shape)  # (10, 3)
 ```
 
-## Integration with vector databases
+## 与向量数据库集成
 
 ```python
-# Store CLIP embeddings in Chroma/FAISS
+# 将 CLIP 嵌入存储到 Chroma/FAISS
 import chromadb
 
 client = chromadb.Client()
 collection = client.create_collection("image_embeddings")
 
-# Add image embeddings
+# 添加图像嵌入
 for img_path, embedding in zip(image_paths, image_embeddings):
     collection.add(
         embeddings=[embedding.cpu().numpy().tolist()],
@@ -208,7 +208,7 @@ for img_path, embedding in zip(image_paths, image_embeddings):
         ids=[img_path]
     )
 
-# Query with text
+# 使用文本查询
 query = "a sunset"
 text_embedding = model.encode_text(clip.tokenize([query]))
 results = collection.query(
@@ -217,37 +217,37 @@ results = collection.query(
 )
 ```
 
-## Best practices
+## 最佳实践
 
-1. **Use ViT-B/32 for most cases** - Good balance
-2. **Normalize embeddings** - Required for cosine similarity
-3. **Batch processing** - More efficient
-4. **Cache embeddings** - Expensive to recompute
-5. **Use descriptive labels** - Better zero-shot performance
-6. **GPU recommended** - 10-50× faster
-7. **Preprocess images** - Use provided preprocess function
+1. **大多数情况使用 ViT-B/32** - 平衡性好
+2. **归一化嵌入向量** - 余弦相似度必需
+3. **批量处理** - 更高效
+4. **缓存嵌入向量** - 重新计算代价高
+5. **使用描述性标签** - 零样本性能更好
+6. **推荐使用 GPU** - 快 10-50 倍
+7. **预处理图像** - 使用提供的预处理函数
 
-## Performance
+## 性能
 
-| Operation | CPU | GPU (V100) |
+| 操作 | CPU | GPU (V100) |
 |-----------|-----|------------|
-| Image encoding | ~200ms | ~20ms |
-| Text encoding | ~50ms | ~5ms |
-| Similarity compute | <1ms | <1ms |
+| 图像编码 | ~200ms | ~20ms |
+| 文本编码 | ~50ms | ~5ms |
+| 相似度计算 | <1ms | <1ms |
 
-## Limitations
+## 局限性
 
-1. **Not for fine-grained tasks** - Best for broad categories
-2. **Requires descriptive text** - Vague labels perform poorly
-3. **Biased on web data** - May have dataset biases
-4. **No bounding boxes** - Whole image only
-5. **Limited spatial understanding** - Position/counting weak
+1. **不适合细粒度任务** - 最适合大类划分
+2. **需要描述性文本** - 模糊标签效果差
+3. **网络数据存在偏见** - 可能有数据集偏见
+4. **无边界框** - 仅处理整张图像
+5. **空间理解有限** - 位置/计数能力较弱
 
-## Resources
+## 资源
 
 - **GitHub**: https://github.com/openai/CLIP ⭐ 25,300+
-- **Paper**: https://arxiv.org/abs/2103.00020
+- **论文**: https://arxiv.org/abs/2103.00020
 - **Colab**: https://colab.research.google.com/github/openai/clip/
-- **License**: MIT
+- **许可证**: MIT
 
 

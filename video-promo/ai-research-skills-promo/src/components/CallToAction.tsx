@@ -32,7 +32,7 @@ export const CallToAction: React.FC<CallToActionProps> = ({
 
   const adjustedFrame = Math.max(0, frame - startDelay);
 
-  // Main animation
+  // 主动画
   const mainSpring = spring({
     frame: adjustedFrame,
     fps,
@@ -42,7 +42,7 @@ export const CallToAction: React.FC<CallToActionProps> = ({
   const opacity = interpolate(mainSpring, [0, 1], [0, 1]);
   const scale = interpolate(mainSpring, [0, 1], [0.9, 1]);
 
-  // Command animation
+  // 命令行动画
   const cmdDelay = 0.5 * fps;
   const cmdSpring = spring({
     frame: adjustedFrame - cmdDelay,
@@ -55,7 +55,7 @@ export const CallToAction: React.FC<CallToActionProps> = ({
     extrapolateRight: "clamp",
   });
 
-  // Blinking cursor
+  // 闪烁光标
   const cursorBlink = interpolate(
     adjustedFrame % 30,
     [0, 15, 30],
@@ -63,7 +63,7 @@ export const CallToAction: React.FC<CallToActionProps> = ({
     { extrapolateLeft: "clamp", extrapolateRight: "clamp" }
   );
 
-  // URL animation
+  // URL 动画
   const urlDelay = 1 * fps;
   const urlSpring = spring({
     frame: adjustedFrame - urlDelay,
@@ -87,7 +87,7 @@ export const CallToAction: React.FC<CallToActionProps> = ({
         transform: `scale(${scale})`,
       }}
     >
-      {/* Main heading */}
+      {/* 主标题 */}
       <div
         style={{
           fontFamily: interFont,
@@ -98,11 +98,11 @@ export const CallToAction: React.FC<CallToActionProps> = ({
           lineHeight: 1.2,
         }}
       >
-        Get Started in{" "}
-        <span style={{ color: COLORS.cyan }}>One Command</span>
+        一条命令{" "}
+        <span style={{ color: COLORS.cyan }}>即可开始</span>
       </div>
 
-      {/* Command box */}
+      {/* 命令框 */}
       <div
         style={{
           backgroundColor: COLORS.bg,
@@ -139,7 +139,7 @@ export const CallToAction: React.FC<CallToActionProps> = ({
         </div>
       </div>
 
-      {/* GitHub URL */}
+      {/* GitHub 地址 */}
       <div
         style={{
           fontFamily: monoFont,
@@ -160,7 +160,7 @@ export const CallToAction: React.FC<CallToActionProps> = ({
             marginTop: 8,
           }}
         >
-          <span style={{ color: COLORS.yellow }}>★ Star on GitHub</span>
+          <span style={{ color: COLORS.yellow }}>★ 在 GitHub 上点亮星标</span>
           <span style={{ color: COLORS.cyan }}>npm i @orchestra-research/ai-research-skills</span>
         </div>
       </div>

@@ -2,70 +2,70 @@ import inquirer from 'inquirer';
 import chalk from 'chalk';
 
 /**
- * Skill categories with their skill counts and example skills
+ * skill 分类及其 skill 数量和示例 skills
  */
 export const CATEGORIES = [
-  { id: '01-model-architecture', name: 'Model Architecture', skills: 6, examples: 'LitGPT, Mamba, TorchTitan, Megatron' },
-  { id: '02-tokenization', name: 'Tokenization', skills: 2, examples: 'HuggingFace Tokenizers, SentencePiece' },
-  { id: '03-fine-tuning', name: 'Fine-Tuning', skills: 5, examples: 'Axolotl, Unsloth, Torchtune, PEFT' },
-  { id: '04-mechanistic-interpretability', name: 'Mechanistic Interp.', skills: 4, examples: 'TransformerLens, SAELens, NNsight' },
-  { id: '05-data-processing', name: 'Data Processing', skills: 2, examples: 'NeMo Curator, Ray Data' },
-  { id: '06-post-training', name: 'Post-Training', skills: 8, examples: 'GRPO, verl, slime, miles, torchforge' },
-  { id: '07-safety-alignment', name: 'Safety & Alignment', skills: 4, examples: 'Constitutional AI, LlamaGuard, Prompt Guard' },
-  { id: '08-distributed-training', name: 'Distributed Training', skills: 6, examples: 'DeepSpeed, FSDP, Megatron, Accelerate' },
-  { id: '09-infrastructure', name: 'Infrastructure', skills: 3, examples: 'Modal, SkyPilot, Lambda Labs' },
-  { id: '10-optimization', name: 'Optimization', skills: 6, examples: 'Flash Attention, GPTQ, AWQ, bitsandbytes' },
-  { id: '11-evaluation', name: 'Evaluation', skills: 3, examples: 'lm-eval-harness, Inspect AI' },
-  { id: '12-inference-serving', name: 'Inference Serving', skills: 4, examples: 'vLLM, TensorRT-LLM, SGLang, llama.cpp' },
+  { id: '01-model-architecture', name: '模型架构', skills: 6, examples: 'LitGPT, Mamba, TorchTitan, Megatron' },
+  { id: '02-tokenization', name: '分词器', skills: 2, examples: 'HuggingFace Tokenizers, SentencePiece' },
+  { id: '03-fine-tuning', name: '微调', skills: 5, examples: 'Axolotl, Unsloth, Torchtune, PEFT' },
+  { id: '04-mechanistic-interpretability', name: '机制可解释性', skills: 4, examples: 'TransformerLens, SAELens, NNsight' },
+  { id: '05-data-processing', name: '数据处理', skills: 2, examples: 'NeMo Curator, Ray Data' },
+  { id: '06-post-training', name: '后训练', skills: 8, examples: 'GRPO, verl, slime, miles, torchforge' },
+  { id: '07-safety-alignment', name: '安全与对齐', skills: 4, examples: 'Constitutional AI, LlamaGuard, Prompt Guard' },
+  { id: '08-distributed-training', name: '分布式训练', skills: 6, examples: 'DeepSpeed, FSDP, Megatron, Accelerate' },
+  { id: '09-infrastructure', name: '基础设施', skills: 3, examples: 'Modal, SkyPilot, Lambda Labs' },
+  { id: '10-optimization', name: '优化', skills: 6, examples: 'Flash Attention, GPTQ, AWQ, bitsandbytes' },
+  { id: '11-evaluation', name: '评估', skills: 3, examples: 'lm-eval-harness, Inspect AI' },
+  { id: '12-inference-serving', name: '推理服务', skills: 4, examples: 'vLLM, TensorRT-LLM, SGLang, llama.cpp' },
   { id: '13-mlops', name: 'MLOps', skills: 3, examples: 'Weights & Biases, MLflow, TensorBoard' },
-  { id: '14-agents', name: 'Agents', skills: 4, examples: 'LangChain, LlamaIndex, Smolagents' },
+  { id: '14-agents', name: '智能体', skills: 4, examples: 'LangChain, LlamaIndex, Smolagents' },
   { id: '15-rag', name: 'RAG', skills: 5, examples: 'Chroma, FAISS, Pinecone, Milvus' },
-  { id: '16-prompt-engineering', name: 'Prompt Engineering', skills: 4, examples: 'DSPy, Instructor, Outlines, Guidance' },
-  { id: '17-observability', name: 'Observability', skills: 2, examples: 'LangSmith, Phoenix' },
-  { id: '18-multimodal', name: 'Multimodal', skills: 7, examples: 'CLIP, Whisper, LLaVA, Qwen2-VL' },
-  { id: '19-emerging-techniques', name: 'Emerging Techniques', skills: 6, examples: 'MoE, Model Merging, Speculative Decoding' },
-  { id: '20-ml-paper-writing', name: 'ML Paper Writing', skills: 1, examples: 'NeurIPS/ICML paper writing' },
+  { id: '16-prompt-engineering', name: '提示词工程', skills: 4, examples: 'DSPy, Instructor, Outlines, Guidance' },
+  { id: '17-observability', name: '可观测性', skills: 2, examples: 'LangSmith, Phoenix' },
+  { id: '18-multimodal', name: '多模态', skills: 7, examples: 'CLIP, Whisper, LLaVA, Qwen2-VL' },
+  { id: '19-emerging-techniques', name: '新兴技术', skills: 6, examples: 'MoE, Model Merging, Speculative Decoding' },
+  { id: '20-ml-paper-writing', name: '机器学习论文写作', skills: 1, examples: 'NeurIPS/ICML 论文写作' },
 ];
 
 /**
- * Individual skills for selection
+ * 用于选择的单个 skills
  */
 export const INDIVIDUAL_SKILLS = [
-  // Post-Training
-  { id: '06-post-training/grpo-rl-training', name: 'GRPO Training', category: 'Post-Training' },
-  { id: '06-post-training/verl', name: 'verl', category: 'Post-Training' },
-  { id: '06-post-training/slime', name: 'slime', category: 'Post-Training' },
-  { id: '06-post-training/miles', name: 'miles', category: 'Post-Training' },
-  { id: '06-post-training/torchforge', name: 'torchforge', category: 'Post-Training' },
-  { id: '06-post-training/trl-fine-tuning', name: 'TRL', category: 'Post-Training' },
-  { id: '06-post-training/openrlhf', name: 'OpenRLHF', category: 'Post-Training' },
-  { id: '06-post-training/simpo', name: 'SimPO', category: 'Post-Training' },
-  // Fine-Tuning
-  { id: '03-fine-tuning/axolotl', name: 'Axolotl', category: 'Fine-Tuning' },
-  { id: '03-fine-tuning/unsloth', name: 'Unsloth', category: 'Fine-Tuning' },
-  { id: '03-fine-tuning/torchtune', name: 'Torchtune', category: 'Fine-Tuning' },
-  // Inference
-  { id: '12-inference-serving/vllm', name: 'vLLM', category: 'Inference' },
-  { id: '12-inference-serving/sglang', name: 'SGLang', category: 'Inference' },
-  { id: '12-inference-serving/tensorrt-llm', name: 'TensorRT-LLM', category: 'Inference' },
-  // Training
-  { id: '08-distributed-training/deepspeed', name: 'DeepSpeed', category: 'Training' },
-  { id: '08-distributed-training/fsdp', name: 'FSDP', category: 'Training' },
-  { id: '01-model-architecture/torchtitan', name: 'TorchTitan', category: 'Architecture' },
-  // Optimization
-  { id: '10-optimization/flash-attention', name: 'Flash Attention', category: 'Optimization' },
-  { id: '10-optimization/gptq', name: 'GPTQ', category: 'Optimization' },
-  // Tools
+  // 后训练
+  { id: '06-post-training/grpo-rl-training', name: 'GRPO Training', category: '后训练' },
+  { id: '06-post-training/verl', name: 'verl', category: '后训练' },
+  { id: '06-post-training/slime', name: 'slime', category: '后训练' },
+  { id: '06-post-training/miles', name: 'miles', category: '后训练' },
+  { id: '06-post-training/torchforge', name: 'torchforge', category: '后训练' },
+  { id: '06-post-training/trl-fine-tuning', name: 'TRL', category: '后训练' },
+  { id: '06-post-training/openrlhf', name: 'OpenRLHF', category: '后训练' },
+  { id: '06-post-training/simpo', name: 'SimPO', category: '后训练' },
+  // 微调
+  { id: '03-fine-tuning/axolotl', name: 'Axolotl', category: '微调' },
+  { id: '03-fine-tuning/unsloth', name: 'Unsloth', category: '微调' },
+  { id: '03-fine-tuning/torchtune', name: 'Torchtune', category: '微调' },
+  // 推理
+  { id: '12-inference-serving/vllm', name: 'vLLM', category: '推理' },
+  { id: '12-inference-serving/sglang', name: 'SGLang', category: '推理' },
+  { id: '12-inference-serving/tensorrt-llm', name: 'TensorRT-LLM', category: '推理' },
+  // 训练
+  { id: '08-distributed-training/deepspeed', name: 'DeepSpeed', category: '训练' },
+  { id: '08-distributed-training/fsdp', name: 'FSDP', category: '训练' },
+  { id: '01-model-architecture/torchtitan', name: 'TorchTitan', category: '架构' },
+  // 优化
+  { id: '10-optimization/flash-attention', name: 'Flash Attention', category: '优化' },
+  { id: '10-optimization/gptq', name: 'GPTQ', category: '优化' },
+  // 工具
   { id: '13-mlops/wandb', name: 'Weights & Biases', category: 'MLOps' },
-  { id: '11-evaluation/lm-eval-harness', name: 'lm-eval-harness', category: 'Evaluation' },
-  { id: '16-prompt-engineering/dspy', name: 'DSPy', category: 'Prompting' },
+  { id: '11-evaluation/lm-eval-harness', name: 'lm-eval-harness', category: '评估' },
+  { id: '16-prompt-engineering/dspy', name: 'DSPy', category: '提示词' },
   { id: '15-rag/chroma', name: 'Chroma', category: 'RAG' },
-  // Paper Writing
-  { id: '20-ml-paper-writing', name: 'ML Paper Writing', category: 'Writing' },
+  // 论文写作
+  { id: '20-ml-paper-writing', name: '机器学习论文写作', category: '写作' },
 ];
 
 /**
- * Quick start bundle - essential skills including paper writing
+ * 快速开始套件 - 包含论文写作在内的核心 skills
  */
 export const QUICK_START_SKILLS = [
   '06-post-training/grpo-rl-training',
@@ -85,14 +85,14 @@ export const QUICK_START_SKILLS = [
 ];
 
 /**
- * Get total skill count
+ * 获取 skill 总数
  */
 export function getTotalSkillCount() {
   return CATEGORIES.reduce((sum, cat) => sum + cat.skills, 0);
 }
 
 /**
- * Ask main menu action after agent detection
+ * 检测到智能体后询问主菜单操作
  */
 export async function askMainMenuAction(projectDir) {
   console.log();
@@ -104,13 +104,13 @@ export async function askMainMenuAction(projectDir) {
       name: 'action',
       message: ' ',
       choices: [
-        { name: 'Install new skills', value: 'install' },
-        { name: `Install to project (local) ${chalk.dim('→ ./' + shortCwd)}`, value: 'install-local' },
-        { name: 'View installed skills', value: 'view' },
-        { name: 'Update installed skills', value: 'update' },
-        { name: 'Uninstall skills', value: 'uninstall' },
+        { name: '安装新 skills', value: 'install' },
+        { name: `安装到项目（本地） ${chalk.dim('→ ./' + shortCwd)}`, value: 'install-local' },
+        { name: '查看已安装的 skills', value: 'view' },
+        { name: '更新已安装的 skills', value: 'update' },
+        { name: '卸载 skills', value: 'uninstall' },
         new inquirer.Separator(' '),
-        { name: chalk.dim('Exit'), value: 'exit' },
+        { name: chalk.dim('退出'), value: 'exit' },
       ],
       prefix: '   ',
     },
@@ -119,11 +119,11 @@ export async function askMainMenuAction(projectDir) {
 }
 
 /**
- * Ask which agents to install to locally
+ * 询问要安装到哪些本地智能体
  */
 export async function askSelectLocalAgents(agents) {
   console.log();
-  console.log(chalk.dim('    Install to which agents in this project?'));
+  console.log(chalk.dim('    安装到此项目的哪些智能体？'));
   console.log();
 
   const { selection } = await inquirer.prompt([
@@ -132,10 +132,10 @@ export async function askSelectLocalAgents(agents) {
       name: 'selection',
       message: ' ',
       choices: [
-        { name: `All detected agents (${agents.length})`, value: 'all' },
-        { name: 'Select specific agents', value: 'select' },
+        { name: `所有检测到的智能体 (${agents.length})`, value: 'all' },
+        { name: '选择特定智能体', value: 'select' },
         new inquirer.Separator(' '),
-        { name: chalk.dim('← Back'), value: 'back' },
+        { name: chalk.dim('← 返回'), value: 'back' },
       ],
       prefix: '   ',
     },
@@ -149,7 +149,7 @@ export async function askSelectLocalAgents(agents) {
     return { agents, action: 'confirm' };
   }
 
-  // Select specific agents
+  // 选择特定智能体
   console.log();
   const { selectedAgents } = await inquirer.prompt([
     {
@@ -171,10 +171,10 @@ export async function askSelectLocalAgents(agents) {
       {
         type: 'list',
         name: 'action',
-        message: chalk.yellow('No agents selected'),
+        message: chalk.yellow('未选择任何智能体'),
         choices: [
-          { name: 'Try again', value: 'retry' },
-          { name: chalk.dim('← Back'), value: 'back' },
+          { name: '重试', value: 'retry' },
+          { name: chalk.dim('← 返回'), value: 'back' },
         ],
         prefix: '   ',
       },
@@ -186,54 +186,54 @@ export async function askSelectLocalAgents(agents) {
 }
 
 /**
- * Ask for local install confirmation
+ * 询问本地安装确认
  */
 export async function askLocalConfirmation(skillCount, agents, projectDir, categories, selectedSkills, installType) {
   console.log();
-  console.log(chalk.white('    Local Installation Summary'));
+  console.log(chalk.white('    本地安装摘要'));
   console.log(chalk.dim('    ─────────────────────────────────────────────────────'));
   console.log();
 
-  console.log(`    ${chalk.white('Skills:')}     ${skillCount} skills`);
-  console.log(`    ${chalk.white('Project:')}    ${projectDir}`);
-  console.log(`    ${chalk.white('Agents:')}     ${agents.map(a => a.name).join(', ')}`);
+  console.log(`    ${chalk.white('Skills:')}     ${skillCount} 个 skills`);
+  console.log(`    ${chalk.white('项目:')}       ${projectDir}`);
+  console.log(`    ${chalk.white('智能体:')}     ${agents.map(a => a.name).join(', ')}`);
   console.log();
 
-  // Destinations
-  console.log(chalk.dim('    Destinations:'));
+  // 目标位置
+  console.log(chalk.dim('    目标位置:'));
   for (const agent of agents) {
     console.log(chalk.dim(`    • ${agent.skillsPath.replace(projectDir, '.')}`));
   }
   console.log();
 
-  // Description based on install type
+  // 根据安装类型显示描述
   if (installType === 'everything') {
-    console.log(chalk.dim('    All 20 categories'));
+    console.log(chalk.dim('    全部 20 个分类'));
   } else if (installType === 'quickstart') {
-    console.log(chalk.dim('    Essential skills for AI research'));
+    console.log(chalk.dim('    AI 研究核心 skills'));
   } else if (categories && categories.length > 0) {
     const catNames = CATEGORIES
       .filter(c => categories.includes(c.id))
       .map(c => c.name);
-    console.log(chalk.dim('    Selected categories:'));
+    console.log(chalk.dim('    已选分类:'));
     catNames.forEach(name => console.log(chalk.dim(`    • ${name}`)));
   } else if (selectedSkills && selectedSkills.length > 0) {
-    console.log(chalk.dim('    Selected skills:'));
+    console.log(chalk.dim('    已选 skills:'));
     const skillNames = INDIVIDUAL_SKILLS
       .filter(s => selectedSkills.includes(s.id))
       .map(s => s.name)
       .slice(0, 8);
     skillNames.forEach(name => console.log(chalk.dim(`    • ${name}`)));
     if (selectedSkills.length > 8) {
-      console.log(chalk.dim(`    • ...and ${selectedSkills.length - 8} more`));
+      console.log(chalk.dim(`    • ...及其他 ${selectedSkills.length - 8} 个`));
     }
   }
 
   console.log();
   console.log(chalk.dim('    ─────────────────────────────────────────────────────'));
   console.log();
-  console.log(chalk.dim('    Skills will be copied (not symlinked) so you can'));
-  console.log(chalk.dim('    commit them to version control.'));
+  console.log(chalk.dim('    Skills 将被复制（非符号链接），以便您可以'));
+  console.log(chalk.dim('    将它们提交到版本控制。'));
   console.log();
 
   const { action } = await inquirer.prompt([
@@ -242,9 +242,9 @@ export async function askLocalConfirmation(skillCount, agents, projectDir, categ
       name: 'action',
       message: ' ',
       choices: [
-        { name: chalk.green('Install locally'), value: 'confirm' },
-        { name: chalk.dim('← Back'), value: 'back' },
-        { name: chalk.dim('Exit'), value: 'exit' },
+        { name: chalk.green('本地安装'), value: 'confirm' },
+        { name: chalk.dim('← 返回'), value: 'back' },
+        { name: chalk.dim('退出'), value: 'exit' },
       ],
       prefix: '   ',
     },
@@ -254,11 +254,11 @@ export async function askLocalConfirmation(skillCount, agents, projectDir, categ
 }
 
 /**
- * Ask what to uninstall
+ * 询问要卸载什么
  */
 export async function askUninstallChoice() {
   console.log();
-  console.log(chalk.dim('    What would you like to uninstall?'));
+  console.log(chalk.dim('    您想卸载什么？'));
   console.log();
 
   const { choice } = await inquirer.prompt([
@@ -267,10 +267,10 @@ export async function askUninstallChoice() {
       name: 'choice',
       message: ' ',
       choices: [
-        { name: 'Select specific skills', value: 'select' },
-        { name: chalk.red('Uninstall everything'), value: 'all' },
+        { name: '选择特定 skills', value: 'select' },
+        { name: chalk.red('卸载全部'), value: 'all' },
         new inquirer.Separator(' '),
-        { name: chalk.dim('← Back'), value: 'back' },
+        { name: chalk.dim('← 返回'), value: 'back' },
       ],
       prefix: '   ',
     },
@@ -279,12 +279,12 @@ export async function askUninstallChoice() {
 }
 
 /**
- * Ask which installed skills to uninstall
+ * 询问要卸载哪些已安装的 skills
  */
 export async function askSelectSkillsToUninstall(installedSkills) {
   console.log();
-  console.log(chalk.dim('    Select skills to uninstall:'));
-  console.log(chalk.dim('    (Space to select, Enter to confirm)'));
+  console.log(chalk.dim('    选择要卸载的 skills:'));
+  console.log(chalk.dim('    （空格选择，回车确认）'));
   console.log();
 
   const { skills } = await inquirer.prompt([
@@ -308,10 +308,10 @@ export async function askSelectSkillsToUninstall(installedSkills) {
       {
         type: 'list',
         name: 'action',
-        message: chalk.yellow('No skills selected'),
+        message: chalk.yellow('未选择任何 skills'),
         choices: [
-          { name: 'Try again', value: 'retry' },
-          { name: chalk.dim('← Back'), value: 'back' },
+          { name: '重试', value: 'retry' },
+          { name: chalk.dim('← 返回'), value: 'back' },
         ],
         prefix: '   ',
       },
@@ -323,11 +323,11 @@ export async function askSelectSkillsToUninstall(installedSkills) {
 }
 
 /**
- * Ask to confirm uninstall
+ * 询问确认卸载
  */
 export async function askConfirmUninstall(count) {
   console.log();
-  console.log(chalk.yellow(`    This will remove ${count} skill${count !== 1 ? 's' : ''} and their symlinks.`));
+  console.log(chalk.yellow(`    这将移除 ${count} 个 skill${count !== 1 ? 's' : ''} 及其符号链接。`));
   console.log();
 
   const { action } = await inquirer.prompt([
@@ -336,8 +336,8 @@ export async function askConfirmUninstall(count) {
       name: 'action',
       message: ' ',
       choices: [
-        { name: chalk.red('Yes, uninstall'), value: 'confirm' },
-        { name: chalk.dim('← Back'), value: 'back' },
+        { name: chalk.red('是的，卸载'), value: 'confirm' },
+        { name: chalk.dim('← 返回'), value: 'back' },
       ],
       prefix: '   ',
     },
@@ -346,13 +346,13 @@ export async function askConfirmUninstall(count) {
 }
 
 /**
- * Ask what to install
+ * 询问要安装什么
  */
 export async function askInstallChoice() {
   const totalSkills = getTotalSkillCount();
 
   console.log();
-  console.log(chalk.dim('    What would you like to install?'));
+  console.log(chalk.dim('    您想安装什么？'));
   console.log();
 
   const { choice } = await inquirer.prompt([
@@ -362,24 +362,24 @@ export async function askInstallChoice() {
       message: ' ',
       choices: [
         {
-          name: `Everything                 ${chalk.dim(totalSkills + ' skills')}`,
+          name: `全部                       ${chalk.dim(totalSkills + ' 个 skills')}`,
           value: 'everything',
         },
         {
-          name: `Quick start                ${chalk.dim(QUICK_START_SKILLS.length + ' essential skills')}`,
+          name: `快速开始                   ${chalk.dim(QUICK_START_SKILLS.length + ' 个核心 skills')}`,
           value: 'quickstart',
         },
         {
-          name: `Select categories          ${chalk.dim('Choose by category')}`,
+          name: `选择分类                   ${chalk.dim('按分类选择')}`,
           value: 'categories',
         },
         {
-          name: `Select individual skills   ${chalk.dim('Pick specific skills')}`,
+          name: `选择单个 skills            ${chalk.dim('挑选特定 skills')}`,
           value: 'individual',
         },
         new inquirer.Separator(' '),
         {
-          name: chalk.dim('← Back'),
+          name: chalk.dim('← 返回'),
           value: 'back',
         },
       ],
@@ -391,12 +391,12 @@ export async function askInstallChoice() {
 }
 
 /**
- * Ask which categories to install
+ * 询问要安装哪些分类
  */
 export async function askCategories() {
   console.log();
-  console.log(chalk.dim('    Select categories:'));
-  console.log(chalk.dim('    (Space to select, Enter to confirm)'));
+  console.log(chalk.dim('    选择分类:'));
+  console.log(chalk.dim('    （空格选择，回车确认）'));
   console.log();
 
   const { categories } = await inquirer.prompt([
@@ -405,7 +405,7 @@ export async function askCategories() {
       name: 'categories',
       message: ' ',
       choices: CATEGORIES.map(cat => ({
-        name: `${cat.name.padEnd(22)} ${chalk.dim((cat.skills + '').padStart(2) + ' skills')}`,
+        name: `${cat.name.padEnd(22)} ${chalk.dim((cat.skills + '').padStart(2) + ' 个 skills')}`,
         value: cat.id,
         short: cat.name,
       })),
@@ -420,10 +420,10 @@ export async function askCategories() {
       {
         type: 'list',
         name: 'action',
-        message: chalk.yellow('No categories selected'),
+        message: chalk.yellow('未选择任何分类'),
         choices: [
-          { name: 'Try again', value: 'retry' },
-          { name: chalk.dim('← Back'), value: 'back' },
+          { name: '重试', value: 'retry' },
+          { name: chalk.dim('← 返回'), value: 'back' },
         ],
         prefix: '   ',
       },
@@ -435,12 +435,12 @@ export async function askCategories() {
 }
 
 /**
- * Ask which individual skills to install
+ * 询问要安装哪些单个 skills
  */
 export async function askIndividualSkills() {
   console.log();
-  console.log(chalk.dim('    Select skills:'));
-  console.log(chalk.dim('    (Space to select, Enter to confirm)'));
+  console.log(chalk.dim('    选择 skills:'));
+  console.log(chalk.dim('    （空格选择，回车确认）'));
   console.log();
 
   const { skills } = await inquirer.prompt([
@@ -464,10 +464,10 @@ export async function askIndividualSkills() {
       {
         type: 'list',
         name: 'action',
-        message: chalk.yellow('No skills selected'),
+        message: chalk.yellow('未选择任何 skills'),
         choices: [
-          { name: 'Try again', value: 'retry' },
-          { name: chalk.dim('← Back'), value: 'back' },
+          { name: '重试', value: 'retry' },
+          { name: chalk.dim('← 返回'), value: 'back' },
         ],
         prefix: '   ',
       },
@@ -479,47 +479,47 @@ export async function askIndividualSkills() {
 }
 
 /**
- * Ask for confirmation with description
+ * 带描述的确认询问
  */
 export async function askConfirmation(skillCount, agents, selectedCategories, selectedSkills, installType) {
   console.log();
-  console.log(chalk.white('    Installation Summary'));
+  console.log(chalk.white('    安装摘要'));
   console.log(chalk.dim('    ─────────────────────────────────────────────────────'));
   console.log();
 
-  // What's being installed
-  console.log(`    ${chalk.white('Skills:')}     ${skillCount} skills`);
-  console.log(`    ${chalk.white('Agents:')}     ${agents.map(a => a.name).join(', ')}`);
+  // 安装内容
+  console.log(`    ${chalk.white('Skills:')}     ${skillCount} 个 skills`);
+  console.log(`    ${chalk.white('智能体:')}     ${agents.map(a => a.name).join(', ')}`);
   console.log();
 
-  // Description based on install type
+  // 根据安装类型显示描述
   if (installType === 'everything') {
-    console.log(chalk.dim('    All 20 categories including:'));
-    console.log(chalk.dim('    Post-Training, Fine-Tuning, Inference, Distributed Training,'));
-    console.log(chalk.dim('    Optimization, Evaluation, MLOps, RAG, Agents, Paper Writing...'));
+    console.log(chalk.dim('    全部 20 个分类，包括:'));
+    console.log(chalk.dim('    后训练、微调、推理、分布式训练、'));
+    console.log(chalk.dim('    优化、评估、MLOps、RAG、智能体、论文写作...'));
   } else if (installType === 'quickstart') {
-    console.log(chalk.dim('    Essential skills for AI research:'));
-    console.log(chalk.dim('    • GRPO, verl, TRL for post-training'));
-    console.log(chalk.dim('    • Axolotl, Unsloth for fine-tuning'));
-    console.log(chalk.dim('    • vLLM, SGLang for inference'));
-    console.log(chalk.dim('    • DeepSpeed, Flash Attention for training'));
-    console.log(chalk.dim('    • W&B, lm-eval, DSPy, Chroma'));
-    console.log(chalk.dim('    • ML Paper Writing for NeurIPS/ICML'));
+    console.log(chalk.dim('    AI 研究核心 skills:'));
+    console.log(chalk.dim('    • GRPO、verl、TRL 用于后训练'));
+    console.log(chalk.dim('    • Axolotl、Unsloth 用于微调'));
+    console.log(chalk.dim('    • vLLM、SGLang 用于推理'));
+    console.log(chalk.dim('    • DeepSpeed、Flash Attention 用于训练'));
+    console.log(chalk.dim('    • W&B、lm-eval、DSPy、Chroma'));
+    console.log(chalk.dim('    • 机器学习论文写作用于 NeurIPS/ICML'));
   } else if (selectedCategories && selectedCategories.length > 0) {
     const catNames = CATEGORIES
       .filter(c => selectedCategories.includes(c.id))
       .map(c => c.name);
-    console.log(chalk.dim('    Selected categories:'));
+    console.log(chalk.dim('    已选分类:'));
     catNames.forEach(name => console.log(chalk.dim(`    • ${name}`)));
   } else if (selectedSkills && selectedSkills.length > 0) {
-    console.log(chalk.dim('    Selected skills:'));
+    console.log(chalk.dim('    已选 skills:'));
     const skillNames = INDIVIDUAL_SKILLS
       .filter(s => selectedSkills.includes(s.id))
       .map(s => s.name)
       .slice(0, 8);
     skillNames.forEach(name => console.log(chalk.dim(`    • ${name}`)));
     if (selectedSkills.length > 8) {
-      console.log(chalk.dim(`    • ...and ${selectedSkills.length - 8} more`));
+      console.log(chalk.dim(`    • ...及其他 ${selectedSkills.length - 8} 个`));
     }
   }
 
@@ -533,9 +533,9 @@ export async function askConfirmation(skillCount, agents, selectedCategories, se
       name: 'action',
       message: ' ',
       choices: [
-        { name: chalk.green('Install'), value: 'confirm' },
-        { name: chalk.dim('← Back'), value: 'back' },
-        { name: chalk.dim('Exit'), value: 'exit' },
+        { name: chalk.green('安装'), value: 'confirm' },
+        { name: chalk.dim('← 返回'), value: 'back' },
+        { name: chalk.dim('退出'), value: 'exit' },
       ],
       prefix: '   ',
     },
@@ -545,11 +545,11 @@ export async function askConfirmation(skillCount, agents, selectedCategories, se
 }
 
 /**
- * Ask which agents to install to
+ * 询问要安装到哪些智能体
  */
 export async function askSelectAgents(agents) {
   console.log();
-  console.log(chalk.dim('    Install to which agents?'));
+  console.log(chalk.dim('    安装到哪些智能体？'));
   console.log();
 
   const { selection } = await inquirer.prompt([
@@ -558,10 +558,10 @@ export async function askSelectAgents(agents) {
       name: 'selection',
       message: ' ',
       choices: [
-        { name: `All detected agents (${agents.length})`, value: 'all' },
-        { name: 'Select specific agents', value: 'select' },
+        { name: `所有检测到的智能体 (${agents.length})`, value: 'all' },
+        { name: '选择特定智能体', value: 'select' },
         new inquirer.Separator(' '),
-        { name: chalk.dim('← Back'), value: 'back' },
+        { name: chalk.dim('← 返回'), value: 'back' },
       ],
       prefix: '   ',
     },
@@ -575,7 +575,7 @@ export async function askSelectAgents(agents) {
     return { agents, action: 'confirm' };
   }
 
-  // Select specific agents
+  // 选择特定智能体
   console.log();
   const { selectedAgents } = await inquirer.prompt([
     {
@@ -597,10 +597,10 @@ export async function askSelectAgents(agents) {
       {
         type: 'list',
         name: 'action',
-        message: chalk.yellow('No agents selected'),
+        message: chalk.yellow('未选择任何智能体'),
         choices: [
-          { name: 'Try again', value: 'retry' },
-          { name: chalk.dim('← Back'), value: 'back' },
+          { name: '重试', value: 'retry' },
+          { name: chalk.dim('← 返回'), value: 'back' },
         ],
         prefix: '   ',
       },
@@ -612,7 +612,7 @@ export async function askSelectAgents(agents) {
 }
 
 /**
- * Ask what to do after viewing/updating
+ * 查看/更新后询问下一步操作
  */
 export async function askAfterAction() {
   console.log();
@@ -622,8 +622,8 @@ export async function askAfterAction() {
       name: 'action',
       message: ' ',
       choices: [
-        { name: '← Back to main menu', value: 'back' },
-        { name: chalk.dim('Exit'), value: 'exit' },
+        { name: '← 返回主菜单', value: 'back' },
+        { name: chalk.dim('退出'), value: 'exit' },
       ],
       prefix: '   ',
     },
@@ -632,7 +632,7 @@ export async function askAfterAction() {
 }
 
 /**
- * Parse command line arguments
+ * 解析命令行参数
  */
 export function parseArgs(args) {
   const options = {

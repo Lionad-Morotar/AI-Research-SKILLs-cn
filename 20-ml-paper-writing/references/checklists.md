@@ -1,361 +1,361 @@
-# Conference Paper Checklists
+# 会议论文清单
 
-This reference documents the mandatory checklist requirements for major ML/AI conferences. All major venues now require paper checklists—missing them results in desk rejection.
-
----
-
-## Contents
-
-- [NeurIPS Paper Checklist](#neurips-paper-checklist)
-- [ICML Paper Checklist](#icml-paper-checklist)
-- [ICLR Requirements](#iclr-requirements)
-- [ACL Requirements](#acl-requirements)
-- [Universal Pre-Submission Checklist](#universal-pre-submission-checklist)
+本文档记录了主要 ML/AI 会议的强制性清单要求。目前所有主要会议都要求提交论文清单——缺少清单将导致直接拒稿（desk rejection）。
 
 ---
 
-## NeurIPS Paper Checklist
+## 目录
 
-### Mandatory Components
-
-All NeurIPS submissions must include a completed paper checklist. Papers lacking this element face **automatic desk rejection**. The checklist appears after references and supplemental material, outside the page limit.
-
-### 16 Required Checklist Items
-
-#### 1. Claims Alignment
-Authors must verify that abstract and introduction claims match theoretical and experimental results, with clearly stated contributions, assumptions, and limitations.
-
-**What to check:**
-- [ ] Abstract claims match actual results
-- [ ] Introduction doesn't overclaim
-- [ ] Contributions are specific and falsifiable
-
-#### 2. Limitations Discussion
-Papers should include a dedicated "Limitations" section addressing strong assumptions, robustness to violations, scope constraints, and performance-influencing factors.
-
-**What to include:**
-- [ ] Dedicated Limitations section
-- [ ] Honest assessment of scope
-- [ ] Conditions where method may fail
-
-#### 3. Theory & Proofs
-Theoretical contributions require full assumption statements and complete proofs (main paper or appendix with proof sketches for intuition).
-
-**What to check:**
-- [ ] All assumptions stated formally
-- [ ] Complete proofs provided (main text or appendix)
-- [ ] Proof sketches for intuition in main text
-
-#### 4. Reproducibility
-Authors must describe steps ensuring results verification through code release, detailed instructions, model access, or checkpoints appropriate to their contribution type.
-
-**What to provide:**
-- [ ] Clear reproducibility statement
-- [ ] Code availability information
-- [ ] Model checkpoints if applicable
-
-#### 5. Data & Code Access
-Instructions for reproducing main experimental results should be provided (supplemental material or URLs), including exact commands and environment specifications.
-
-**What to include:**
-- [ ] Exact commands to run experiments
-- [ ] Environment specifications (requirements.txt, conda env)
-- [ ] Data access instructions
-
-#### 6. Experimental Details
-Papers must specify training details: data splits, hyperparameters, and selection methods in the main paper or supplementary materials.
-
-**What to document:**
-- [ ] Train/val/test split details
-- [ ] All hyperparameters used
-- [ ] Hyperparameter selection method
-
-#### 7. Statistical Significance
-Results require error bars, confidence intervals, or statistical tests with clearly stated calculation methods and underlying assumptions.
-
-**What to include:**
-- [ ] Error bars or confidence intervals
-- [ ] Number of runs/seeds
-- [ ] Calculation method (std dev vs std error)
-
-#### 8. Compute Resources
-Specifications needed: compute worker types (CPU/GPU), memory, storage, execution time per run, and total project compute requirements.
-
-**What to document:**
-- [ ] GPU type and count
-- [ ] Training time per run
-- [ ] Total compute used
-
-#### 9. Ethics Code Compliance
-Authors confirm adherence to the NeurIPS Code of Ethics, noting any necessary deviations.
-
-**What to verify:**
-- [ ] Read NeurIPS Code of Ethics
-- [ ] Confirm compliance
-- [ ] Note any deviations with justification
-
-#### 10. Broader Impacts
-Discussion of potential negative societal applications, fairness concerns, privacy risks, and possible mitigation strategies when applicable.
-
-**What to address:**
-- [ ] Potential negative applications
-- [ ] Fairness considerations
-- [ ] Privacy implications
-- [ ] Mitigation strategies
-
-#### 11. Safeguards
-High-risk models (language models, internet-scraped datasets) require controlled release mechanisms and usage guidelines.
-
-**What to consider:**
-- [ ] Release strategy for sensitive models
-- [ ] Usage guidelines if needed
-- [ ] Access controls if appropriate
-
-#### 12. License Respect
-All existing assets require creator citations, license names, URLs, version numbers, and terms-of-service acknowledgment.
-
-**What to document:**
-- [ ] Dataset licenses cited
-- [ ] Code licenses respected
-- [ ] Version numbers included
-
-#### 13. Asset Documentation
-New releases need structured templates documenting training details, limitations, consent procedures, and licensing information.
-
-**For new datasets/models:**
-- [ ] Datasheet or model card
-- [ ] Training data documentation
-- [ ] Known limitations
-
-#### 14. Human Subjects
-Crowdsourcing studies must include participant instructions, screenshots, compensation details, and comply with minimum wage requirements.
-
-**What to include:**
-- [ ] Task instructions
-- [ ] Compensation details
-- [ ] Time estimates
-
-#### 15. IRB Approvals
-Human subjects research requires documented institutional review board approval or equivalent, with risk descriptions disclosed (maintaining anonymity at submission).
-
-**What to verify:**
-- [ ] IRB approval obtained
-- [ ] Risk assessment completed
-- [ ] Anonymized at submission
-
-#### 16. LLM Declaration
-Usage of large language models as core methodology components requires disclosure; writing/editing use doesn't require declaration.
-
-**What to disclose:**
-- [ ] LLM used as core methodology component
-- [ ] How LLM was used
-- [ ] (Writing assistance doesn't require disclosure)
-
-### Response Format
-
-Authors select "yes," "no," or "N/A" per question, with optional 1-2 sentence justifications.
-
-**Important:** Reviewers are explicitly instructed not to penalize honest limitation acknowledgment.
+- [NeurIPS 论文清单](#neurips-论文清单)
+- [ICML 论文清单](#icml-论文清单)
+- [ICLR 要求](#iclr-要求)
+- [ACL 要求](#acl-要求)
+- [通用提交前清单](#通用提交前清单)
 
 ---
 
-## ICML Paper Checklist
+## NeurIPS 论文清单
 
-### Broader Impact Statement
+### 强制性组成部分
 
-ICML requires a Broader Impact Statement at the end of the paper, before references. This does NOT count toward the page limit.
+所有 NeurIPS 投稿必须包含一份完整的论文清单。缺少此要素的论文将面临**自动直接拒稿**。清单位于参考文献和补充材料之后，不计入页数限制。
 
-**Required elements:**
-- Potential positive impacts
-- Potential negative impacts
-- Mitigation strategies
-- Who may be affected
+### 16 项清单必填项
 
-### ICML Specific Requirements
+#### 1. 声明一致性
+作者必须验证摘要和引言中的声明与理论和实验结果相匹配，并明确说明贡献、假设和局限性。
 
-#### Reproducibility Checklist
+**检查要点：**
+- [ ] 摘要声明与实际结果一致
+- [ ] 引言中没有过度声明
+- [ ] 贡献具体且可证伪
 
-- [ ] Data splits clearly specified
-- [ ] Hyperparameters listed
-- [ ] Search ranges documented
-- [ ] Selection method explained
-- [ ] Compute resources specified
-- [ ] Code availability stated
+#### 2. 局限性讨论
+论文应包含专门的"局限性"章节，说明强假设、对假设违反的鲁棒性、范围约束以及影响性能的因素。
 
-#### Statistical Reporting
+**需包含内容：**
+- [ ] 专门的局限性章节
+- [ ] 对范围的诚实评估
+- [ ] 方法可能失效的情况
 
-- [ ] Error bars on all figures
-- [ ] Standard deviation vs standard error specified
-- [ ] Number of runs stated
-- [ ] Significance tests if comparing methods
+#### 3. 理论与证明
+理论贡献需要完整的假设陈述和完整证明（在正文或附录中，正文可提供证明思路以帮助理解）。
 
-#### Anonymization
+**检查要点：**
+- [ ] 所有假设已正式陈述
+- [ ] 提供完整证明（正文或附录）
+- [ ] 正文包含证明思路以帮助理解
 
-- [ ] No author names in paper
-- [ ] No acknowledgments
-- [ ] No grant numbers
-- [ ] Prior work cited in third person
-- [ ] No identifiable repository URLs
+#### 4. 可复现性
+作者必须描述确保结果验证的步骤，包括代码发布、详细说明、模型访问或检查点，具体取决于贡献类型。
 
----
+**需提供内容：**
+- [ ] 清晰的可复现性声明
+- [ ] 代码可用性信息
+- [ ] 如适用，提供模型检查点
 
-## ICLR Requirements
+#### 5. 数据与代码访问
+应提供复现主要实验结果的说明（补充材料或 URL），包括确切的命令和环境规格。
 
-### LLM Disclosure Policy (New for 2026)
+**需包含内容：**
+- [ ] 运行实验的确切命令
+- [ ] 环境规格（requirements.txt、conda 环境）
+- [ ] 数据访问说明
 
-ICLR has a specific LLM disclosure requirement:
+#### 6. 实验细节
+论文必须在正文或补充材料中说明训练细节：数据划分、超参数和选择方法。
 
-> "If LLMs played a significant role in research ideation and/or writing to the extent that they could be regarded as a contributor, authors must describe their precise role in a separate appendix section."
+**需记录内容：**
+- [ ] 训练/验证/测试划分详情
+- [ ] 使用的所有超参数
+- [ ] 超参数选择方法
 
-**When disclosure is required:**
-- LLM used for significant research ideation
-- LLM used for substantial writing
-- LLM could be considered a contributor
+#### 7. 统计显著性
+结果需要误差棒、置信区间或统计检验，并明确说明计算方法和潜在假设。
 
-**When disclosure is NOT required:**
-- Grammar checking
-- Minor editing assistance
-- Code completion tools
+**需包含内容：**
+- [ ] 误差棒或置信区间
+- [ ] 运行次数/随机种子数
+- [ ] 计算方法（标准差 vs 标准误差）
 
-**Consequences of non-disclosure:**
-- Desk rejection
-- Potential post-publication issues
+#### 8. 计算资源
+需要说明：计算工作器类型（CPU/GPU）、内存、存储、每次运行的执行时间以及项目总计算需求。
 
-### ICLR Specific Requirements
+**需记录内容：**
+- [ ] GPU 类型和数量
+- [ ] 每次运行的训练时间
+- [ ] 使用的总计算量
 
-#### Reproducibility Statement (Optional but Recommended)
+#### 9. 伦理准则合规
+作者确认遵守 NeurIPS 伦理准则，说明任何必要的偏离。
 
-Add a statement referencing:
-- Supporting materials
-- Code availability
-- Data availability
-- Model checkpoints
+**需验证内容：**
+- [ ] 已阅读 NeurIPS 伦理准则
+- [ ] 确认合规
+- [ ] 说明任何偏离及其理由
 
-#### Ethics Statement (Optional)
+#### 10. 更广泛的影响
+讨论潜在的负面社会应用、公平性问题、隐私风险以及适用的缓解策略。
 
-Address potential concerns in ≤1 page. Does not count toward page limit.
+**需讨论内容：**
+- [ ] 潜在的负面应用
+- [ ] 公平性考量
+- [ ] 隐私影响
+- [ ] 缓解策略
 
-#### Reciprocal Reviewing
+#### 11. 安全保障
+高风险模型（语言模型、网络爬取数据集）需要受控的发布机制和使用指南。
 
-- Authors on 3+ papers must serve as reviewers for ≥6 papers
-- Each submission needs ≥1 author registered to review ≥3 papers
+**需考虑内容：**
+- [ ] 敏感模型的发布策略
+- [ ] 必要时的使用指南
+- [ ] 适当情况下的访问控制
 
----
+#### 12. 许可证尊重
+所有现有资产需要引用创作者、许可证名称、URL、版本号和服务条款确认。
 
-## ACL Requirements
+**需记录内容：**
+- [ ] 引用数据集许可证
+- [ ] 尊重代码许可证
+- [ ] 包含版本号
 
-### Limitations Section (Mandatory)
+#### 13. 资产文档
+新发布需要结构化模板，记录训练细节、局限性、同意程序和许可信息。
 
-ACL specifically requires a Limitations section:
+**针对新数据集/模型：**
+- [ ] 数据表或模型卡
+- [ ] 训练数据文档
+- [ ] 已知局限性
 
-**What to include:**
-- Strong assumptions made
-- Scope limitations
-- When method may fail
-- Generalization concerns
+#### 14. 人类受试者
+众包研究必须包含参与者说明、截图、补偿详情，并符合最低工资要求。
 
-**Important:** The Limitations section does NOT count toward the page limit.
+**需包含内容：**
+- [ ] 任务说明
+- [ ] 补偿详情
+- [ ] 时间估算
 
-### ACL Specific Checklist
+#### 15. IRB 批准
+人类受试者研究需要机构审查委员会或同等机构的书面批准，并披露风险评估（投稿时保持匿名）。
 
-#### Responsible NLP
+**需验证内容：**
+- [ ] 已获得 IRB 批准
+- [ ] 已完成风险评估
+- [ ] 投稿时已匿名化
 
-- [ ] Bias considerations addressed
-- [ ] Fairness evaluated if applicable
-- [ ] Dual-use concerns discussed
+#### 16. 大语言模型声明
+使用大语言模型作为核心方法论组成部分需要披露；用于写作/编辑不需要声明。
 
-#### Multilingual Considerations
+**需披露内容：**
+- [ ] 大语言模型作为核心方法论组成部分使用
+- [ ] 如何使用大语言模型
+- [ ] （写作辅助不需要披露）
 
-If applicable:
-- [ ] Language diversity addressed
-- [ ] Non-English languages included
-- [ ] Translation quality verified
+### 回复格式
 
-#### Human Evaluation
+作者对每个问题选择"是"、"否"或"不适用"，可选提供 1-2 句理由说明。
 
-If applicable:
-- [ ] Annotator details provided
-- [ ] Agreement metrics reported
-- [ ] Compensation documented
-
----
-
-## Universal Pre-Submission Checklist
-
-### Before Every Submission
-
-#### Paper Content
-
-- [ ] Abstract ≤ word limit (usually 250-300 words)
-- [ ] Main content within page limit
-- [ ] References complete and verified
-- [ ] Limitations section included
-- [ ] All figures/tables have captions
-- [ ] Captions are self-contained
-
-#### Formatting
-
-- [ ] Correct template used (venue + year specific)
-- [ ] Margins not modified
-- [ ] Font sizes not modified
-- [ ] Double-blind requirements met
-- [ ] Page numbers (for review) or none (camera-ready)
-
-#### Technical
-
-- [ ] All claims supported by evidence
-- [ ] Error bars included
-- [ ] Baselines appropriate
-- [ ] Hyperparameters documented
-- [ ] Compute resources stated
-
-#### Reproducibility
-
-- [ ] Code will be available (or justification)
-- [ ] Data will be available (or justification)
-- [ ] Environment documented
-- [ ] Commands to reproduce provided
-
-#### Ethics
-
-- [ ] Broader impacts considered
-- [ ] Limitations honestly stated
-- [ ] Licenses respected
-- [ ] IRB obtained if needed
-
-#### Final Checks
-
-- [ ] PDF compiles without errors
-- [ ] All figures render correctly
-- [ ] All citations resolve
-- [ ] Supplementary material organized
-- [ ] Conference checklist completed
+**重要提示：** 审稿人被明确指示不得因诚实的局限性承认而惩罚作者。
 
 ---
 
-## Quick Reference: Page Limits
+## ICML 论文清单
 
-| Conference | Main Content | References | Appendix |
-|------------|-------------|------------|----------|
-| NeurIPS 2025 | 9 pages | Unlimited | Unlimited (checklist separate) |
-| ICML 2026 | 8 pages (+1 camera) | Unlimited | Unlimited |
-| ICLR 2026 | 9 pages (+1 camera) | Unlimited | Unlimited |
-| ACL 2025 | 8 pages (long) | Unlimited | Unlimited |
-| AAAI 2026 | 7 pages (+1 camera) | Unlimited | Unlimited |
-| COLM 2025 | 9 pages (+1 camera) | Unlimited | Unlimited |
+### 更广泛的影响声明
+
+ICML 要求在论文末尾、参考文献之前提供更广泛的影响声明。此部分不计入页数限制。
+
+**必要元素：**
+- 潜在的正面影响
+- 潜在的负面影响
+- 缓解策略
+- 可能受影响的人群
+
+### ICML 特定要求
+
+#### 可复现性清单
+
+- [ ] 数据划分已明确说明
+- [ ] 超参数已列出
+- [ ] 搜索范围已记录
+- [ ] 选择方法已解释
+- [ ] 计算资源已说明
+- [ ] 代码可用性已声明
+
+#### 统计报告
+
+- [ ] 所有图表都有误差棒
+- [ ] 已说明是标准差还是标准误差
+- [ ] 已说明运行次数
+- [ ] 比较方法时进行显著性检验
+
+#### 匿名化
+
+- [ ] 论文中无作者姓名
+- [ ] 无致谢
+- [ ] 无基金编号
+- [ ] 引用先前工作使用第三人称
+- [ ] 无可识别的仓库 URL
 
 ---
 
-## Template Locations
+## ICLR 要求
 
-All conference templates are in the `templates/` directory:
+### 大语言模型披露政策（2026 年新增）
+
+ICLR 有特定的大语言模型披露要求：
+
+> "如果大语言模型在研究构思和/或写作中发挥了重要作用，以至于可被视为贡献者，作者必须在单独的附录章节中描述其确切角色。"
+
+**何时需要披露：**
+- 大语言模型用于重要的研究构思
+- 大语言模型用于大量写作
+- 大语言模型可被视为贡献者
+
+**何时不需要披露：**
+- 语法检查
+- 轻微编辑辅助
+- 代码补全工具
+
+**不披露的后果：**
+- 直接拒稿
+- 潜在的发表后问题
+
+### ICLR 特定要求
+
+#### 可复现性声明（可选但推荐）
+
+添加声明，引用以下内容：
+- 支持材料
+- 代码可用性
+- 数据可用性
+- 模型检查点
+
+#### 伦理声明（可选）
+
+在不超过 1 页内说明潜在问题。不计入页数限制。
+
+#### 互惠评审
+
+- 投稿 3 篇以上论文的作者必须担任 6 篇以上论文的审稿人
+- 每篇投稿需要至少 1 位作者注册并评审 3 篇以上论文
+
+---
+
+## ACL 要求
+
+### 局限性章节（强制性）
+
+ACL 特别要求局限性章节：
+
+**需包含内容：**
+- 所做的强假设
+- 范围局限性
+- 方法可能失效的情况
+- 泛化问题
+
+**重要提示：** 局限性章节不计入页数限制。
+
+### ACL 特定清单
+
+#### 负责任 NLP
+
+- [ ] 已讨论偏见问题
+- [ ] 如适用，已评估公平性
+- [ ] 已讨论双重用途问题
+
+#### 多语言考量
+
+如适用：
+- [ ] 已讨论语言多样性
+- [ ] 已包含非英语语言
+- [ ] 已验证翻译质量
+
+#### 人类评估
+
+如适用：
+- [ ] 已提供标注者详情
+- [ ] 已报告一致性指标
+- [ ] 已记录补偿情况
+
+---
+
+## 通用提交前清单
+
+### 每次提交前
+
+#### 论文内容
+
+- [ ] 摘要不超过字数限制（通常 250-300 词）
+- [ ] 主要内容在页数限制内
+- [ ] 参考文献完整且已验证
+- [ ] 已包含局限性章节
+- [ ] 所有图表都有标题
+- [ ] 标题自成一体
+
+#### 格式
+
+- [ ] 使用正确的模板（会议 + 年份特定）
+- [ ] 未修改页边距
+- [ ] 未修改字号
+- [ ] 满足双盲要求
+- [ ] 页码（评审用）或无页码（最终版）
+
+#### 技术内容
+
+- [ ] 所有声明有证据支持
+- [ ] 已包含误差棒
+- [ ] 基线适当
+- [ ] 超参数已记录
+- [ ] 计算资源已说明
+
+#### 可复现性
+
+- [ ] 代码将可用（或提供理由）
+- [ ] 数据将可用（或提供理由）
+- [ ] 环境已记录
+- [ ] 已提供复现命令
+
+#### 伦理
+
+- [ ] 已考虑更广泛的影响
+- [ ] 已诚实说明局限性
+- [ ] 已尊重许可证
+- [ ] 如需要已获得 IRB 批准
+
+#### 最终检查
+
+- [ ] PDF 编译无错误
+- [ ] 所有图表正确渲染
+- [ ] 所有引用已解析
+- [ ] 补充材料已整理
+- [ ] 会议清单已完成
+
+---
+
+## 快速参考：页数限制
+
+| 会议 | 主要内容 | 参考文献 | 附录 |
+|------|---------|---------|------|
+| NeurIPS 2025 | 9 页 | 无限制 | 无限制（清单单独） |
+| ICML 2026 | 8 页（+1 终稿） | 无限制 | 无限制 |
+| ICLR 2026 | 9 页（+1 终稿） | 无限制 | 无限制 |
+| ACL 2025 | 8 页（长文） | 无限制 | 无限制 |
+| AAAI 2026 | 7 页（+1 终稿） | 无限制 | 无限制 |
+| COLM 2025 | 9 页（+1 终稿） | 无限制 | 无限制 |
+
+---
+
+## 模板位置
+
+所有会议模板位于 `templates/` 目录：
 
 ```
 templates/
-├── icml2026/       # ICML 2026 official
-├── iclr2026/       # ICLR 2026 official
+├── icml2026/       # ICML 2026 官方
+├── iclr2026/       # ICLR 2026 官方
 ├── neurips2025/    # NeurIPS 2025
-├── acl/            # ACL style files
+├── acl/            # ACL 样式文件
 ├── aaai2026/       # AAAI 2026
 └── colm2025/       # COLM 2025
 ```

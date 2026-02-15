@@ -1,125 +1,125 @@
-# The Complete Guide to Writing Top-Quality ML Academic Papers
+# 撰写顶级机器学习学术论文的完整指南
 
-Writing successful ML papers for venues like NeurIPS, ICML, and ICLR demands mastery of a specific craft: translating rigorous technical work into a compelling narrative that busy reviewers can quickly evaluate. **The single most critical insight across all expert sources: your paper is not a collection of experiments—it's a story with one clear contribution supported by evidence.** This guide synthesizes advice from prominent researchers including Neel Nanda, Andrej Karpathy, Jacob Steinhardt, and Sebastian Farquhar, alongside official conference guidelines and practical tools for citation management.
+在 NeurIPS、ICML 和 ICLR 等顶级会议发表成功的机器学习论文需要掌握一项特定技能：将严谨的技术工作转化为引人入胜的叙事，让忙碌的审稿人能够快速评估。**所有专家资源中最关键的洞察：你的论文不是实验的集合——它是一个故事，有一个明确的贡献，并有证据支撑。** 本指南综合了 Neel Nanda、Andrej Karpathy、Jacob Steinhardt 和 Sebastian Farquhar 等知名研究者的建议，以及官方会议指南和引用管理的实用工具。
 
-The stakes are high: top ML conferences maintain **~25% acceptance rates**, and reviewers spend limited time per paper. Seminal work like Adam and Knowledge Distillation faced initial rejections. Success requires not just strong research but strategic communication—front-loading value, maintaining precision, and providing reproducibility details that build reviewer confidence.
-
----
-
-## The narrative principle that separates accepted papers
-
-Every successful ML paper centers on what Neel Nanda calls "the narrative": a short, rigorous, evidence-based technical story with a takeaway readers care about. This narrative rests on three pillars that must be crystal clear by the end of your introduction.
-
-**The "What"** consists of one to three specific novel claims fitting within a cohesive theme. Vague contributions like "we study X" fail immediately—reviewers need precise, falsifiable claims. **The "Why"** provides rigorous empirical evidence that convincingly supports those claims, including strong baselines honestly tuned and experiments that distinguish between competing hypotheses rather than merely showing "decent results." **The "So What"** answers why readers should care, connecting your contribution to problems the community recognizes as important.
-
-Andrej Karpathy reinforces this: "A paper is not a random collection of experiments you report on. The paper sells a single thing that was not obvious or present before. The entire paper is organized around this core contribution with surgical precision." This applies whether you're presenting a new architecture, a theoretical result, or improved understanding of existing methods—NeurIPS explicitly notes that "originality does not necessarily require an entirely new method."
-
-The practical implication is severe: if you cannot state your contribution in one sentence, you don't yet have a paper. Everything else—experiments, related work, discussion—exists only to support that core claim.
+风险很高：顶级机器学习会议保持约 **25% 的录用率**，而审稿人每篇论文花费的时间有限。像 Adam 和知识蒸馏（Knowledge Distillation）这样的开创性工作也曾面临最初的拒稿。成功不仅需要强大的研究，还需要策略性的沟通——前置价值、保持精确，并提供可复现性细节以建立审稿人的信心。
 
 ---
 
-## Front-load value: the title-to-methods pipeline
+## 区分被录用论文的叙事原则
 
-Readers encounter your paper in a predictable pattern: title → abstract → introduction → figures → maybe the rest. Nanda advises spending "about the same amount of time on each of: the abstract, the intro, the figures, and everything else." This isn't hyperbole—most reviewers form preliminary judgments before reaching your methods section.
+每篇成功的机器学习论文都围绕 Neel Nanda 所说的"叙事"展开：一个简短、严谨、基于证据的技术故事，带有读者关心的结论。这个叙事建立在三个支柱之上，必须在你引言结束时清晰呈现。
 
-**The abstract** follows a tight five-sentence structure perfected by Sebastian Farquhar: (1) What you achieved ("We introduce...", "We prove...", "We demonstrate..."), (2) Why this is hard and important, (3) How you do it with specialist keywords, (4-5) What evidence you have, including your most remarkable number. Generic openings like "Large language models have achieved remarkable success" waste precious space—Zachary Lipton's rule: "If the first sentence can be pre-pended to any ML paper, delete it."
+**"是什么"（What）** 由一至三个符合统一主题的具体新颖主张组成。像"我们研究 X"这样模糊的贡献会立即失败——审稿人需要精确、可证伪的主张。**"为什么"（Why）** 提供令人信服地支持这些主张的严谨经验证据，包括诚实证调的强力基线，以及能区分竞争假设而非仅展示"尚可结果"的实验。**"那又怎样"（So What）** 回答读者为什么应该关心，将你的贡献与社区公认重要的问题联系起来。
 
-**The introduction** should not exceed 1-1.5 pages and must include a bullet-point contribution list of 2-4 items (max 1-2 lines each in two-column format). Farquhar emphasizes: "Methods should start by page 2-3 maximum"—if your introduction runs longer, you're burying the actual contribution.
+Andrej Karpathy 强化了这一点："论文不是你报告的随机实验集合。论文推销的是一个以前不显而易见或不存在的单一东西。整篇论文都以手术般的精确度围绕这个核心贡献组织。" 无论你是在呈现新架构、理论结果，还是对现有方法的改进理解，这都适用——NeurIPS 明确指出"原创性不一定需要全新的方法"。
 
-**Figure 1** deserves special attention because many readers skip directly to it. It should convey your core idea, approach, or most compelling result. Use vector graphics, ensure readability in black-and-white, and write captions that stand alone without requiring the main text.
-
----
-
-## Section-by-section execution matters
-
-**Related Work** should be organized methodologically, not paper-by-paper. Good: "One line of work uses Floogledoodle's assumption [refs] whereas we use Doobersnoddle's assumption because..." Bad: "Snap et al. introduced X while Crackle et al. introduced Y." Cite generously—reviewers likely authored relevant papers—and distribute citations throughout your paper rather than confining them to one section.
-
-**Methods** must enable reimplementation. ICML's checklist requires: conceptual outline or pseudocode, clearly stated algorithms, all hyperparameters listed, and architectural details sufficient for reproduction. Present your final design decisions here; comparative ablations belong in experiments or appendix.
-
-**Experiments** require explicit structure. For each experiment, state: what claim it supports, how it connects to your main contribution, the experimental setting (with details in appendix), and explicit guidance on what to observe in figures ("the blue line shows X, which demonstrates Y"). The ICML checklist mandates: error bars with methodology specified (standard deviation vs. standard error), hyperparameter search ranges, compute infrastructure (GPU type, total hours), and seed-setting methods.
-
-**Limitations** deserve their own section—NeurIPS and ICML require this. Counter-intuitively, honesty helps: reviewers are explicitly instructed not to penalize papers for acknowledging limitations. Pre-empt criticisms by identifying weaknesses before reviewers do and explaining why they don't undermine your core claims.
+实际含义很严峻：如果你不能用一句话陈述你的贡献，你还没有一篇论文。其他一切——实验、相关工作、讨论——只是为了支持那个核心主张而存在。
 
 ---
 
-## Writing style that signals quality
+## 前置价值：从标题到方法的管道
 
-Gopen and Swan's "Science of Scientific Writing" establishes principles that ML papers routinely violate. **Place emphasis at sentence ends** (the "stress position"): readers naturally weight final words more heavily. **Put context first**: establish familiar information before introducing new concepts. **Keep subject and verb close together**: anything intervening reads as interruption. **One unit, one function**: each paragraph should make exactly one point.
+读者以可预测的模式接触你的论文：标题 → 摘要 → 引言 → 图表 → 也许其他内容。Nanda 建议在"摘要、引言、图表和其他所有内容上花费大约相同的时间"。这不是夸张——大多数审稿人在到达方法部分之前就形成了初步判断。
 
-Specific style rules from multiple sources converge on these practices. Minimize pronouns—if you must use "this" or "those," use them as adjectives ("this result") to provide clarity. Place verbs early in sentences for easier parsing. Use minimal-syllable words. Eliminate hedging unless genuine uncertainty exists—"may" and "can" should almost always be dropped. Lipton notes that "provides *very* tight approximation" drips with insecurity compared to "provides tight approximation."
+**摘要** 遵循 Sebastian Farquhar 完善的紧凑五句结构：(1) 你实现了什么（"我们提出..."、"我们证明..."、"我们演示..."），(2) 为什么这既困难又重要，(3) 你如何用专业关键词做到的，(4-5) 你有什么证据，包括你最引人注目的数字。像"大语言模型已经取得了显著成功"这样通用的开头浪费了宝贵空间——Zachary Lipton 的规则："如果第一句话可以加到任何机器学习论文前面，删掉它。"
 
-Jacob Steinhardt emphasizes precision over brevity: replace "performance" with "accuracy" or "speed" depending on meaning. Use consistent phrasing—referring to the same concept with different terms creates confusion. Avoid vocabulary that signals incremental work: never "combine," "modify," or "expand"; instead "develop" or "propose."
+**引言** 不应超过 1-1.5 页，必须包含 2-4 项的要点贡献列表（双栏格式下每项最多 1-2 行）。Farquhar 强调："方法部分最晚应在第 2-3 页开始"——如果你的引言更长，你就在埋没实际贡献。
 
-For mathematical writing, state all assumptions formally, provide intuitive explanations alongside proofs, and use consistent notation. Ethan Perez's practical tip: unfold apostrophes ("X's Y" → "The Y of X") for clarity.
-
----
-
-## Tables, figures, and visual communication
-
-**Tables** should use the booktabs LaTeX package for professional appearance—avoid vertical lines, use horizontal rules sparingly. Bold the best value per metric and include symbols indicating direction (↑ higher is better, ↓ lower is better). Right-align numerical columns and maintain consistent decimal precision across all values.
-
-**Figures** must be vector graphics (PDF, EPS) for plots and diagrams; raster formats (PNG at 600 DPI) only for photographs or dense visualizations. Critical accessibility requirement: **8% of men have color vision deficiency**. Use the Okabe-Ito or Paul Tol palettes, avoid red-green combinations, and verify your figures work in grayscale. The SciencePlots Python package provides publication-ready styles with a single line: `plt.style.use(['science', 'ieee'])`.
-
-**Architecture diagrams** benefit from TikZ via PlotNeuralNet (GitHub: HarisIqbal88/PlotNeuralNet), which generates LaTeX code from Python. For training visualizations, include shaded regions showing variance across runs and use log scale when values span multiple orders of magnitude.
-
-**Captions** should be self-contained—readers must understand figures without consulting main text. ICML explicitly states: "Do not include a title inside the figure; the caption should serve this function."
+**图 1** 值得特别关注，因为许多读者直接跳到它。它应该传达你的核心思想、方法或最引人注目的结果。使用矢量图形，确保在黑白模式下可读，并编写无需正文即可独立理解的图注。
 
 ---
 
-## Conference requirements every submission must meet
+## 逐节执行很重要
 
-**NeurIPS 2025**: 9 content pages plus unlimited references; mandatory paper checklist covering reproducibility, ethics, and societal impact (desk rejection if missing); 6-point scoring system; lay summaries required for accepted papers. Reviews of accepted papers become public.
+**相关工作（Related Work）** 应按方法论组织，而非逐篇论文。好的："一条研究线使用 Floogledoodle 的假设 [引用]，而我们使用 Doobersnoddle 的假设，因为..." 差的："Snap 等人提出了 X，而 Crackle 等人提出了 Y。" 大方引用——审稿人可能是相关论文的作者——并将引用分布在整个论文中，而不是局限于一个部分。
 
-**ICML 2025**: 8 content pages plus one additional page allowed for camera-ready; Broader Impact Statement required at end before references (doesn't count toward limit); reciprocal reviewing requirement—all submissions need a designated reviewer from authors.
+**方法（Methods）** 必须能够复现。ICML 的检查清单要求：概念大纲或伪代码、清晰陈述的算法、列出所有超参数，以及足以复现的架构细节。在此呈现你的最终设计决策；比较性的消融实验属于实验或附录部分。
 
-**ICLR 2025-2026**: 10 pages plus unlimited appendices; double-blind via OpenReview; new LLM policy requiring disclosure of AI use in writing (violations result in desk rejection).
+**实验（Experiments）** 需要明确的结构。对于每个实验，说明：它支持什么主张、它如何与你的主要贡献相关联、实验设置（细节在附录中），以及在图表中观察什么的明确指导（"蓝线显示 X，这证明了 Y"）。ICML 检查清单要求：指定方法的误差棒（标准差 vs 标准误）、超参数搜索范围、计算基础设施（GPU 类型、总小时数）和种子设置方法。
 
-All three conferences evaluate papers on four core dimensions: **quality** (technical soundness, well-supported claims), **clarity** (clear writing, reproducible by experts), **significance** (community impact, advances understanding), and **originality** (new insights, clear differentiation from prior work). Reviewers separate concerns into major issues (essential for publication) and minor issues (not essential), and strong reviews follow Daniel Dennett's rules: first re-express the position fairly, then list agreements and what you learned, only then critique.
+**局限性（Limitations）** 值得单独一节——NeurIPS 和 ICML 要求这样做。反直觉的是，诚实有帮助：审稿人被明确指示不要因为承认局限性而惩罚论文。通过在审稿人之前识别弱点并解释为什么它们不会破坏你的核心主张，预先应对批评。
 
 ---
 
-## Citation APIs that prevent hallucination
+## 传递质量信号的写作风格
 
-AI-generated citations have a documented **~40% error rate**, including fabricated papers with real author names and fake titles. A reliable workflow requires programmatic verification through multiple APIs.
+Gopen 和 Swan 的"科学写作的科学"建立了机器学习论文经常违反的原则。**在句子末尾放置强调**（"压力位置"）：读者自然会更多地权衡最后的词。**先放背景**：在引入新概念之前建立熟悉的信息。**保持主语和动词靠近**：任何介于中间的内容都读起来像打断。**一个单元，一个功能**：每段应该只表达一个观点。
 
-**Semantic Scholar** (api.semanticscholar.org) covers 214M papers with 2.49B citations. Rate limit: 1 RPS with free API key. Python library: `pip install semanticscholar`. Search, retrieve metadata, and access citation graphs—ideal for ML papers specifically.
+来自多个来源的具体风格规则汇聚于这些实践。最小化代词——如果必须使用"this"或"those"，将它们用作形容词（"this result"）以提供清晰度。将动词放在句子早期以便解析。使用最少音节的词。除非存在真正的不确定性，否则消除模糊表达——"may"和"can"几乎总是应该删除。Lipton 指出，"provides *very* tight approximation" 相比 "provides tight approximation" 滴露着不安全感。
 
-**CrossRef** (api.crossref.org) is the primary source for DOI metadata and offers direct BibTeX retrieval via content negotiation:
+Jacob Steinhardt 强调精确胜于简洁：根据含义用"accuracy"或"speed"替换"performance"。使用一致的措辞——用不同术语指代同一概念会造成混淆。避免暗示增量工作的词汇：永远不要"combine"、"modify"或"expand"；而是"develop"或"propose"。
+
+对于数学写作，正式陈述所有假设，在证明旁边提供直观解释，并使用一致的符号。Ethan Perez 的实用技巧：展开所有格（"X's Y" → "The Y of X"）以获得清晰度。
+
+---
+
+## 表格、图表和视觉沟通
+
+**表格** 应使用 booktabs LaTeX 包以获得专业外观——避免垂直线，谨慎使用水平线。每个指标加粗最佳值，并包含指示方向的符号（↑ 越高越好，↓ 越低越好）。数字列右对齐，并在所有值之间保持一致的小数精度。
+
+**图表** 必须是矢量图形（PDF、EPS）用于绘图和图表；光栅格式（600 DPI 的 PNG）仅用于照片或密集可视化。关键的无障碍要求：**8% 的男性有色彩视觉缺陷**。使用 Okabe-Ito 或 Paul Tol 调色板，避免红绿组合，并验证你的图表在灰度下可用。SciencePlots Python 包提供一键出版就绪的样式：`plt.style.use(['science', 'ieee'])`。
+
+**架构图** 受益于通过 PlotNeuralNet 使用 TikZ（GitHub: HarisIqbal88/PlotNeuralNet），它从 Python 生成 LaTeX 代码。对于训练可视化，包含显示跨运行方差的阴影区域，并在值跨越多个数量级时使用对数刻度。
+
+**图注** 应该是自包含的——读者必须能够在不参考正文的情况下理解图表。ICML 明确指出："不要在图内包含标题；图注应该发挥这个功能。"
+
+---
+
+## 每篇投稿必须满足的会议要求
+
+**NeurIPS 2025**：9 页正文加无限参考文献；强制性论文检查清单涵盖可复现性、伦理和社会影响（缺失将被桌面拒稿）；6 分评分系统；被录用论文需要通俗摘要。被录用论文的评审将公开。
+
+**ICML 2025**：8 页正文加一页额外页面用于最终版本；在参考文献前的末尾要求更广泛影响声明（不计入限制）；互惠评审要求——所有投稿需要作者指定的审稿人。
+
+**ICLR 2025-2026**：10 页加无限附录；通过 OpenReview 进行双盲评审；新的 LLM 政策要求披露写作中的 AI 使用（违规将导致桌面拒稿）。
+
+所有三个会议从四个核心维度评估论文：**质量**（技术可靠性、有充分支持的主张）、**清晰度**（清晰写作、专家可复现）、**重要性**（社区影响、增进理解）和**原创性**（新见解、与先前工作的明确区分）。审稿人将关注点分为主要问题（发表所必需）和次要问题（非必需），强有力的评审遵循 Daniel Dennett 的规则：首先公平地重述立场，然后列出协议和你学到了什么，只有在那之后才批评。
+
+---
+
+## 防止幻觉的引用 API
+
+AI 生成的引用有记录在案的约 **40% 错误率**，包括用真实作者姓名和虚假标题编造的论文。可靠的工作流需要通过多个 API 进行程序化验证。
+
+**Semantic Scholar** (api.semanticscholar.org) 覆盖 2.14 亿篇论文和 24.9 亿次引用。速率限制：免费 API 密钥每秒 1 次请求。Python 库：`pip install semanticscholar`。搜索、检索元数据并访问引用图——特别适合机器学习论文。
+
+**CrossRef** (api.crossref.org) 是 DOI 元数据的主要来源，通过内容协商提供直接的 BibTeX 检索：
 ```python
 import requests
 def doi_to_bibtex(doi):
-    return requests.get(f"https://doi.org/{doi}", 
+    return requests.get(f"https://doi.org/{doi}",
                        headers={"Accept": "application/x-bibtex"}).text
 ```
 
-**arXiv API** (export.arxiv.org/api) provides metadata for preprints. Python library: `pip install arxiv`. No authentication required, but maintain 3-second delays between requests.
+**arXiv API** (export.arxiv.org/api) 为预印本提供元数据。Python 库：`pip install arxiv`。无需认证，但在请求之间保持 3 秒延迟。
 
-**OpenAlex** (api.openalex.org) offers 240M+ works under CC0 license—the open successor to Microsoft Academic Graph. 100K requests/day, 10 RPS with email in query string.
+**OpenAlex** (api.openalex.org) 在 CC0 许可下提供 2.4 亿+ 篇作品——是 Microsoft Academic Graph 的开放继承者。每天 10 万次请求，查询字符串中包含电子邮件时每秒 10 次请求。
 
-**Google Scholar has no official API**—scraping violates ToS. Use SerpApi ($75-275/month) only if Semantic Scholar coverage is insufficient.
-
----
-
-## The verified citation workflow for AI assistants
-
-For any AI-assisted paper writing, implement this verification pipeline to eliminate hallucinated citations:
-
-1. **Search** using Semantic Scholar or OpenAlex APIs with specific queries
-2. **Verify existence** by confirming the paper appears in at least two sources (Semantic Scholar + CrossRef, or DOI resolution + arXiv)
-3. **Retrieve BibTeX** via DOI content negotiation for guaranteed accuracy
-4. **Verify claims** by accessing the actual paper (via DOI link or Semantic Scholar PDF) and confirming the attributed claim appears in the source
-5. **Maintain clean .bib files** using Zotero with Better BibTeX plugin for auto-export and consistent citation keys
-
-Tools like Citely (citely.ai) and CiteSure provide batch verification of reference lists. ReciteWorks checks that in-text citations match your reference list.
-
-For LaTeX, prefer **BibLaTeX with Biber backend** over legacy BibTeX—it provides full Unicode support, extended entry types (@online, @dataset), and flexible customization. Use `\citep{}` for parenthetical citations and `\citet{}` for textual citations.
+**Google Scholar 没有官方 API**——抓取违反服务条款。仅当 Semantic Scholar 覆盖不足时使用 SerpApi（75-275 美元/月）。
 
 ---
 
-## Conclusion
+## AI 助手的验证引用工作流
 
-Writing top-quality ML papers is fundamentally about **reducing cognitive load for reviewers** while **maximizing evidence density for your claims**. The hierarchy of importance is clear: narrative clarity beats methodological complexity, front-loaded value beats comprehensive coverage, and verified reproducibility beats impressive numbers.
+对于任何 AI 辅助的论文写作，实施此验证管道以消除幻觉引用：
 
-The most actionable insight: treat writing as iterative design. Nanda recommends paper swaps for mutual feedback; Karpathy suggests submitting a 5-page draft with all experiments two weeks before deadline to reveal critical gaps. Sebastian Farquhar captures the modern reality: "If you are a good writer, you are better than LLMs. If you are a bad writer, you need the practice"—but LLMs excel at identifying unclear passages through misinterpretation and simulating harsh reviewer feedback.
+1. **搜索** 使用 Semantic Scholar 或 OpenAlex API 进行特定查询
+2. **验证存在性** 通过确认论文出现在至少两个来源中（Semantic Scholar + CrossRef，或 DOI 解析 + arXiv）
+3. **检索 BibTeX** 通过 DOI 内容协商以确保准确性
+4. **验证主张** 通过访问实际论文（通过 DOI 链接或 Semantic Scholar PDF）并确认所归属的主张出现在来源中
+5. **维护干净的 .bib 文件** 使用 Zotero 配合 Better BibTeX 插件进行自动导出和一致的引用键
 
-For citation workflows specifically, the combination of Semantic Scholar search → DOI content negotiation → BibLaTeX management provides a reliable, hallucination-resistant pipeline suitable for integration into AI writing assistants. Every citation must be verified to exist before inclusion—the alternative is contributing to the documented problem of fabricated references that has affected even NeurIPS accepted papers.
+像 Citely (citely.ai) 和 CiteSure 这样的工具提供参考文献列表的批量验证。ReciteWorks 检查文中引用是否与你的参考文献列表匹配。
+
+对于 LaTeX，优先使用 **BibLaTeX 配合 Biber 后端** 而非传统 BibTeX——它提供完整的 Unicode 支持、扩展的条目类型（@online、@dataset）和灵活的自定义。使用 `\citep{}` 进行括号引用，使用 `\citet{}` 进行文本引用。
+
+---
+
+## 结论
+
+撰写顶级机器学习论文从根本上讲是关于**减少审稿人的认知负担**，同时**最大化你主张的证据密度**。重要性层级很明确：叙事清晰胜过方法复杂性，前置价值胜过全面覆盖，验证的可复现性胜过令人印象深刻的数字。
+
+最可行的洞察：将写作视为迭代设计。Nanda 推荐论文交换以获得相互反馈；Karpathy 建议在截止日期前两周提交一份包含所有实验的 5 页草稿，以揭示关键差距。Sebastian Farquhar 捕捉了现代现实："如果你是一个好写手，你比 LLM 更好。如果你是一个差写手，你需要练习"——但 LLM 擅长通过误解识别不清楚的段落并模拟严厉的审稿人反馈。
+
+具体对于引用工作流，Semantic Scholar 搜索 → DOI 内容协商 → BibLaTeX 管理的组合提供了一个可靠的、抗幻觉的管道，适合集成到 AI 写作助手中。每个引用必须在包含之前验证其存在——替代方案是加剧已记录的编造参考文献问题，这个问题甚至影响了 NeurIPS 被录用的论文。

@@ -1,19 +1,19 @@
-# Production-Ready Examples
+# 生产就绪示例
 
-Real-world examples of using Outlines for structured generation in production systems.
+使用 Outlines 在生产系统中进行结构化生成的真实世界示例。
 
-## Table of Contents
-- Data Extraction
-- Classification Systems
-- Form Processing
-- Multi-Entity Extraction
-- Code Generation
-- Batch Processing
-- Production Patterns
+## 目录
+- 数据提取
+- 分类系统
+- 表单处理
+- 多实体提取
+- 代码生成
+- 批量处理
+- 生产模式
 
-## Data Extraction
+## 数据提取
 
-### Basic Information Extraction
+### 基本信息提取
 
 ```python
 from pydantic import BaseModel, Field
@@ -44,7 +44,7 @@ print(f"Email: {person.email}")
 print(f"Location: {person.location}")
 ```
 
-### Company Information
+### 公司信息
 
 ```python
 class CompanyInfo(BaseModel):
@@ -73,7 +73,7 @@ print(f"HQ: {company.headquarters}")
 print(f"Employees: {company.employees:,}")
 ```
 
-### Product Specifications
+### 产品规格
 
 ```python
 class ProductSpec(BaseModel):
@@ -100,9 +100,9 @@ print(f"Price: ${product.price}")
 print(f"Features: {', '.join(product.features)}")
 ```
 
-## Classification Systems
+## 分类系统
 
-### Sentiment Analysis
+### 情感分析
 
 ```python
 from typing import Literal
@@ -119,7 +119,7 @@ class SentimentAnalysis(BaseModel):
     text: str
     sentiment: Sentiment
     confidence: float = Field(ge=0.0, le=1.0)
-    aspects: list[str]  # What aspects were mentioned
+    aspects: list[str]  # 提到的方面
     reasoning: str
 
 model = outlines.models.transformers("microsoft/Phi-3-mini-4k-instruct")
@@ -139,7 +139,7 @@ print(f"Aspects: {', '.join(result.aspects)}")
 print(f"Reasoning: {result.reasoning}")
 ```
 
-### Content Classification
+### 内容分类
 
 ```python
 class Category(str, Enum):
@@ -175,7 +175,7 @@ print(f"Keywords: {classification.keywords}")
 print(f"Audience: {classification.target_audience}")
 ```
 
-### Intent Recognition
+### 意图识别
 
 ```python
 class Intent(str, Enum):
@@ -212,9 +212,9 @@ print(f"Action required: {result.action_required}")
 print(f"Summary: {result.summary}")
 ```
 
-## Form Processing
+## 表单处理
 
-### Job Application
+### 求职申请
 
 ```python
 class Education(BaseModel):
@@ -270,7 +270,7 @@ for edu in application.education:
 print(f"Experience: {len(application.experience)} positions")
 ```
 
-### Invoice Processing
+### 发票处理
 
 ```python
 class InvoiceItem(BaseModel):
@@ -311,14 +311,14 @@ TOTAL: $1,053.00
 invoice = generator(f"Extract invoice:\n{invoice_text}\n\nInvoice:")
 
 print(f"Invoice: {invoice.invoice_number}")
-print(f"From: {invoice.vendor} → To: {invoice.customer}")
+print(f"From: {invoice.vendor} -> To: {invoice.customer}")
 print(f"Items: {len(invoice.items)}")
 for item in invoice.items:
-    print(f"  - {item.description}: {item.quantity} × ${item.unit_price} = ${item.total}")
+    print(f"  - {item.description}: {item.quantity} x ${item.unit_price} = ${item.total}")
 print(f"Total: ${invoice.total}")
 ```
 
-### Survey Responses
+### 调查问卷响应
 
 ```python
 class SurveyResponse(BaseModel):
@@ -361,9 +361,9 @@ print(f"Favorite features: {response.favorite_features}")
 print(f"Improvement areas: {response.improvement_areas}")
 ```
 
-## Multi-Entity Extraction
+## 多实体提取
 
-### News Article Entities
+### 新闻文章实体
 
 ```python
 class Person(BaseModel):
@@ -421,7 +421,7 @@ for event in entities.events:
     print(f"  - {event.name} on {event.date}")
 ```
 
-### Document Metadata
+### 文档元数据
 
 ```python
 class Author(BaseModel):
@@ -476,9 +476,9 @@ print(f"Keywords: {', '.join(metadata.keywords)}")
 print(f"References: {len(metadata.references)}")
 ```
 
-## Code Generation
+## 代码生成
 
-### Python Function Generation
+### Python 函数生成
 
 ```python
 class Parameter(BaseModel):
@@ -491,7 +491,7 @@ class PythonFunction(BaseModel):
     parameters: list[Parameter]
     return_type: str
     docstring: str
-    body: list[str]  # Lines of code
+    body: list[str]  # 代码行
 
 model = outlines.models.transformers("microsoft/Phi-3-mini-4k-instruct")
 generator = outlines.generate.json(model, PythonFunction)
@@ -508,7 +508,7 @@ for line in func.body:
     print(f"    {line}")
 ```
 
-### SQL Query Generation
+### SQL 查询生成
 
 ```python
 class SQLQuery(BaseModel):
@@ -541,7 +541,7 @@ if sql.limit:
     print(f"LIMIT {sql.limit}")
 ```
 
-### API Endpoint Spec
+### API 端点规格
 
 ```python
 class Parameter(BaseModel):
@@ -573,13 +573,13 @@ for param in endpoint.parameters:
     print(f"  - {param.name} ({param.type}, {req}): {param.description}")
 ```
 
-## Batch Processing
+## 批量处理
 
-### Parallel Extraction
+### 并行提取
 
 ```python
 def batch_extract(texts: list[str], schema: type[BaseModel], model_name: str):
-    """Extract structured data from multiple texts."""
+    """从多个文本提取结构化数据。"""
     model = outlines.models.transformers(model_name)
     generator = outlines.generate.json(model, schema)
 
@@ -608,13 +608,13 @@ for product in products:
     print(f"{product.name}: ${product.price} ({product.category})")
 ```
 
-### CSV Processing
+### CSV 处理
 
 ```python
 import csv
 
 def process_csv(csv_file: str, schema: type[BaseModel]):
-    """Process CSV file and extract structured data."""
+    """处理 CSV 文件并提取结构化数据。"""
     model = outlines.models.transformers("microsoft/Phi-3-mini-4k-instruct")
     generator = outlines.generate.json(model, schema)
 
@@ -637,15 +637,15 @@ class Customer(BaseModel):
 # customers = process_csv("customers.csv", Customer)
 ```
 
-## Production Patterns
+## 生产模式
 
-### Error Handling
+### 错误处理
 
 ```python
 from pydantic import ValidationError
 
 def safe_extract(text: str, schema: type[BaseModel], retries: int = 3):
-    """Extract with error handling and retries."""
+    """带错误处理和重试的提取。"""
     model = outlines.models.transformers("microsoft/Phi-3-mini-4k-instruct")
     generator = outlines.generate.json(model, schema)
 
@@ -665,7 +665,7 @@ def safe_extract(text: str, schema: type[BaseModel], retries: int = 3):
     return None
 ```
 
-### Caching
+### 缓存
 
 ```python
 from functools import lru_cache
@@ -673,12 +673,12 @@ import hashlib
 
 @lru_cache(maxsize=1000)
 def cached_extract(text_hash: str, schema_name: str):
-    """Cache extraction results."""
-    # This would be called with actual extraction logic
+    """缓存提取结果。"""
+    # 这会通过实际提取逻辑调用
     pass
 
 def extract_with_cache(text: str, schema: type[BaseModel]):
-    """Extract with caching."""
+    """带缓存的提取。"""
     text_hash = hashlib.md5(text.encode()).hexdigest()
     schema_name = schema.__name__
 
@@ -686,7 +686,7 @@ def extract_with_cache(text: str, schema: type[BaseModel]):
     if cached_result:
         return cached_result
 
-    # Perform actual extraction
+    # 执行实际提取
     model = outlines.models.transformers("microsoft/Phi-3-mini-4k-instruct")
     generator = outlines.generate.json(model, schema)
     result = generator(f"Extract:\n{text}\n\nData:")
@@ -694,7 +694,7 @@ def extract_with_cache(text: str, schema: type[BaseModel]):
     return result
 ```
 
-### Monitoring
+### 监控
 
 ```python
 import time
@@ -704,7 +704,7 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 def monitored_extract(text: str, schema: type[BaseModel]):
-    """Extract with monitoring and logging."""
+    """带监控和日志的提取。"""
     start_time = time.time()
 
     try:
@@ -725,7 +725,7 @@ def monitored_extract(text: str, schema: type[BaseModel]):
         raise
 ```
 
-### Rate Limiting
+### 速率限制
 
 ```python
 import time
@@ -741,7 +741,7 @@ class RateLimiter:
     def wait_if_needed(self):
         with self.lock:
             now = time.time()
-            # Remove old requests
+            # 移除旧请求
             self.requests = [r for r in self.requests if now - r < self.time_window]
 
             if len(self.requests) >= self.max_requests:
@@ -752,8 +752,8 @@ class RateLimiter:
             self.requests.append(now)
 
 def rate_limited_extract(texts: list[str], schema: type[BaseModel]):
-    """Extract with rate limiting."""
-    limiter = RateLimiter(max_requests=10, time_window=60)  # 10 req/min
+    """带速率限制的提取。"""
+    limiter = RateLimiter(max_requests=10, time_window=60)  # 10 请求/分钟
     model = outlines.models.transformers("microsoft/Phi-3-mini-4k-instruct")
     generator = outlines.generate.json(model, schema)
 
@@ -766,8 +766,8 @@ def rate_limited_extract(texts: list[str], schema: type[BaseModel]):
     return results
 ```
 
-## Resources
+## 资源
 
-- **Outlines Documentation**: https://outlines-dev.github.io/outlines
-- **Pydantic Documentation**: https://docs.pydantic.dev
-- **GitHub Examples**: https://github.com/outlines-dev/outlines/tree/main/examples
+- **Outlines 文档**：https://outlines-dev.github.io/outlines
+- **Pydantic 文档**：https://docs.pydantic.dev
+- **GitHub 示例**：https://github.com/outlines-dev/outlines/tree/main/examples

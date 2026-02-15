@@ -1,8 +1,8 @@
-# Mamba Training Guide
+# Mamba 训练指南
 
-## Training from Scratch
+## 从头开始训练
 
-### Setup Environment
+### 设置环境
 
 ```bash
 # Install dependencies
@@ -15,7 +15,7 @@ pip install mamba-ssm
 python -c "import torch; print(torch.cuda.is_available())"
 ```
 
-### Basic Training Loop
+### 基本训练循环
 
 ```python
 import torch
@@ -54,9 +54,9 @@ for batch in dataloader:
     optimizer.step()
 ```
 
-## Distributed Training
+## 分布式训练
 
-### Single-Node Multi-GPU (DDP)
+### 单节点多 GPU（DDP）
 
 ```python
 import torch.distributed as dist
@@ -80,12 +80,12 @@ for batch in dataloader:
     optimizer.step()
 ```
 
-**Launch**:
+**启动命令**：
 ```bash
 torchrun --nproc_per_node=8 train.py
 ```
 
-### Multi-Node Training
+### 多节点训练
 
 ```bash
 # Node 0 (master)
@@ -101,9 +101,9 @@ torchrun --nproc_per_node=8 \
   train.py
 ```
 
-## Mixed Precision Training
+## 混合精度训练
 
-### BF16 (Recommended)
+### BF16（推荐）
 
 ```python
 from torch.cuda.amp import autocast, GradScaler
@@ -119,7 +119,7 @@ for batch in dataloader:
     optimizer.step()
 ```
 
-### FP16 (with gradient scaling)
+### FP16（带梯度缩放）
 
 ```python
 scaler = GradScaler()
@@ -137,9 +137,9 @@ for batch in dataloader:
     scaler.update()
 ```
 
-## Hyperparameter Recommendations
+## 超参数建议
 
-### Learning Rate Schedule
+### 学习率调度
 
 ```python
 # Cosine decay with warmup (GPT-3 style)
@@ -167,9 +167,9 @@ for it, batch in enumerate(dataloader):
         param_group['lr'] = lr
 ```
 
-### Batch Size Recommendations
+### 批次大小建议
 
-| Model Size | Per-GPU Batch | Gradient Accum | Effective Batch | GPUs |
+| 模型规模 | 单 GPU 批次 | 梯度累积 | 等效批次 | GPU 数量 |
 |------------|---------------|----------------|-----------------|------|
 | 130M | 32 | 4 | 1024 | 8 |
 | 370M | 16 | 8 | 1024 | 8 |
@@ -192,7 +192,7 @@ for i, batch in enumerate(dataloader):
         optimizer.zero_grad()
 ```
 
-### Optimizer Configuration
+### 优化器配置
 
 ```python
 # AdamW (recommended)
@@ -219,9 +219,9 @@ optimizer = torch.optim.AdamW([
 ], lr=6e-4, betas=(0.9, 0.95))
 ```
 
-## Memory Optimization
+## 内存优化
 
-### Gradient Checkpointing
+### 梯度检查点
 
 ```python
 from torch.utils.checkpoint import checkpoint
@@ -245,18 +245,18 @@ class MambaBlock(nn.Module):
 model = MambaLM(use_checkpoint=True)
 ```
 
-**Memory savings**: ~30-40% with minimal speed impact
+**内存节省**：约 30-40%，对速度影响极小
 
-### Flash Attention Integration
+### Flash Attention 集成
 
-Mamba's CUDA kernels already use flash-attention-style optimizations:
-- Fused operations in single kernel
-- Recomputation in backward pass
-- No intermediate activation storage
+Mamba 的 CUDA 内核已经使用了 flash-attention 风格的优化：
+- 单个内核中的融合操作
+- 反向传播中的重新计算
+- 不存储中间激活值
 
-## Long Context Training
+## 长上下文训练
 
-### Sequence Length Progression
+### 序列长度递进
 
 ```python
 # Start short, increase gradually
@@ -272,9 +272,9 @@ for stage in training_stages:
     train(model, dataloader, max_iters=stage['iters'])
 ```
 
-### Memory Requirements (Batch Size 1)
+### 内存需求（批次大小为 1）
 
-| Sequence Length | 130M Model | 370M Model | 1.4B Model |
+| 序列长度 | 130M 模型 | 370M 模型 | 1.4B 模型 |
 |----------------|------------|------------|------------|
 | 2K | 4 GB | 8 GB | 24 GB |
 | 4K | 5 GB | 10 GB | 32 GB |
@@ -282,42 +282,42 @@ for stage in training_stages:
 | 16K | 8 GB | 20 GB | 64 GB |
 | 32K | 12 GB | 32 GB | 96 GB |
 
-**Mamba advantage**: Memory grows **linearly**, Transformers grow **quadratically**
+**Mamba 的优势**：内存呈**线性**增长，而 Transformer 呈**二次方**增长
 
-## Common Training Issues
+## 常见训练问题
 
-### Issue: OOM during training
+### 问题：训练时内存不足（OOM）
 
-**Solution 1**: Reduce batch size
+**解决方案 1**：减小批次大小
 ```python
 per_gpu_batch = 8  # Reduce from 16
 gradient_accumulation = 8  # Increase from 4
 ```
 
-**Solution 2**: Enable gradient checkpointing
+**解决方案 2**：启用梯度检查点
 ```python
 model = MambaLM(use_checkpoint=True)
 ```
 
-**Solution 3**: Use smaller sequence length
+**解决方案 3**：使用更小的序列长度
 ```python
 seq_len = 1024  # Reduce from 2048
 ```
 
-### Issue: Training unstable (loss spikes)
+### 问题：训练不稳定（损失尖峰）
 
-**Solution 1**: Check gradient norm
+**解决方案 1**：检查梯度范数
 ```python
 grad_norm = torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
 print(f"Grad norm: {grad_norm}")  # Should be < 10
 ```
 
-**Solution 2**: Lower learning rate
+**解决方案 2**：降低学习率
 ```python
 max_lr = 3e-4  # Reduce from 6e-4
 ```
 
-**Solution 3**: Check Δ initialization
+**解决方案 3**：检查 Δ 初始化
 ```python
 # Ensure dt_min, dt_max are reasonable
 model = Mamba(
@@ -327,28 +327,28 @@ model = Mamba(
 )
 ```
 
-### Issue: Slow training speed
+### 问题：训练速度慢
 
-**Solution 1**: Verify CUDA kernels installed
+**解决方案 1**：验证 CUDA 内核已安装
 ```python
 import mamba_ssm
 print(mamba_ssm.__version__)  # Should have CUDA kernels
 ```
 
-**Solution 2**: Use BF16 on A100/H100
+**解决方案 2**：在 A100/H100 上使用 BF16
 ```python
 with autocast(dtype=torch.bfloat16):  # Faster than FP16
     loss = model(inputs)
 ```
 
-**Solution 3**: Increase batch size if possible
+**解决方案 3**：如果可能，增加批次大小
 ```python
 per_gpu_batch = 16  # Increase from 8 (better GPU utilization)
 ```
 
-## Checkpointing
+## 检查点
 
-### Save/Load Model
+### 保存/加载模型
 
 ```python
 # Save
@@ -367,7 +367,7 @@ optimizer.load_state_dict(checkpoint['optimizer'])
 iteration = checkpoint['iter']
 ```
 
-### Best Practices
+### 最佳实践
 
 ```python
 # Save every N iterations
@@ -381,8 +381,8 @@ if len(checkpoints) > keep_last:
         os.remove(ckpt)
 ```
 
-## Resources
+## 资源
 
-- Training code: https://github.com/state-spaces/mamba/tree/main/benchmarks
-- Pretrained models: https://huggingface.co/state-spaces
-- CUDA installation: https://github.com/state-spaces/mamba#installation
+- 训练代码：https://github.com/state-spaces/mamba/tree/main/benchmarks
+- 预训练模型：https://huggingface.co/state-spaces
+- CUDA 安装：https://github.com/state-spaces/mamba#installation

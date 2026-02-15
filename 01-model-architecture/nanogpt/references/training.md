@@ -1,10 +1,10 @@
-# NanoGPT Training Guide
+# NanoGPT 训练指南
 
-## Training Loop (~300 Lines)
+## 训练循环（约 300 行）
 
-NanoGPT's `train.py` is a self-contained training script with minimal dependencies.
+NanoGPT 的 `train.py` 是一个依赖最少的独立训练脚本。
 
-### Complete Training Script Structure
+### 完整训练脚本结构
 
 ```python
 # train.py (simplified)
@@ -106,9 +106,9 @@ for iter_num in range(max_iters):
         print(f"iter {iter_num}: loss {loss.item():.4f}, lr {lr:.2e}")
 ```
 
-## Data Preparation
+## 数据准备
 
-### Shakespeare Character-Level
+### 莎士比亚字符级数据集
 
 ```bash
 # Step 1: Download Shakespeare
@@ -170,7 +170,7 @@ with open('meta.pkl', 'wb') as f:
     pickle.dump(meta, f)
 ```
 
-### OpenWebText (GPT-2 Reproduction)
+### OpenWebText（GPT-2 复现）
 
 ```bash
 # Step 1: Download OpenWebText (~12GB compressed)
@@ -195,7 +195,7 @@ enc = tiktoken.get_encoding("gpt2")
 
 def tokenize(example):
     ids = enc.encode_ordinary(example['text'])
-    ids.append(enc.eot_token)  # Add <|endoftext|>
+    ids.append(enc.eot_token)  # Add  end-of-text token
     return {'ids': ids, 'len': len(ids)}
 
 # Tokenize (parallel)
@@ -223,9 +223,9 @@ with open('meta.pkl', 'wb') as f:
     pickle.dump(meta, f)
 ```
 
-## Learning Rate Schedules
+## 学习率调度
 
-### Cosine Decay with Warmup (GPT-2 style)
+### 带预热的余弦衰减（GPT-2 风格）
 
 ```python
 def get_lr(it):
@@ -249,7 +249,7 @@ warmup_iters = 2000   # Warmup steps
 lr_decay_iters = 600000  # Total training steps
 ```
 
-**Visualization**:
+**可视化**:
 ```
 LR
 ^
@@ -263,7 +263,7 @@ LR
   (2K)    (598K)
 ```
 
-### Constant LR with Warmup (Simple)
+### 带预热的恒定学习率（简单）
 
 ```python
 def get_lr(it):
@@ -274,9 +274,9 @@ def get_lr(it):
 # Good for small experiments
 ```
 
-## Gradient Accumulation
+## 梯度累积
 
-**Effective batch size** = `batch_size × gradient_accumulation_steps × num_gpus`
+**有效批次大小** = `batch_size × gradient_accumulation_steps × num_gpus`
 
 ```python
 # Config
@@ -297,14 +297,14 @@ torch.nn.utils.clip_grad_norm_(model.parameters(), grad_clip)
 optimizer.step()
 ```
 
-**Why?**
-- Simulates large batch size without OOM
-- GPT-2 (124M) uses effective batch ~0.5M tokens
-- More stable training
+**为什么使用梯度累积？**
+- 在不发生 OOM 的情况下模拟大批次大小
+- GPT-2 (124M) 使用约 0.5M token 的有效批次
+- 训练更稳定
 
-## Mixed Precision Training
+## 混合精度训练
 
-### BF16 (Best for A100/H100)
+### BF16（最适合 A100/H100）
 
 ```python
 # Enable bfloat16
@@ -323,12 +323,12 @@ for iter in range(max_iters):
     optimizer.step()
 ```
 
-**Advantages**:
-- No gradient scaler needed
-- Same dynamic range as FP32
-- 2× faster, 50% memory reduction
+**优势**:
+- 不需要梯度缩放器
+- 与 FP32 动态范围相同
+- 速度提升 2 倍，内存减少 50%
 
-### FP16 (V100, older GPUs)
+### FP16（V100，旧版 GPU）
 
 ```python
 from torch.cuda.amp import GradScaler, autocast
@@ -354,9 +354,9 @@ for iter in range(max_iters):
     scaler.update()
 ```
 
-## Distributed Data Parallel (DDP)
+## 分布式数据并行（DDP）
 
-### Single Node, Multiple GPUs
+### 单节点多 GPU
 
 ```python
 # train.py (DDP version)
@@ -384,13 +384,13 @@ for iter in range(max_iters):
     optimizer.step()
 ```
 
-**Launch**:
+**启动命令**:
 ```bash
 # 8 GPUs on single node
 torchrun --standalone --nproc_per_node=8 train.py config/train_gpt2.py
 ```
 
-### Multi-Node Training
+### 多节点训练
 
 ```bash
 # Node 0 (master)
@@ -406,9 +406,9 @@ torchrun --nproc_per_node=8 \
   train.py config/train_gpt2.py
 ```
 
-## Checkpointing
+## 检查点保存
 
-### Save Checkpoint
+### 保存检查点
 
 ```python
 # Save every N iterations
@@ -424,7 +424,7 @@ if iter_num % 5000 == 0:
     torch.save(checkpoint, os.path.join(out_dir, f'ckpt_{iter_num}.pt'))
 ```
 
-### Resume from Checkpoint
+### 从检查点恢复
 
 ```python
 # Load checkpoint
@@ -447,9 +447,9 @@ if init_from == 'resume':
     best_val_loss = checkpoint['best_val_loss']
 ```
 
-## Fine-Tuning Pretrained Models
+## 微调预训练模型
 
-### Load OpenAI GPT-2 Weights
+### 加载 OpenAI GPT-2 权重
 
 ```python
 # model.py - from_pretrained method
@@ -485,7 +485,7 @@ def from_pretrained(cls, model_type):
 model = GPT.from_pretrained('gpt2')  # Load GPT-2 (124M)
 ```
 
-### Fine-Tune on Custom Data
+### 在自定义数据上微调
 
 ```python
 # config/finetune_shakespeare.py
@@ -505,9 +505,9 @@ dropout = 0.2  # Add dropout
 # python train.py config/finetune_shakespeare.py
 ```
 
-## Evaluation
+## 评估
 
-### Perplexity
+### 困惑度
 
 ```python
 @torch.no_grad()
@@ -529,7 +529,7 @@ perplexity = math.exp(val_loss)
 print(f"Val perplexity: {perplexity:.2f}")
 ```
 
-### Sample Generation
+### 文本生成采样
 
 ```python
 # sample.py
@@ -546,17 +546,17 @@ with torch.no_grad():
 print(decode(y[0].tolist()))
 ```
 
-## Training Times
+## 训练时间参考
 
-| Setup | Model | Hardware | Batch Size | Time to Perplexity 10 |
+| 配置 | 模型 | 硬件 | 批次大小 | 达到困惑度 10 的时间 |
 |-------|-------|----------|------------|----------------------|
-| Shakespeare | 10M | 1× CPU | 64 | 5 minutes |
-| Shakespeare | 10M | 1× T4 GPU | 64 | 1 minute |
-| OpenWebText | 124M | 1× A100 | 480 | 7 days |
-| OpenWebText | 124M | 8× A100 | 3840 | 4 days |
-| OpenWebText | 350M | 8× A100 | 1920 | 14 days |
+| Shakespeare | 10M | 1× CPU | 64 | 5 分钟 |
+| Shakespeare | 10M | 1× T4 GPU | 64 | 1 分钟 |
+| OpenWebText | 124M | 1× A100 | 480 | 7 天 |
+| OpenWebText | 124M | 8× A100 | 3840 | 4 天 |
+| OpenWebText | 350M | 8× A100 | 1920 | 14 天 |
 
-## Resources
+## 资源
 
 - Training script: https://github.com/karpathy/nanoGPT/blob/master/train.py
 - Configs: https://github.com/karpathy/nanoGPT/tree/master/config

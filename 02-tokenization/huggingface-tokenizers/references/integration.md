@@ -1,12 +1,12 @@
-# Transformers Integration
+# Transformers 集成
 
-Complete guide to using HuggingFace Tokenizers with the Transformers library.
+在 Transformers 库中使用 HuggingFace Tokenizers 的完整指南。
 
 ## AutoTokenizer
 
-The easiest way to load tokenizers.
+加载分词器的最简单方式。
 
-### Loading pretrained tokenizers
+### 加载预训练分词器
 
 ```python
 from transformers import AutoTokenizer
@@ -23,19 +23,19 @@ if tokenizer.is_fast:
     print(type(fast_tokenizer))  # <class 'tokenizers.Tokenizer'>
 ```
 
-### Fast vs slow tokenizers
+### 快速分词器 vs 慢速分词器
 
-| Feature                  | Fast (Rust)    | Slow (Python) |
+| 特性                  | 快速 (Rust)    | 慢速 (Python) |
 |--------------------------|----------------|---------------|
-| Speed                    | 5-10× faster   | Baseline      |
-| Alignment tracking       | ✅ Full support | ❌ Limited     |
-| Batch processing         | ✅ Optimized    | ⚠️ Slower      |
-| Offset mapping           | ✅ Yes          | ❌ No          |
-| Installation             | `tokenizers`   | Built-in      |
+| 速度                    | 5-10× 更快   | 基线      |
+| 对齐追踪       | ✅ 完全支持 | ❌ 有限     |
+| 批量处理         | ✅ 优化    | ⚠️ 更慢      |
+| 偏移映射           | ✅ 是          | ❌ 否          |
+| 安装             | `tokenizers`   | 内置      |
 
-**Always use fast tokenizers when available.**
+**尽可能使用快速分词器。**
 
-### Check available tokenizers
+### 检查可用分词器
 
 ```python
 from transformers import TOKENIZER_MAPPING
@@ -48,9 +48,9 @@ for config_class, (slow, fast) in TOKENIZER_MAPPING.items():
 
 ## PreTrainedTokenizerFast
 
-Wrap custom tokenizers for transformers.
+为 transformers 封装自定义分词器。
 
-### Convert custom tokenizer
+### 转换自定义分词器
 
 ```python
 from tokenizers import Tokenizer
@@ -83,9 +83,9 @@ transformers_tokenizer = PreTrainedTokenizerFast(
 transformers_tokenizer.save_pretrained("my-tokenizer")
 ```
 
-**Result**: Directory with `tokenizer.json` + `tokenizer_config.json` + `special_tokens_map.json`
+**结果**：包含 `tokenizer.json` + `tokenizer_config.json` + `special_tokens_map.json` 的目录
 
-### Use like any transformers tokenizer
+### 像任何 transformers 分词器一样使用
 
 ```python
 # Load
@@ -105,18 +105,18 @@ print(outputs.keys())
 # dict_keys(['input_ids', 'token_type_ids', 'attention_mask'])
 ```
 
-## Special tokens
+## 特殊标记
 
-### Default special tokens
+### 默认特殊标记
 
-| Model Family | CLS/BOS | SEP/EOS       | PAD     | UNK     | MASK    |
+| 模型系列 | CLS/BOS | SEP/EOS       | PAD     | UNK     | MASK    |
 |--------------|---------|---------------|---------|---------|---------|
 | BERT         | [CLS]   | [SEP]         | [PAD]   | [UNK]   | [MASK]  |
 | GPT-2        | -       | <\|endoftext\|> | <\|endoftext\|> | <\|endoftext\|> | -       |
 | RoBERTa      | <s>     | </s>          | <pad>   | <unk>   | <mask>  |
 | T5           | -       | </s>          | <pad>   | <unk>   | -       |
 
-### Adding special tokens
+### 添加特殊标记
 
 ```python
 # Add new special tokens
@@ -135,7 +135,7 @@ text = "This is an image: <|image|>"
 tokens = tokenizer.encode(text)
 ```
 
-### Adding regular tokens
+### 添加常规标记
 
 ```python
 # Add domain-specific tokens
@@ -149,9 +149,9 @@ tokenizer.add_tokens(new_tokens, special_tokens=False)
 tokenizer.add_tokens(new_tokens, special_tokens=True)
 ```
 
-## Encoding and decoding
+## 编码与解码
 
-### Basic encoding
+### 基本编码
 
 ```python
 # Single sentence
@@ -164,7 +164,7 @@ print(encoded)
 #  'attention_mask': [1, 1, 1, 1, 1, 1, 1, 1]}
 ```
 
-### Batch encoding
+### 批量编码
 
 ```python
 # Multiple sentences
@@ -177,7 +177,7 @@ print(encoded['input_ids'])
 #  [101, 1045, 2572, 2986, 102, 0, 0, 0, 0, 0]]
 ```
 
-### Return tensors
+### 返回张量
 
 ```python
 # Return PyTorch tensors
@@ -194,7 +194,7 @@ outputs = tokenizer("Hello world", return_tensors="np")
 outputs = tokenizer("Hello world", return_tensors=None)
 ```
 
-### Decoding
+### 解码
 
 ```python
 # Decode token IDs
@@ -212,9 +212,9 @@ texts = tokenizer.batch_decode(batch_ids, skip_special_tokens=True)
 print(texts)  # ["hello", "world"]
 ```
 
-## Padding and truncation
+## 填充与截断
 
-### Padding strategies
+### 填充策略
 
 ```python
 # Pad to max length in batch
@@ -231,7 +231,7 @@ tokenizer(texts, padding="max_length", max_length=128, pad_to_multiple_of=8)
 # Result: length will be 128 (already multiple of 8)
 ```
 
-### Truncation strategies
+### 截断策略
 
 ```python
 # Truncate to max length
@@ -250,7 +250,7 @@ tokenizer(text1, text2, truncation="longest_first", max_length=20)
 tokenizer(text, truncation=False)
 ```
 
-### Stride for long documents
+### 长文档的滑动窗口
 
 ```python
 # For documents longer than max_length
@@ -275,11 +275,11 @@ for i, chunk in enumerate(encodings['input_ids']):
     print(f"Chunk {i}: {len(chunk)} tokens")
 ```
 
-**Use case**: Long document QA, sliding window inference
+**使用场景**：长文档问答、滑动窗口推理
 
-## Alignment and offsets
+## 对齐与偏移
 
-### Offset mapping
+### 偏移映射
 
 ```python
 # Get character offsets for each token
@@ -300,7 +300,7 @@ for token, (start, end) in zip(
 # [SEP]      → [ 0,  0)
 ```
 
-### Word IDs
+### 词 ID
 
 ```python
 # Get word index for each token
@@ -312,9 +312,9 @@ print(word_ids)
 # None = special token, 0 = first word, 1 = second word
 ```
 
-**Use case**: Token classification (NER, POS tagging)
+**使用场景**：标记分类（NER、词性标注）
 
-### Character to token mapping
+### 字符到标记的映射
 
 ```python
 text = "Machine learning is awesome"
@@ -328,9 +328,9 @@ print(f"Character {char_pos} is in token {token_idx}: {encoded.tokens()[token_id
 # Character 8 is in token 2: learning
 ```
 
-**Use case**: Question answering (map answer character span to tokens)
+**使用场景**：问答（将答案字符范围映射到标记）
 
-### Sequence pairs
+### 序列对
 
 ```python
 # Encode sentence pair
@@ -343,9 +343,9 @@ print(sequence_ids)
 # None = special token, 0 = question, 1 = answer
 ```
 
-## Model integration
+## 模型集成
 
-### Use with transformers models
+### 与 transformers 模型配合使用
 
 ```python
 from transformers import AutoModel, AutoTokenizer
@@ -368,7 +368,7 @@ last_hidden_state = outputs.last_hidden_state
 print(last_hidden_state.shape)  # [1, seq_len, hidden_size]
 ```
 
-### Custom model with custom tokenizer
+### 自定义模型配合自定义分词器
 
 ```python
 from transformers import BertConfig, BertModel
@@ -396,7 +396,7 @@ inputs = fast_tokenizer("Hello world", return_tensors="pt")
 outputs = model(**inputs)
 ```
 
-### Save and load together
+### 一起保存和加载
 
 ```python
 # Save both
@@ -418,9 +418,9 @@ model = AutoModel.from_pretrained("my-model")
 tokenizer = AutoTokenizer.from_pretrained("my-model")
 ```
 
-## Advanced features
+## 高级功能
 
-### Multimodal tokenization
+### 多模态分词
 
 ```python
 from transformers import AutoTokenizer
@@ -436,7 +436,7 @@ text = "Describe this image: <image>"
 inputs = tokenizer(text, return_tensors="pt")
 ```
 
-### Template formatting
+### 模板格式化
 
 ```python
 # Chat template
@@ -453,7 +453,7 @@ if hasattr(tokenizer, "apply_chat_template"):
     inputs = tokenizer(text, return_tensors="pt")
 ```
 
-### Custom template
+### 自定义模板
 
 ```python
 from transformers import PreTrainedTokenizerFast
@@ -478,9 +478,9 @@ Assistant:
 text = tokenizer.apply_chat_template(messages, tokenize=False)
 ```
 
-## Performance optimization
+## 性能优化
 
-### Batch processing
+### 批量处理
 
 ```python
 # Process large datasets efficiently
@@ -506,7 +506,7 @@ tokenized_dataset = dataset.map(
 )
 ```
 
-### Caching
+### 缓存
 
 ```python
 # Enable caching for repeated tokenization
@@ -526,7 +526,7 @@ def cached_tokenize(text):
 # Reuses cached results for repeated inputs
 ```
 
-### Memory efficiency
+### 内存效率
 
 ```python
 # For very large datasets, use streaming
@@ -547,25 +547,25 @@ for batch in dataset.batch(batch_size=1000):
     processed = process_batch(batch)
 ```
 
-## Troubleshooting
+## 故障排除
 
-### Issue: Tokenizer not fast
+### 问题：分词器不是快速版
 
-**Symptom**:
+**症状**：
 ```python
 tokenizer.is_fast  # False
 ```
 
-**Solution**: Install tokenizers library
+**解决方案**：安装 tokenizers 库
 ```bash
 pip install tokenizers
 ```
 
-### Issue: Special tokens not working
+### 问题：特殊标记不生效
 
-**Symptom**: Special tokens are split into subwords
+**症状**：特殊标记被拆分为子词
 
-**Solution**: Add as special tokens, not regular tokens
+**解决方案**：作为特殊标记添加，而非常规标记
 ```python
 # Wrong
 tokenizer.add_tokens(["<|image|>"])
@@ -574,15 +574,15 @@ tokenizer.add_tokens(["<|image|>"])
 tokenizer.add_special_tokens({"additional_special_tokens": ["<|image|>"]})
 ```
 
-### Issue: Offset mapping not available
+### 问题：偏移映射不可用
 
-**Symptom**:
+**症状**：
 ```python
 tokenizer("text", return_offsets_mapping=True)
 # Error: return_offsets_mapping not supported
 ```
 
-**Solution**: Use fast tokenizer
+**解决方案**：使用快速分词器
 ```python
 from transformers import AutoTokenizer
 
@@ -590,11 +590,11 @@ from transformers import AutoTokenizer
 tokenizer = AutoTokenizer.from_pretrained("bert-base-uncased", use_fast=True)
 ```
 
-### Issue: Padding inconsistent
+### 问题：填充不一致
 
-**Symptom**: Some sequences padded, others not
+**症状**：部分序列有填充，其他没有
 
-**Solution**: Specify padding strategy
+**解决方案**：指定填充策略
 ```python
 # Explicit padding
 tokenizer(
@@ -604,34 +604,34 @@ tokenizer(
 )
 ```
 
-## Best practices
+## 最佳实践
 
-1. **Always use fast tokenizers**:
-   - 5-10× faster
-   - Full alignment tracking
-   - Better batch processing
+1. **始终使用快速分词器**：
+   - 速度快 5-10 倍
+   - 完整的对齐追踪
+   - 更好的批量处理
 
-2. **Save tokenizer with model**:
-   - Ensures reproducibility
-   - Prevents version mismatches
+2. **与模型一起保存分词器**：
+   - 确保可复现性
+   - 防止版本不匹配
 
-3. **Use batch processing for datasets**:
-   - Tokenize with `.map(batched=True)`
-   - Set `num_proc` for parallelism
+3. **对数据集使用批量处理**：
+   - 使用 `.map(batched=True)` 进行分词
+   - 设置 `num_proc` 实现并行化
 
-4. **Enable caching for repeated inputs**:
-   - Use `lru_cache` for inference
-   - Cache tokenizer files with `cache_dir`
+4. **为重复输入启用缓存**：
+   - 推理时使用 `lru_cache`
+   - 使用 `cache_dir` 缓存分词器文件
 
-5. **Handle special tokens properly**:
-   - Use `add_special_tokens()` for never-split tokens
-   - Resize embeddings after adding tokens
+5. **正确处理特殊标记**：
+   - 对永不拆分的标记使用 `add_special_tokens()`
+   - 添加标记后调整嵌入层大小
 
-6. **Test alignment for downstream tasks**:
-   - Verify `offset_mapping` is correct
-   - Test `char_to_token()` on samples
+6. **为下游任务测试对齐**：
+   - 验证 `offset_mapping` 正确
+   - 在样本上测试 `char_to_token()`
 
-7. **Version control tokenizer config**:
-   - Save `tokenizer_config.json`
-   - Document custom templates
-   - Track vocabulary changes
+7. **版本控制分词器配置**：
+   - 保存 `tokenizer_config.json`
+   - 记录自定义模板
+   - 追踪词汇表变更

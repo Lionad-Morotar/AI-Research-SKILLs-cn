@@ -23,23 +23,23 @@ import { CallToAction } from "./components/CallToAction";
 const { fontFamily: monoFont } = loadFont();
 const { fontFamily: interFont } = loadInterFont();
 
-// Scene timing (in seconds) - 2x speed (half duration), 4x speed for installation
+// 场景时间（秒）- 2倍速（时长减半），安装过程4倍速
 const SCENE_TIMING = {
   intro: { start: 0, duration: 2 },
   stats: { start: 2, duration: 1 },
-  terminalTyping: { start: 3, duration: 2 },     // longer
+  terminalTyping: { start: 3, duration: 2 },     // 较长
   agentDetection: { start: 5, duration: 2 },
   categorySelection: { start: 7, duration: 2 },
   installation: { start: 9, duration: 1.25 },
-  success: { start: 10.25, duration: 3 },        // longer
+  success: { start: 10.25, duration: 3 },        // 较长
   callToAction: { start: 13.25, duration: 2.25 },
 };
 
-// Background gradient component
+// 背景渐变组件
 const Background: React.FC = () => {
   const frame = useCurrentFrame();
 
-  // Subtle animated gradient
+  // 微妙的动画渐变
   const gradientShift = interpolate(frame, [0, 900], [0, 360]);
 
   return (
@@ -68,7 +68,7 @@ const Background: React.FC = () => {
   );
 };
 
-// Scene 1: Orchestra Logo Intro
+// 场景1: Orchestra Logo 开场
 const IntroScene: React.FC = () => {
   return (
     <AbsoluteFill
@@ -82,7 +82,7 @@ const IntroScene: React.FC = () => {
   );
 };
 
-// Scene 2: Stats Display
+// 场景2: 统计数据展示
 const StatsScene: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -104,14 +104,14 @@ const StatsScene: React.FC = () => {
   );
 };
 
-// Scene 3: Terminal with npx command
+// 场景3: 终端中输入 npx 命令
 const TerminalTypingScene: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
-  // Typewriter effect for the command - faster typing (2x speed)
+  // 命令的打字机效果 - 更快的打字速度（2倍速）
   const command = "npx @orchestra-research/ai-research-skills";
-  const charsPerFrame = 1.6; // 2x faster
+  const charsPerFrame = 1.6; // 2倍速
   const typedChars = Math.min(
     command.length,
     Math.floor(frame * charsPerFrame)
@@ -126,7 +126,7 @@ const TerminalTypingScene: React.FC = () => {
         alignItems: "center",
       }}
     >
-      <Terminal title="Terminal — zsh">
+      <Terminal title="终端 — zsh">
         <div style={{ display: "flex", alignItems: "center" }}>
           <span style={{ color: COLORS.green }}>$ </span>
           <span style={{ color: COLORS.text }}>{displayedCommand}</span>
@@ -145,7 +145,7 @@ const TerminalTypingScene: React.FC = () => {
               ),
             }}
           >
-            Running installation...
+            正在运行安装...
           </div>
         )}
       </Terminal>
@@ -153,7 +153,7 @@ const TerminalTypingScene: React.FC = () => {
   );
 };
 
-// Scene 4: Agent Detection
+// 场景4: 智能体检测
 const AgentDetectionScene: React.FC = () => {
   return (
     <AbsoluteFill
@@ -162,14 +162,14 @@ const AgentDetectionScene: React.FC = () => {
         alignItems: "center",
       }}
     >
-      <Terminal title="AI Research Skills — Agent Detection">
+      <Terminal title="AI 研究 Skills — 智能体检测">
         <AgentDetection startDelay={0} />
       </Terminal>
     </AbsoluteFill>
   );
 };
 
-// Scene 5: Category Selection
+// 场景5: 类别选择
 const CategorySelectionScene: React.FC = () => {
   return (
     <AbsoluteFill
@@ -178,14 +178,14 @@ const CategorySelectionScene: React.FC = () => {
         alignItems: "center",
       }}
     >
-      <Terminal title="AI Research Skills — Select Skills">
+      <Terminal title="AI 研究 Skills — 选择 Skills">
         <CategorySelection startDelay={0} />
       </Terminal>
     </AbsoluteFill>
   );
 };
 
-// Scene 6: Installation Progress
+// 场景6: 安装进度
 const InstallationScene: React.FC = () => {
   return (
     <AbsoluteFill
@@ -194,14 +194,14 @@ const InstallationScene: React.FC = () => {
         alignItems: "center",
       }}
     >
-      <Terminal title="AI Research Skills — Installing">
+      <Terminal title="AI 研究 Skills — 正在安装">
         <InstallProgress startDelay={0} />
       </Terminal>
     </AbsoluteFill>
   );
 };
 
-// Scene 7: Success
+// 场景7: 成功
 const SuccessScene: React.FC = () => {
   return (
     <AbsoluteFill
@@ -215,7 +215,7 @@ const SuccessScene: React.FC = () => {
   );
 };
 
-// Scene 8: Call to Action
+// 场景8: 行动号召
 const CallToActionScene: React.FC = () => {
   return (
     <AbsoluteFill
@@ -229,16 +229,16 @@ const CallToActionScene: React.FC = () => {
   );
 };
 
-// Main composition
+// 主合成
 export const AIResearchSkillsPromo: React.FC = () => {
   const { fps } = useVideoConfig();
 
-  // Convert seconds to frames
+  // 将秒转换为帧
   const toFrames = (seconds: number) => Math.round(seconds * fps);
 
   return (
     <AbsoluteFill>
-      {/* Background music with fade out at end */}
+      {/* 背景音乐，结尾淡出 */}
       <Audio
         src={staticFile("music.wav")}
         volume={(f) =>
@@ -251,7 +251,7 @@ export const AIResearchSkillsPromo: React.FC = () => {
 
       <Background />
 
-      {/* Scene 1: Intro with logo */}
+      {/* 场景1: Logo 开场 */}
       <Sequence
         from={toFrames(SCENE_TIMING.intro.start)}
         durationInFrames={toFrames(SCENE_TIMING.intro.duration)}
@@ -260,7 +260,7 @@ export const AIResearchSkillsPromo: React.FC = () => {
         <IntroScene />
       </Sequence>
 
-      {/* Scene 2: Stats */}
+      {/* 场景2: 统计数据 */}
       <Sequence
         from={toFrames(SCENE_TIMING.stats.start)}
         durationInFrames={toFrames(SCENE_TIMING.stats.duration)}
@@ -269,7 +269,7 @@ export const AIResearchSkillsPromo: React.FC = () => {
         <StatsScene />
       </Sequence>
 
-      {/* Scene 3: Terminal typing */}
+      {/* 场景3: 终端打字 */}
       <Sequence
         from={toFrames(SCENE_TIMING.terminalTyping.start)}
         durationInFrames={toFrames(SCENE_TIMING.terminalTyping.duration)}
@@ -278,7 +278,7 @@ export const AIResearchSkillsPromo: React.FC = () => {
         <TerminalTypingScene />
       </Sequence>
 
-      {/* Scene 4: Agent detection */}
+      {/* 场景4: 智能体检测 */}
       <Sequence
         from={toFrames(SCENE_TIMING.agentDetection.start)}
         durationInFrames={toFrames(SCENE_TIMING.agentDetection.duration)}
@@ -287,7 +287,7 @@ export const AIResearchSkillsPromo: React.FC = () => {
         <AgentDetectionScene />
       </Sequence>
 
-      {/* Scene 5: Category selection */}
+      {/* 场景5: 类别选择 */}
       <Sequence
         from={toFrames(SCENE_TIMING.categorySelection.start)}
         durationInFrames={toFrames(SCENE_TIMING.categorySelection.duration)}
@@ -296,7 +296,7 @@ export const AIResearchSkillsPromo: React.FC = () => {
         <CategorySelectionScene />
       </Sequence>
 
-      {/* Scene 6: Installation */}
+      {/* 场景6: 安装 */}
       <Sequence
         from={toFrames(SCENE_TIMING.installation.start)}
         durationInFrames={toFrames(SCENE_TIMING.installation.duration)}
@@ -305,7 +305,7 @@ export const AIResearchSkillsPromo: React.FC = () => {
         <InstallationScene />
       </Sequence>
 
-      {/* Scene 7: Success */}
+      {/* 场景7: 成功 */}
       <Sequence
         from={toFrames(SCENE_TIMING.success.start)}
         durationInFrames={toFrames(SCENE_TIMING.success.duration)}
@@ -314,7 +314,7 @@ export const AIResearchSkillsPromo: React.FC = () => {
         <SuccessScene />
       </Sequence>
 
-      {/* Scene 8: Call to Action */}
+      {/* 场景8: 行动号召 */}
       <Sequence
         from={toFrames(SCENE_TIMING.callToAction.start)}
         durationInFrames={toFrames(SCENE_TIMING.callToAction.duration)}

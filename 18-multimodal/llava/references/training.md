@@ -1,45 +1,45 @@
-# LLaVA Training Guide
+# LLaVA 训练指南
 
-Guide to training and fine-tuning LLaVA models.
+LLaVA 模型的训练和微调指南。
 
-## Training stages
+## 训练阶段
 
-### Stage 1: Feature alignment (Pretraining)
+### 阶段 1：特征对齐（预训练）
 
-**Purpose**: Align vision encoder with language model
+**目的**：将视觉编码器与语言模型对齐
 
-**Data**: 558K image-caption pairs (CC3M subset)
+**数据**：558K 图像-描述对（CC3M 子集）
 
 ```bash
-# Download pretrained projector or train from scratch
+# 下载预训练的投影器或从头训练
 bash scripts/v1_5/pretrain.sh
 ```
 
-**Configuration:**
-- Base model: Vicuna-7B or LLaMA-2-7B
-- Vision encoder: CLIP ViT-L/14
-- Training time: ~20 hours on 8× A100
+**配置：**
+- 基础模型：Vicuna-7B 或 LLaMA-2-7B
+- 视觉编码器：CLIP ViT-L/14
+- 训练时间：在 8× A100 上约 20 小时
 
-### Stage 2: Visual instruction tuning
+### 阶段 2：视觉指令微调
 
-**Purpose**: Teach model to follow visual instructions
+**目的**：教模型遵循视觉指令
 
-**Data**: 150K GPT-generated multimodal instruction data
+**数据**：150K GPT 生成的多模态指令数据
 
 ```bash
-# Fine-tune with instruction data
+# 使用指令数据微调
 bash scripts/v1_5/finetune.sh
 ```
 
-**Configuration:**
-- Epochs: 1
-- Batch size: 128 (across 8 GPUs)
-- Learning rate: 2e-5
-- Training time: ~24 hours on 8× A100
+**配置：**
+- 训练轮数：1
+- 批大小：128（跨 8 个 GPU）
+- 学习率：2e-5
+- 训练时间：在 8× A100 上约 24 小时
 
-## Data format
+## 数据格式
 
-### Instruction data format
+### 指令数据格式
 
 ```json
 [
@@ -68,14 +68,14 @@ bash scripts/v1_5/finetune.sh
 ]
 ```
 
-## Fine-tuning on custom data
+## 在自定义数据上微调
 
-### Prepare your data
+### 准备数据
 
 ```python
 import json
 
-# Create instruction data
+# 创建指令数据
 data = []
 for image_path, qa_pairs in your_dataset:
     conversations = []
@@ -89,23 +89,23 @@ for image_path, qa_pairs in your_dataset:
         "conversations": conversations
     })
 
-# Save
+# 保存
 with open("custom_data.json", "w") as f:
     json.dump(data, f, indent=2)
 ```
 
-### Fine-tune script
+### 微调脚本
 
 ```bash
 #!/bin/bash
 
-# Set paths
+# 设置路径
 DATA_PATH="custom_data.json"
 IMAGE_FOLDER="path/to/images"
 MODEL_PATH="liuhaotian/llava-v1.5-7b"
 OUTPUT_DIR="./checkpoints/llava-custom"
 
-# Fine-tune
+# 微调
 deepspeed llava/train/train_mem.py \
     --deepspeed ./scripts/zero2.json \
     --model_name_or_path $MODEL_PATH \
@@ -142,14 +142,14 @@ deepspeed llava/train/train_mem.py \
     --report_to wandb
 ```
 
-## LoRA fine-tuning (memory efficient)
+## LoRA 微调（节省内存）
 
 ```python
 from peft import LoraConfig, get_peft_model
 
-# LoRA config
+# LoRA 配置
 lora_config = LoraConfig(
-    r=8,  # LoRA rank
+    r=8,  # LoRA 秩
     lora_alpha=16,
     target_modules=["q_proj", "v_proj"],
     lora_dropout=0.05,
@@ -157,41 +157,41 @@ lora_config = LoraConfig(
     task_type="CAUSAL_LM"
 )
 
-# Apply LoRA
+# 应用 LoRA
 model = get_peft_model(base_model, lora_config)
 
-# Train with much lower memory
+# 以更低的内存训练
 ```
 
-## Hardware requirements
+## 硬件要求
 
-### Full fine-tuning
+### 全量微调
 
-- **7B model**: 8× A100 (40GB)
-- **13B model**: 8× A100 (80GB)
-- **Training time**: 20-48 hours
+- **7B 模型**：8× A100 (40GB)
+- **13B 模型**：8× A100 (80GB)
+- **训练时间**：20-48 小时
 
-### LoRA fine-tuning
+### LoRA 微调
 
-- **7B model**: 1× A100 (40GB)
-- **13B model**: 2× A100 (40GB)
-- **Training time**: 10-24 hours
+- **7B 模型**：1× A100 (40GB)
+- **13B 模型**：2× A100 (40GB)
+- **训练时间**：10-24 小时
 
-## Best practices
+## 最佳实践
 
-1. **Start with pretrained** - Don't train from scratch
-2. **Use LoRA for efficiency** - 10× less memory
-3. **Quality over quantity** - 1K high-quality > 10K low-quality
-4. **Multi-turn conversations** - More engaging than single Q&A
-5. **Diverse images** - Cover different scenarios
-6. **Clear instructions** - Specific questions get better answers
-7. **Monitor loss** - Should decrease smoothly
-8. **Save checkpoints** - Training can fail
-9. **Test regularly** - Validate on held-out set
-10. **Use DeepSpeed** - For multi-GPU training
+1. **从预训练开始** - 不要从头训练
+2. **使用 LoRA 提高效率** - 节省 10 倍内存
+3. **质量优于数量** - 1K 高质量 > 10K 低质量
+4. **多轮对话** - 比单一问答更吸引人
+5. **多样化图像** - 覆盖不同场景
+6. **清晰的指令** - 具体的问题能得到更好的答案
+7. **监控损失** - 应该平滑下降
+8. **保存检查点** - 训练可能会失败
+9. **定期测试** - 在留出集上验证
+10. **使用 DeepSpeed** - 用于多 GPU 训练
 
-## Resources
+## 资源
 
-- **Training script**: https://github.com/haotian-liu/LLaVA/tree/main/scripts
-- **Data format**: https://github.com/haotian-liu/LLaVA/blob/main/docs/Data.md
-- **Paper**: https://arxiv.org/abs/2304.08485
+- **训练脚本**：https://github.com/haotian-liu/LLaVA/tree/main/scripts
+- **数据格式**：https://github.com/haotian-liu/LLaVA/blob/main/docs/Data.md
+- **论文**：https://arxiv.org/abs/2304.08485

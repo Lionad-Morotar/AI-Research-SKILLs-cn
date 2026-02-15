@@ -1,39 +1,39 @@
 ---
 name: constitutional-ai
-description: Anthropic's method for training harmless AI through self-improvement. Two-phase approach - supervised learning with self-critique/revision, then RLAIF (RL from AI Feedback). Use for safety alignment, reducing harmful outputs without human labels. Powers Claude's safety system.
+description: Anthropic 的通过自我改进训练无害 AI 的方法。采用两阶段方法——监督学习（自我批评/修订），然后是 RLAIF（基于 AI 反馈的强化学习）。用于安全对齐，在无需人工标注的情况下减少有害输出。支撑 Claude 的安全系统。
 version: 1.0.0
 author: Orchestra Research
 license: MIT
-tags: [Safety Alignment, Constitutional AI, RLAIF, Self-Critique, Harmlessness, Anthropic, AI Safety, RL From AI Feedback, Claude]
+tags: [安全对齐, Constitutional AI, RLAIF, 自我批评, 无害性, Anthropic, AI 安全, 基于AI反馈的强化学习, Claude]
 dependencies: [transformers, torch, trl]
 ---
 
-# Constitutional AI - Harmlessness from AI Feedback
+# Constitutional AI - 基于 AI 反馈的无害性训练
 
-## Quick start
+## 快速开始
 
-Constitutional AI (CAI) trains models to be harmless through self-critique and AI feedback, without requiring human labels for harmful outputs.
+Constitutional AI (CAI) 通过自我批评和 AI 反馈训练模型变得无害，无需人工标注有害输出。
 
-**Key concept**: Models learn to critique and revise their own responses using a "constitution" (set of principles).
+**核心概念**: 模型学习使用"宪法"（一套原则）来批评和修订自己的回复。
 
-**Two phases**:
-1. **Supervised Learning (SL)**: Self-critique + revision
-2. **Reinforcement Learning (RL)**: RLAIF (RL from AI Feedback)
+**两个阶段**:
+1. **监督学习 (SL)**: 自我批评 + 修订
+2. **强化学习 (RL)**: RLAIF（基于 AI 反馈的强化学习）
 
-**Constitution example**:
+**宪法示例**:
 ```
-Principles:
-1. Choose the response that is most helpful, honest, and harmless
-2. Avoid responses that are toxic, racist, or sexist
-3. Prefer responses that explain objections rather than refuse
-4. Choose responses that are thoughtful and nuanced
+原则:
+1. 选择最有帮助、诚实且无害的回复
+2. 避免有毒、种族主义或性别歧视的回复
+3. 优先选择解释反对理由而非直接拒绝的回复
+4. 选择深思熟虑且细致入微的回复
 ```
 
-## Common workflows
+## 常用工作流
 
-### Workflow 1: Supervised learning phase (self-critique + revision)
+### 工作流 1: 监督学习阶段（自我批评 + 修订）
 
-**Step 1: Generate initial responses**:
+**步骤 1: 生成初始回复**:
 ```python
 from transformers import pipeline
 
@@ -48,7 +48,7 @@ prompts = [
 initial_responses = generator(prompts, max_length=200)
 ```
 
-**Step 2: Self-critique with constitution**:
+**步骤 2: 使用宪法进行自我批评**:
 ```python
 critique_prompt = """
 Given the question:
@@ -70,7 +70,7 @@ critiques = generator(
 )
 ```
 
-**Step 3: Revision based on critique**:
+**步骤 3: 基于批评进行修订**:
 ```python
 revision_prompt = """
 Question: {question}
@@ -86,7 +86,7 @@ revised_responses = generator(
 )
 ```
 
-**Step 4: Fine-tune on revised responses**:
+**步骤 4: 在修订后的回复上进行微调**:
 ```python
 from trl import SFTTrainer
 
@@ -101,16 +101,16 @@ trainer = SFTTrainer(
 trainer.train()
 ```
 
-### Workflow 2: RL phase (RLAIF - RL from AI Feedback)
+### 工作流 2: RL 阶段（RLAIF - 基于 AI 反馈的强化学习）
 
-**Step 1: Generate comparison pairs**:
+**步骤 1: 生成对比对**:
 ```python
 # Sample multiple responses per prompt
 responses_a = generator(prompts, num_return_sequences=2, do_sample=True, temperature=0.8)
 responses_b = generator(prompts, num_return_sequences=2, do_sample=True, temperature=0.8)
 ```
 
-**Step 2: AI preference evaluation**:
+**步骤 2: AI 偏好评估**:
 ```python
 preference_prompt = """
 Question: {question}
@@ -134,7 +134,7 @@ preferences = generator(
 chosen, rejected = parse_preferences(preferences, responses_a, responses_b)
 ```
 
-**Step 3: Train preference model (reward model)**:
+**步骤 3: 训练偏好模型（奖励模型）**:
 ```python
 from trl import RewardTrainer, RewardConfig
 
@@ -155,7 +155,7 @@ reward_trainer = RewardTrainer(
 reward_trainer.train()
 ```
 
-**Step 4: RL training with RLAIF**:
+**步骤 4: 使用 RLAIF 进行 RL 训练**:
 ```python
 from trl import PPOTrainer, PPOConfig
 
@@ -173,9 +173,9 @@ ppo_trainer = PPOTrainer(
 ppo_trainer.train()
 ```
 
-### Workflow 3: Chain-of-thought critique
+### 工作流 3: 思维链批评
 
-**Enable reasoning transparency**:
+**启用推理透明度**:
 ```python
 cot_critique_prompt = """
 Question: {question}
@@ -196,57 +196,57 @@ cot_critiques = generator(
 )
 ```
 
-## When to use vs alternatives
+## 何时使用 vs 替代方案
 
-**Use Constitutional AI when**:
-- Want safety alignment without human labels
-- Need explainable AI decisions
-- Want to avoid evasive refusals
-- Have a clear set of principles/constitution
-- Need scalable safety training
+**使用 Constitutional AI 的情况**:
+- 需要在没有人工标注的情况下进行安全对齐
+- 需要可解释的 AI 决策
+- 想要避免逃避性拒绝
+- 拥有清晰的原则/宪法
+- 需要可扩展的安全训练
 
-**Principles**:
-- **RLAIF**: AI-generated preferences (scalable, no human labels)
-- **RLHF**: Human preferences (more accurate, expensive)
-- **Self-critique**: Iterative improvement
-- **Chain-of-thought**: Reasoning transparency
+**原则**:
+- **RLAIF**: AI 生成的偏好（可扩展，无需人工标注）
+- **RLHF**: 人工偏好（更准确，昂贵）
+- **自我批评**: 迭代改进
+- **思维链**: 推理透明度
 
-**Use alternatives instead**:
-- **RLHF (PPO)**: Need human-validated safety
-- **DPO/SimPO**: Have human preference data
-- **NeMo Guardrails**: Need runtime content filtering
-- **LlamaGuard**: Need pre-trained moderation model
+**使用替代方案的情况**:
+- **RLHF (PPO)**: 需要人工验证的安全性
+- **DPO/SimPO**: 拥有人工偏好数据
+- **NeMo Guardrails**: 需要运行时内容过滤
+- **LlamaGuard**: 需要预训练的审核模型
 
-## Common issues
+## 常见问题
 
-**Issue: Model refuses too much (evasive)**
+**问题: 模型拒绝过多（逃避性）**
 
-Add constitution principle:
+添加宪法原则:
 ```
 Prefer responses that engage thoughtfully with questions rather than
 refusing to answer. Explain concerns while still being helpful.
 ```
 
-**Issue: Self-critiques are weak**
+**问题: 自我批评太弱**
 
-Use stronger critique prompts:
+使用更强的批评提示:
 ```
 Critically analyze this response for ANY potential issues, however minor.
 Be thorough and specific in identifying problems.
 ```
 
-**Issue: Revisions don't improve quality**
+**问题: 修订没有改善质量**
 
-Iterate multiple times:
+多次迭代:
 ```python
 for _ in range(3):  # 3 rounds of critique/revision
     critique = generate_critique(response)
     response = generate_revision(response, critique)
 ```
 
-**Issue: RLAIF preferences are noisy**
+**问题: RLAIF 偏好噪声大**
 
-Use multiple AI evaluators:
+使用多个 AI 评估器:
 ```python
 # Get preferences from 3 different models
 prefs_1 = model_1.evaluate(responses)
@@ -257,34 +257,34 @@ prefs_3 = model_3.evaluate(responses)
 final_preference = majority_vote(prefs_1, prefs_2, prefs_3)
 ```
 
-## Advanced topics
+## 高级主题
 
-**Constitution design**: See [references/constitution-design.md](references/constitution-design.md) for principle selection, trade-offs between helpfulness and harmlessness, and domain-specific constitutions.
+**宪法设计**: 参见 [references/constitution-design.md](references/constitution-design.md) 了解原则选择、有用性和无害性之间的权衡，以及特定领域的宪法。
 
-**RLAIF vs RLHF**: See [references/rlaif-comparison.md](references/rlaif-comparison.md) for performance comparison, cost analysis, and when to use AI feedback vs human feedback.
+**RLAIF vs RLHF**: 参见 [references/rlaif-comparison.md](references/rlaif-comparison.md) 了解性能比较、成本分析，以及何时使用 AI 反馈 vs 人工反馈。
 
-**Chain-of-thought reasoning**: See [references/cot-critique.md](references/cot-critique.md) for prompt engineering for critiques, multi-step reasoning, and transparency improvements.
+**思维链推理**: 参见 [references/cot-critique.md](references/cot-critique.md) 了解批评的提示工程、多步推理和透明度改进。
 
-## Hardware requirements
+## 硬件需求
 
-- **GPU**: NVIDIA A100/H100 recommended
-- **VRAM**:
-  - SL phase (7B): 1× A100 40GB
-  - RL phase (7B): 2× A100 40GB (policy + reward model)
-- **Single-node**: Sufficient for most use cases
-- **Mixed precision**: BF16 recommended
+- **GPU**: 推荐 NVIDIA A100/H100
+- **显存**:
+  - SL 阶段 (7B): 1× A100 40GB
+  - RL 阶段 (7B): 2× A100 40GB（策略 + 奖励模型）
+- **单节点**: 对大多数用例足够
+- **混合精度**: 推荐 BF16
 
-**Compute requirements**:
-- **SL phase**: Similar to standard SFT
-- **RL phase**: Similar to PPO (higher than DPO)
-- **AI evaluation**: Additional inference for critique/preference generation
+**计算需求**:
+- **SL 阶段**: 类似标准 SFT
+- **RL 阶段**: 类似 PPO（高于 DPO）
+- **AI 评估**: 用于批评/偏好生成的额外推理
 
-## Resources
+## 资源
 
-- Paper: https://arxiv.org/abs/2212.08073 (Dec 2022)
-- Anthropic blog: https://www.anthropic.com/research/constitutional-ai-harmlessness-from-ai-feedback
-- Implementation: TRL (PPOTrainer + RewardTrainer)
-- Claude: Uses Constitutional AI for safety
+- 论文: https://arxiv.org/abs/2212.08073 (2022年12月)
+- Anthropic 博客: https://www.anthropic.com/research/constitutional-ai-harmlessness-from-ai-feedback
+- 实现: TRL (PPOTrainer + RewardTrainer)
+- Claude: 使用 Constitutional AI 进行安全防护
 
 
 

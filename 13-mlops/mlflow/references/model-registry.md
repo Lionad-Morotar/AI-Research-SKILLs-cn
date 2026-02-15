@@ -1,41 +1,41 @@
-# Model Registry Guide
+# 模型注册表指南
 
-Complete guide to MLflow Model Registry for versioning, lifecycle management, and collaboration.
+MLflow 模型注册表的完整指南，用于版本控制、生命周期管理和协作。
 
-## Table of Contents
-- What is Model Registry
-- Registering Models
-- Model Versions
-- Stage Transitions
-- Model Aliases (Modern Approach)
-- Searching Models
-- Model Annotations
-- Collaborative Workflows
-- Best Practices
+## 目录
+- 什么是模型注册表
+- 注册模型
+- 模型版本
+- 阶段转换
+- 模型别名（现代方法）
+- 搜索模型
+- 模型标注
+- 协作工作流
+- 最佳实践
 
-## What is Model Registry
+## 什么是模型注册表
 
-The Model Registry is a centralized model store for managing the full lifecycle of MLflow Models.
+模型注册表是一个集中式模型存储，用于管理 MLflow 模型的完整生命周期。
 
-**Key Features:**
-- **Versioning**: Automatic version increments (v1, v2, v3...)
-- **Stages**: None, Staging, Production, Archived (legacy)
-- **Aliases**: champion, challenger, latest (modern approach)
-- **Annotations**: Descriptions, tags, metadata
-- **Lineage**: Track which runs produced models
-- **Collaboration**: Team-wide model governance
-- **Deployment**: Single source of truth for production models
+**关键功能：**
+- **版本控制**：自动版本递增（v1, v2, v3...）
+- **阶段**：None、Staging、Production、Archived（传统）
+- **别名**：champion、challenger、latest（现代方法）
+- **标注**：描述、标签、元数据
+- **血缘**：跟踪哪些运行产生了模型
+- **协作**：团队范围的模型治理
+- **部署**：生产模型的单一事实来源
 
-**Use Cases:**
-- Model approval workflows
-- A/B testing (champion vs challenger)
-- Production deployment tracking
-- Model performance monitoring
-- Regulatory compliance
+**使用场景：**
+- 模型审批工作流
+- A/B 测试（champion vs challenger）
+- 生产部署跟踪
+- 模型性能监控
+- 合规性要求
 
-## Registering Models
+## 注册模型
 
-### Register During Training
+### 训练时注册
 
 ```python
 import mlflow
@@ -44,36 +44,36 @@ import mlflow.sklearn
 with mlflow.start_run():
     model = train_model()
 
-    # Log and register in one step
+    # 一步完成记录和注册
     mlflow.sklearn.log_model(
         model,
         "model",
-        registered_model_name="product-classifier"  # Creates or updates
+        registered_model_name="product-classifier"  # 创建或更新
     )
 ```
 
-### Register After Training
+### 训练后注册
 
 ```python
 from mlflow.tracking import MlflowClient
 
 client = MlflowClient()
 
-# Get run ID from experiment
+# 从实验获取运行 ID
 run_id = "abc123"
 
-# Register model from run
+# 从运行注册模型
 model_uri = f"runs:/{run_id}/model"
 result = mlflow.register_model(
     model_uri,
     "product-classifier"
 )
 
-print(f"Model name: {result.name}")
-print(f"Version: {result.version}")
+print(f"模型名称: {result.name}")
+print(f"版本: {result.version}")
 ```
 
-### Register with Signature
+### 带签名注册
 
 ```python
 from mlflow.models.signature import infer_signature
@@ -81,10 +81,10 @@ from mlflow.models.signature import infer_signature
 with mlflow.start_run():
     model = train_model()
 
-    # Infer signature
+    # 推断签名
     signature = infer_signature(X_train, model.predict(X_train))
 
-    # Register with signature
+    # 带签名注册
     mlflow.sklearn.log_model(
         model,
         "model",
@@ -93,120 +93,120 @@ with mlflow.start_run():
     )
 ```
 
-## Model Versions
+## 模型版本
 
-### Automatic Versioning
+### 自动版本控制
 
 ```python
-# First registration: creates version 1
+# 首次注册：创建版本 1
 with mlflow.start_run():
     model_v1 = train_model()
     mlflow.sklearn.log_model(model_v1, "model", registered_model_name="my-model")
-    # Result: my-model version 1
+    # 结果：my-model 版本 1
 
-# Second registration: creates version 2
+# 第二次注册：创建版本 2
 with mlflow.start_run():
     model_v2 = train_improved_model()
     mlflow.sklearn.log_model(model_v2, "model", registered_model_name="my-model")
-    # Result: my-model version 2
+    # 结果：my-model 版本 2
 
-# Third registration: creates version 3
+# 第三次注册：创建版本 3
 with mlflow.start_run():
     model_v3 = train_best_model()
     mlflow.sklearn.log_model(model_v3, "model", registered_model_name="my-model")
-    # Result: my-model version 3
+    # 结果：my-model 版本 3
 ```
 
-### List Model Versions
+### 列出模型版本
 
 ```python
 from mlflow.tracking import MlflowClient
 
 client = MlflowClient()
 
-# Get all versions
+# 获取所有版本
 versions = client.search_model_versions("name='product-classifier'")
 
 for v in versions:
-    print(f"Version {v.version}:")
-    print(f"  Stage: {v.current_stage}")
-    print(f"  Run ID: {v.run_id}")
-    print(f"  Created: {v.creation_timestamp}")
-    print(f"  Status: {v.status}")
+    print(f"版本 {v.version}:")
+    print(f"  阶段: {v.current_stage}")
+    print(f"  运行 ID: {v.run_id}")
+    print(f"  创建时间: {v.creation_timestamp}")
+    print(f"  状态: {v.status}")
     print()
 ```
 
-### Get Specific Version
+### 获取特定版本
 
 ```python
 client = MlflowClient()
 
-# Get version details
+# 获取版本详情
 version_info = client.get_model_version(
     name="product-classifier",
     version="3"
 )
 
-print(f"Version: {version_info.version}")
-print(f"Stage: {version_info.current_stage}")
-print(f"Run ID: {version_info.run_id}")
-print(f"Description: {version_info.description}")
-print(f"Tags: {version_info.tags}")
+print(f"版本: {version_info.version}")
+print(f"阶段: {version_info.current_stage}")
+print(f"运行 ID: {version_info.run_id}")
+print(f"描述: {version_info.description}")
+print(f"标签: {version_info.tags}")
 ```
 
-### Get Latest Version
+### 获取最新版本
 
 ```python
-# Get latest version in Production stage
+# 获取 Production 阶段的最新版本
 latest_prod = client.get_latest_versions(
     "product-classifier",
     stages=["Production"]
 )
 
-# Get latest version in Staging
+# 获取 Staging 阶段的最新版本
 latest_staging = client.get_latest_versions(
     "product-classifier",
     stages=["Staging"]
 )
 
-# Get all latest versions (one per stage)
+# 获取所有最新版本（每个阶段一个）
 all_latest = client.get_latest_versions("product-classifier")
 ```
 
-## Stage Transitions
+## 阶段转换
 
-**Note**: Stages are deprecated in MLflow 2.9+. Use aliases instead (see next section).
+**注意**：阶段在 MLflow 2.9+ 中已弃用。请改用别名（见下一节）。
 
-### Available Stages
+### 可用阶段
 
-- **None**: Initial state, not yet tested
-- **Staging**: Under testing/validation
-- **Production**: Deployed in production
-- **Archived**: Retired/deprecated
+- **None**：初始状态，尚未测试
+- **Staging**：正在测试/验证
+- **Production**：已部署到生产环境
+- **Archived**：已退役/弃用
 
-### Transition Model
+### 转换模型
 
 ```python
 from mlflow.tracking import MlflowClient
 
 client = MlflowClient()
 
-# Promote to Staging
+# 提升到 Staging
 client.transition_model_version_stage(
     name="product-classifier",
     version=3,
     stage="Staging"
 )
 
-# Promote to Production (archive old production versions)
+# 提升到 Production（归档旧的生产版本）
 client.transition_model_version_stage(
     name="product-classifier",
     version=3,
     stage="Production",
-    archive_existing_versions=True  # Archive old production models
+    archive_existing_versions=True  # 归档旧的生产模型
 )
 
-# Archive old version
+# 归档旧版本
 client.transition_model_version_stage(
     name="product-classifier",
     version=2,
@@ -214,50 +214,50 @@ client.transition_model_version_stage(
 )
 ```
 
-### Load Model by Stage
+### 按阶段加载模型
 
 ```python
 import mlflow.pyfunc
 
-# Load production model
+# 加载生产模型
 model = mlflow.pyfunc.load_model("models:/product-classifier/Production")
 
-# Load staging model
+# 加载 staging 模型
 staging_model = mlflow.pyfunc.load_model("models:/product-classifier/Staging")
 
-# Load specific version
+# 加载特定版本
 model_v3 = mlflow.pyfunc.load_model("models:/product-classifier/3")
 
-# Use model
+# 使用模型
 predictions = model.predict(X_test)
 ```
 
-## Model Aliases (Modern Approach)
+## 模型别名（现代方法）
 
-**Introduced in MLflow 2.8** - Flexible alternative to stages.
+**在 MLflow 2.8 中引入** - 阶段的灵活替代方案。
 
-### Set Aliases
+### 设置别名
 
 ```python
 from mlflow.tracking import MlflowClient
 
 client = MlflowClient()
 
-# Set champion alias (current production model)
+# 设置 champion 别名（当前生产模型）
 client.set_registered_model_alias(
     name="product-classifier",
     alias="champion",
     version="5"
 )
 
-# Set challenger alias (candidate for production)
+# 设置 challenger 别名（生产候选模型）
 client.set_registered_model_alias(
     name="product-classifier",
     alias="challenger",
     version="6"
 )
 
-# Set latest alias
+# 设置 latest 别名
 client.set_registered_model_alias(
     name="product-classifier",
     alias="latest",
@@ -265,129 +265,129 @@ client.set_registered_model_alias(
 )
 ```
 
-### Load Model by Alias
+### 按别名加载模型
 
 ```python
 import mlflow.pyfunc
 
-# Load champion model
+# 加载 champion 模型
 champion = mlflow.pyfunc.load_model("models:/product-classifier@champion")
 
-# Load challenger model
+# 加载 challenger 模型
 challenger = mlflow.pyfunc.load_model("models:/product-classifier@challenger")
 
-# Load latest model
+# 加载最新模型
 latest = mlflow.pyfunc.load_model("models:/product-classifier@latest")
 
-# Use for A/B testing
+# 用于 A/B 测试
 champion_preds = champion.predict(X_test)
 challenger_preds = challenger.predict(X_test)
 ```
 
-### Get Model by Alias
+### 按别名获取模型
 
 ```python
 client = MlflowClient()
 
-# Get version info by alias
+# 按别名获取版本信息
 version_info = client.get_model_version_by_alias(
     name="product-classifier",
     alias="champion"
 )
 
-print(f"Champion is version: {version_info.version}")
-print(f"Run ID: {version_info.run_id}")
+print(f"Champion 版本: {version_info.version}")
+print(f"运行 ID: {version_info.run_id}")
 ```
 
-### Delete Alias
+### 删除别名
 
 ```python
-# Remove alias
+# 删除别名
 client.delete_registered_model_alias(
     name="product-classifier",
     alias="challenger"
 )
 ```
 
-## Searching Models
+## 搜索模型
 
-### Search All Models
+### 搜索所有模型
 
 ```python
 from mlflow.tracking import MlflowClient
 
 client = MlflowClient()
 
-# List all registered models
+# 列出所有已注册的模型
 models = client.search_registered_models()
 
 for model in models:
-    print(f"Name: {model.name}")
-    print(f"Description: {model.description}")
-    print(f"Latest versions: {model.latest_versions}")
+    print(f"名称: {model.name}")
+    print(f"描述: {model.description}")
+    print(f"最新版本: {model.latest_versions}")
     print()
 ```
 
-### Search by Name
+### 按名称搜索
 
 ```python
-# Search by name pattern
+# 按名称模式搜索
 models = client.search_registered_models(
     filter_string="name LIKE 'product-%'"
 )
 
-# Search exact name
+# 按精确名称搜索
 models = client.search_registered_models(
     filter_string="name='product-classifier'"
 )
 ```
 
-### Search Model Versions
+### 搜索模型版本
 
 ```python
-# Find all versions of a model
+# 查找模型的所有版本
 versions = client.search_model_versions("name='product-classifier'")
 
-# Find production versions
+# 查找生产版本
 versions = client.search_model_versions(
     "name='product-classifier' AND current_stage='Production'"
 )
 
-# Find versions from specific run
+# 查找特定运行的版本
 versions = client.search_model_versions(
     f"run_id='{run_id}'"
 )
 ```
 
-## Model Annotations
+## 模型标注
 
-### Add Description
+### 添加描述
 
 ```python
 from mlflow.tracking import MlflowClient
 
 client = MlflowClient()
 
-# Update model description
+# 更新模型描述
 client.update_registered_model(
     name="product-classifier",
-    description="ResNet50 classifier for product categorization. Trained on 1M images with 95% accuracy."
+    description="ResNet50 分类器用于产品分类。在 100 万张图像上训练，准确率 95%。"
 )
 
-# Update version description
+# 更新版本描述
 client.update_model_version(
     name="product-classifier",
     version="3",
-    description="Best performing model. Validation accuracy: 95.2%. Tested on 50K images."
+    description="表现最佳的模型。验证准确率：95.2%。在 5 万张图像上测试。"
 )
 ```
 
-### Add Tags
+### 添加标签
 
 ```python
 client = MlflowClient()
 
-# Add tags to model
+# 给模型添加标签
 client.set_registered_model_tag(
     name="product-classifier",
     key="task",
@@ -400,7 +400,7 @@ client.set_registered_model_tag(
     value="e-commerce"
 )
 
-# Add tags to specific version
+# 给特定版本添加标签
 client.set_model_version_tag(
     name="product-classifier",
     version="3",
@@ -423,16 +423,16 @@ client.set_model_version_tag(
 )
 ```
 
-### Delete Tags
+### 删除标签
 
 ```python
-# Delete model tag
+# 删除模型标签
 client.delete_registered_model_tag(
     name="product-classifier",
     key="old_tag"
 )
 
-# Delete version tag
+# 删除版本标签
 client.delete_model_version_tag(
     name="product-classifier",
     version="3",
@@ -440,16 +440,16 @@ client.delete_model_version_tag(
 )
 ```
 
-## Collaborative Workflows
+## 协作工作流
 
-### Model Approval Workflow
+### 模型审批工作流
 
 ```python
 from mlflow.tracking import MlflowClient
 
 client = MlflowClient()
 
-# 1. Data scientist trains and registers model
+# 1. 数据科学家训练并注册模型
 with mlflow.start_run():
     model = train_model()
     mlflow.sklearn.log_model(
@@ -459,12 +459,12 @@ with mlflow.start_run():
     )
     run_id = mlflow.active_run().info.run_id
 
-# 2. Add metadata for review
+# 2. 添加审核元数据
 version = client.get_latest_versions("product-classifier")[0].version
 client.update_model_version(
     name="product-classifier",
     version=version,
-    description=f"Accuracy: 95%, F1: 0.93, Run: {run_id}"
+    description=f"准确率：95%，F1：0.93，运行：{run_id}"
 )
 
 client.set_model_version_tag(
@@ -474,11 +474,11 @@ client.set_model_version_tag(
     value="awaiting_review"
 )
 
-# 3. ML engineer reviews and tests
+# 3. ML 工程师审核和测试
 test_accuracy = evaluate_model(model)
 
 if test_accuracy > 0.9:
-    # Approve and promote to staging
+    # 批准并提升到 staging
     client.set_model_version_tag(
         name="product-classifier",
         version=version,
@@ -492,7 +492,7 @@ if test_accuracy > 0.9:
         stage="Staging"
     )
 
-# 4. After staging validation, promote to production
+# 4. staging 验证后，提升到生产
 if staging_tests_pass():
     client.transition_model_version_stage(
         name="product-classifier",
@@ -509,58 +509,58 @@ if staging_tests_pass():
     )
 ```
 
-### A/B Testing Workflow
+### A/B 测试工作流
 
 ```python
-# Set up champion vs challenger
+# 设置 champion vs challenger
 client = MlflowClient()
 
-# Champion: Current production model
+# Champion：当前生产模型
 client.set_registered_model_alias(
     name="product-classifier",
     alias="champion",
     version="5"
 )
 
-# Challenger: New candidate model
+# Challenger：新候选模型
 client.set_registered_model_alias(
     name="product-classifier",
     alias="challenger",
     version="6"
 )
 
-# In production code
+# 在生产代码中
 import random
 
 def get_model_for_request():
-    """Route 90% to champion, 10% to challenger."""
+    """路由 90% 到 champion，10% 到 challenger。"""
     if random.random() < 0.9:
         return mlflow.pyfunc.load_model("models:/product-classifier@champion")
     else:
         return mlflow.pyfunc.load_model("models:/product-classifier@challenger")
 
-# After A/B test completes
+# A/B 测试完成后
 if challenger_performs_better():
-    # Promote challenger to champion
+    # 将 challenger 提升为 champion
     client.set_registered_model_alias(
         name="product-classifier",
         alias="champion",
         version="6"
     )
 
-    # Archive old champion
+    # 归档旧 champion
     client.delete_registered_model_alias(
         name="product-classifier",
         alias="challenger"
     )
 ```
 
-### Model Rollback
+### 模型回滚
 
 ```python
 client = MlflowClient()
 
-# Emergency rollback to previous production version
+# 紧急回滚到之前的生产版本
 previous_version = "4"
 
 client.transition_model_version_stage(
@@ -570,12 +570,12 @@ client.transition_model_version_stage(
     archive_existing_versions=True
 )
 
-# Add rollback metadata
+# 添加回滚元数据
 client.set_model_version_tag(
     name="product-classifier",
     version=previous_version,
     key="rollback_reason",
-    value="Performance degradation in production"
+    value="生产环境性能下降"
 )
 
 client.set_model_version_tag(
@@ -586,77 +586,77 @@ client.set_model_version_tag(
 )
 ```
 
-## Best Practices
+## 最佳实践
 
-### 1. Use Descriptive Names
+### 1. 使用描述性名称
 
 ```python
-# ✅ Good: Descriptive, domain-specific names
+# ✅ 好：描述性、领域特定名称
 mlflow.sklearn.log_model(model, "model", registered_model_name="ecommerce-product-classifier")
 mlflow.sklearn.log_model(model, "model", registered_model_name="fraud-detection-xgboost")
 
-# ❌ Bad: Generic names
+# ❌ 差：通用名称
 mlflow.sklearn.log_model(model, "model", registered_model_name="model1")
 mlflow.sklearn.log_model(model, "model", registered_model_name="classifier")
 ```
 
-### 2. Always Add Descriptions
+### 2. 始终添加描述
 
 ```python
 client = MlflowClient()
 
-# Add detailed version description
+# 添加详细版本描述
 client.update_model_version(
     name="product-classifier",
     version="5",
     description="""
-    ResNet50 classifier for product categorization
+    ResNet50 产品分类分类器
 
-    Performance:
-    - Validation Accuracy: 95.2%
-    - F1 Score: 0.93
-    - Inference Time: 15ms
+    性能：
+    - 验证准确率：95.2%
+    - F1 分数：0.93
+    - 推理时间：15ms
 
-    Training:
-    - Dataset: ImageNet subset (1.2M images)
-    - Augmentation: Random flip, crop, rotation
-    - Epochs: 50
-    - Batch Size: 32
+    训练：
+    - 数据集：ImageNet 子集（120 万张图像）
+    - 数据增强：随机翻转、裁剪、旋转
+    - 训练轮数：50
+    - 批次大小：32
 
-    Notes:
-    - Pretrained on ImageNet
-    - Fine-tuned last 2 layers
-    - Handles 1000 product categories
+    备注：
+    - 在 ImageNet 上预训练
+    - 微调最后 2 层
+    - 处理 1000 个产品类别
     """
 )
 ```
 
-### 3. Use Tags for Metadata
+### 3. 使用标签存储元数据
 
 ```python
-# Add comprehensive tags
+# 添加全面标签
 tags = {
-    # Performance
+    # 性能
     "accuracy": "0.952",
     "f1_score": "0.93",
     "inference_time_ms": "15",
 
-    # Training
+    # 训练
     "dataset": "imagenet-subset",
     "num_samples": "1200000",
     "epochs": "50",
 
-    # Validation
+    # 验证
     "validation_status": "approved",
     "tested_by": "ml-team",
     "test_date": "2025-01-10",
 
-    # Deployment
+    # 部署
     "deployed_date": "2025-01-15",
     "deployed_by": "mlops-team",
     "environment": "production",
 
-    # Business
+    # 业务
     "use_case": "product-categorization",
     "owner": "data-science-team",
     "stakeholder": "ecommerce-team"
@@ -671,29 +671,29 @@ for key, value in tags.items():
     )
 ```
 
-### 4. Use Aliases Instead of Stages
+### 4. 使用别名代替阶段
 
 ```python
-# ✅ Modern: Use aliases (MLflow 2.8+)
+# ✅ 现代：使用别名（MLflow 2.8+）
 client.set_registered_model_alias(name="my-model", alias="champion", version="5")
 client.set_registered_model_alias(name="my-model", alias="challenger", version="6")
 model = mlflow.pyfunc.load_model("models:/my-model@champion")
 
-# ⚠️ Legacy: Stages (deprecated in MLflow 2.9+)
+# ⚠️ 传统：阶段（MLflow 2.9+ 已弃用）
 client.transition_model_version_stage(name="my-model", version=5, stage="Production")
 model = mlflow.pyfunc.load_model("models:/my-model/Production")
 ```
 
-### 5. Track Model Lineage
+### 5. 跟踪模型血缘
 
 ```python
-# Link model version to training run
+# 将模型版本链接到训练运行
 with mlflow.start_run(run_name="product-classifier-training") as run:
-    # Log training metrics
+    # 记录训练指标
     mlflow.log_params(config)
     mlflow.log_metrics(metrics)
 
-    # Register model
+    # 注册模型
     mlflow.sklearn.log_model(
         model,
         "model",
@@ -702,7 +702,7 @@ with mlflow.start_run(run_name="product-classifier-training") as run:
 
     run_id = run.info.run_id
 
-# Add lineage metadata
+# 添加血缘元数据
 version = client.get_latest_versions("product-classifier")[0].version
 client.set_model_version_tag(
     name="product-classifier",
@@ -711,7 +711,7 @@ client.set_model_version_tag(
     value=run_id
 )
 
-# Add data lineage
+# 添加数据血缘
 client.set_model_version_tag(
     name="product-classifier",
     version=version,
@@ -720,27 +720,27 @@ client.set_model_version_tag(
 )
 ```
 
-### 6. Implement Approval Gates
+### 6. 实现审批关卡
 
 ```python
 def promote_to_production(model_name, version, min_accuracy=0.9):
-    """Promote model to production with validation checks."""
+    """带验证检查将模型提升到生产。"""
     client = MlflowClient()
 
-    # 1. Validate performance
+    # 1. 验证性能
     version_info = client.get_model_version(name=model_name, version=version)
 
-    # Check if approved
+    # 检查是否已批准
     tags = version_info.tags
     if tags.get("validation_status") != "approved":
-        raise ValueError("Model not approved for production")
+        raise ValueError("模型未经批准用于生产")
 
-    # Check accuracy threshold
+    # 检查准确率阈值
     accuracy = float(tags.get("accuracy", 0))
     if accuracy < min_accuracy:
-        raise ValueError(f"Accuracy {accuracy} below threshold {min_accuracy}")
+        raise ValueError(f"准确率 {accuracy} 低于阈值 {min_accuracy}")
 
-    # 2. Promote to production
+    # 2. 提升到生产
     client.transition_model_version_stage(
         name=model_name,
         version=version,
@@ -748,7 +748,7 @@ def promote_to_production(model_name, version, min_accuracy=0.9):
         archive_existing_versions=True
     )
 
-    # 3. Add deployment metadata
+    # 3. 添加部署元数据
     from datetime import datetime
     client.set_model_version_tag(
         name=model_name,
@@ -757,14 +757,14 @@ def promote_to_production(model_name, version, min_accuracy=0.9):
         value=datetime.now().isoformat()
     )
 
-    print(f"✅ Promoted {model_name} v{version} to production")
+    print(f"✅ 已将 {model_name} v{version} 提升到生产")
 
-# Use it
+# 使用方式
 promote_to_production("product-classifier", "5", min_accuracy=0.9)
 ```
 
-## Resources
+## 资源
 
-- **Model Registry**: https://mlflow.org/docs/latest/model-registry.html
-- **Model Aliases**: https://mlflow.org/docs/latest/model-registry.html#using-model-aliases
+- **模型注册表**: https://mlflow.org/docs/latest/model-registry.html
+- **模型别名**: https://mlflow.org/docs/latest/model-registry.html#using-model-aliases
 - **Python API**: https://mlflow.org/docs/latest/python_api/mlflow.tracking.html#mlflow.tracking.MlflowClient

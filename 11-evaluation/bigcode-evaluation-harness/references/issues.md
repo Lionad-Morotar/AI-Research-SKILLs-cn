@@ -1,140 +1,140 @@
-# Common Issues and Troubleshooting
+# 常见问题与故障排除
 
-Solutions to frequently encountered problems with BigCode Evaluation Harness.
+BigCode Evaluation Harness 常见问题的解决方案。
 
-## Installation Issues
+## 安装问题
 
-### Issue: PyTorch Version Conflicts
+### 问题：PyTorch 版本冲突
 
-**Symptom**: Import errors or CUDA incompatibility after installation.
+**症状**：安装后出现导入错误或 CUDA 不兼容。
 
-**Solution**: Install PyTorch separately BEFORE installing the harness:
+**解决方案**：在安装 harness 之前单独安装 PyTorch：
 ```bash
-# Check your CUDA version
+# 检查您的 CUDA 版本
 nvidia-smi
 
-# Install matching PyTorch (example for CUDA 11.8)
+# 安装匹配的 PyTorch（以 CUDA 11.8 为例）
 pip install torch --index-url https://download.pytorch.org/whl/cu118
 
-# Then install harness
+# 然后安装 harness
 pip install -e .
 ```
 
-### Issue: DS-1000 Specific Requirements
+### 问题：DS-1000 特定要求
 
-**Symptom**: Errors when running DS-1000 benchmark.
+**症状**：运行 DS-1000 基准测试时出错。
 
-**Solution**: DS-1000 requires Python 3.7.10 specifically:
+**解决方案**：DS-1000 特别需要 Python 3.7.10：
 ```bash
-# Create conda environment
+# 创建 conda 环境
 conda create -n ds1000 python=3.7.10
 conda activate ds1000
 
-# Install specific dependencies
+# 安装特定依赖
 pip install -e ".[ds1000]"
 pip install torch==1.12.1+cu116 --extra-index-url https://download.pytorch.org/whl/cu116
 
-# Set environment variables
+# 设置环境变量
 export TF_CPP_MIN_LOG_LEVEL=3
 export TF_FORCE_GPU_ALLOW_GROWTH=true
 ```
 
-### Issue: HuggingFace Authentication
+### 问题：HuggingFace 认证
 
-**Symptom**: `401 Unauthorized` when accessing gated models/datasets.
+**症状**：访问受限模型/数据集时出现 `401 Unauthorized`。
 
-**Solution**:
+**解决方案**：
 ```bash
-# Login to HuggingFace
+# 登录 HuggingFace
 huggingface-cli login
 
-# Use auth token in command
+# 在命令中使用认证 token
 accelerate launch main.py \
   --model meta-llama/CodeLlama-7b-hf \
   --use_auth_token \
   ...
 ```
 
-## Memory Issues
+## 内存问题
 
-### Issue: CUDA Out of Memory
+### 问题：CUDA 内存不足
 
-**Symptom**: `torch.cuda.OutOfMemoryError: CUDA out of memory`
+**症状**：`torch.cuda.OutOfMemoryError: CUDA out of memory`
 
-**Solutions**:
+**解决方案**：
 
-1. **Use quantization**:
+1. **使用量化**：
 ```bash
-# 8-bit quantization (saves ~50% memory)
+# 8 位量化（节省约 50% 内存）
 accelerate launch main.py \
   --model bigcode/starcoder2-15b \
   --load_in_8bit \
   ...
 
-# 4-bit quantization (saves ~75% memory)
+# 4 位量化（节省约 75% 内存）
 accelerate launch main.py \
   --model bigcode/starcoder2-15b \
   --load_in_4bit \
   ...
 ```
 
-2. **Reduce batch size**:
+2. **减少批次大小**：
 ```bash
 --batch_size 1
 ```
 
-3. **Set memory limits**:
+3. **设置内存限制**：
 ```bash
 --max_memory_per_gpu "20GiB"
-# OR
+# 或
 --max_memory_per_gpu auto
 ```
 
-4. **Use half precision**:
+4. **使用半精度**：
 ```bash
 --precision fp16
-# OR
+# 或
 --precision bf16
 ```
 
-### Issue: Running Out of RAM During Evaluation
+### 问题：评估时 RAM 耗尽
 
-**Symptom**: Process killed, system becomes unresponsive.
+**症状**：进程被终止，系统无响应。
 
-**Solution**: Reduce number of samples being held in memory:
+**解决方案**：减少内存中保存的样本数量：
 ```bash
-# Save intermediate results
+# 保存中间结果
 --save_every_k_tasks 10
 
-# Evaluate subset at a time
+# 分批评估
 --limit 50 --limit_start 0
-# Then
+# 然后
 --limit 50 --limit_start 50
 ```
 
-## Execution Issues
+## 执行问题
 
-### Issue: Code Execution Not Allowed
+### 问题：代码执行未允许
 
-**Symptom**: Error about code execution being disabled.
+**症状**：关于代码执行被禁用的错误。
 
-**Solution**: Add the execution flag:
+**解决方案**：添加执行标志：
 ```bash
 accelerate launch main.py \
   --model ... \
   --tasks humaneval \
-  --allow_code_execution  # Required for unit test benchmarks
+  --allow_code_execution  # 单元测试基准测试必需
 ```
 
-### Issue: Execution Timeout/Hang
+### 问题：执行超时/挂起
 
-**Symptom**: Evaluation hangs indefinitely or times out.
+**症状**：评估无限期挂起或超时。
 
-**Solutions**:
+**解决方案**：
 
-1. **Use Docker for isolation**:
+1. **使用 Docker 进行隔离**：
 ```bash
-# Generate without execution
+# 不执行生成
 accelerate launch main.py \
   --model ... \
   --tasks humaneval \
@@ -142,7 +142,7 @@ accelerate launch main.py \
   --save_generations \
   --save_generations_path generations.json
 
-# Evaluate in Docker
+# 在 Docker 中评估
 docker run -v $(pwd)/generations.json:/app/generations.json:ro \
   -it evaluation-harness python3 main.py \
   --tasks humaneval \
@@ -150,220 +150,220 @@ docker run -v $(pwd)/generations.json:/app/generations.json:ro \
   --allow_code_execution
 ```
 
-2. **Use subsets for debugging**:
+2. **使用子集进行调试**：
 ```bash
---limit 10  # Only evaluate first 10 problems
+--limit 10  # 只评估前 10 个问题
 ```
 
-### Issue: MultiPL-E Language Runtime Errors
+### 问题：MultiPL-E 语言运行时错误
 
-**Symptom**: Errors executing code in non-Python languages.
+**症状**：执行非 Python 语言代码时出错。
 
-**Solution**: Use the MultiPL-E specific Docker image:
+**解决方案**：使用 MultiPL-E 专用 Docker 镜像：
 ```bash
 docker pull ghcr.io/bigcode-project/evaluation-harness-multiple
 docker run -it evaluation-harness-multiple ...
 ```
 
-## Result Discrepancies
+## 结果差异
 
-### Issue: Results Don't Match Paper/Leaderboard
+### 问题：结果与论文/排行榜不匹配
 
-**Symptom**: Your pass@k scores differ from reported values.
+**症状**：您的 pass@k 分数与报告值不同。
 
-**Common causes and fixes**:
+**常见原因及修复**：
 
-1. **Wrong n_samples**:
+1. **错误的 n_samples**：
 ```bash
-# For accurate pass@k estimation, use n_samples >= 200
+# 准确的 pass@k 估计需要 n_samples >= 200
 --n_samples 200
 ```
 
-2. **Wrong temperature**:
+2. **错误的温度**：
 ```bash
-# Papers often use different temperatures
-# For pass@1: temperature 0.2 (near-greedy)
-# For pass@10, pass@100: temperature 0.8 (more sampling)
+# 论文通常使用不同的温度
+# pass@1：temperature 0.2（近贪婪）
+# pass@10、pass@100：temperature 0.8（更多采样）
 --temperature 0.8
 ```
 
-3. **Task name mismatch**:
+3. **任务名称不匹配**：
 ```bash
-# Use exact task names
---tasks humaneval      # Correct
---tasks human_eval     # Wrong
---tasks HumanEval      # Wrong
+# 使用精确的任务名称
+--tasks humaneval      # 正确
+--tasks human_eval     # 错误
+--tasks HumanEval      # 错误
 ```
 
-4. **Prompting differences**:
+4. **提示词差异**：
 ```bash
-# Some models need instruction formatting
+# 某些模型需要指令格式化
 --instruction_tokens "<s>[INST],</s>,[/INST]"
 
-# Or specific prompt types for HumanEvalPack
+# 或 HumanEvalPack 的特定提示词类型
 --prompt instruct
 ```
 
-5. **Postprocessing differences**:
+5. **后处理差异**：
 ```bash
-# Enable/disable postprocessing
---postprocess True  # Default
+# 启用/禁用后处理
+--postprocess True  # 默认
 ```
 
-### Issue: Inconsistent Results Across Runs
+### 问题：不同运行间结果不一致
 
-**Symptom**: Different scores each time you run.
+**症状**：每次运行分数不同。
 
-**Solution**: For reproducibility:
+**解决方案**：为可重复性：
 ```bash
-# Use greedy decoding for deterministic results
+# 使用贪婪解码获得确定性结果
 --do_sample False
 --temperature 0.0
 
-# OR set seeds (if using sampling)
-# Note: Sampling inherently has variance
-# Use high n_samples to reduce noise
+# 或设置种子（如果使用采样）
+# 注意：采样本身有方差
+# 使用高 n_samples 减少噪声
 --n_samples 200
 ```
 
-## Model Loading Issues
+## 模型加载问题
 
-### Issue: Model with Custom Code
+### 问题：带自定义代码的模型
 
-**Symptom**: `ValueError: ... requires you to execute the configuration file`
+**症状**：`ValueError: ... requires you to execute the configuration file`
 
-**Solution**:
+**解决方案**：
 ```bash
 --trust_remote_code
 ```
 
-### Issue: Private/Gated Model Access
+### 问题：私有/受限模型访问
 
-**Symptom**: `401 Unauthorized` or `403 Forbidden`
+**症状**：`401 Unauthorized` 或 `403 Forbidden`
 
-**Solution**:
+**解决方案**：
 ```bash
-# First login
+# 首先登录
 huggingface-cli login
 
-# Then use auth token
+# 然后使用认证 token
 --use_auth_token
 ```
 
-### Issue: PEFT/LoRA Adapter Loading
+### 问题：PEFT/LoRA 适配器加载
 
-**Symptom**: Can't load fine-tuned adapter.
+**症状**：无法加载微调的适配器。
 
-**Solution**:
+**解决方案**：
 ```bash
 --model base-model-name \
 --peft_model path/to/adapter
 ```
 
-### Issue: Seq2Seq Model Not Generating
+### 问题：Seq2Seq 模型不生成
 
-**Symptom**: Empty or truncated outputs with encoder-decoder models.
+**症状**：编码器-解码器模型输出为空或被截断。
 
-**Solution**:
+**解决方案**：
 ```bash
 --modeltype seq2seq
 ```
 
-## Task-Specific Issues
+## 任务特定问题
 
-### Issue: Low MBPP Scores with Instruction Models
+### 问题：指令模型 MBPP 分数低
 
-**Symptom**: Instruction-tuned models score poorly on MBPP.
+**症状**：指令微调模型在 MBPP 上得分低。
 
-**Solution**: MBPP prompts are plain text, not instruction format. Consider:
-1. Using `instruct-humaneval` for instruction models
-2. Creating custom instruction-formatted prompts
+**解决方案**：MBPP 提示词是纯文本，不是指令格式。考虑：
+1. 使用 `instruct-humaneval` 评估指令模型
+2. 创建自定义指令格式化提示词
 
-### Issue: APPS Taking Too Long
+### 问题：APPS 耗时过长
 
-**Symptom**: APPS evaluation runs for hours.
+**症状**：APPS 评估运行数小时。
 
-**Solutions**:
+**解决方案**：
 ```bash
-# Use subset
+# 使用子集
 --limit 100
 
-# Reduce samples
+# 减少样本
 --n_samples 10
 
-# Use introductory level only
+# 仅使用入门级
 --tasks apps-introductory
 ```
 
-### Issue: GSM8K Wrong max_length
+### 问题：GSM8K max_length 错误
 
-**Symptom**: Truncated outputs, low scores on math tasks.
+**症状**：数学任务输出被截断、分数低。
 
-**Solution**: GSM8K needs longer context for 8-shot prompts:
+**解决方案**：GSM8K 需要 8 样本提示词的更长上下文：
 ```bash
---max_length_generation 2048  # Not default 512
+--max_length_generation 2048  # 不是默认的 512
 ```
 
-## Docker Issues
+## Docker 问题
 
-### Issue: Docker Image Pull Fails
+### 问题：Docker 镜像拉取失败
 
-**Symptom**: `Error response from daemon: manifest unknown`
+**症状**：`Error response from daemon: manifest unknown`
 
-**Solution**: Build locally:
+**解决方案**：本地构建：
 ```bash
-# Clone repo
+# 克隆仓库
 git clone https://github.com/bigcode-project/bigcode-evaluation-harness.git
 cd bigcode-evaluation-harness
 
-# Build image
+# 构建镜像
 sudo make DOCKERFILE=Dockerfile all
 
-# For MultiPL-E
+# MultiPL-E
 sudo make DOCKERFILE=Dockerfile-multiple all
 ```
 
-### Issue: Docker Can't Access GPU
+### 问题：Docker 无法访问 GPU
 
-**Symptom**: No GPU available inside container.
+**症状**：容器内无 GPU 可用。
 
-**Solution**: Use nvidia-docker:
+**解决方案**：使用 nvidia-docker：
 ```bash
 docker run --gpus all -it evaluation-harness ...
 ```
 
-## Debugging Tips
+## 调试技巧
 
-### Enable Verbose Output
+### 启用详细输出
 
 ```bash
-# Check what's being generated
+# 检查生成内容
 --save_generations
 --save_references
 
-# Inspect a few samples
+# 检查少量样本
 --limit 5
 ```
 
-### Test Reference Solutions
+### 测试参考解决方案
 
 ```bash
-# Verify test cases pass with ground truth
+# 验证测试用例用真值通过
 --check_references
 ```
 
-### Inspect Intermediate Results
+### 检查中间结果
 
 ```bash
-# Save progress periodically
+# 定期保存进度
 --save_every_k_tasks 10
 --save_generations_path intermediate_generations.json
 ```
 
-### Common Debug Workflow
+### 常见调试工作流
 
 ```bash
-# 1. Test with tiny subset
+# 1. 用小子集测试
 accelerate launch main.py \
   --model your-model \
   --tasks humaneval \
@@ -372,10 +372,10 @@ accelerate launch main.py \
   --save_generations \
   --allow_code_execution
 
-# 2. Inspect generations
+# 2. 检查生成内容
 cat generations.json | python -m json.tool | head -100
 
-# 3. If looks good, scale up
+# 3. 如果看起来不错，扩大规模
 accelerate launch main.py \
   --model your-model \
   --tasks humaneval \
@@ -383,12 +383,12 @@ accelerate launch main.py \
   --allow_code_execution
 ```
 
-## Getting Help
+## 获取帮助
 
-1. **Check existing issues**: https://github.com/bigcode-project/bigcode-evaluation-harness/issues
-2. **Search closed issues**: Often contains solutions
-3. **Open new issue** with:
-   - Full command used
-   - Error message
-   - Environment details (Python version, PyTorch version, GPU)
-   - Model being evaluated
+1. **查看现有问题**：https://github.com/bigcode-project/bigcode-evaluation-harness/issues
+2. **搜索已关闭问题**：通常包含解决方案
+3. **提交新问题**，包含：
+   - 使用的完整命令
+   - 错误信息
+   - 环境详情（Python 版本、PyTorch 版本、GPU）
+   - 被评估的模型

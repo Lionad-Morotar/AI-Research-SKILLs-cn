@@ -1,30 +1,30 @@
-# Adding Custom Models to TorchTitan
+# 向 TorchTitan 添加自定义模型
 
-This guide explains how to add a new model to TorchTitan following the established patterns.
+本指南说明如何按照既定模式向 TorchTitan 添加新模型。
 
-## Directory Structure
+## 目录结构
 
 ```
 torchtitan/models/your_model/
 ├── model/
 │   ├── __init__.py
-│   ├── args.py          # Model arguments
-│   ├── model.py         # Model definition
-│   └── state_dict_adapter.py  # HF conversion (optional)
+│   ├── args.py          # 模型参数
+│   ├── model.py         # 模型定义
+│   └── state_dict_adapter.py  # HF 转换（可选）
 ├── infra/
 │   ├── __init__.py
-│   ├── parallelize.py   # TP, FSDP, compile application
-│   └── pipeline.py      # PP application (optional)
+│   ├── parallelize.py   # TP、FSDP、compile 应用
+│   └── pipeline.py      # PP 应用（可选）
 ├── train_configs/
 │   ├── debug_model.toml
 │   └── your_model_XB.toml
-├── __init__.py          # TrainSpec registration
+├── __init__.py          # TrainSpec 注册
 └── README.md
 ```
 
-## Step 1: Define Model Arguments
+## 步骤 1：定义模型参数
 
-Inherit from `BaseModelArgs`:
+继承 `BaseModelArgs`：
 
 ```python
 # model/args.py
@@ -50,9 +50,9 @@ class YourModelArgs(BaseModelArgs):
         return self
 ```
 
-## Step 2: Define Model
+## 步骤 2：定义模型
 
-Inherit from `ModelProtocol`:
+继承 `ModelProtocol`：
 
 ```python
 # model/model.py
@@ -87,13 +87,13 @@ class YourModel(ModelProtocol):
                 nn.init.normal_(module.weight, std=0.02)
 ```
 
-**Important guidelines**:
-- Write single-device model code (parallelism applied externally)
-- Use `nn.ModuleDict` for layers (preserves FQNs when deleting for PP)
-- Make input/output layers optional for PP compatibility
-- Define `init_weights()` recursively
+**重要指南**：
+- 编写单设备模型代码（并行性在外部应用）
+- 对层使用 `nn.ModuleDict`（在为 PP 删除层时保留 FQN）
+- 使输入/输出层可选以兼容 PP
+- 递归定义 `init_weights()`
 
-## Step 3: Parallelize Function
+## 步骤 3：并行化函数
 
 ```python
 # infra/parallelize.py
@@ -127,7 +127,7 @@ def parallelize_your_model(
     return model
 ```
 
-## Step 4: Create TrainSpec
+## 步骤 4：创建 TrainSpec
 
 ```python
 # __init__.py
@@ -159,9 +159,9 @@ def get_train_spec(flavor: str) -> TrainSpec:
 register_train_spec("your_model", get_train_spec)
 ```
 
-## Step 5: State Dict Adapter (Optional)
+## 步骤 5：状态字典适配器（可选）
 
-For HuggingFace checkpoint conversion:
+用于 HuggingFace 检查点转换：
 
 ```python
 # model/state_dict_adapter.py
@@ -185,7 +185,7 @@ class YourStateDictAdapter(BaseStateDictAdapter):
         return tt_state_dict
 ```
 
-## Step 6: Training Config
+## 步骤 6：训练配置
 
 ```toml
 # train_configs/your_model_8b.toml
@@ -212,9 +212,9 @@ data_parallel_shard_degree = -1
 tensor_parallel_degree = 1
 ```
 
-## Step 7: Register Model
+## 步骤 7：注册模型
 
-Add to `torchtitan/models/__init__.py`:
+添加到 `torchtitan/models/__init__.py`：
 
 ```python
 from .your_model import get_train_spec as get_your_model_train_spec
@@ -222,11 +222,11 @@ from .your_model import get_train_spec as get_your_model_train_spec
 MODEL_REGISTRY["your_model"] = get_your_model_train_spec
 ```
 
-## Testing
+## 测试
 
-### Numerics Test
+### 数值测试
 
-Compare output with HuggingFace implementation:
+与 HuggingFace 实现比较输出：
 
 ```python
 def test_numerics():
@@ -242,17 +242,17 @@ def test_numerics():
     torch.testing.assert_close(tt_output, hf_output, atol=1e-4, rtol=1e-4)
 ```
 
-### Loss Convergence
+### 损失收敛
 
-Compare loss curves with verified baseline (see `docs/converging.md`).
+与已验证的基线比较损失曲线（参见 `docs/converging.md`）。
 
-### Performance Benchmark
+### 性能基准测试
 
-Add benchmark config to `benchmarks/` folder.
+将基准测试配置添加到 `benchmarks/` 文件夹。
 
-## Guiding Principles
+## 指导原则
 
-1. **Readability over flexibility**: Don't over-abstract
-2. **Minimal model changes**: Parallelism applied externally
-3. **Clean, minimal codebase**: Reuse existing components where possible
-4. **Single-device semantics**: Model code should work on single GPU
+1. **可读性优于灵活性**：不要过度抽象
+2. **最小化模型更改**：并行性在外部应用
+3. **简洁、精简的代码库**：尽可能复用现有组件
+4. **单设备语义**：模型代码应在单个 GPU 上工作

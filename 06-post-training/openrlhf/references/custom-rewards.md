@@ -1,45 +1,45 @@
-# Custom Reward Functions
+# 自定义奖励函数
 
-Complete guide to implementing custom reward functions and agent RLHF in OpenRLHF.
+在 OpenRLHF 中实现自定义奖励函数和智能体 RLHF 的完整指南。
 
-## Overview
+## 概述
 
-OpenRLHF supports two paradigms for custom rewards:
-1. **Reinforced Fine-Tuning (RFT)** - Custom reward function for single-step generation
-2. **Agent RLHF** - Multi-step environment interaction with feedback loops
+OpenRLHF 支持两种自定义奖励范式：
+1. **强化微调（RFT）** - 用于单步生成的自定义奖励函数
+2. **智能体 RLHF** - 带反馈循环的多步环境交互
 
-## Reinforced Fine-Tuning (RFT)
+## 强化微调（RFT）
 
-### Basic Concept
+### 基本概念
 
-Instead of using a pre-trained reward model, define your own reward logic to evaluate model outputs.
+不使用预训练的奖励模型，而是定义自己的奖励逻辑来评估模型输出。
 
-**Enable RFT**:
+**启用 RFT**：
 ```bash
---remote_rm_url ./reward_func.py  # Path to custom reward function
---label_key answers                # Pass additional info (e.g., ground truth)
+--remote_rm_url ./reward_func.py  # 自定义奖励函数的路径
+--label_key answers                # 传递额外信息（如标准答案）
 ```
 
-### Reward Function API
+### 奖励函数 API
 
-**Template** (`reward_func.py`):
+**模板**（`reward_func.py`）：
 ```python
 import torch
 
 def reward_func(queries, prompts, labels):
     """
     Args:
-        queries: List[str] - Full prompts + generated responses
-        prompts: List[str] - Original prompts only
-        labels: List[str] - Ground truth answers (from --label_key)
+        queries: List[str] - 完整的提示词 + 生成的回复
+        prompts: List[str] - 仅原始提示词
+        labels: List[str] - 标准答案（来自 --label_key）
 
     Returns:
         dict with:
-            "rewards": torch.Tensor - Rewards for advantage calculation
-            "scores": torch.Tensor - Scores (0-1) for dynamic filtering
-            "extra_logs": dict - Additional metrics for W&B logging
+            "rewards": torch.Tensor - 用于优势计算的奖励
+            "scores": torch.Tensor - 用于动态过滤的分数（0-1）
+            "extra_logs": dict - 用于 W&B 记录的额外指标
     """
-    # Your reward calculation logic here
+    # 在这里编写你的奖励计算逻辑
     rewards = torch.tensor([...])
 
     return {
@@ -49,9 +49,9 @@ def reward_func(queries, prompts, labels):
     }
 ```
 
-### Example 1: Code Generation Rewards
+### 示例 1：代码生成奖励
 
-**Evaluate code correctness via execution**:
+**通过执行评估代码正确性**：
 ```python
 # reward_func_code_gen.py
 import torch
@@ -60,20 +60,20 @@ import tempfile
 import os
 
 def reward_func(queries, prompts, labels):
-    """Reward based on code execution and test passing."""
+    """基于代码执行和测试通过的奖励。"""
     rewards = []
 
     for query, prompt, label in zip(queries, prompts, labels):
-        # Extract generated code (after prompt)
+        # 提取生成的代码（提示词之后的部分）
         generated_code = query.split(prompt)[-1].strip()
 
         try:
-            # Write code to temporary file
+            # 将代码写入临时文件
             with tempfile.NamedTemporaryFile(mode='w', suffix='.py', delete=False) as f:
                 f.write(generated_code)
                 temp_file = f.name
 
-            # Execute code and run tests
+            # 执行代码并运行测试
             result = subprocess.run(
                 ["python", "-m", "pytest", temp_file],
                 capture_output=True,
@@ -81,18 +81,18 @@ def reward_func(queries, prompts, labels):
                 timeout=5
             )
 
-            # Reward based on test results
+            # 基于测试结果给予奖励
             if "passed" in result.stdout:
-                rewards.append(1.0)  # All tests passed
+                rewards.append(1.0)  # 所有测试通过
             elif "failed" in result.stdout:
-                rewards.append(0.3)  # Some tests failed
+                rewards.append(0.3)  # 部分测试失败
             else:
-                rewards.append(0.0)  # No tests passed
+                rewards.append(0.0)  # 没有测试通过
 
         except subprocess.TimeoutExpired:
-            rewards.append(-0.5)  # Code execution timeout
+            rewards.append(-0.5)  # 代码执行超时
         except Exception as e:
-            rewards.append(-1.0)  # Syntax error or crash
+            rewards.append(-1.0)  # 语法错误或崩溃
         finally:
             if os.path.exists(temp_file):
                 os.remove(temp_file)
@@ -100,7 +100,7 @@ def reward_func(queries, prompts, labels):
     rewards_tensor = torch.tensor(rewards).float()
     return {
         "rewards": rewards_tensor,
-        "scores": (rewards_tensor + 1.0) / 2.0,  # Normalize to [0, 1]
+        "scores": (rewards_tensor + 1.0) / 2.0,  # 归一化到 [0, 1]
         "extra_logs": {
             "code_correctness": rewards_tensor,
             "avg_correctness": rewards_tensor.mean()
@@ -108,7 +108,7 @@ def reward_func(queries, prompts, labels):
     }
 ```
 
-**Training command**:
+**训练命令**：
 ```bash
 ray job submit --address="http://127.0.0.1:8265" \
   -- python3 -m openrlhf.cli.train_ppo_ray \
@@ -117,29 +117,29 @@ ray job submit --address="http://127.0.0.1:8265" \
   --pretrain codellama/CodeLlama-7b-Instruct-hf \
   --prompt_data code-generation-dataset \
   --advantage_estimator reinforce \
-  # ... other args
+  # ... 其他参数
 ```
 
-### Example 2: Math Reasoning Rewards
+### 示例 2：数学推理奖励
 
-**Check final answer correctness**:
+**检查最终答案的正确性**：
 ```python
 # reward_func_math.py
 import torch
 import re
 
 def reward_func(queries, prompts, labels):
-    """Reward based on mathematical correctness."""
+    """基于数学正确性的奖励。"""
     rewards = []
 
     for query, prompt, label in zip(queries, prompts, labels):
         generated_answer = query.split(prompt)[-1].strip()
-        expected_answer = label  # Ground truth answer
+        expected_answer = label  # 标准答案
 
-        # Extract numerical answer from various formats
-        # Format 1: "The answer is: 42"
+        # 从各种格式中提取数值答案
+        # 格式 1: "The answer is: 42"
         match1 = re.search(r"(?:answer is:?|=)\s*(-?\d+\.?\d*)", generated_answer, re.IGNORECASE)
-        # Format 2: "#### 42" (GSM8K format)
+        # 格式 2: "#### 42" (GSM8K 格式)
         match2 = re.search(r"####\s*(-?\d+\.?\d*)", generated_answer)
 
         extracted_answer = None
@@ -148,22 +148,22 @@ def reward_func(queries, prompts, labels):
         elif match2:
             extracted_answer = match2.group(1)
 
-        # Calculate reward
+        # 计算奖励
         if extracted_answer is None:
-            rewards.append(-0.5)  # No answer found
+            rewards.append(-0.5)  # 未找到答案
         else:
             try:
                 if abs(float(extracted_answer) - float(expected_answer)) < 1e-6:
-                    rewards.append(1.0)  # Correct answer
+                    rewards.append(1.0)  # 答案正确
                 else:
-                    rewards.append(0.0)  # Incorrect answer
+                    rewards.append(0.0)  # 答案错误
             except ValueError:
-                rewards.append(-0.5)  # Malformed answer
+                rewards.append(-0.5)  # 答案格式错误
 
     rewards_tensor = torch.tensor(rewards).float()
     return {
         "rewards": rewards_tensor,
-        "scores": (rewards_tensor + 0.5) / 1.5,  # Normalize to [0, 1]
+        "scores": (rewards_tensor + 0.5) / 1.5,  # 归一化到 [0, 1]
         "extra_logs": {
             "math_accuracy": (rewards_tensor == 1.0).float().mean(),
             "answer_formatted": (rewards_tensor >= 0.0).float().mean()
@@ -171,7 +171,7 @@ def reward_func(queries, prompts, labels):
     }
 ```
 
-**Training command**:
+**训练命令**：
 ```bash
 ray job submit --address="http://127.0.0.1:8265" \
   -- python3 -m openrlhf.cli.train_ppo_ray \
@@ -181,37 +181,37 @@ ray job submit --address="http://127.0.0.1:8265" \
   --prompt_data gsm8k \
   --advantage_estimator reinforce_baseline \
   --n_samples_per_prompt 4 \
-  # ... other args
+  # ... 其他参数
 ```
 
-### Example 3: Conversation Quality Rewards
+### 示例 3：对话质量奖励
 
-**Use sentiment/quality model**:
+**使用情感/质量模型**：
 ```python
 # reward_func_conversation.py
 import torch
 from transformers import pipeline
 
-# Load quality evaluation model (once, outside reward_func if possible)
+# 加载质量评估模型（一次性，尽可能在 reward_func 外部）
 quality_scorer = pipeline("text-classification", model="OpenAssistant/reward-model-deberta-v3-large")
 
 def reward_func(queries, prompts, labels):
-    """Reward based on conversation quality (helpfulness, safety)."""
+    """基于对话质量（有帮助性、安全性）的奖励。"""
     rewards = []
 
     for query, prompt, label in zip(queries, prompts, labels):
-        conversation = query  # Full conversation up to this point
+        conversation = query  # 到目前为止的完整对话
 
-        # Score conversation quality using reward model
+        # 使用奖励模型评分对话质量
         result = quality_scorer(conversation)[0]
         score = result['score'] if result['label'] == 'LABEL_1' else 1 - result['score']
 
-        # Optional: Additional heuristics
-        # - Check for harmful content
-        # - Verify answer relevance
-        # - Measure coherence
+        # 可选：额外的启发式规则
+        # - 检查有害内容
+        # - 验证答案相关性
+        # - 衡量连贯性
 
-        # Penalize very short responses
+        # 惩罚过短的回复
         response = query.split(prompt)[-1].strip()
         if len(response.split()) < 10:
             score *= 0.5
@@ -221,7 +221,7 @@ def reward_func(queries, prompts, labels):
     rewards_tensor = torch.tensor(rewards).float()
     return {
         "rewards": rewards_tensor,
-        "scores": rewards_tensor,  # Already in [0, 1]
+        "scores": rewards_tensor,  # 已经在 [0, 1] 范围内
         "extra_logs": {
             "avg_quality": rewards_tensor.mean(),
             "min_quality": rewards_tensor.min(),
@@ -230,7 +230,7 @@ def reward_func(queries, prompts, labels):
     }
 ```
 
-**Training command**:
+**训练命令**：
 ```bash
 ray job submit --address="http://127.0.0.1:8265" \
   -- python3 -m openrlhf.cli.train_ppo_ray \
@@ -238,68 +238,68 @@ ray job submit --address="http://127.0.0.1:8265" \
   --pretrain meta-llama/Llama-3-8b-Instruct \
   --prompt_data OpenAssistant/oasst1 \
   --advantage_estimator gae \
-  # ... other args
+  # ... 其他参数
 ```
 
-### Dynamic Filtering
+### 动态过滤
 
-**Use `scores` for sample filtering**:
+**使用 `scores` 进行样本过滤**：
 ```python
 def reward_func(queries, prompts, labels):
-    rewards = calculate_rewards(...)  # Your reward logic
+    rewards = calculate_rewards(...)  # 你的奖励逻辑
 
-    # Filter: Keep only samples with score > 0.5
+    # 过滤：只保留分数 > 0.5 的样本
     scores = (rewards > 0.0).float()
 
     return {
-        "rewards": rewards,      # For advantage calculation
-        "scores": scores,        # For dynamic filtering (0 or 1)
+        "rewards": rewards,      # 用于优势计算
+        "scores": scores,        # 用于动态过滤（0 或 1）
         "extra_logs": {"filtered_ratio": scores.mean()}
     }
 ```
 
-## Agent RLHF (Multi-Step)
+## 智能体 RLHF（多步）
 
-### Basic Concept
+### 基本概念
 
-Train language models as agents that interact with environments over multiple steps, receiving feedback after each action.
+将语言模型训练为智能体，在多步环境中进行交互，每步动作后接收反馈。
 
-**Enable Agent RLHF**:
+**启用智能体 RLHF**：
 ```bash
---async_train                      # Enable async mode
---agent_func_path ./agent_func.py  # Path to agent definition
+--async_train                      # 启用异步模式
+--agent_func_path ./agent_func.py  # 智能体定义的路径
 ```
 
-### Agent API
+### 智能体 API
 
-**Template** (`agent_func.py`):
+**模板**（`agent_func.py`）：
 ```python
 from openrlhf.utils.agent import AgentExecutorBase, AgentInstanceBase
 import torch
 from typing import Dict, Any
 
 class AgentInstance(AgentInstanceBase):
-    """Manages state for a single agent episode."""
+    """管理单个智能体回合的状态。"""
 
     async def __init__(self, *args, **kwargs):
         self.step_idx = 0
-        self.max_steps = 5  # Maximum environment steps
+        self.max_steps = 5  # 最大环境步数
 
     async def reset(self, states: dict, **kwargs):
-        """Reset environment for new episode."""
+        """为新回合重置环境。"""
         return {"observation": states["observation"]}
 
     async def step(self, states: dict, **kwargs) -> Dict[str, Any]:
-        """Execute one environment step."""
+        """执行一步环境交互。"""
         observation_text = states["observation_text"]
         action_text = states["action_text"]
         label = states["label"]
 
-        # Your environment logic here
+        # 在这里编写你的环境逻辑
         done = self.step_idx >= self.max_steps
         reward = calculate_reward(action_text, label) if done else 0.0
 
-        # Environment feedback for next step
+        # 下一步的环境反馈
         if done:
             environment_feedback = "\n\n[EPISODE COMPLETE]\n</s>"
         else:
@@ -317,19 +317,19 @@ class AgentInstance(AgentInstanceBase):
         }
 
 class AgentExecutor(AgentExecutorBase):
-    """Orchestrates agent execution."""
+    """编排智能体执行。"""
 
     def __init__(self, max_steps, max_length, llm_engine, hf_tokenizer, result_queue):
         super().__init__(AgentInstance, max_steps, max_length, llm_engine, hf_tokenizer, result_queue)
 
     async def execute(self, prompt, label, sampling_params):
-        # Override for custom execution logic
+        # 覆盖以实现自定义执行逻辑
         return await super().execute(prompt, label, sampling_params)
 ```
 
-### Example: Math Problem Solving Agent
+### 示例：数学问题求解智能体
 
-**Multi-step reasoning with verification**:
+**带验证的多步推理**：
 ```python
 # agent_func_math.py
 from openrlhf.utils.agent import AgentExecutorBase, AgentInstanceBase
@@ -339,7 +339,7 @@ import re
 class AgentInstance(AgentInstanceBase):
     async def __init__(self, *args, **kwargs):
         self.step_idx = 0
-        self.max_steps = 3  # Allow 3 attempts
+        self.max_steps = 3  # 允许 3 次尝试
         self.steps_taken = []
 
     async def reset(self, states: dict, **kwargs):
@@ -350,11 +350,11 @@ class AgentInstance(AgentInstanceBase):
     async def step(self, states: dict, **kwargs):
         observation_text = states["observation_text"]
         action_text = states["action_text"]
-        label = states["label"]  # Correct answer
+        label = states["label"]  # 正确答案
 
         self.steps_taken.append(action_text)
 
-        # Extract answer from current step
+        # 从当前步骤提取答案
         match = re.search(r"(?:answer is:?|=)\s*(-?\d+\.?\d*)", action_text, re.IGNORECASE)
 
         if match:
@@ -363,22 +363,22 @@ class AgentInstance(AgentInstanceBase):
                 correct = abs(answer - float(label)) < 1e-6
 
                 if correct:
-                    # Correct answer - episode done
+                    # 答案正确 - 回合结束
                     done = True
                     reward = 1.0
                     feedback = "\n\n[CORRECT! Episode complete]\n</s>"
                 else:
-                    # Incorrect but attempt made
+                    # 答案错误但已尝试
                     done = self.step_idx >= self.max_steps - 1
-                    reward = 0.0 if not done else -0.3  # Penalty if max steps reached
+                    reward = 0.0 if not done else -0.3  # 达到最大步数时惩罚
                     feedback = "\n\n[INCORRECT] Try again. Think step-by-step:\n</s>\n\nAssistant: "
             except ValueError:
-                # Malformed answer
+                # 答案格式错误
                 done = self.step_idx >= self.max_steps - 1
                 reward = -0.5 if done else 0.0
                 feedback = "\n\n[INVALID FORMAT] Provide numerical answer:\n</s>\n\nAssistant: "
         else:
-            # No answer found
+            # 未找到答案
             done = self.step_idx >= self.max_steps - 1
             reward = -0.5 if done else 0.0
             feedback = "\n\n[NO ANSWER FOUND] Please state the final answer:\n</s>\n\nAssistant: "
@@ -387,7 +387,7 @@ class AgentInstance(AgentInstanceBase):
 
         return {
             "rewards": torch.tensor([reward]),
-            "scores": torch.tensor([max(0.0, reward + 0.5)]),  # Normalize to [0, 1]
+            "scores": torch.tensor([max(0.0, reward + 0.5)]),  # 归一化到 [0, 1]
             "environment_feedback": feedback,
             "done": done,
             "sampling_params": states.get("sampling_params", None),
@@ -403,7 +403,7 @@ class AgentExecutor(AgentExecutorBase):
         super().__init__(AgentInstance, max_steps, max_length, llm_engine, hf_tokenizer, result_queue)
 ```
 
-**Training command**:
+**训练命令**：
 ```bash
 ray job submit --address="http://127.0.0.1:8265" \
   -- python3 -m openrlhf.cli.train_ppo_ray \
@@ -414,40 +414,40 @@ ray job submit --address="http://127.0.0.1:8265" \
   --prompt_data gsm8k \
   --advantage_estimator reinforce \
   --max_steps 3 \
-  # ... other args
+  # ... 其他参数
 ```
 
-### Token-in-Token-out Principle
+### Token 进 Token 出原则
 
-**Important**: Agent RLHF uses token-level processing to ensure consistency between sampling and training.
+**重要**：智能体 RLHF 使用 token 级别处理，以确保采样和训练之间的一致性。
 
-**Why**: Text-level processing can cause mismatches between generated tokens and training samples.
+**原因**：文本级别处理可能导致生成的 token 与训练样本之间不匹配。
 
-**Implementation**:
-- `environment_feedback` is tokenized and concatenated
-- Maintains alignment throughout multi-step episode
-- Prevents token/text inconsistencies
+**实现**：
+- `environment_feedback` 被分词并拼接
+- 在整个多步回合中保持对齐
+- 防止 token/文本不一致
 
-## Best Practices
+## 最佳实践
 
-### Reward Function Design
+### 奖励函数设计
 
-**1. Normalize rewards**:
+**1. 归一化奖励**：
 ```python
-# Keep rewards in reasonable range [-1, 1] or [0, 1]
+# 将奖励保持在合理范围 [-1, 1] 或 [0, 1]
 rewards = (raw_rewards - raw_rewards.mean()) / (raw_rewards.std() + 1e-9)
 ```
 
-**2. Handle errors gracefully**:
+**2. 优雅处理错误**：
 ```python
 try:
     reward = calculate_reward(output)
 except Exception as e:
-    reward = 0.0  # Neutral reward for errors
+    reward = 0.0  # 出错时给予中性奖励
     print(f"Error in reward calculation: {e}")
 ```
 
-**3. Log extensively**:
+**3. 充分记录日志**：
 ```python
 return {
     "rewards": rewards,
@@ -461,14 +461,14 @@ return {
 }
 ```
 
-### Agent Design
+### 智能体设计
 
-**1. Limit max steps**:
+**1. 限制最大步数**：
 ```python
-self.max_steps = 5  # Prevent infinite loops
+self.max_steps = 5  # 防止无限循环
 ```
 
-**2. Provide informative feedback**:
+**2. 提供有信息的反馈**：
 ```python
 if error:
     feedback = f"\n\n[ERROR: {error_msg}] Try again:\n</s>\n\nAssistant: "
@@ -476,25 +476,25 @@ else:
     feedback = "\n\nContinue:\n</s>\n\nAssistant: "
 ```
 
-**3. Sparse rewards**:
+**3. 稀疏奖励**：
 ```python
-# Only reward at episode end
+# 只在回合结束时给予奖励
 reward = final_score if done else 0.0
 ```
 
-## Debugging
+## 调试
 
-### Print Queries
+### 打印查询
 
 ```python
 def reward_func(queries, prompts, labels):
-    print(f"Query sample: {queries[0][:200]}")  # First 200 chars
+    print(f"Query sample: {queries[0][:200]}")  # 前 200 个字符
     print(f"Prompt sample: {prompts[0]}")
     print(f"Label sample: {labels[0]}")
-    # ... reward logic
+    # ... 奖励逻辑
 ```
 
-### Test Locally
+### 本地测试
 
 ```python
 # test_reward.py
@@ -513,18 +513,18 @@ print(result)
 python test_reward.py
 ```
 
-### Monitor W&B
+### 监控 W&B
 
-Enable detailed logging:
+启用详细日志记录：
 ```bash
 --use_wandb {token}
 --wandb_project custom-rewards-debug
 ```
 
-Check `extra_logs` in W&B dashboard.
+在 W&B 仪表板中查看 `extra_logs`。
 
-## References
+## 参考资料
 
 - OpenRLHF: https://github.com/OpenRLHF/OpenRLHF
-- Agent API: `openrlhf/utils/agent.py`
-- Remote RM: `openrlhf/utils/remote_rm_utils.py`
+- 智能体 API: `openrlhf/utils/agent.py`
+- 远程 RM: `openrlhf/utils/remote_rm_utils.py`

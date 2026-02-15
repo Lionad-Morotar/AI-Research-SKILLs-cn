@@ -1,19 +1,19 @@
-# Tokenization Algorithms
+# 分词算法
 
-BPE vs Unigram comparison and subword regularization.
+BPE 与 Unigram 对比及子词正则化。
 
-## BPE (Byte-Pair Encoding)
+## BPE（字节对编码）
 
-### Algorithm
+### 算法
 
-1. Initialize vocabulary with characters
-2. Count frequency of adjacent token pairs
-3. Merge most frequent pair
-4. Repeat until vocabulary size reached
+1. 用字符初始化词表
+2. 统计相邻词元对的频率
+3. 合并频率最高的词对
+4. 重复直到达到词表大小
 
-### Example
+### 示例
 
-**Corpus**:
+**语料库**：
 ```
 low: 5
 lower: 2
@@ -21,19 +21,19 @@ newest: 6
 widest: 3
 ```
 
-**Iteration 1**:
-- Most frequent pair: 'e' + 's' (9 times)
-- Merge → 'es'
-- Vocabulary: [chars] + ['es']
+**第 1 轮迭代**：
+- 频率最高的词对：'e' + 's'（9 次）
+- 合并 → 'es'
+- 词表：[字符] + ['es']
 
-**Iteration 2**:
-- Most frequent: 'es' + 't' (9 times)
-- Merge → 'est'
-- Vocabulary: [chars] + ['es', 'est']
+**第 2 轮迭代**：
+- 频率最高：'es' + 't'（9 次）
+- 合并 → 'est'
+- 词表：[字符] + ['es', 'est']
 
-**Result**: `newest` → `new|est`, `widest` → `wid|est`
+**结果**：`newest` → `new|est`，`widest` → `wid|est`
 
-### Implementation
+### 实现
 
 ```python
 import sentencepiece as spm
@@ -45,29 +45,29 @@ spm.SentencePieceTrainer.train(
 )
 ```
 
-### Advantages
+### 优点
 
-- Simple algorithm
-- Fast training
-- Good compression ratio
+- 算法简单
+- 训练速度快
+- 压缩比良好
 
-### Disadvantages
+### 缺点
 
-- Deterministic (no sampling)
-- May split common words unexpectedly
+- 确定性（无法采样）
+- 可能意外拆分常见词
 
 ## Unigram
 
-### Algorithm
+### 算法
 
-1. Start with large vocabulary (all substrings)
-2. Compute probability of each token
-3. Remove tokens with minimal loss impact
-4. Repeat until vocabulary size reached
+1. 从大词表开始（所有子串）
+2. 计算每个词元的概率
+3. 移除对损失影响最小的词元
+4. 重复直到达到词表大小
 
-### Probabilistic tokenization
+### 概率分词
 
-Given vocabulary with probabilities:
+给定带概率的词表：
 ```
 P('low') = 0.02
 P('est') = 0.03
@@ -76,18 +76,18 @@ P('o') = 0.015
 ...
 ```
 
-Tokenize "lowest":
+对 "lowest" 进行分词：
 ```
-Option 1: ['low', 'est']
-P = 0.02 × 0.03 = 0.0006  ← highest
+方案 1：['low', 'est']
+P = 0.02 × 0.03 = 0.0006  ← 最高
 
-Option 2: ['l', 'o', 'w', 'est']
+方案 2：['l', 'o', 'w', 'est']
 P = 0.01 × 0.015 × 0.01 × 0.03 = 0.000000045
 
-Choose option 1 (highest probability)
+选择方案 1（概率最高）
 ```
 
-### Implementation
+### 实现
 
 ```python
 spm.SentencePieceTrainer.train(
@@ -97,42 +97,42 @@ spm.SentencePieceTrainer.train(
 )
 ```
 
-### Advantages
+### 优点
 
-- Probabilistic (can sample)
-- Better for morphologically rich languages
-- Supports subword regularization
+- 概率性（可采样）
+- 更适合形态丰富的语言
+- 支持子词正则化
 
-### Disadvantages
+### 缺点
 
-- Slower training
-- More complex algorithm
+- 训练较慢
+- 算法更复杂
 
-## Comparison
+## 对比
 
-| Feature | BPE | Unigram |
+| 特性 | BPE | Unigram |
 |---------|-----|---------|
-| Training speed | Fast | Slow |
-| Tokenization | Deterministic | Probabilistic |
-| Sampling | No | Yes |
-| Typical vocab size | 16k-32k | 8k-32k |
-| Used by | mBART | T5, ALBERT, XLNet |
+| 训练速度 | 快 | 慢 |
+| 分词方式 | 确定性 | 概率性 |
+| 采样 | 不支持 | 支持 |
+| 典型词表大小 | 16k-32k | 8k-32k |
+| 使用者 | mBART | T5、ALBERT、XLNet |
 
-## Subword regularization
+## 子词正则化
 
-Sample different tokenizations during training for robustness.
+在训练期间采样不同的分词结果以提高鲁棒性。
 
-### Enable sampling
+### 启用采样
 
 ```python
 sp = spm.SentencePieceProcessor(model_file='m.model')
 
-# Sample different tokenizations
+# 采样不同的分词结果
 for _ in range(5):
     pieces = sp.encode('tokenization', out_type=str, enable_sampling=True, alpha=0.1)
     print(pieces)
 
-# Output (different each time):
+# 输出（每次不同）：
 # ['▁token', 'ization']
 # ['▁tok', 'en', 'ization']
 # ['▁token', 'iz', 'ation']
@@ -140,61 +140,61 @@ for _ in range(5):
 # ['▁token', 'ization']
 ```
 
-### Parameters
+### 参数
 
-- `alpha`: Regularization strength
-  - 0.0 = deterministic (no sampling)
-  - 0.1 = slight variation
-  - 0.5 = high variation
-  - 1.0 = maximum variation
+- `alpha`：正则化强度
+  - 0.0 = 确定性（无采样）
+  - 0.1 = 轻微变化
+  - 0.5 = 高度变化
+  - 1.0 = 最大变化
 
-### Benefits
+### 优势
 
-1. **Robustness**: Model learns multiple tokenizations
-2. **Data augmentation**: More diverse training data
-3. **Better generalization**: Less overfitting to specific tokenization
+1. **鲁棒性**：模型学习多种分词方式
+2. **数据增强**：更多样化的训练数据
+3. **更好的泛化**：减少对特定分词方式的过拟合
 
-### Use case
+### 使用场景
 
 ```python
-# Training loop with regularization
+# 带正则化的训练循环
 for batch in dataloader:
-    # Sample different tokenizations each epoch
+    # 每个 epoch 采样不同的分词结果
     tokens = sp.encode(batch['text'], enable_sampling=True, alpha=0.1)
-    # Train model...
+    # 训练模型...
 ```
 
-**Used by**: mT5, XLM-RoBERTa
+**使用者**：mT5、XLM-RoBERTa
 
-## NBest encoding
+## NBest 编码
 
-Get multiple tokenization candidates with scores.
+获取多个带分数的分词候选。
 
 ```python
 sp = spm.SentencePieceProcessor(model_file='m.model')
 
-# Get top-5 tokenizations
+# 获取 top-5 分词结果
 nbest = sp.nbest_encode('tokenization', nbest_size=5, out_type=str)
 
 for pieces, score in nbest:
-    print(f"{pieces} (log prob: {score:.4f})")
+    print(f"{pieces} (对数概率: {score:.4f})")
 
-# Output:
-# ['▁token', 'ization'] (log prob: -2.34)
-# ['▁tok', 'en', 'ization'] (log prob: -2.41)
-# ['▁token', 'iz', 'ation'] (log prob: -2.57)
+# 输出：
+# ['▁token', 'ization'] (对数概率: -2.34)
+# ['▁tok', 'en', 'ization'] (对数概率: -2.41)
+# ['▁token', 'iz', 'ation'] (对数概率: -2.57)
 ```
 
-### Use cases
+### 使用场景
 
-1. **Ensemble tokenization**: Average over multiple tokenizations
-2. **Uncertainty estimation**: Check variance in scores
-3. **Debugging**: Understand tokenizer behavior
+1. **集成分词**：对多种分词结果取平均
+2. **不确定性估计**：检查分数的方差
+3. **调试**：理解分词器行为
 
-## Best practices
+## 最佳实践
 
-1. **Use Unigram for multilingual** - Better for diverse languages
-2. **Use BPE for speed** - Faster training and inference
-3. **Enable subword regularization** - Improves model robustness
-4. **Set alpha=0.1 for slight variation** - Good balance
-5. **Use deterministic mode for inference** - Consistent results
+1. **多语言场景使用 Unigram** - 更适合多样化语言
+2. **追求速度时使用 BPE** - 训练和推理更快
+3. **启用子词正则化** - 提高模型鲁棒性
+4. **设置 alpha=0.1 获得轻微变化** - 平衡效果
+5. **推理时使用确定性模式** - 结果一致

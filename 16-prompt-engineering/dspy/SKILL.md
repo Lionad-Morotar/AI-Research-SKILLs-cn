@@ -1,68 +1,68 @@
 ---
 name: dspy
-description: Build complex AI systems with declarative programming, optimize prompts automatically, create modular RAG systems and agents with DSPy - Stanford NLP's framework for systematic LM programming
+description: 使用声明式编程构建复杂 AI 系统，自动优化提示，使用 DSPy 创建模块化 RAG 系统和智能体 - 斯坦福 NLP 的系统化语言模型编程框架
 version: 1.0.0
 author: Orchestra Research
 license: MIT
-tags: [Prompt Engineering, DSPy, Declarative Programming, RAG, Agents, Prompt Optimization, LM Programming, Stanford NLP, Automatic Optimization, Modular AI]
+tags: [提示工程, DSPy, 声明式编程, RAG, 智能体, 提示优化, 语言模型编程, Stanford NLP, 自动优化, 模块化 AI]
 dependencies: [dspy, openai, anthropic]
 ---
 
-# DSPy: Declarative Language Model Programming
+# DSPy: 声明式语言模型编程
 
-## When to Use This Skill
+## 何时使用此 Skill
 
-Use DSPy when you need to:
-- **Build complex AI systems** with multiple components and workflows
-- **Program LMs declaratively** instead of manual prompt engineering
-- **Optimize prompts automatically** using data-driven methods
-- **Create modular AI pipelines** that are maintainable and portable
-- **Improve model outputs systematically** with optimizers
-- **Build RAG systems, agents, or classifiers** with better reliability
+当你需要以下功能时使用 DSPy:
+- **构建复杂 AI 系统**，包含多个组件和工作流
+- **声明式编程语言模型**，而非手动提示工程
+- **自动优化提示**，使用数据驱动方法
+- **创建模块化 AI 管道**，可维护且可移植
+- **系统化改进模型输出**，通过优化器实现
+- **构建 RAG 系统、智能体或分类器**，具有更好的可靠性
 
-**GitHub Stars**: 22,000+ | **Created By**: Stanford NLP
+**GitHub Stars**: 22,000+ | **创建者**: Stanford NLP
 
-## Installation
+## 安装
 
 ```bash
-# Stable release
+# 稳定版本
 pip install dspy
 
-# Latest development version
+# 最新开发版本
 pip install git+https://github.com/stanfordnlp/dspy.git
 
-# With specific LM providers
+# 指定语言模型提供商
 pip install dspy[openai]        # OpenAI
 pip install dspy[anthropic]     # Anthropic Claude
-pip install dspy[all]           # All providers
+pip install dspy[all]           # 所有提供商
 ```
 
-## Quick Start
+## 快速开始
 
-### Basic Example: Question Answering
+### 基础示例：问答系统
 
 ```python
 import dspy
 
-# Configure your language model
+# 配置语言模型
 lm = dspy.Claude(model="claude-sonnet-4-5-20250929")
 dspy.settings.configure(lm=lm)
 
-# Define a signature (input → output)
+# 定义签名（输入 → 输出）
 class QA(dspy.Signature):
-    """Answer questions with short factual answers."""
+    """用简短的事实性答案回答问题。"""
     question = dspy.InputField()
-    answer = dspy.OutputField(desc="often between 1 and 5 words")
+    answer = dspy.OutputField(desc="通常为 1 到 5 个词")
 
-# Create a module
+# 创建模块
 qa = dspy.Predict(QA)
 
-# Use it
-response = qa(question="What is the capital of France?")
-print(response.answer)  # "Paris"
+# 使用
+response = qa(question="法国的首都是什么？")
+print(response.answer)  # "巴黎"
 ```
 
-### Chain of Thought Reasoning
+### 思维链推理
 
 ```python
 import dspy
@@ -70,124 +70,124 @@ import dspy
 lm = dspy.Claude(model="claude-sonnet-4-5-20250929")
 dspy.settings.configure(lm=lm)
 
-# Use ChainOfThought for better reasoning
+# 使用 ChainOfThought 获得更好的推理
 class MathProblem(dspy.Signature):
-    """Solve math word problems."""
+    """解决数学应用题。"""
     problem = dspy.InputField()
-    answer = dspy.OutputField(desc="numerical answer")
+    answer = dspy.OutputField(desc="数字答案")
 
-# ChainOfThought generates reasoning steps automatically
+# ChainOfThought 自动生成推理步骤
 cot = dspy.ChainOfThought(MathProblem)
 
-response = cot(problem="If John has 5 apples and gives 2 to Mary, how many does he have?")
-print(response.rationale)  # Shows reasoning steps
+response = cot(problem="如果约翰有 5 个苹果，给了玛丽 2 个，他还剩多少？")
+print(response.rationale)  # 显示推理步骤
 print(response.answer)     # "3"
 ```
 
-## Core Concepts
+## 核心概念
 
-### 1. Signatures
+### 1. 签名 (Signatures)
 
-Signatures define the structure of your AI task (inputs → outputs):
+签名定义 AI 任务的结构（输入 → 输出）:
 
 ```python
-# Inline signature (simple)
+# 内联签名（简单）
 qa = dspy.Predict("question -> answer")
 
-# Class signature (detailed)
+# 类签名（详细）
 class Summarize(dspy.Signature):
-    """Summarize text into key points."""
+    """将文本总结为关键要点。"""
     text = dspy.InputField()
-    summary = dspy.OutputField(desc="bullet points, 3-5 items")
+    summary = dspy.OutputField(desc="项目符号列表，3-5 项")
 
 summarizer = dspy.ChainOfThought(Summarize)
 ```
 
-**When to use each:**
-- **Inline**: Quick prototyping, simple tasks
-- **Class**: Complex tasks, type hints, better documentation
+**何时使用哪种:**
+- **内联**: 快速原型设计，简单任务
+- **类**: 复杂任务，类型提示，更好的文档
 
-### 2. Modules
+### 2. 模块 (Modules)
 
-Modules are reusable components that transform inputs to outputs:
+模块是可复用的组件，将输入转换为输出:
 
 #### dspy.Predict
-Basic prediction module:
+基础预测模块:
 
 ```python
 predictor = dspy.Predict("context, question -> answer")
-result = predictor(context="Paris is the capital of France",
-                   question="What is the capital?")
+result = predictor(context="巴黎是法国的首都",
+                   question="首都是哪里？")
 ```
 
 #### dspy.ChainOfThought
-Generates reasoning steps before answering:
+在回答前生成推理步骤:
 
 ```python
 cot = dspy.ChainOfThought("question -> answer")
-result = cot(question="Why is the sky blue?")
-print(result.rationale)  # Reasoning steps
-print(result.answer)     # Final answer
+result = cot(question="为什么天空是蓝色的？")
+print(result.rationale)  # 推理步骤
+print(result.answer)     # 最终答案
 ```
 
 #### dspy.ReAct
-Agent-like reasoning with tools:
+具有工具的类智能体推理:
 
 ```python
 from dspy.predict import ReAct
 
 class SearchQA(dspy.Signature):
-    """Answer questions using search."""
+    """使用搜索回答问题。"""
     question = dspy.InputField()
     answer = dspy.OutputField()
 
 def search_tool(query: str) -> str:
-    """Search Wikipedia."""
-    # Your search implementation
+    """搜索维基百科。"""
+    # 你的搜索实现
     return results
 
 react = ReAct(SearchQA, tools=[search_tool])
-result = react(question="When was Python created?")
+result = react(question="Python 是什么时候创建的？")
 ```
 
 #### dspy.ProgramOfThought
-Generates and executes code for reasoning:
+生成并执行代码进行推理:
 
 ```python
 pot = dspy.ProgramOfThought("question -> answer")
-result = pot(question="What is 15% of 240?")
-# Generates: answer = 240 * 0.15
+result = pot(question="240 的 15% 是多少？")
+# 生成: answer = 240 * 0.15
 ```
 
-### 3. Optimizers
+### 3. 优化器 (Optimizers)
 
-Optimizers improve your modules automatically using training data:
+优化器使用训练数据自动改进模块:
 
 #### BootstrapFewShot
-Learns from examples:
+从示例中学习:
 
 ```python
 from dspy.teleprompt import BootstrapFewShot
 
-# Training data
+# 训练数据
 trainset = [
-    dspy.Example(question="What is 2+2?", answer="4").with_inputs("question"),
-    dspy.Example(question="What is 3+5?", answer="8").with_inputs("question"),
+    dspy.Example(question="2+2 等于几？", answer="4").with_inputs("question"),
+    dspy.Example(question="3+5 等于几？", answer="8").with_inputs("question"),
 ]
 
-# Define metric
+# 定义指标
 def validate_answer(example, pred, trace=None):
     return example.answer == pred.answer
 
-# Optimize
+# 优化
 optimizer = BootstrapFewShot(metric=validate_answer, max_bootstrapped_demos=3)
 optimized_qa = optimizer.compile(qa, trainset=trainset)
 
-# Now optimized_qa performs better!
+# 现在 optimized_qa 表现更好！
 ```
 
-#### MIPRO (Most Important Prompt Optimization)
-Iteratively improves prompts:
+#### MIPRO（最重要的提示优化）
+迭代式改进提示:
 
 ```python
 from dspy.teleprompt import MIPRO
@@ -206,7 +206,7 @@ optimized_cot = optimizer.compile(
 ```
 
 #### BootstrapFinetune
-Creates datasets for model fine-tuning:
+为模型微调创建数据集:
 
 ```python
 from dspy.teleprompt import BootstrapFinetune
@@ -214,12 +214,12 @@ from dspy.teleprompt import BootstrapFinetune
 optimizer = BootstrapFinetune(metric=validate_answer)
 optimized_module = optimizer.compile(qa, trainset=trainset)
 
-# Exports training data for fine-tuning
+# 导出用于微调的训练数据
 ```
 
-### 4. Building Complex Systems
+### 4. 构建复杂系统
 
-#### Multi-Stage Pipeline
+#### 多阶段管道
 
 ```python
 import dspy
@@ -232,29 +232,29 @@ class MultiHopQA(dspy.Module):
         self.generate_answer = dspy.ChainOfThought("context, question -> answer")
 
     def forward(self, question):
-        # Stage 1: Generate search query
+        # 阶段 1: 生成搜索查询
         search_query = self.generate_query(question=question).search_query
 
-        # Stage 2: Retrieve context
+        # 阶段 2: 检索上下文
         passages = self.retrieve(search_query).passages
         context = "\n".join(passages)
 
-        # Stage 3: Generate answer
+        # 阶段 3: 生成答案
         answer = self.generate_answer(context=context, question=question).answer
         return dspy.Prediction(answer=answer, context=context)
 
-# Use the pipeline
+# 使用管道
 qa_system = MultiHopQA()
-result = qa_system(question="Who wrote the book that inspired the movie Blade Runner?")
+result = qa_system(question="谁写了启发电影《银翼杀手》的那本书？")
 ```
 
-#### RAG System with Optimization
+#### 带优化的 RAG 系统
 
 ```python
 import dspy
 from dspy.retrieve.chromadb_rm import ChromadbRM
 
-# Configure retriever
+# 配置检索器
 retriever = ChromadbRM(
     collection_name="documents",
     persist_directory="./chroma_db"
@@ -270,17 +270,17 @@ class RAG(dspy.Module):
         context = self.retrieve(question).passages
         return self.generate(context=context, question=question)
 
-# Create and optimize
+# 创建并优化
 rag = RAG()
 
-# Optimize with training data
+# 使用训练数据优化
 from dspy.teleprompt import BootstrapFewShot
 
 optimizer = BootstrapFewShot(metric=validate_answer)
 optimized_rag = optimizer.compile(rag, trainset=trainset)
 ```
 
-## LM Provider Configuration
+## 语言模型提供商配置
 
 ### Anthropic Claude
 
@@ -289,7 +289,7 @@ import dspy
 
 lm = dspy.Claude(
     model="claude-sonnet-4-5-20250929",
-    api_key="your-api-key",  # Or set ANTHROPIC_API_KEY env var
+    api_key="your-api-key",  # 或设置 ANTHROPIC_API_KEY 环境变量
     max_tokens=1000,
     temperature=0.7
 )
@@ -307,7 +307,7 @@ lm = dspy.OpenAI(
 dspy.settings.configure(lm=lm)
 ```
 
-### Local Models (Ollama)
+### 本地模型 (Ollama)
 
 ```python
 lm = dspy.OllamaLocal(
@@ -317,14 +317,14 @@ lm = dspy.OllamaLocal(
 dspy.settings.configure(lm=lm)
 ```
 
-### Multiple Models
+### 多模型配置
 
 ```python
-# Different models for different tasks
+# 不同任务使用不同模型
 cheap_lm = dspy.OpenAI(model="gpt-3.5-turbo")
 strong_lm = dspy.Claude(model="claude-sonnet-4-5-20250929")
 
-# Use cheap model for retrieval, strong model for reasoning
+# 检索用便宜模型，推理用强大模型
 with dspy.settings.context(lm=cheap_lm):
     context = retriever(question)
 
@@ -332,30 +332,30 @@ with dspy.settings.context(lm=strong_lm):
     answer = generator(context=context, question=question)
 ```
 
-## Common Patterns
+## 常见模式
 
-### Pattern 1: Structured Output
+### 模式 1: 结构化输出
 
 ```python
 from pydantic import BaseModel, Field
 
 class PersonInfo(BaseModel):
-    name: str = Field(description="Full name")
-    age: int = Field(description="Age in years")
-    occupation: str = Field(description="Current job")
+    name: str = Field(description="全名")
+    age: int = Field(description="年龄（岁）")
+    occupation: str = Field(description="当前工作")
 
 class ExtractPerson(dspy.Signature):
-    """Extract person information from text."""
+    """从文本中提取人物信息。"""
     text = dspy.InputField()
     person: PersonInfo = dspy.OutputField()
 
 extractor = dspy.TypedPredictor(ExtractPerson)
-result = extractor(text="John Doe is a 35-year-old software engineer.")
+result = extractor(text="John Doe 是一名 35 岁的软件工程师。")
 print(result.person.name)  # "John Doe"
 print(result.person.age)   # 35
 ```
 
-### Pattern 2: Assertion-Driven Optimization
+### 模式 2: 断言驱动优化
 
 ```python
 import dspy
@@ -369,17 +369,17 @@ class MathQA(dspy.Module):
     def forward(self, problem):
         solution = self.solve(problem=problem).solution
 
-        # Assert solution is numeric
+        # 断言解是数字
         dspy.Assert(
             isinstance(float(solution), float),
-            "Solution must be a number",
+            "解必须是数字",
             backtrack=backtrack_handler
         )
 
         return dspy.Prediction(solution=solution)
 ```
 
-### Pattern 3: Self-Consistency
+### 模式 3: 自一致性
 
 ```python
 import dspy
@@ -392,18 +392,18 @@ class ConsistentQA(dspy.Module):
         self.num_samples = num_samples
 
     def forward(self, question):
-        # Generate multiple answers
+        # 生成多个答案
         answers = []
         for _ in range(self.num_samples):
             result = self.qa(question=question)
             answers.append(result.answer)
 
-        # Return most common answer
+        # 返回最常见的答案
         most_common = Counter(answers).most_common(1)[0][0]
         return dspy.Prediction(answer=most_common)
 ```
 
-### Pattern 4: Retrieval with Reranking
+### 模式 4: 带重排序的检索
 
 ```python
 class RerankedRAG(dspy.Module):
@@ -414,34 +414,34 @@ class RerankedRAG(dspy.Module):
         self.answer = dspy.ChainOfThought("context, question -> answer")
 
     def forward(self, question):
-        # Retrieve candidates
+        # 检索候选项
         passages = self.retrieve(question).passages
 
-        # Rerank passages
+        # 重排序段落
         scored = []
         for passage in passages:
             score = float(self.rerank(question=question, passage=passage).relevance_score)
             scored.append((score, passage))
 
-        # Take top 3
+        # 取前 3 个
         top_passages = [p for _, p in sorted(scored, reverse=True)[:3]]
         context = "\n\n".join(top_passages)
 
-        # Generate answer
+        # 生成答案
         return self.answer(context=context, question=question)
 ```
 
-## Evaluation and Metrics
+## 评估与指标
 
-### Custom Metrics
+### 自定义指标
 
 ```python
 def exact_match(example, pred, trace=None):
-    """Exact match metric."""
+    """精确匹配指标。"""
     return example.answer.lower() == pred.answer.lower()
 
 def f1_score(example, pred, trace=None):
-    """F1 score for text overlap."""
+    """文本重叠的 F1 分数。"""
     pred_tokens = set(pred.answer.lower().split())
     gold_tokens = set(example.answer.lower().split())
 
@@ -457,12 +457,12 @@ def f1_score(example, pred, trace=None):
     return 2 * (precision * recall) / (precision + recall)
 ```
 
-### Evaluation
+### 评估
 
 ```python
 from dspy.evaluate import Evaluate
 
-# Create evaluator
+# 创建评估器
 evaluator = Evaluate(
     devset=testset,
     metric=exact_match,
@@ -470,121 +470,121 @@ evaluator = Evaluate(
     display_progress=True
 )
 
-# Evaluate model
+# 评估模型
 score = evaluator(qa_system)
-print(f"Accuracy: {score}")
+print(f"准确率: {score}")
 
-# Compare optimized vs unoptimized
+# 比较优化前后
 score_before = evaluator(qa)
 score_after = evaluator(optimized_qa)
-print(f"Improvement: {score_after - score_before:.2%}")
+print(f"提升: {score_after - score_before:.2%}")
 ```
 
-## Best Practices
+## 最佳实践
 
-### 1. Start Simple, Iterate
+### 1. 从简单开始，迭代
 
 ```python
-# Start with Predict
+# 从 Predict 开始
 qa = dspy.Predict("question -> answer")
 
-# Add reasoning if needed
+# 如果需要，添加推理
 qa = dspy.ChainOfThought("question -> answer")
 
-# Add optimization when you have data
+# 有数据时添加优化
 optimized_qa = optimizer.compile(qa, trainset=data)
 ```
 
-### 2. Use Descriptive Signatures
+### 2. 使用描述性签名
 
 ```python
-# ❌ Bad: Vague
+# ❌ 不好: 模糊
 class Task(dspy.Signature):
     input = dspy.InputField()
     output = dspy.OutputField()
 
-# ✅ Good: Descriptive
+# ✅ 好: 描述性
 class SummarizeArticle(dspy.Signature):
-    """Summarize news articles into 3-5 key points."""
-    article = dspy.InputField(desc="full article text")
-    summary = dspy.OutputField(desc="bullet points, 3-5 items")
+    """将新闻文章总结为 3-5 个关键要点。"""
+    article = dspy.InputField(desc="完整文章文本")
+    summary = dspy.OutputField(desc="项目符号列表，3-5 项")
 ```
 
-### 3. Optimize with Representative Data
+### 3. 使用代表性数据进行优化
 
 ```python
-# Create diverse training examples
+# 创建多样化的训练示例
 trainset = [
-    dspy.Example(question="factual", answer="...).with_inputs("question"),
-    dspy.Example(question="reasoning", answer="...").with_inputs("question"),
-    dspy.Example(question="calculation", answer="...").with_inputs("question"),
+    dspy.Example(question="事实性", answer="...").with_inputs("question"),
+    dspy.Example(question="推理型", answer="...").with_inputs("question"),
+    dspy.Example(question="计算型", answer="...").with_inputs("question"),
 ]
 
-# Use validation set for metric
+# 使用验证集作为指标
 def metric(example, pred, trace=None):
     return example.answer in pred.answer
 ```
 
-### 4. Save and Load Optimized Models
+### 4. 保存和加载优化后的模型
 
 ```python
-# Save
+# 保存
 optimized_qa.save("models/qa_v1.json")
 
-# Load
+# 加载
 loaded_qa = dspy.ChainOfThought("question -> answer")
 loaded_qa.load("models/qa_v1.json")
 ```
 
-### 5. Monitor and Debug
+### 5. 监控和调试
 
 ```python
-# Enable tracing
+# 启用追踪
 dspy.settings.configure(lm=lm, trace=[])
 
-# Run prediction
+# 运行预测
 result = qa(question="...")
 
-# Inspect trace
+# 检查追踪
 for call in dspy.settings.trace:
-    print(f"Prompt: {call['prompt']}")
-    print(f"Response: {call['response']}")
+    print(f"提示: {call['prompt']}")
+    print(f"响应: {call['response']}")
 ```
 
-## Comparison to Other Approaches
+## 与其他方法的比较
 
-| Feature | Manual Prompting | LangChain | DSPy |
-|---------|-----------------|-----------|------|
-| Prompt Engineering | Manual | Manual | Automatic |
-| Optimization | Trial & error | None | Data-driven |
-| Modularity | Low | Medium | High |
-| Type Safety | No | Limited | Yes (Signatures) |
-| Portability | Low | Medium | High |
-| Learning Curve | Low | Medium | Medium-High |
+| 特性 | 手动提示 | LangChain | DSPy |
+|-----|---------|-----------|------|
+| 提示工程 | 手动 | 手动 | 自动 |
+| 优化 | 试错 | 无 | 数据驱动 |
+| 模块化 | 低 | 中 | 高 |
+| 类型安全 | 无 | 有限 | 是（签名） |
+| 可移植性 | 低 | 中 | 高 |
+| 学习曲线 | 低 | 中 | 中-高 |
 
-**When to choose DSPy:**
-- You have training data or can generate it
-- You need systematic prompt improvement
-- You're building complex multi-stage systems
-- You want to optimize across different LMs
+**何时选择 DSPy:**
+- 你有训练数据或可以生成
+- 需要系统化的提示改进
+- 正在构建复杂的多阶段系统
+- 想要跨不同语言模型进行优化
 
-**When to choose alternatives:**
-- Quick prototypes (manual prompting)
-- Simple chains with existing tools (LangChain)
-- Custom optimization logic needed
+**何时选择替代方案:**
+- 快速原型（手动提示）
+- 带现有工具的简单链（LangChain）
+- 需要自定义优化逻辑
 
-## Resources
+## 资源
 
-- **Documentation**: https://dspy.ai
+- **文档**: https://dspy.ai
 - **GitHub**: https://github.com/stanfordnlp/dspy (22k+ stars)
 - **Discord**: https://discord.gg/XCGy2WDCQB
 - **Twitter**: @DSPyOSS
-- **Paper**: "DSPy: Compiling Declarative Language Model Calls into Self-Improving Pipelines"
+- **论文**: "DSPy: Compiling Declarative Language Model Calls into Self-Improving Pipelines"
 
-## See Also
+## 另见
 
-- `references/modules.md` - Detailed module guide (Predict, ChainOfThought, ReAct, ProgramOfThought)
-- `references/optimizers.md` - Optimization algorithms (BootstrapFewShot, MIPRO, BootstrapFinetune)
-- `references/examples.md` - Real-world examples (RAG, agents, classifiers)
+- `references/modules.md` - 详细的模块指南（Predict, ChainOfThought, ReAct, ProgramOfThought）
+- `references/optimizers.md` - 优化算法（BootstrapFewShot, MIPRO, BootstrapFinetune）
+- `references/examples.md` - 真实世界示例（RAG, 智能体, 分类器）
 
 

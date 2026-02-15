@@ -1,94 +1,94 @@
-# Stable Diffusion Troubleshooting Guide
+# Stable Diffusion 故障排除指南
 
-## Installation Issues
+## 安装问题
 
-### Package conflicts
+### 包冲突
 
-**Error**: `ImportError: cannot import name 'cached_download' from 'huggingface_hub'`
+**错误**：`ImportError: cannot import name 'cached_download' from 'huggingface_hub'`
 
-**Fix**:
+**修复**：
 ```bash
-# Update huggingface_hub
+# 更新 huggingface_hub
 pip install --upgrade huggingface_hub
 
-# Reinstall diffusers
+# 重新安装 diffusers
 pip install --upgrade diffusers
 ```
 
-### xFormers installation fails
+### xFormers 安装失败
 
-**Error**: `RuntimeError: CUDA error: no kernel image is available for execution`
+**错误**：`RuntimeError: CUDA error: no kernel image is available for execution`
 
-**Fix**:
+**修复**：
 ```bash
-# Check CUDA version
+# 检查 CUDA 版本
 nvcc --version
 
-# Install matching xformers
-pip install xformers --index-url https://download.pytorch.org/whl/cu121  # For CUDA 12.1
+# 安装匹配的 xformers
+pip install xformers --index-url https://download.pytorch.org/whl/cu121  # 适用于 CUDA 12.1
 
-# Or build from source
+# 或从源码构建
 pip install -v -U git+https://github.com/facebookresearch/xformers.git@main#egg=xformers
 ```
 
-### Torch/CUDA mismatch
+### Torch/CUDA 不匹配
 
-**Error**: `RuntimeError: CUDA error: CUBLAS_STATUS_NOT_INITIALIZED`
+**错误**：`RuntimeError: CUDA error: CUBLAS_STATUS_NOT_INITIALIZED`
 
-**Fix**:
+**修复**：
 ```bash
-# Check versions
+# 检查版本
 python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
 
-# Reinstall PyTorch with correct CUDA
+# 使用正确的 CUDA 重新安装 PyTorch
 pip uninstall torch torchvision
 pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
 ```
 
-## Memory Issues
+## 内存问题
 
-### CUDA out of memory
+### CUDA 内存不足
 
-**Error**: `torch.cuda.OutOfMemoryError: CUDA out of memory`
+**错误**：`torch.cuda.OutOfMemoryError: CUDA out of memory`
 
-**Solutions**:
+**解决方案**：
 
 ```python
-# Solution 1: Enable CPU offloading
+# 方案 1：启用 CPU 卸载
 pipe.enable_model_cpu_offload()
 
-# Solution 2: Sequential CPU offload (more aggressive)
+# 方案 2：顺序 CPU 卸载（更激进）
 pipe.enable_sequential_cpu_offload()
 
-# Solution 3: Attention slicing
+# 方案 3：注意力切片
 pipe.enable_attention_slicing()
 
-# Solution 4: VAE slicing for large images
+# 方案 4：大图像使用 VAE 切片
 pipe.enable_vae_slicing()
 
-# Solution 5: Use lower precision
+# 方案 5：使用低精度
 pipe = DiffusionPipeline.from_pretrained(
     "model-id",
-    torch_dtype=torch.float16  # or torch.bfloat16
+    torch_dtype=torch.float16  # 或 torch.bfloat16
 )
 
-# Solution 6: Reduce batch size
+# 方案 6：减少批大小
 image = pipe(prompt, num_images_per_prompt=1).images[0]
 
-# Solution 7: Generate smaller images
+# 方案 7：生成较小图像
 image = pipe(prompt, height=512, width=512).images[0]
 
-# Solution 8: Clear cache between generations
+# 方案 8：在生成之间清除缓存
 import gc
 torch.cuda.empty_cache()
 gc.collect()
 ```
 
-### Memory grows over time
+### 内存随时间增长
 
-**Problem**: Memory usage increases with each generation
+**问题**：每次生成内存使用增加
 
-**Fix**:
+**修复**：
 ```python
 import gc
 import torch
@@ -98,19 +98,19 @@ def generate_with_cleanup(pipe, prompt, **kwargs):
         image = pipe(prompt, **kwargs).images[0]
         return image
     finally:
-        # Clear cache after generation
+        # 生成后清除缓存
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
         gc.collect()
 ```
 
-### Large model loading fails
+### 大模型加载失败
 
-**Error**: `RuntimeError: Unable to load model weights`
+**错误**：`RuntimeError: Unable to load model weights`
 
-**Fix**:
+**修复**：
 ```python
-# Use low CPU memory mode
+# 使用低 CPU 内存模式
 pipe = DiffusionPipeline.from_pretrained(
     "large-model-id",
     low_cpu_mem_usage=True,
@@ -118,66 +118,66 @@ pipe = DiffusionPipeline.from_pretrained(
 )
 ```
 
-## Generation Issues
+## 生成问题
 
-### Black images
+### 黑色图像
 
-**Problem**: Output images are completely black
+**问题**：输出图像完全为黑色
 
-**Solutions**:
+**解决方案**：
 ```python
-# Solution 1: Disable safety checker
+# 方案 1：禁用安全检查器
 pipe.safety_checker = None
 
-# Solution 2: Check VAE scaling
-# The issue might be with VAE encoding/decoding
-latents = latents / pipe.vae.config.scaling_factor  # Before decode
+# 方案 2：检查 VAE 缩放
+# 问题可能出在 VAE 编码/解码
+latents = latents / pipe.vae.config.scaling_factor  # 解码前
 
-# Solution 3: Ensure proper dtype
+# 方案 3：确保正确的数据类型
 pipe = pipe.to(dtype=torch.float16)
-pipe.vae = pipe.vae.to(dtype=torch.float32)  # VAE often needs fp32
+pipe.vae = pipe.vae.to(dtype=torch.float32)  # VAE 通常需要 fp32
 
-# Solution 4: Check guidance scale
-# Too high can cause issues
-image = pipe(prompt, guidance_scale=7.5).images[0]  # Not 20+
+# 方案 4：检查引导比例
+# 过高会导致问题
+image = pipe(prompt, guidance_scale=7.5).images[0]  # 不是 20+
 ```
 
-### Noise/static images
+### 噪声/静态图像
 
-**Problem**: Output looks like random noise
+**问题**：输出看起来像随机噪声
 
-**Solutions**:
+**解决方案**：
 ```python
-# Solution 1: Increase inference steps
+# 方案 1：增加推理步数
 image = pipe(prompt, num_inference_steps=50).images[0]
 
-# Solution 2: Check scheduler configuration
+# 方案 2：检查调度器配置
 pipe.scheduler = pipe.scheduler.from_config(pipe.scheduler.config)
 
-# Solution 3: Verify model was loaded correctly
-print(pipe.unet)  # Should show model architecture
+# 方案 3：验证模型是否正确加载
+print(pipe.unet)  # 应显示模型架构
 ```
 
-### Blurry images
+### 模糊图像
 
-**Problem**: Output images are low quality or blurry
+**问题**：输出图像质量低或模糊
 
-**Solutions**:
+**解决方案**：
 ```python
-# Solution 1: Use more steps
+# 方案 1：使用更多步数
 image = pipe(prompt, num_inference_steps=50).images[0]
 
-# Solution 2: Use better VAE
+# 方案 2：使用更好的 VAE
 from diffusers import AutoencoderKL
 vae = AutoencoderKL.from_pretrained("stabilityai/sd-vae-ft-mse")
 pipe.vae = vae
 
-# Solution 3: Use SDXL or refiner
+# 方案 3：使用 SDXL 或细化器
 pipe = DiffusionPipeline.from_pretrained(
     "stabilityai/stable-diffusion-xl-base-1.0"
 )
 
-# Solution 4: Upscale with img2img
+# 方案 4：用 img2img 放大
 upscale_pipe = StableDiffusionImg2ImgPipeline.from_pretrained(...)
 upscaled = upscale_pipe(
     prompt=prompt,
@@ -186,53 +186,53 @@ upscaled = upscale_pipe(
 ).images[0]
 ```
 
-### Prompt not being followed
+### 提示词未被遵循
 
-**Problem**: Generated image doesn't match the prompt
+**问题**：生成的图像与提示词不匹配
 
-**Solutions**:
+**解决方案**：
 ```python
-# Solution 1: Increase guidance scale
+# 方案 1：增加引导比例
 image = pipe(prompt, guidance_scale=10.0).images[0]
 
-# Solution 2: Use negative prompts
+# 方案 2：使用负面提示词
 image = pipe(
     prompt="A red car",
     negative_prompt="blue, green, yellow, wrong color",
     guidance_scale=7.5
 ).images[0]
 
-# Solution 3: Use prompt weighting
-# Emphasize important words
+# 方案 3：使用提示词加权
+# 强调重要词汇
 prompt = "A (red:1.5) car on a street"
 
-# Solution 4: Use longer, more detailed prompts
+# 方案 4：使用更长、更详细的提示词
 prompt = """
 A bright red sports car, ferrari style, parked on a city street,
 photorealistic, high detail, 8k, professional photography
 """
 ```
 
-### Distorted faces/hands
+### 扭曲的面部/手部
 
-**Problem**: Faces and hands look deformed
+**问题**：面部和手部看起来变形
 
-**Solutions**:
+**解决方案**：
 ```python
-# Solution 1: Use negative prompts
+# 方案 1：使用负面提示词
 negative_prompt = """
 bad hands, bad anatomy, deformed, ugly, blurry,
 extra fingers, mutated hands, poorly drawn hands,
 poorly drawn face, mutation, deformed face
 """
 
-# Solution 2: Use face-specific models
-# ADetailer or similar post-processing
+# 方案 2：使用面部专用模型
+# ADetailer 或类似的后处理
 
-# Solution 3: Use ControlNet for poses
-# Load pose estimation and condition generation
+# 方案 3：使用 ControlNet 控制姿势
+# 加载姿态估计并条件生成
 
-# Solution 4: Inpaint problematic areas
+# 方案 4：修复有问题的区域
 mask = create_face_mask(image)
 fixed = inpaint_pipe(
     prompt="beautiful detailed face",
@@ -241,286 +241,286 @@ fixed = inpaint_pipe(
 ).images[0]
 ```
 
-## Scheduler Issues
+## 调度器问题
 
-### Scheduler not compatible
+### 调度器不兼容
 
-**Error**: `ValueError: Scheduler ... is not compatible with pipeline`
+**错误**：`ValueError: Scheduler ... is not compatible with pipeline`
 
-**Fix**:
+**修复**：
 ```python
 from diffusers import EulerDiscreteScheduler
 
-# Create scheduler from config
+# 从配置创建调度器
 pipe.scheduler = EulerDiscreteScheduler.from_config(
     pipe.scheduler.config
 )
 
-# Check compatible schedulers
+# 检查兼容的调度器
 print(pipe.scheduler.compatibles)
 ```
 
-### Wrong number of steps
+### 步数错误
 
-**Problem**: Model generates different quality with same steps
+**问题**：相同步数下模型生成质量不同
 
-**Fix**:
+**修复**：
 ```python
-# Reset timesteps explicitly
+# 显式重置时间步
 pipe.scheduler.set_timesteps(num_inference_steps)
 
-# Check scheduler's step count
+# 检查调度器的步数
 print(len(pipe.scheduler.timesteps))
 ```
 
-## LoRA Issues
+## LoRA 问题
 
-### LoRA weights not loading
+### LoRA 权重无法加载
 
-**Error**: `RuntimeError: Error(s) in loading state_dict for UNet2DConditionModel`
+**错误**：`RuntimeError: Error(s) in loading state_dict for UNet2DConditionModel`
 
-**Fix**:
+**修复**：
 ```python
-# Check weight file format
-# Should be .safetensors or .bin
+# 检查权重文件格式
+# 应该是 .safetensors 或 .bin
 
-# Load with correct key prefix
+# 使用正确的键前缀加载
 pipe.load_lora_weights(
     "path/to/lora",
     weight_name="lora.safetensors"
 )
 
-# Try loading into specific component
+# 尝试加载到特定组件
 pipe.unet.load_attn_procs("path/to/lora")
 ```
 
-### LoRA not affecting output
+### LoRA 不影响输出
 
-**Problem**: Generated images look the same with/without LoRA
+**问题**：有/无 LoRA 生成的图像看起来相同
 
-**Fix**:
+**修复**：
 ```python
-# Fuse LoRA weights
+# 融合 LoRA 权重
 pipe.fuse_lora(lora_scale=1.0)
 
-# Or set scale explicitly
+# 或显式设置比例
 pipe.set_adapters(["lora_name"], adapter_weights=[1.0])
 
-# Verify LoRA is loaded
+# 验证 LoRA 已加载
 print(list(pipe.unet.attn_processors.keys()))
 ```
 
-### Multiple LoRAs conflict
+### 多个 LoRA 冲突
 
-**Problem**: Multiple LoRAs produce artifacts
+**问题**：多个 LoRA 产生伪影
 
-**Fix**:
+**修复**：
 ```python
-# Load with different adapter names
+# 使用不同的适配器名称加载
 pipe.load_lora_weights("lora1", adapter_name="style")
 pipe.load_lora_weights("lora2", adapter_name="subject")
 
-# Balance weights
+# 平衡权重
 pipe.set_adapters(
     ["style", "subject"],
-    adapter_weights=[0.5, 0.5]  # Lower weights
+    adapter_weights=[0.5, 0.5]  # 降低权重
 )
 
-# Or use LoRA merge before loading
-# Merge LoRAs offline with appropriate ratios
+# 或在加载前离线合并 LoRA
+# 以适当比例合并 LoRA
 ```
 
-## ControlNet Issues
+## ControlNet 问题
 
-### ControlNet not conditioning
+### ControlNet 不起条件作用
 
-**Problem**: ControlNet has no effect on output
+**问题**：ControlNet 对输出没有影响
 
-**Fix**:
+**修复**：
 ```python
-# Check control image format
-# Should be RGB, matching generation size
+# 检查控制图像格式
+# 应该是 RGB，匹配生成大小
 control_image = control_image.resize((512, 512))
 
-# Increase conditioning scale
+# 增加条件比例
 image = pipe(
     prompt=prompt,
     image=control_image,
-    controlnet_conditioning_scale=1.0,  # Try 0.5-1.5
+    controlnet_conditioning_scale=1.0,  # 尝试 0.5-1.5
     num_inference_steps=30
 ).images[0]
 
-# Verify ControlNet is loaded
+# 验证 ControlNet 已加载
 print(pipe.controlnet)
 ```
 
-### Control image preprocessing
+### 控制图像预处理
 
-**Fix**:
+**修复**：
 ```python
 from controlnet_aux import CannyDetector
 
-# Proper preprocessing
+# 正确的预处理
 canny = CannyDetector()
 control_image = canny(input_image)
 
-# Ensure correct format
+# 确保格式正确
 control_image = control_image.convert("RGB")
 control_image = control_image.resize((512, 512))
 ```
 
-## Hub/Download Issues
+## Hub/下载问题
 
-### Model download fails
+### 模型下载失败
 
-**Error**: `requests.exceptions.ConnectionError`
+**错误**：`requests.exceptions.ConnectionError`
 
-**Fix**:
+**修复**：
 ```bash
-# Set longer timeout
+# 设置更长的超时
 export HF_HUB_DOWNLOAD_TIMEOUT=600
 
-# Use mirror if available
+# 如果有镜像，使用镜像
 export HF_ENDPOINT=https://hf-mirror.com
 
-# Or download manually
+# 或手动下载
 huggingface-cli download stable-diffusion-v1-5/stable-diffusion-v1-5
 ```
 
-### Cache issues
+### 缓存问题
 
-**Error**: `OSError: Can't load model from cache`
+**错误**：`OSError: Can't load model from cache`
 
-**Fix**:
+**修复**：
 ```bash
-# Clear cache
+# 清除缓存
 rm -rf ~/.cache/huggingface/hub
 
-# Or set different cache location
+# 或设置不同的缓存位置
 export HF_HOME=/path/to/cache
 
-# Force re-download
+# 强制重新下载
 pipe = DiffusionPipeline.from_pretrained(
     "model-id",
     force_download=True
 )
 ```
 
-### Access denied for gated models
+### 门控模型访问被拒绝
 
-**Error**: `401 Client Error: Unauthorized`
+**错误**：`401 Client Error: Unauthorized`
 
-**Fix**:
+**修复**：
 ```bash
-# Login to Hugging Face
+# 登录 Hugging Face
 huggingface-cli login
 
-# Or use token
+# 或使用 token
 pipe = DiffusionPipeline.from_pretrained(
     "model-id",
     token="hf_xxxxx"
 )
 
-# Accept model license on Hub website first
+# 先在 Hub 网站上接受模型许可证
 ```
 
-## Performance Issues
+## 性能问题
 
-### Slow generation
+### 生成速度慢
 
-**Problem**: Generation takes too long
+**问题**：生成耗时过长
 
-**Solutions**:
+**解决方案**：
 ```python
-# Solution 1: Use faster scheduler
+# 方案 1：使用更快的调度器
 from diffusers import DPMSolverMultistepScheduler
 pipe.scheduler = DPMSolverMultistepScheduler.from_config(
     pipe.scheduler.config
 )
 
-# Solution 2: Reduce steps
+# 方案 2：减少步数
 image = pipe(prompt, num_inference_steps=20).images[0]
 
-# Solution 3: Use LCM
+# 方案 3：使用 LCM
 from diffusers import LCMScheduler
 pipe.load_lora_weights("latent-consistency/lcm-lora-sdxl")
 pipe.scheduler = LCMScheduler.from_config(pipe.scheduler.config)
 image = pipe(prompt, num_inference_steps=4, guidance_scale=1.0).images[0]
 
-# Solution 4: Enable xFormers
+# 方案 4：启用 xFormers
 pipe.enable_xformers_memory_efficient_attention()
 
-# Solution 5: Compile model
+# 方案 5：编译模型
 pipe.unet = torch.compile(pipe.unet, mode="reduce-overhead", fullgraph=True)
 ```
 
-### First generation is slow
+### 首次生成慢
 
-**Problem**: First image takes much longer
+**问题**：第一张图像耗时更长
 
-**Fix**:
+**修复**：
 ```python
-# Warm up the model
+# 预热模型
 _ = pipe("warmup", num_inference_steps=1)
 
-# Then run actual generation
+# 然后运行实际生成
 image = pipe(prompt, num_inference_steps=50).images[0]
 
-# Compile for faster subsequent runs
+# 编译以加快后续运行
 pipe.unet = torch.compile(pipe.unet)
 ```
 
-## Debugging Tips
+## 调试技巧
 
-### Enable debug logging
+### 启用调试日志
 
 ```python
 import logging
 logging.basicConfig(level=logging.DEBUG)
 
-# Or for specific modules
+# 或针对特定模块
 logging.getLogger("diffusers").setLevel(logging.DEBUG)
 logging.getLogger("transformers").setLevel(logging.DEBUG)
 ```
 
-### Check model components
+### 检查模型组件
 
 ```python
-# Print pipeline components
+# 打印流水线组件
 print(pipe.components)
 
-# Check model config
+# 检查模型配置
 print(pipe.unet.config)
 print(pipe.vae.config)
 print(pipe.scheduler.config)
 
-# Verify device placement
+# 验证设备位置
 print(pipe.device)
 for name, module in pipe.components.items():
     if hasattr(module, 'device'):
         print(f"{name}: {module.device}")
 ```
 
-### Validate inputs
+### 验证输入
 
 ```python
-# Check image dimensions
+# 检查图像尺寸
 print(f"Height: {height}, Width: {width}")
 assert height % 8 == 0, "Height must be divisible by 8"
 assert width % 8 == 0, "Width must be divisible by 8"
 
-# Check prompt tokenization
+# 检查提示词分词
 tokens = pipe.tokenizer(prompt, return_tensors="pt")
-print(f"Token count: {tokens.input_ids.shape[1]}")  # Max 77 for SD
+print(f"Token count: {tokens.input_ids.shape[1]}")  # SD 最大 77
 ```
 
-### Save intermediate results
+### 保存中间结果
 
 ```python
 def save_latents_callback(pipe, step_index, timestep, callback_kwargs):
     latents = callback_kwargs["latents"]
 
-    # Decode and save intermediate
+    # 解码并保存中间结果
     with torch.no_grad():
         image = pipe.vae.decode(latents / pipe.vae.config.scaling_factor).sample
     image = (image / 2 + 0.5).clamp(0, 1)
@@ -536,20 +536,19 @@ image = pipe(
 ).images[0]
 ```
 
-## Getting Help
+## 获取帮助
 
-1. **Documentation**: https://huggingface.co/docs/diffusers
-2. **GitHub Issues**: https://github.com/huggingface/diffusers/issues
-3. **Discord**: https://discord.gg/diffusers
-4. **Forum**: https://discuss.huggingface.co
+1. **文档**：https://huggingface.co/docs/diffusers
+2. **GitHub Issues**：https://github.com/huggingface/diffusers/issues
+3. **Discord**：https://discord.gg/diffusers
+4. **论坛**：https://discuss.huggingface.co
 
-### Reporting Issues
+### 报告问题时请包含
 
-Include:
-- Diffusers version: `pip show diffusers`
-- PyTorch version: `python -c "import torch; print(torch.__version__)"`
-- CUDA version: `nvcc --version`
-- GPU model: `nvidia-smi`
-- Full error traceback
-- Minimal reproducible code
-- Model name/ID used
+- Diffusers 版本：`pip show diffusers`
+- PyTorch 版本：`python -c "import torch; print(torch.__version__)"`
+- CUDA 版本：`nvcc --version`
+- GPU 型号：`nvidia-smi`
+- 完整的错误追踪
+- 最小可复现代码
+- 使用的模型名称/ID

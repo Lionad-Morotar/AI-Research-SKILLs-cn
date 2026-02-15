@@ -1,36 +1,36 @@
-# DPO Variants
+# DPO 变体
 
-Complete guide to Direct Preference Optimization loss variants in TRL.
+TRL 中直接偏好优化损失变体的完整指南。
 
-## Overview
+## 概述
 
-DPO optimizes models using preference data (chosen/rejected pairs). TRL supports 10+ loss variants for different scenarios.
+DPO 使用偏好数据（chosen/rejected 对）优化模型。TRL 支持 10+ 种损失变体以适应不同场景。
 
-## Loss Types
+## 损失类型
 
-### 1. Sigmoid (Standard DPO)
+### 1. Sigmoid（标准 DPO）
 
-**Formula**: `-log(sigmoid(β * logits))`
+**公式**：`-log(sigmoid(β * logits))`
 
-**When to use**: Default choice, general preference alignment
+**何时使用**：默认选择，通用偏好对齐
 
-**Config**:
+**配置**：
 ```python
 DPOConfig(
     loss_type="sigmoid",
-    beta=0.1,  # KL penalty
+    beta=0.1,  # KL 惩罚
     per_device_train_batch_size=64,
     learning_rate=1e-6
 )
 ```
 
-### 2. IPO (Identity Policy Optimization)
+### 2. IPO（Identity Policy Optimization）
 
-**Formula**: `(logits - 1/(2β))²`
+**公式**：`(logits - 1/(2β))²`
 
-**When to use**: Better theoretical foundation, reduce overfitting
+**何时使用**：更好的理论基础，减少过拟合
 
-**Config**:
+**配置**：
 ```python
 DPOConfig(
     loss_type="ipo",
@@ -40,13 +40,13 @@ DPOConfig(
 )
 ```
 
-### 3. Hinge (SLiC)
+### 3. Hinge（SLiC）
 
-**Formula**: `ReLU(1 - β * logits)`
+**公式**：`ReLU(1 - β * logits)`
 
-**When to use**: Margin-based objective
+**何时使用**：基于边距的目标
 
-**Config**:
+**配置**：
 ```python
 DPOConfig(
     loss_type="hinge",
@@ -58,16 +58,16 @@ DPOConfig(
 
 ### 4. Robust DPO
 
-**Formula**: Sigmoid with label smoothing for noise robustness
+**公式**：带标签平滑的 Sigmoid，用于噪声鲁棒性
 
-**When to use**: Noisy preference labels
+**何时使用**：噪声偏好标签
 
-**Config**:
+**配置**：
 ```python
 DPOConfig(
     loss_type="robust",
     beta=0.01,
-    label_smoothing=0.1,  # Noise probability
+    label_smoothing=0.1,  # 噪声概率
     per_device_train_batch_size=16,
     learning_rate=1e-3,
     max_prompt_length=128,
@@ -75,13 +75,13 @@ DPOConfig(
 )
 ```
 
-### 5. BCO Pair (Binary Classification)
+### 5. BCO Pair（二元分类）
 
-**Formula**: Train binary classifier (chosen=1, rejected=0)
+**公式**：训练二元分类器（chosen=1, rejected=0）
 
-**When to use**: Pairwise preference data
+**何时使用**：成对偏好数据
 
-**Config**:
+**配置**：
 ```python
 DPOConfig(
     loss_type="bco_pair",
@@ -95,11 +95,11 @@ DPOConfig(
 
 ### 6. SPPO Hard
 
-**Formula**: Push chosen→0.5, rejected→-0.5
+**公式**：将 chosen 推向 0.5，rejected 推向 -0.5
 
-**When to use**: Nash equilibrium, sparse data
+**何时使用**：纳什均衡，稀疏数据
 
-**Config**:
+**配置**：
 ```python
 DPOConfig(
     loss_type="sppo_hard",
@@ -109,11 +109,11 @@ DPOConfig(
 
 ### 7. DiscoPOP
 
-**Formula**: Log-Ratio Modulated Loss
+**公式**：对数比率调制损失
 
-**When to use**: Automated loss discovery
+**何时使用**：自动损失发现
 
-**Config**:
+**配置**：
 ```python
 DPOConfig(
     loss_type="discopop",
@@ -126,11 +126,11 @@ DPOConfig(
 
 ### 8. APO Zero
 
-**Formula**: Increase chosen, decrease rejected likelihood
+**公式**：增加 chosen 概率，降低 rejected 概率
 
-**When to use**: Model worse than winning outputs
+**何时使用**：模型比获胜输出更差
 
-**Config**:
+**配置**：
 ```python
 DPOConfig(
     loss_type="apo_zero",
@@ -144,84 +144,84 @@ DPOConfig(
 
 ### 9. APO Down
 
-**Formula**: Decrease both, emphasize rejected reduction
+**公式**：同时降低两者，强调 rejected 的减少
 
-**When to use**: Model better than winning outputs
+**何时使用**：模型比获胜输出更好
 
-**Config**:
+**配置**：
 ```python
 DPOConfig(
     loss_type="apo_down",
     beta=0.1,
-    # Same hyperparameters as apo_zero
+    # 与 apo_zero 相同的超参数
 )
 ```
 
 ### 10. AOT & AOT Pair
 
-**Formula**: Distributional alignment via stochastic dominance
+**公式**：通过随机优势进行分布对齐
 
-**When to use**:
-- `aot_pair`: Paired preference data
-- `aot`: Unpaired data
+**何时使用**：
+- `aot_pair`：成对偏好数据
+- `aot`：非成对数据
 
-**Config**:
+**配置**：
 ```python
 DPOConfig(
-    loss_type="aot_pair",  # or "aot"
+    loss_type="aot_pair",  # 或 "aot"
     beta=0.1,
     label_smoothing=0.0
 )
 ```
 
-## Multi-Loss Training
+## 多损失训练
 
-Combine multiple losses:
+组合多个损失：
 
 ```python
 DPOConfig(
     loss_type=["sigmoid", "ipo"],
-    loss_weights=[0.7, 0.3],  # Weighted combination
+    loss_weights=[0.7, 0.3],  # 加权组合
     beta=0.1
 )
 ```
 
-## Key Parameters
+## 关键参数
 
 ### Beta (β)
 
-Controls deviation from reference model:
-- **Higher** (0.5): More conservative, stays close to reference
-- **Lower** (0.01): More aggressive alignment
-- **Default**: 0.1
+控制与参考模型的偏差：
+- **较高**（0.5）：更保守，保持接近参考模型
+- **较低**（0.01）：更激进的对齐
+- **默认**：0.1
 
-### Label Smoothing
+### 标签平滑
 
-For robust DPO:
-- **0.0**: No smoothing (default)
-- **0.1-0.3**: Moderate noise robustness
-- **0.5**: Maximum noise tolerance
+用于鲁棒 DPO：
+- **0.0**：无平滑（默认）
+- **0.1-0.3**：中等噪声鲁棒性
+- **0.5**：最大噪声容忍度
 
-### Max Lengths
+### 最大长度
 
-- `max_prompt_length`: 128-1536
-- `max_completion_length`: 128-512
-- `max_length`: Total sequence (1024-2048)
+- `max_prompt_length`：128-1536
+- `max_completion_length`：128-512
+- `max_length`：总序列（1024-2048）
 
-## Comparison Table
+## 对比表
 
-| Loss | Speed | Stability | Best For |
+| 损失 | 速度 | 稳定性 | 最佳用途 |
 |------|-------|-----------|----------|
-| Sigmoid | Fast | Good | **General use** |
-| IPO | Fast | Better | Overfitting issues |
-| Hinge | Fast | Good | Margin objectives |
-| Robust | Fast | Best | Noisy data |
-| BCO | Medium | Good | Binary classification |
-| DiscoPOP | Fast | Good | New architectures |
-| APO | Fast | Good | Model quality matching |
+| Sigmoid | 快 | 良好 | **通用** |
+| IPO | 快 | 更好 | 过拟合问题 |
+| Hinge | 快 | 良好 | 边距目标 |
+| Robust | 快 | 最佳 | 噪声数据 |
+| BCO | 中等 | 良好 | 二元分类 |
+| DiscoPOP | 快 | 良好 | 新架构 |
+| APO | 快 | 良好 | 模型质量匹配 |
 
-## References
+## 参考文献
 
-- DPO paper: https://arxiv.org/abs/2305.18290
-- IPO paper: https://arxiv.org/abs/2310.12036
-- TRL docs: https://huggingface.co/docs/trl/dpo_trainer
+- DPO 论文：https://arxiv.org/abs/2305.18290
+- IPO 论文：https://arxiv.org/abs/2310.12036
+- TRL 文档：https://huggingface.co/docs/trl/dpo_trainer

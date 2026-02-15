@@ -56,7 +56,7 @@ const CategoryItem: React.FC<CategoryItemProps> = ({
   const opacity = interpolate(itemSpring, [0, 1], [0, 1]);
   const translateY = interpolate(itemSpring, [0, 1], [15, 0]);
 
-  // Selection animation happens later
+  // 选中动画稍后发生
   const selectDelay = 0.8 * fps;
   const selectSpring = spring({
     frame: adjustedFrame - selectDelay,
@@ -124,7 +124,7 @@ export const CategorySelection: React.FC<CategorySelectionProps> = ({
 
   const staggerDelay = 0.1 * fps;
 
-  // Header animation
+  // 标题动画
   const headerSpring = spring({
     frame: Math.max(0, frame - startDelay),
     fps,
@@ -150,7 +150,7 @@ export const CategorySelection: React.FC<CategorySelectionProps> = ({
           marginBottom: 8,
         }}
       >
-        What would you like to install?
+        你想安装什么？
       </div>
 
       <div
@@ -162,7 +162,7 @@ export const CategorySelection: React.FC<CategorySelectionProps> = ({
           marginBottom: 16,
         }}
       >
-        {">"} Everything (82 skills)
+        {">"} 全部 (82 skills)
       </div>
 
       <div

@@ -9,7 +9,7 @@ import { loadFont } from "@remotion/google-fonts/JetBrainsMono";
 
 const { fontFamily: monoFont } = loadFont();
 
-// Terminal color scheme (dark theme)
+// 终端配色方案（深色主题）
 const COLORS = {
   bg: "#1a1a2e",
   terminalBg: "#0d1117",
@@ -37,7 +37,7 @@ export const Terminal: React.FC<TerminalProps> = ({
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
-  // Fade in the terminal
+  // 终端淡入效果
   const opacity = interpolate(frame, [0, 0.5 * fps], [0, 1], {
     extrapolateRight: "clamp",
   });
@@ -59,7 +59,7 @@ export const Terminal: React.FC<TerminalProps> = ({
         border: `1px solid ${COLORS.terminalBorder}`,
       }}
     >
-      {/* Terminal Header */}
+      {/* 终端标题栏 */}
       <div
         style={{
           backgroundColor: "#161b22",
@@ -109,10 +109,10 @@ export const Terminal: React.FC<TerminalProps> = ({
         >
           {title}
         </div>
-        <div style={{ width: 52 }} /> {/* Spacer for centering */}
+        <div style={{ width: 52 }} /> {/* 用于居中的占位符 */}
       </div>
 
-      {/* Terminal Body */}
+      {/* 终端主体 */}
       <div
         style={{
           backgroundColor: COLORS.terminalBg,
@@ -130,7 +130,7 @@ export const Terminal: React.FC<TerminalProps> = ({
   );
 };
 
-// Typing cursor component
+// 打字光标组件
 type CursorProps = {
   visible?: boolean;
 };
@@ -163,7 +163,7 @@ export const Cursor: React.FC<CursorProps> = ({ visible = true }) => {
   );
 };
 
-// Typewriter text component
+// 打字机文本组件
 type TypewriterProps = {
   text: string;
   startFrame?: number;
@@ -197,7 +197,7 @@ export const Typewriter: React.FC<TypewriterProps> = ({
   );
 };
 
-// Command line with prompt
+// 带提示符的命令行
 type CommandLineProps = {
   command: string;
   startFrame?: number;
@@ -217,7 +217,7 @@ export const CommandLine: React.FC<CommandLineProps> = ({
   );
 };
 
-// Colored text span
+// 彩色文本组件
 type ColoredTextProps = {
   children: React.ReactNode;
   color: keyof typeof COLORS;

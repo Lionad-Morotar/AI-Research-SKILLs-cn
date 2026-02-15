@@ -1,37 +1,37 @@
-# Custom Models
+# 自定义模型
 
-Guide to implementing custom model architectures in LitGPT.
+在 LitGPT 中实现自定义模型架构的指南。
 
-## Overview
+## 概述
 
-LitGPT's clean, single-file implementations make it easy to create custom architectures. You can extend the base `GPT` class or create entirely new models.
+LitGPT 简洁的单文件实现使得创建自定义架构变得容易。你可以扩展基础的 `GPT` 类或创建全新的模型。
 
-**Use cases**:
-- Implementing new research architectures
-- Adapting models for specific domains
-- Experimenting with attention mechanisms
-- Adding custom layers or components
+**使用场景**：
+- 实现新的研究架构
+- 为特定领域适配模型
+- 实验不同的注意力机制
+- 添加自定义层或组件
 
-## Key Files and Classes
+## 关键文件和类
 
-### Core Architecture (`litgpt/model.py`)
+### 核心架构 (`litgpt/model.py`)
 
-**Main classes**:
-- `GPT`: Top-level model class
-- `Block`: Transformer block (attention + MLP)
-- `CausalSelfAttention`: Attention mechanism
-- `MLP`: Feed-forward network
-- `RMSNorm` / `LayerNorm`: Normalization layers
+**主要类**：
+- `GPT`：顶层模型类
+- `Block`：Transformer 块（注意力 + MLP）
+- `CausalSelfAttention`：注意力机制
+- `MLP`：前馈网络
+- `RMSNorm` / `LayerNorm`：归一化层
 
-**Configuration** (`litgpt/config.py`):
-- `Config`: Base configuration dataclass
-- Model-specific configs: `LlamaConfig`, `MistralConfig`, `PhiConfig`, etc.
+**配置** (`litgpt/config.py`)：
+- `Config`：基础配置数据类
+- 特定模型的配置：`LlamaConfig`、`MistralConfig`、`PhiConfig` 等
 
-## Custom Architecture Workflow
+## 自定义架构工作流
 
-### Step 1: Define Configuration
+### 步骤 1：定义配置
 
-Create a `Config` dataclass with your model's hyperparameters:
+使用模型超参数创建 `Config` 数据类：
 
 ```python
 from dataclasses import dataclass
@@ -57,9 +57,9 @@ class MyModelConfig(Config):
     intermediate_size: int = 11008
 ```
 
-### Step 2: Implement Custom Components
+### 步骤 2：实现自定义组件
 
-#### Option A: Custom Attention
+#### 选项 A：自定义注意力
 
 ```python
 from litgpt.model import CausalSelfAttention
@@ -98,7 +98,7 @@ class CustomAttention(CausalSelfAttention):
         return self.proj(y)
 ```
 
-#### Option B: Custom MLP
+#### 选项 B：自定义 MLP
 
 ```python
 from litgpt.model import MLP
@@ -119,7 +119,7 @@ class CustomMLP(MLP):
         return x
 ```
 
-#### Option C: Custom Block
+#### 选项 C：自定义 Block
 
 ```python
 from litgpt.model import Block
@@ -149,7 +149,7 @@ class CustomBlock(Block):
         return x
 ```
 
-### Step 3: Create Custom GPT Model
+### 步骤 3：创建自定义 GPT 模型
 
 ```python
 from litgpt.model import GPT
@@ -209,9 +209,9 @@ class CustomGPT(GPT):
         return self.lm_head(x)
 ```
 
-### Step 4: Register Configuration
+### 步骤 4：注册配置
 
-Add your config to `litgpt/config.py`:
+将你的配置添加到 `litgpt/config.py`：
 
 ```python
 # In litgpt/config.py
@@ -232,7 +232,7 @@ configs = [
 ]
 ```
 
-### Step 5: Use Your Custom Model
+### 步骤 5：使用你的自定义模型
 
 ```python
 from litgpt.api import LLM
@@ -250,11 +250,11 @@ result = llm.generate("Once upon a time", max_new_tokens=100)
 print(result)
 ```
 
-## Real Example: Adapter Fine-tuning
+## 实际示例：Adapter 微调
 
-LitGPT's `Adapter` implementation shows a complete custom architecture:
+LitGPT 的 `Adapter` 实现展示了一个完整的自定义架构：
 
-### Adapter Configuration
+### Adapter 配置
 
 ```python
 @dataclass
@@ -264,7 +264,7 @@ class Config(BaseConfig):
     adapter_start_layer: int = 2
 ```
 
-### Adapter GPT Model
+### Adapter GPT 模型
 
 ```python
 class GPT(BaseModel):
@@ -309,7 +309,7 @@ class Block(BaseBlock):
         )
 ```
 
-### Adapter Attention
+### Adapter 注意力
 
 ```python
 class CausalSelfAttention(BaseCausalSelfAttention):
@@ -336,11 +336,11 @@ class CausalSelfAttention(BaseCausalSelfAttention):
         return self.proj(y)
 ```
 
-See full implementation: `litgpt/finetune/adapter.py`
+完整实现参见：`litgpt/finetune/adapter.py`
 
-## Real Example: AdapterV2
+## 实际示例：AdapterV2
 
-AdapterV2 shows custom linear layers:
+AdapterV2 展示了自定义线性层：
 
 ### AdapterV2Linear
 
@@ -368,23 +368,23 @@ class AdapterV2Linear(torch.nn.Module):
         return out + adapter_out
 ```
 
-See full implementation: `litgpt/finetune/adapter_v2.py`
+完整实现参见：`litgpt/finetune/adapter_v2.py`
 
-## Custom Model Checklist
+## 自定义模型检查清单
 
-- [ ] Define `Config` dataclass with all hyperparameters
-- [ ] Implement custom components (Attention, MLP, Block)
-- [ ] Create custom `GPT` class
-- [ ] Implement `_init_weights()` for proper initialization
-- [ ] Implement `forward()` matching base signature
-- [ ] Register configuration in `litgpt/config.py`
-- [ ] Test with small model (100M params) first
-- [ ] Verify training convergence
-- [ ] Profile memory usage
+- [ ] 定义包含所有超参数的 `Config` 数据类
+- [ ] 实现自定义组件（Attention、MLP、Block）
+- [ ] 创建自定义 `GPT` 类
+- [ ] 实现 `_init_weights()` 以正确初始化权重
+- [ ] 实现 `forward()`，签名需与基类匹配
+- [ ] 在 `litgpt/config.py` 中注册配置
+- [ ] 先用小模型（1 亿参数）测试
+- [ ] 验证训练收敛性
+- [ ] 分析内存使用情况
 
-## Testing Your Custom Model
+## 测试你的自定义模型
 
-### Unit Test
+### 单元测试
 
 ```python
 import torch
@@ -418,7 +418,7 @@ if __name__ == "__main__":
     test_custom_model()
 ```
 
-### Training Test
+### 训练测试
 
 ```python
 from litgpt.api import LLM
@@ -439,9 +439,9 @@ def test_training():
     print("✓ Training works")
 ```
 
-## Common Patterns
+## 常见模式
 
-### Adding New Attention Mechanism
+### 添加新的注意力机制
 
 ```python
 class MyAttention(nn.Module):
@@ -477,7 +477,7 @@ class MyAttention(nn.Module):
         return out
 ```
 
-### Adding Mixture of Experts
+### 添加混合专家（MoE）
 
 ```python
 class MoELayer(nn.Module):
@@ -522,7 +522,7 @@ class MoELayer(nn.Module):
         return output
 ```
 
-### Adding Positional Encoding
+### 添加位置编码
 
 ```python
 class CustomPositionalEncoding(nn.Module):
@@ -551,18 +551,18 @@ class CustomPositionalEncoding(nn.Module):
         return x + self.pos_encoding[:x.size(1), :]
 ```
 
-## Debugging Tips
+## 调试技巧
 
-1. **Start small**: Test with 2 layers, 128 hidden size
-2. **Check shapes**: Print tensor shapes at each step
-3. **Verify gradients**: Ensure all parameters have gradients
-4. **Compare to base**: Run same config with base `GPT` model
-5. **Profile memory**: Use `torch.cuda.memory_summary()`
+1. **从小规模开始**：使用 2 层、128 隐藏层大小进行测试
+2. **检查形状**：在每一步打印张量形状
+3. **验证梯度**：确保所有参数都有梯度
+4. **与基类对比**：使用相同配置运行基类 `GPT` 模型
+5. **分析内存**：使用 `torch.cuda.memory_summary()`
 
-## References
+## 参考资料
 
-- Base model: `litgpt/model.py`
-- Configuration: `litgpt/config.py`
-- Adapter example: `litgpt/finetune/adapter.py`
-- AdapterV2 example: `litgpt/finetune/adapter_v2.py`
-- LoRA example: `litgpt/finetune/lora.py`
+- 基础模型：`litgpt/model.py`
+- 配置：`litgpt/config.py`
+- Adapter 示例：`litgpt/finetune/adapter.py`
+- AdapterV2 示例：`litgpt/finetune/adapter_v2.py`
+- LoRA 示例：`litgpt/finetune/lora.py`

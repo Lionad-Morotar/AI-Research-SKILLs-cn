@@ -1,21 +1,21 @@
-# Memory Optimization
+# 内存优化
 
-Complete guide to CPU offloading, gradient checkpointing, memory profiling, and advanced memory-saving strategies with bitsandbytes.
+bitsandbytes 的 CPU 卸载、梯度检查点、内存分析和高级内存节省策略完整指南。
 
-## Overview
+## 概述
 
-Memory optimization techniques for fitting large models:
-- **Quantization**: 50-75% reduction (covered in other docs)
-- **CPU offloading**: Move weights to CPU/disk
-- **Gradient checkpointing**: Trade compute for memory
-- **Optimizer strategies**: 8-bit, paged optimizers
-- **Mixed precision**: FP16/BF16 training
+用于适配大型模型的内存优化技术：
+- **量化**: 50-75% 减少（在其他文档中介绍）
+- **CPU 卸载**: 将权重移至 CPU/磁盘
+- **梯度检查点**: 用计算换内存
+- **优化器策略**: 8 位、分页优化器
+- **混合精度**: FP16/BF16 训练
 
-## CPU Offloading
+## CPU 卸载
 
-### Basic CPU Offloading
+### 基本 CPU 卸载
 
-Move parts of the model to CPU RAM when not in use.
+将模型部分移至 CPU RAM 以便在不使用时释放 GPU。
 
 ```python
 from transformers import AutoModelForCausalLM, BitsAndBytesConfig
@@ -29,21 +29,21 @@ config = BitsAndBytesConfig(
 model = AutoModelForCausalLM.from_pretrained(
     "meta-llama/Llama-2-70b-hf",
     quantization_config=config,
-    device_map="auto",  # Automatic device placement
+    device_map="auto",  # 自动设备放置
     max_memory={0: "40GB", "cpu": "100GB"}  # 40GB GPU, 100GB CPU
 )
 ```
 
-**How it works**:
-- Weights stored on CPU
-- Moved to GPU only when needed for computation
-- Automatically managed by `accelerate`
+**工作原理**：
+- 权重存储在 CPU 上
+- 仅在计算需要时移至 GPU
+- 由 `accelerate` 自动管理
 
-**Trade-off**: ~5-10× slower but enables larger models
+**权衡**: 速度慢约 5-10 倍，但可以运行更大的模型
 
-### Multi-GPU Offloading
+### 多 GPU 卸载
 
-Distribute across multiple GPUs + CPU:
+跨多个 GPU + CPU 分发：
 
 ```python
 model = AutoModelForCausalLM.from_pretrained(
@@ -60,28 +60,28 @@ model = AutoModelForCausalLM.from_pretrained(
 )
 ```
 
-**Result**: 405B model (4-bit = ~200GB) fits on 4×80GB GPUs + CPU
+**结果**: 405B 模型（4 位 ≈ 200GB）适配 4×80GB GPU + CPU
 
-### Disk Offloading
+### 磁盘卸载
 
-For models too large even for CPU RAM:
+对于连 CPU RAM 都不够大的模型：
 
 ```python
 model = AutoModelForCausalLM.from_pretrained(
     "meta-llama/Llama-2-405b-hf",
     quantization_config=config,
     device_map="auto",
-    offload_folder="./offload",  # Disk offload directory
+    offload_folder="./offload",  # 磁盘卸载目录
     offload_state_dict=True,
     max_memory={0: "40GB", "cpu": "50GB"}
 )
 ```
 
-**Trade-off**: Extremely slow (~100× slower) but works
+**权衡**: 极慢（约 100 倍），但能工作
 
-### Manual Device Mapping
+### 手动设备映射
 
-For precise control:
+精确控制：
 
 ```python
 device_map = {
@@ -104,11 +104,11 @@ model = AutoModelForCausalLM.from_pretrained(
 )
 ```
 
-## Gradient Checkpointing
+## 梯度检查点
 
-Recompute activations during backward pass instead of storing them.
+在反向传播期间重新计算激活值而非存储它们。
 
-### Enable for HuggingFace Models
+### 为 HuggingFace 模型启用
 
 ```python
 from transformers import AutoModelForCausalLM
@@ -118,19 +118,19 @@ model = AutoModelForCausalLM.from_pretrained(
     quantization_config=config
 )
 
-# Enable gradient checkpointing
+# 启用梯度检查点
 model.gradient_checkpointing_enable()
 ```
 
-**Memory savings**: ~30-50% activation memory
-**Cost**: ~20% slower training
+**内存节省**: 约 30-50% 激活内存
+**代价**: 训练速度慢约 20%
 
-### With QLoRA
+### 与 QLoRA 配合使用
 
 ```python
 from peft import prepare_model_for_kbit_training
 
-# Enable gradient checkpointing before preparing for training
+# 在准备训练之前启用梯度检查点
 model.gradient_checkpointing_enable()
 model = prepare_model_for_kbit_training(
     model,
@@ -138,54 +138,54 @@ model = prepare_model_for_kbit_training(
 )
 ```
 
-### Configure Checkpointing Frequency
+### 配置检查点频率
 
 ```python
-# Checkpoint every layer (maximum memory savings)
+# 每层检查点（最大内存节省）
 model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
 ```
 
-### Memory Breakdown
+### 内存分解
 
-Example: Llama 2 13B forward pass
+示例：Llama 2 13B 前向传播
 
-| Component | Without Checkpointing | With Checkpointing |
+| 组件 | 无检查点 | 有检查点 |
 |-----------|----------------------|-------------------|
-| Model weights | 26 GB | 26 GB |
-| Activations | 12 GB | **3 GB** |
-| Gradients | 26 GB | 26 GB |
-| Optimizer | 52 GB | 52 GB |
-| **Total** | 116 GB | **107 GB** |
+| 模型权重 | 26 GB | 26 GB |
+| 激活值 | 12 GB | **3 GB** |
+| 梯度 | 26 GB | 26 GB |
+| 优化器 | 52 GB | 52 GB |
+| **总计** | 116 GB | **107 GB** |
 
-**Savings**: ~9GB for 13B model
+**节省**: 13B 模型约 9GB
 
-## 8-Bit Optimizers
+## 8 位优化器
 
-Use 8-bit optimizer states instead of 32-bit.
+使用 8 位优化器状态而非 32 位。
 
-### Standard AdamW Memory
+### 标准 AdamW 内存
 
 ```
-Optimizer memory = 2 × model_params × 4 bytes (FP32)
-                 = 8 × model_params
+优化器内存 = 2 × 模型参数 × 4 字节 (FP32)
+                 = 8 × 模型参数
 
-Example (Llama 2 70B):
+示例 (Llama 2 70B):
 = 8 × 70B = 560 GB
 ```
 
-### 8-Bit AdamW Memory
+### 8 位 AdamW 内存
 
 ```
-Optimizer memory = 2 × model_params × 1 byte (INT8)
-                 = 2 × model_params
+优化器内存 = 2 × 模型参数 × 1 字节 (INT8)
+                 = 2 × 模型参数
 
-Example (Llama 2 70B):
+示例 (Llama 2 70B):
 = 2 × 70B = 140 GB
 
-Savings: 420 GB (75% reduction!)
+节省: 420 GB (减少 75%！)
 ```
 
-### Enable in Transformers
+### 在 Transformers 中启用
 
 ```python
 from transformers import TrainingArguments
@@ -193,22 +193,22 @@ from transformers import TrainingArguments
 training_args = TrainingArguments(
     output_dir="./output",
     per_device_train_batch_size=4,
-    optim="paged_adamw_8bit",  # 8-bit optimizer
+    optim="paged_adamw_8bit",  # 8 位优化器
     learning_rate=2e-4
 )
 ```
 
-### Available 8-Bit Optimizers
+### 可用的 8 位优化器
 
-| Optimizer | Name | Use Case |
+| 优化器 | 名称 | 用例 |
 |-----------|------|----------|
-| AdamW 8-bit | `adamw_8bit` | General training |
-| Paged AdamW 8-bit | `paged_adamw_8bit` | **Recommended** (prevents OOM) |
-| Paged AdamW 32-bit | `paged_adamw_32bit` | High accuracy needed |
+| AdamW 8-bit | `adamw_8bit` | 通用训练 |
+| Paged AdamW 8-bit | `paged_adamw_8bit` | **推荐**（防止 OOM） |
+| Paged AdamW 32-bit | `paged_adamw_32bit` | 需要高精度 |
 
-**Recommendation**: Always use `paged_adamw_8bit`
+**推荐**: 始终使用 `paged_adamw_8bit`
 
-### Manual Usage
+### 手动使用
 
 ```python
 import bitsandbytes as bnb
@@ -221,92 +221,92 @@ optimizer = bnb.optim.PagedAdamW8bit(
 )
 ```
 
-## Paged Optimizers
+## 分页优化器
 
-Paged optimizers use unified memory (GPU + CPU) to prevent OOM.
+分页优化器使用统一内存（GPU + CPU）来防止 OOM。
 
-### How It Works
+### 工作原理
 
-- Optimizer states stored in paged memory
-- Pages swap between GPU and CPU as needed
-- Prevents hard OOM crashes
+- 优化器状态存储在分页内存中
+- 页面根据需要在 GPU 和 CPU 之间交换
+- 防止硬性 OOM 崩溃
 
-### Configuration
+### 配置
 
 ```python
 from transformers import TrainingArguments
 
 training_args = TrainingArguments(
-    optim="paged_adamw_8bit",  # Enables paging
-    # Paging happens automatically
+    optim="paged_adamw_8bit",  # 启用分页
+    # 分页自动发生
 )
 ```
 
-### Benefits
+### 优势
 
-✅ No hard OOM (graceful degradation)
-✅ Enables larger batch sizes
-✅ Combines with 8-bit for maximum savings
+✅ 无硬性 OOM（优雅降级）
+✅ 支持更大批大小
+✅ 与 8 位结合实现最大节省
 
-### Performance
+### 性能
 
-**Speed**: ~5-10% slower than standard optimizer
-**Memory**: Effectively unlimited (uses CPU + swap)
+**速度**: 比标准优化器慢约 5-10%
+**内存**: 实际无限制（使用 CPU + 交换）
 
-## Mixed Precision Training
+## 混合精度训练
 
-Use lower precision for faster training and less memory.
+使用较低精度实现更快训练和更少内存。
 
-### BF16 Training (Recommended)
+### BF16 训练（推荐）
 
 ```python
 training_args = TrainingArguments(
-    bf16=True,  # BFloat16 training
+    bf16=True,  # BFloat16 训练
     bf16_full_eval=True
 )
 ```
 
-**Requirements**: Ampere+ GPUs (A100, H100, RTX 3090+)
+**要求**: Ampere+ GPU（A100、H100、RTX 3090+）
 
-**Benefits**:
-- 2× faster training
-- 50% less activation memory
-- Better stability than FP16
+**优势**：
+- 训练快 2 倍
+- 激活内存减少 50%
+- 比 FP16 更稳定
 
-### FP16 Training
+### FP16 训练
 
 ```python
 training_args = TrainingArguments(
-    fp16=True,  # Float16 training
+    fp16=True,  # Float16 训练
     fp16_full_eval=True
 )
 ```
 
-**Requirements**: Volta+ GPUs (V100, A100, RTX 2080+)
+**要求**: Volta+ GPU（V100、A100、RTX 2080+）
 
-**Benefits**:
-- 2× faster training
-- 50% less activation memory
-- Slightly less stable than BF16
+**优势**：
+- 训练快 2 倍
+- 激活内存减少 50%
+- 比 BF16 稍不稳定
 
-### Precision Comparison
+### 精度对比
 
-| Precision | Speed | Memory | Stability | Use Case |
+| 精度 | 速度 | 内存 | 稳定性 | 用例 |
 |-----------|-------|--------|-----------|----------|
-| FP32 | 1× | 100% | Best | Debugging |
-| BF16 | 2× | 50% | Good | **Recommended** |
-| FP16 | 2× | 50% | Fair | V100 only |
+| FP32 | 1× | 100% | 最佳 | 调试 |
+| BF16 | 2× | 50% | 良好 | **推荐** |
+| FP16 | 2× | 50% | 一般 | 仅 V100 |
 
-## Complete Memory Optimization Stack
+## 完整内存优化栈
 
-### Maximum Optimization (Llama 2 70B on Single A100 80GB)
+### 最大优化（单卡 A100 80GB 上的 Llama 2 70B）
 
 ```python
 from transformers import AutoModelForCausalLM, BitsAndBytesConfig, TrainingArguments
 from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
 import torch
 
-# Step 1: 4-bit quantization
+# 步骤 1：4 位量化
 bnb_config = BitsAndBytesConfig(
     load_in_4bit=True,
     bnb_4bit_compute_dtype=torch.bfloat16,
@@ -318,18 +318,18 @@ model = AutoModelForCausalLM.from_pretrained(
     "meta-llama/Llama-2-70b-hf",
     quantization_config=bnb_config,
     device_map="auto",
-    max_memory={0: "70GB", "cpu": "100GB"}  # CPU offload if needed
+    max_memory={0: "70GB", "cpu": "100GB"}  # 如需要 CPU 卸载
 )
 
-# Step 2: Gradient checkpointing
+# 步骤 2：梯度检查点
 model.gradient_checkpointing_enable()
 
-# Step 3: Prepare for training
+# 步骤 3：准备训练
 model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=True)
 
-# Step 4: LoRA adapters
+# 步骤 4：LoRA 适配器
 lora_config = LoraConfig(
-    r=16,  # Lower rank for memory
+    r=16,  # 较低秩以节省内存
     lora_alpha=32,
     target_modules="all-linear",
     lora_dropout=0.05,
@@ -339,74 +339,74 @@ lora_config = LoraConfig(
 
 model = get_peft_model(model, lora_config)
 
-# Step 5: Training arguments
+# 步骤 5：训练参数
 training_args = TrainingArguments(
     output_dir="./output",
-    per_device_train_batch_size=1,  # Small batch
-    gradient_accumulation_steps=16,  # Effective batch = 16
-    bf16=True,  # Mixed precision
-    optim="paged_adamw_8bit",  # 8-bit optimizer
+    per_device_train_batch_size=1,  # 小批次
+    gradient_accumulation_steps=16,  # 有效批次 = 16
+    bf16=True,  # 混合精度
+    optim="paged_adamw_8bit",  # 8 位优化器
     max_grad_norm=0.3,
     learning_rate=2e-4
 )
 
-# Memory usage: ~75GB (fits on A100 80GB!)
+# 内存使用: ~75GB（适配 A100 80GB！）
 ```
 
-### Memory Breakdown
+### 内存分解
 
-| Component | Memory |
+| 组件 | 内存 |
 |-----------|--------|
-| Model (4-bit) | 35 GB |
-| LoRA adapters | 0.5 GB |
-| Activations (with checkpointing) | 8 GB |
-| Gradients | 0.5 GB |
-| Optimizer (8-bit paged) | 1 GB |
-| Batch buffer | 10 GB |
-| CUDA overhead | 5 GB |
-| **Total** | **~75 GB** |
+| 模型（4 位） | 35 GB |
+| LoRA 适配器 | 0.5 GB |
+| 激活值（有检查点） | 8 GB |
+| 梯度 | 0.5 GB |
+| 优化器（8 位分页） | 1 GB |
+| 批次缓冲 | 10 GB |
+| CUDA 开销 | 5 GB |
+| **总计** | **~75 GB** |
 
-## Memory Profiling
+## 内存分析
 
-### PyTorch Memory Profiler
+### PyTorch 内存分析器
 
 ```python
 import torch
 
-# Start profiling
+# 开始分析
 torch.cuda.empty_cache()
 torch.cuda.reset_peak_memory_stats()
 
-# Your code here
+# 您的代码
 model = AutoModelForCausalLM.from_pretrained(...)
 model.generate(...)
 
-# Check memory
-print(f"Allocated: {torch.cuda.memory_allocated()/1e9:.2f} GB")
-print(f"Peak: {torch.cuda.max_memory_allocated()/1e9:.2f} GB")
-print(f"Cached: {torch.cuda.memory_reserved()/1e9:.2f} GB")
+# 检查内存
+print(f"已分配: {torch.cuda.memory_allocated()/1e9:.2f} GB")
+print(f"峰值: {torch.cuda.max_memory_allocated()/1e9:.2f} GB")
+print(f"已缓存: {torch.cuda.memory_reserved()/1e9:.2f} GB")
 ```
 
-### Detailed Memory Summary
+### 详细内存摘要
 
 ```python
 print(torch.cuda.memory_summary())
 ```
 
-Output:
+输出:
 ```
 |===========================================================================|
-|                  PyTorch CUDA memory summary                             |
+|                  PyTorch CUDA 内存摘要                                    |
 |---------------------------------------------------------------------------|
-| Metric           | Cur Usage | Peak Usage | Tot Alloc | Tot Freed       |
+| 指标           | 当前使用 | 峰值使用 | 总分配 | 总释放           |
 |---------------------------------------------------------------------------|
-| Allocated memory | 45.2 GB   | 52.3 GB    | 156.8 GB  | 111.6 GB        |
-| Active memory    | 45.2 GB   | 52.3 GB    | 156.8 GB  | 111.6 GB        |
-| GPU reserved     | 46.0 GB   | 54.0 GB    | 54.0 GB   | 8.0 GB          |
+| 已分配内存 | 45.2 GB   | 52.3 GB    | 156.8 GB  | 111.6 GB        |
+| 活跃内存    | 45.2 GB   | 52.3 GB    | 156.8 GB  | 111.6 GB        |
+| GPU 保留     | 46.0 GB   | 54.0 GB    | 54.0 GB   | 8.0 GB          |
 |===========================================================================|
 ```
 
-### Track Memory During Training
+### 训练期间跟踪内存
 
 ```python
 from transformers import TrainerCallback
@@ -416,7 +416,7 @@ class MemoryCallback(TrainerCallback):
         if state.global_step % 10 == 0:
             allocated = torch.cuda.memory_allocated() / 1e9
             reserved = torch.cuda.memory_reserved() / 1e9
-            print(f"Step {state.global_step}: {allocated:.2f}GB allocated, {reserved:.2f}GB reserved")
+            print(f"步骤 {state.global_step}: {allocated:.2f}GB 已分配, {reserved:.2f}GB 已保留")
 
 trainer = Trainer(
     model=model,
@@ -425,44 +425,44 @@ trainer = Trainer(
 )
 ```
 
-## Troubleshooting OOM
+## OOM 故障排除
 
-### Diagnostic Steps
+### 诊断步骤
 
-1. **Check current memory**:
+1. **检查当前内存**:
    ```python
    print(torch.cuda.memory_summary())
    ```
 
-2. **Try smaller batch**:
+2. **尝试更小批次**:
    ```python
    per_device_train_batch_size=1
    ```
 
-3. **Enable gradient checkpointing**:
+3. **启用梯度检查点**:
    ```python
    model.gradient_checkpointing_enable()
    ```
 
-4. **Use 8-bit optimizer**:
+4. **使用 8 位优化器**:
    ```python
    optim="paged_adamw_8bit"
    ```
 
-5. **Add CPU offloading**:
+5. **添加 CPU 卸载**:
    ```python
    max_memory={0: "70GB", "cpu": "100GB"}
    ```
 
-6. **Reduce LoRA rank**:
+6. **降低 LoRA 秩**:
    ```python
-   r=8  # Instead of 16
+   r=8  # 代替 16
    ```
 
-### Emergency: Last Resort
+### 紧急：最后手段
 
 ```python
-# Absolute minimum memory config
+# 绝对最小内存配置
 model = AutoModelForCausalLM.from_pretrained(
     "model-name",
     quantization_config=BitsAndBytesConfig(load_in_4bit=True),
@@ -481,41 +481,41 @@ training_args = TrainingArguments(
 )
 ```
 
-**Result**: Extremely slow but will probably work
+**结果**: 极慢但可能能工作
 
-## Best Practices
+## 最佳实践
 
-1. **Start with quantization**: 4-bit gives 75% savings
-2. **Add gradient checkpointing**: 30-50% activation savings
-3. **Use 8-bit optimizer**: 75% optimizer savings
-4. **Enable mixed precision**: 50% activation savings
-5. **CPU offload only if needed**: Slow but enables larger models
-6. **Profile regularly**: Identify memory bottlenecks
-7. **Test with small batches**: Prevent OOM during development
+1. **从量化开始**: 4 位节省 75%
+2. **添加梯度检查点**: 节省 30-50% 激活内存
+3. **使用 8 位优化器**: 节省 75% 优化器内存
+4. **启用混合精度**: 节省 50% 激活内存
+5. **仅在需要时 CPU 卸载**: 慢但支持更大模型
+6. **定期分析**: 识别内存瓶颈
+7. **用小批次测试**: 开发期间防止 OOM
 
-## Memory Estimation Formula
+## 内存估算公式
 
 ```
-Total Memory = Model + Activations + Gradients + Optimizer + Buffer
+总内存 = 模型 + 激活值 + 梯度 + 优化器 + 缓冲区
 
-Model = Parameters × Bytes per param
-Activations = Batch × Seq × Hidden × Layers × Bytes per activation
-Gradients = Parameters × Bytes per gradient
-Optimizer = Parameters × Optimizer factor × Bytes
-Buffer = 2-5 GB (CUDA overhead)
+模型 = 参数 × 每参数字节数
+激活值 = 批次 × 序列长度 × 隐藏层 × 层数 × 每激活值字节数
+梯度 = 参数 × 每梯度字节数
+优化器 = 参数 × 优化器系数 × 字节数
+缓冲区 = 2-5 GB (CUDA 开销)
 ```
 
-**With all optimizations**:
+**使用所有优化**:
 ```
-Model = Parameters × 0.5 (4-bit)
-Activations = Activations × 0.3 (checkpointing + BF16)
-Gradients = Parameters × 0.5 (LoRA only)
-Optimizer = Parameters × 2 (8-bit)
+模型 = 参数 × 0.5 (4 位)
+激活值 = 激活值 × 0.3 (检查点 + BF16)
+梯度 = 参数 × 0.5 (仅 LoRA)
+优化器 = 参数 × 2 (8 位)
 ```
 
-## References
+## 参考资料
 
-- PyTorch memory management: https://pytorch.org/docs/stable/notes/cuda.html
+- PyTorch 内存管理: https://pytorch.org/docs/stable/notes/cuda.html
 - Accelerate device_map: https://huggingface.co/docs/accelerate/usage_guides/big_modeling
-- Gradient checkpointing: https://pytorch.org/docs/stable/checkpoint.html
-- bitsandbytes optimizers: https://github.com/bitsandbytes-foundation/bitsandbytes#optimizer
+- 梯度检查点: https://pytorch.org/docs/stable/checkpoint.html
+- bitsandbytes 优化器: https://github.com/bitsandbytes-foundation/bitsandbytes#optimizer

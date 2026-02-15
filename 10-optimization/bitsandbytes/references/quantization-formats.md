@@ -1,66 +1,66 @@
-# Quantization Formats
+# 量化格式
 
-Complete guide to INT8, NF4, FP4 quantization formats, double quantization, and custom configurations in bitsandbytes.
+bitsandbytes 中的 INT8、NF4、FP4 量化格式、双重量化和自定义配置完整指南。
 
-## Overview
+## 概述
 
-bitsandbytes supports multiple quantization formats:
-- **INT8**: 8-bit integer quantization (LLM.int8())
-- **NF4**: 4-bit NormalFloat (for normally distributed weights)
-- **FP4**: 4-bit FloatPoint (for uniformly distributed weights)
-- **Double Quantization**: Quantize the quantization constants
+bitsandbytes 支持多种量化格式：
+- **INT8**: 8 位整数量化（LLM.int8()）
+- **NF4**: 4 位 NormalFloat（用于正态分布权重）
+- **FP4**: 4 位 FloatPoint（用于均匀分布权重）
+- **双重量化**: 对量化常数进行量化
 
-## INT8 Quantization
+## INT8 量化
 
-### LLM.int8() Algorithm
+### LLM.int8() 算法
 
-LLM.int8() uses mixed 8-bit/16-bit matrix multiplication:
-- Most features (>99.9%) computed in INT8
-- Outlier features (>threshold) computed in FP16
-- Results combined for final output
+LLM.int8() 使用混合 8 位/16 位矩阵乘法：
+- 大多数特征（>99.9%）以 INT8 计算
+- 异常特征（>阈值）以 FP16 计算
+- 结果合并为最终输出
 
-**Memory**: 50% reduction (2 bytes → 1 byte per parameter)
-**Accuracy**: <0.5% degradation
+**内存**: 减少 50%（每参数 2 字节 → 1 字节）
+**精度**: 下降 <0.5%
 
-### Configuration
+### 配置
 
 ```python
 from transformers import BitsAndBytesConfig
 
 config = BitsAndBytesConfig(
     load_in_8bit=True,
-    llm_int8_threshold=6.0,  # Outlier threshold
-    llm_int8_has_fp16_weight=False,  # Use INT8 storage
-    llm_int8_skip_modules=["lm_head"]  # Skip certain layers
+    llm_int8_threshold=6.0,  # 异常值阈值
+    llm_int8_has_fp16_weight=False,  # 使用 INT8 存储
+    llm_int8_skip_modules=["lm_head"]  # 跳过某些层
 )
 ```
 
-### Parameters Explained
+### 参数详解
 
-**`llm_int8_threshold`** (default: 6.0):
-- Activations with magnitude > threshold are kept in FP16
-- Lower = more FP16 (slower but more accurate)
-- Higher = more INT8 (faster but less accurate)
+**`llm_int8_threshold`**（默认：6.0）：
+- 幅度 > 阈值的激活值保持在 FP16
+- 更低 = 更多 FP16（更慢但更准确）
+- 更高 = 更多 INT8（更快但不太准确）
 
 ```python
-# Conservative (more accurate)
+# 保守（更准确）
 llm_int8_threshold=5.0
 
-# Aggressive (faster)
+# 激进（更快）
 llm_int8_threshold=8.0
 ```
 
-**`llm_int8_has_fp16_weight`** (default: False):
-- `False`: Store weights in INT8 (50% memory savings)
-- `True`: Store in FP16, quantize only during computation (no memory savings)
+**`llm_int8_has_fp16_weight`**（默认：False）：
+- `False`: 以 INT8 存储权重（节省 50% 内存）
+- `True`: 以 FP16 存储，仅在计算时量化（无内存节省）
 
 **`llm_int8_skip_modules`**:
 ```python
-# Skip specific layers (keep in FP16)
+# 跳过特定层（保持 FP16）
 llm_int8_skip_modules=["lm_head", "embed_tokens"]
 ```
 
-### Example
+### 示例
 
 ```python
 from transformers import AutoModelForCausalLM
@@ -71,32 +71,32 @@ model = AutoModelForCausalLM.from_pretrained(
     device_map="auto"
 )
 
-# Memory: 26GB (FP16) → 13GB (INT8)
+# 内存: 26GB (FP16) → 13GB (INT8)
 ```
 
-### When to Use INT8
+### 何时使用 INT8
 
-✅ **Use INT8 when**:
-- Need high accuracy (<0.5% loss)
-- Model fits with 50% reduction
-- Have Turing+ GPU (tensor cores)
+✅ **使用 INT8 的情况**：
+- 需要高精度（损失 <0.5%）
+- 模型用 50% 减少即可适配
+- 有 Turing+ GPU（张量核心）
 
-❌ **Don't use when**:
-- Need maximum memory savings (use 4-bit)
-- Inference speed critical (use GPTQ/AWQ)
+❌ **不使用的情况**：
+- 需要最大内存节省（使用 4 位）
+- 推理速度关键（使用 GPTQ/AWQ）
 
-## 4-Bit Quantization
+## 4 位量化
 
 ### NormalFloat4 (NF4)
 
-Optimized for normally distributed weights (most neural networks).
+为正态分布权重优化（大多数神经网络）。
 
-**How it works**:
-- Bins chosen to minimize quantization error for normal distribution
-- Asymmetric quantization bins
-- Better for transformer weights
+**工作原理**：
+- 选择用于最小化正态分布量化误差的区间
+- 非对称量化区间
+- 更适合 Transformer 权重
 
-**Configuration**:
+**配置**：
 ```python
 config = BitsAndBytesConfig(
     load_in_4bit=True,
@@ -105,18 +105,18 @@ config = BitsAndBytesConfig(
 )
 ```
 
-**Memory**: 75% reduction (2 bytes → 0.5 bytes per parameter)
+**内存**: 减少 75%（每参数 2 字节 → 0.5 字节）
 
 ### FloatPoint4 (FP4)
 
-Standard 4-bit floating point for uniform distributions.
+用于均匀分布的标准 4 位浮点。
 
-**How it works**:
-- Symmetric quantization bins
-- Better for weights with broader dynamic range
-- Less common for transformers
+**工作原理**：
+- 对称量化区间
+- 更适合具有更广动态范围的权重
+- 对 Transformer 较不常见
 
-**Configuration**:
+**配置**：
 ```python
 config = BitsAndBytesConfig(
     load_in_4bit=True,
@@ -125,34 +125,34 @@ config = BitsAndBytesConfig(
 )
 ```
 
-### NF4 vs FP4 Comparison
+### NF4 vs FP4 对比
 
-| Aspect | NF4 | FP4 |
+| 方面 | NF4 | FP4 |
 |--------|-----|-----|
-| Distribution | Normal | Uniform |
-| Typical use | **Transformers** | CNNs, unusual architectures |
-| Accuracy | **Better for LLMs** | Worse for LLMs |
-| Speed | Same | Same |
-| Recommendation | ✅ Default | Use only if NF4 fails |
+| 分布 | 正态 | 均匀 |
+| 典型用途 | **Transformer** | CNN、不常见架构 |
+| 精度 | **对大语言模型更好** | 对大语言模型较差 |
+| 速度 | 相同 | 相同 |
+| 推荐 | ✅ 默认 | 仅在 NF4 失败时使用 |
 
-**Rule of thumb**: Always use NF4 for transformers.
+**经验法则**: Transformer 始终使用 NF4。
 
-### Example Comparison
+### 示例对比
 
 ```python
-# NF4 (recommended)
+# NF4（推荐）
 nf4_config = BitsAndBytesConfig(
     load_in_4bit=True,
     bnb_4bit_quant_type="nf4"
 )
 
-# FP4 (alternative)
+# FP4（替代）
 fp4_config = BitsAndBytesConfig(
     load_in_4bit=True,
     bnb_4bit_quant_type="fp4"
 )
 
-# Load and compare
+# 加载并比较
 model_nf4 = AutoModelForCausalLM.from_pretrained(
     "meta-llama/Llama-2-7b-hf",
     quantization_config=nf4_config
@@ -163,82 +163,82 @@ model_fp4 = AutoModelForCausalLM.from_pretrained(
     quantization_config=fp4_config
 )
 
-# Typical results on MMLU:
+# MMLU 上的典型结果：
 # NF4: 45.2%
 # FP4: 43.8%
 # FP16: 45.9%
 ```
 
-## Compute Dtype
+## 计算数据类型
 
-The `bnb_4bit_compute_dtype` controls the precision used for actual computation.
+`bnb_4bit_compute_dtype` 控制实际计算使用的精度。
 
-### Options
+### 选项
 
-**torch.bfloat16** (recommended):
+**torch.bfloat16**（推荐）：
 ```python
 bnb_4bit_compute_dtype=torch.bfloat16
 ```
-- Good balance of speed and accuracy
-- Recommended for A100/H100
-- Prevents numerical instability
+- 速度和精度的良好平衡
+- A100/H100 推荐
+- 防止数值不稳定
 
 **torch.float16**:
 ```python
 bnb_4bit_compute_dtype=torch.float16
 ```
-- Slightly faster than BF16
-- Risk of overflow/underflow
-- Use only if BF16 unavailable
+- 比 BF16 稍快
+- 有溢出/下溢风险
+- 仅在 BF16 不可用时使用
 
 **torch.float32**:
 ```python
 bnb_4bit_compute_dtype=torch.float32
 ```
-- Most accurate
-- Slowest (no tensor core acceleration)
-- Debugging only
+- 最准确
+- 最慢（无张量核心加速）
+- 仅用于调试
 
-### Performance Comparison
+### 性能对比
 
-| Dtype | Speed | Accuracy | Memory |
+| 数据类型 | 速度 | 精度 | 内存 |
 |-------|-------|----------|--------|
-| FP32 | 1× (baseline) | 100% | 4 bytes |
-| FP16 | 3-4× | 99.5% | 2 bytes |
-| BF16 | 3-4× | **99.8%** | 2 bytes |
+| FP32 | 1×（基准） | 100% | 4 字节 |
+| FP16 | 3-4× | 99.5% | 2 字节 |
+| BF16 | 3-4× | **99.8%** | 2 字节 |
 
-**Recommendation**: Always use `torch.bfloat16` if supported.
+**推荐**: 如果支持，始终使用 `torch.bfloat16`。
 
-## Double Quantization
+## 双重量化
 
-Quantize the quantization constants for additional memory savings.
+对量化常数进行量化以获得额外内存节省。
 
-### How It Works
+### 工作原理
 
-Standard 4-bit quantization stores:
-- 4-bit quantized weights
-- FP32 scaling factors (4 bytes per block)
+标准 4 位量化存储：
+- 4 位量化权重
+- FP32 缩放因子（每块 4 字节）
 
-Double quantization:
-- 4-bit quantized weights
-- **INT8 quantized scaling factors** (1 byte per block)
+双重量化：
+- 4 位量化权重
+- **INT8 量化缩放因子**（每块 1 字节）
 
-**Additional savings**: ~2-3% memory reduction
+**额外节省**: 约 2-3% 内存减少
 
-### Configuration
+### 配置
 
 ```python
 config = BitsAndBytesConfig(
     load_in_4bit=True,
     bnb_4bit_quant_type="nf4",
-    bnb_4bit_use_double_quant=True  # Enable double quantization
+    bnb_4bit_use_double_quant=True  # 启用双重量化
 )
 ```
 
-### Example
+### 示例
 
 ```python
-# Without double quant
+# 无双重量化
 model_single = AutoModelForCausalLM.from_pretrained(
     "meta-llama/Llama-2-70b-hf",
     quantization_config=BitsAndBytesConfig(
@@ -246,9 +246,9 @@ model_single = AutoModelForCausalLM.from_pretrained(
         bnb_4bit_use_double_quant=False
     )
 )
-# Memory: ~36GB
+# 内存: ~36GB
 
-# With double quant
+# 有双重量化
 model_double = AutoModelForCausalLM.from_pretrained(
     "meta-llama/Llama-2-70b-hf",
     quantization_config=BitsAndBytesConfig(
@@ -256,62 +256,62 @@ model_double = AutoModelForCausalLM.from_pretrained(
         bnb_4bit_use_double_quant=True
     )
 )
-# Memory: ~35GB (saves ~1GB)
+# 内存: ~35GB（节省 ~1GB）
 ```
 
-**Accuracy impact**: Negligible (<0.1%)
+**精度影响**: 可忽略（<0.1%）
 
-**Recommendation**: Always enable for maximum memory savings.
+**推荐**: 始终启用以获得最大内存节省。
 
-## Quantization Storage
+## 量化存储
 
-Controls storage dtype for quantized weights (important for FSDP).
+控制量化权重的存储数据类型（对 FSDP 重要）。
 
-### Configuration
+### 配置
 
 ```python
 config = BitsAndBytesConfig(
     load_in_4bit=True,
-    bnb_4bit_quant_storage=torch.bfloat16  # Storage dtype
+    bnb_4bit_quant_storage=torch.bfloat16  # 存储数据类型
 )
 ```
 
-### When to Use
+### 何时使用
 
-**Default (uint8)**:
-- Single GPU training/inference
-- No special requirements
+**默认（uint8）**：
+- 单 GPU 训练/推理
+- 无特殊要求
 
-**torch.bfloat16** (for FSDP):
+**torch.bfloat16**（用于 FSDP）：
 ```python
 bnb_4bit_quant_storage=torch.bfloat16
 ```
-- **Required for FSDP+QLoRA**
-- Ensures 4-bit layers wrapped like regular layers
-- Enables proper model sharding
+- **FSDP+QLoRA 必需**
+- 确保 4 位层与常规层包装方式相同
+- 启用正确的模型分片
 
-### Example: FSDP Configuration
+### 示例：FSDP 配置
 
 ```python
-# CRITICAL: Set quant_storage for FSDP
+# 关键：为 FSDP 设置 quant_storage
 fsdp_config = BitsAndBytesConfig(
     load_in_4bit=True,
     bnb_4bit_compute_dtype=torch.bfloat16,
     bnb_4bit_quant_type="nf4",
     bnb_4bit_use_double_quant=True,
-    bnb_4bit_quant_storage=torch.bfloat16  # Must match torch_dtype!
+    bnb_4bit_quant_storage=torch.bfloat16  # 必须匹配 torch_dtype！
 )
 
 model = AutoModelForCausalLM.from_pretrained(
     "meta-llama/Llama-2-70b-hf",
     quantization_config=fsdp_config,
-    torch_dtype=torch.bfloat16  # Must match quant_storage!
+    torch_dtype=torch.bfloat16  # 必须匹配 quant_storage！
 )
 ```
 
-## Recommended Configurations
+## 推荐配置
 
-### Production Inference (Best Accuracy)
+### 生产推理（最佳精度）
 
 ```python
 BitsAndBytesConfig(
@@ -320,22 +320,9 @@ BitsAndBytesConfig(
 )
 ```
 
-**Use case**: Maximum accuracy with 50% memory savings
+**用例**: 最大精度，节省 50% 内存
 
-### Production Inference (Maximum Memory Savings)
-
-```python
-BitsAndBytesConfig(
-    load_in_4bit=True,
-    bnb_4bit_compute_dtype=torch.bfloat16,
-    bnb_4bit_quant_type="nf4",
-    bnb_4bit_use_double_quant=True
-)
-```
-
-**Use case**: 75% memory reduction with <1% accuracy loss
-
-### QLoRA Training (Single GPU)
+### 生产推理（最大内存节省）
 
 ```python
 BitsAndBytesConfig(
@@ -346,9 +333,22 @@ BitsAndBytesConfig(
 )
 ```
 
-**Use case**: Fine-tune 70B on RTX 3090
+**用例**: 节省 75% 内存，精度损失 <1%
 
-### FSDP + QLoRA (Multi-GPU)
+### QLoRA 训练（单 GPU）
+
+```python
+BitsAndBytesConfig(
+    load_in_4bit=True,
+    bnb_4bit_compute_dtype=torch.bfloat16,
+    bnb_4bit_quant_type="nf4",
+    bnb_4bit_use_double_quant=True
+)
+```
+
+**用例**: 在 RTX 3090 上微调 70B 模型
+
+### FSDP + QLoRA（多 GPU）
 
 ```python
 BitsAndBytesConfig(
@@ -356,92 +356,92 @@ BitsAndBytesConfig(
     bnb_4bit_compute_dtype=torch.bfloat16,
     bnb_4bit_quant_type="nf4",
     bnb_4bit_use_double_quant=True,
-    bnb_4bit_quant_storage=torch.bfloat16  # CRITICAL!
+    bnb_4bit_quant_storage=torch.bfloat16  # 关键！
 )
 ```
 
-**Use case**: Fine-tune 405B on 8×H100
+**用例**: 在 8×H100 上微调 405B 模型
 
-## Advanced: Block-wise Quantization
+## 高级：分块量化
 
-bitsandbytes uses block-wise quantization:
-- Weights divided into blocks (typically 64 or 128 elements)
-- Each block has own scaling factor
-- Better accuracy than tensor-wise quantization
+bitsandbytes 使用分块量化：
+- 权重分为块（通常 64 或 128 个元素）
+- 每个块有自己的缩放因子
+- 比张量级量化精度更高
 
-**Block size** (automatically determined):
+**块大小**（自动确定）：
 ```python
-# Typical block sizes
-# 4-bit: 64 elements per block
-# 8-bit: 64 elements per block
+# 典型块大小
+# 4 位：每块 64 个元素
+# 8 位：每块 64 个元素
 ```
 
-**Cannot be configured** (internal implementation detail).
+**无法配置**（内部实现细节）。
 
-## Quantization Quality Metrics
+## 量化质量指标
 
-### Perplexity (Lower is Better)
+### 困惑度（越低越好）
 
-| Model | FP16 | INT8 | NF4 | NF4+DQ |
+| 模型 | FP16 | INT8 | NF4 | NF4+DQ |
 |-------|------|------|-----|--------|
 | Llama 2 7B | 5.12 | 5.14 | 5.18 | 5.19 |
 | Llama 2 13B | 4.88 | 4.90 | 4.93 | 4.94 |
 | Llama 2 70B | 3.32 | 3.33 | 3.35 | 3.36 |
 
-**Conclusion**: <1% degradation for all quantization methods
+**结论**: 所有量化方法下降 <1%
 
-### MMLU Accuracy (Higher is Better)
+### MMLU 精度（越高越好）
 
-| Model | FP16 | INT8 | NF4 | FP4 |
+| 模型 | FP16 | INT8 | NF4 | FP4 |
 |-------|------|------|-----|-----|
 | Llama 2 7B | 45.9% | 45.7% | 45.2% | 43.8% |
 | Llama 2 13B | 54.8% | 54.6% | 54.1% | 52.9% |
 | Llama 2 70B | 68.9% | 68.7% | 68.4% | 67.2% |
 
-**Conclusion**: NF4 is significantly better than FP4 for transformers
+**结论**: NF4 对 Transformer 明显优于 FP4
 
-## Troubleshooting
+## 故障排除
 
-### "Quantization failed" Error
+### "量化失败" 错误
 
-Try different quant type:
+尝试不同的量化类型：
 ```python
-# If NF4 fails
+# 如果 NF4 失败
 bnb_4bit_quant_type="fp4"
 ```
 
-### Numerical Instability
+### 数值不稳定
 
-Use BF16 compute:
+使用 BF16 计算：
 ```python
 bnb_4bit_compute_dtype=torch.bfloat16
 ```
 
-### Poor Quality with 4-bit
+### 4 位质量差
 
-1. Try 8-bit instead:
+1. 尝试 8 位：
    ```python
    load_in_8bit=True
    ```
 
-2. Enable double quantization:
+2. 启用双重量化：
    ```python
    bnb_4bit_use_double_quant=True
    ```
 
-3. Use BF16 compute dtype
+3. 使用 BF16 计算数据类型
 
-### FSDP Errors
+### FSDP 错误
 
-Ensure quant_storage matches torch_dtype:
+确保 quant_storage 匹配 torch_dtype：
 ```python
 bnb_4bit_quant_storage=torch.bfloat16
-torch_dtype=torch.bfloat16  # Must match!
+torch_dtype=torch.bfloat16  # 必须匹配！
 ```
 
-## References
+## 参考资料
 
-- LLM.int8() paper: "LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale" (2022)
-- QLoRA paper: "QLoRA: Efficient Finetuning of Quantized LLMs" (2023)
+- LLM.int8() 论文: "LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale" (2022)
+- QLoRA 论文: "QLoRA: Efficient Finetuning of Quantized LLMs" (2023)
 - bitsandbytes GitHub: https://github.com/bitsandbytes-foundation/bitsandbytes
-- HuggingFace quantization docs: https://huggingface.co/docs/transformers/quantization/bitsandbytes
+- HuggingFace 量化文档: https://huggingface.co/docs/transformers/quantization/bitsandbytes

@@ -1,10 +1,10 @@
-# SentencePiece Training Guide
+# SentencePiece 训练指南
 
-Complete guide to training SentencePiece models.
+训练 SentencePiece 模型的完整指南。
 
-## Training workflow
+## 训练工作流
 
-### Step 1: Prepare corpus
+### 步骤 1：准备语料库
 
 ```bash
 # Plain text file, one sentence per line (recommended)
@@ -16,9 +16,9 @@ cat corpus.txt
 # Or use raw text (SentencePiece handles sentence splitting)
 ```
 
-### Step 2: Train model
+### 步骤 2：训练模型
 
-**Command-line**:
+**命令行**:
 ```bash
 spm_train \
   --input=corpus.txt \
@@ -40,18 +40,18 @@ spm.SentencePieceTrainer.train(
 )
 ```
 
-**Output**: `m.model` (binary), `m.vocab` (text vocabulary)
+**输出**：`m.model`（二进制）、`m.vocab`（文本词汇表）
 
-### Step 3: Load and use
+### 步骤 3：加载和使用
 
 ```python
 sp = spm.SentencePieceProcessor(model_file='m.model')
 pieces = sp.encode('Test sentence', out_type=str)
 ```
 
-## Training parameters
+## 训练参数
 
-### Core parameters
+### 核心参数
 
 ```python
 spm.SentencePieceTrainer.train(
@@ -75,7 +75,7 @@ spm.SentencePieceTrainer.train(
 )
 ```
 
-### Special tokens
+### 特殊标记
 
 ```python
 spm.SentencePieceTrainer.train(
@@ -87,7 +87,7 @@ spm.SentencePieceTrainer.train(
     control_symbols=['<s>', '</s>', '<pad>'],
 
     # User-defined symbols (never split)
-    user_defined_symbols=['[MASK]', '[SEP]', '[CLS]'],
+    user_defined_symbols=['<TAG>', '[SEP]', '[CLS]'],
 
     # Special token pieces
     unk_piece='<unk>',
@@ -103,7 +103,7 @@ spm.SentencePieceTrainer.train(
 )
 ```
 
-### Advanced options
+### 高级选项
 
 ```python
 spm.SentencePieceTrainer.train(
@@ -136,7 +136,7 @@ spm.SentencePieceTrainer.train(
 )
 ```
 
-## Training from Python iterator
+## 从 Python 迭代器训练
 
 ```python
 import sentencepiece as spm
@@ -160,7 +160,7 @@ spm.SentencePieceTrainer.train(
 )
 ```
 
-## Model types
+## 模型类型
 
 ### BPE
 
@@ -172,9 +172,9 @@ spm.SentencePieceTrainer.train(
 )
 ```
 
-**Training time**: ~10-15 min for 1GB corpus
+**训练时间**：1GB 语料库约 10-15 分钟
 
-### Unigram (recommended)
+### Unigram（推荐）
 
 ```python
 spm.SentencePieceTrainer.train(
@@ -184,11 +184,11 @@ spm.SentencePieceTrainer.train(
 )
 ```
 
-**Training time**: ~30-40 min for 1GB corpus
+**训练时间**：1GB 语料库约 30-40 分钟
 
-## Character coverage
+## 字符覆盖率
 
-### English/European (0.9995)
+### 英语/欧洲语言（0.9995）
 
 ```python
 spm.SentencePieceTrainer.train(
@@ -197,9 +197,9 @@ spm.SentencePieceTrainer.train(
 )
 ```
 
-Covers: a-z, A-Z, punctuation, common accents
+覆盖：a-z、A-Z、标点符号、常见重音符号
 
-### CJK (1.0)
+### CJK（1.0）
 
 ```python
 spm.SentencePieceTrainer.train(
@@ -208,9 +208,9 @@ spm.SentencePieceTrainer.train(
 )
 ```
 
-Required for: Chinese, Japanese, Korean
+适用于：中文、日语、韩语
 
-### Multilingual (0.9995-1.0)
+### 多语言（0.9995-1.0）
 
 ```python
 spm.SentencePieceTrainer.train(
@@ -219,48 +219,48 @@ spm.SentencePieceTrainer.train(
 )
 ```
 
-## Vocabulary size selection
+## 词汇表大小选择
 
-| Task | Vocab Size | Rationale |
-|------|------------|-----------|
-| English monolingual | 16k-32k | Standard |
-| Multilingual | 32k-250k | More languages |
-| CJK | 32k-100k | More characters |
-| Code | 16k-32k | Similar to English |
+| 任务 | 词汇表大小 | 理由 |
+|------|------------|------|
+| 英语单语 | 16k-32k | 标准 |
+| 多语言 | 32k-250k | 更多语言 |
+| CJK | 32k-100k | 更多字符 |
+| 代码 | 16k-32k | 类似英语 |
 
-## Normalization rules
+## 归一化规则
 
-### nmt_nfkc (recommended)
+### nmt_nfkc（推荐）
 
 ```python
 normalization_rule_name='nmt_nfkc'
 ```
 
-- NFKC Unicode normalization
-- Whitespace handling
-- **Recommended for most tasks**
+- NFKC Unicode 归一化
+- 空格处理
+- **推荐用于大多数任务**
 
-### identity (no normalization)
+### identity（不归一化）
 
 ```python
 normalization_rule_name='identity'
 ```
 
-- Preserves input exactly
-- Use for code, case-sensitive tasks
+- 完全保留原始输入
+- 用于代码、区分大小写的任务
 
-### nfkc (standard Unicode)
+### nfkc（标准 Unicode）
 
 ```python
 normalization_rule_name='nfkc'
 ```
 
-- Standard Unicode normalization
-- Less aggressive than nmt_nfkc
+- 标准 Unicode 归一化
+- 比 nmt_nfkc 更温和
 
-## Performance optimization
+## 性能优化
 
-### Multi-threading
+### 多线程
 
 ```python
 spm.SentencePieceTrainer.train(
@@ -269,9 +269,9 @@ spm.SentencePieceTrainer.train(
 )
 ```
 
-**Speedup**: ~4-8× with 16+ cores
+**加速**：16 核以上约 4-8 倍
 
-### Sampling input
+### 采样输入
 
 ```python
 spm.SentencePieceTrainer.train(
@@ -281,9 +281,9 @@ spm.SentencePieceTrainer.train(
 )
 ```
 
-**For very large corpora** (>10GB)
+**适用于超大型语料库**（>10GB）
 
-### Extremely large corpus
+### 极大型语料库
 
 ```python
 spm.SentencePieceTrainer.train(
@@ -293,12 +293,12 @@ spm.SentencePieceTrainer.train(
 )
 ```
 
-## Best practices
+## 最佳实践
 
-1. **Use Unigram for most tasks** - Better for multilingual
-2. **Set character_coverage=1.0 for CJK** - Required for full coverage
-3. **Use nmt_nfkc normalization** - Works well for most cases
-4. **Add user_defined_symbols for special tokens** - BERT-style tokens
-5. **Enable byte_fallback for robustness** - Handles emojis/rare chars
-6. **Start with vocab_size=32000** - Good default for most tasks
-7. **Use multi-threading** - Speeds up training significantly
+1. **大多数任务使用 Unigram** - 更适合多语言
+2. **CJK 设置 character_coverage=1.0** - 需要完整覆盖
+3. **使用 nmt_nfkc 归一化** - 适用于大多数情况
+4. **为特殊标记添加 user_defined_symbols** - BERT 风格标记
+5. **启用 byte_fallback 以提高鲁棒性** - 处理表情符号/罕见字符
+6. **从 vocab_size=32000 开始** - 大多数任务的良好默认值
+7. **使用多线程** - 显著加速训练

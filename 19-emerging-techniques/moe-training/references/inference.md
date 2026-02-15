@@ -1,316 +1,316 @@
-# MoE Inference Optimization
+# MoE 推理优化
 
-Complete guide to optimizing MoE inference based on MoE-Inference-Bench research (arXiv 2508.17467, 2024).
+基于 MoE-Inference-Bench 研究（arXiv 2508.17467, 2024）的 MoE 推理优化完整指南。
 
-## Table of Contents
-- Performance Metrics
-- vLLM Optimizations
-- Quantization
-- Expert Parallelism
-- Optimization Techniques
-- Production Deployment
+## 目录
+- 性能指标
+- vLLM 优化
+- 量化
+- 专家并行
+- 优化技术
+- 生产部署
 
-## Performance Metrics
+## 性能指标
 
-**Source**: MoE-Inference-Bench (arXiv 2508.17467)
+**来源**：MoE-Inference-Bench（arXiv 2508.17467）
 
-### Key Metrics
+### 关键指标
 
-1. **Time to First Token (TTFT)**
-   - Latency until first token generated
-   - Critical for user experience
+1. **首 token 时间（TTFT）**
+   - 生成首 token 前的延迟
+   - 对用户体验至关重要
 
-2. **Inter-Token Latency (ITL)**
-   - Time between consecutive tokens
-   - Affects streaming experience
+2. **token 间延迟（ITL）**
+   - 连续 token 之间的时间
+   - 影响流式体验
 
-3. **Throughput**
-   - Formula: `(Batch Size × (Input + Output Tokens)) / Total Latency`
-   - Higher is better
+3. **吞吐量**
+   - 公式：`(批次大小 × (输入 + 输出 token 数)) / 总延迟`
+   - 越高越好
 
-### Benchmark Results (H100 GPU)
+### 基准结果（H100 GPU）
 
-**LLM Performance**:
-- **OLMoE-1B-7B**: Highest throughput
-- **Mixtral-8x7B**: Highest accuracy, lower throughput
-- **Qwen3-30B**: High accuracy, moderate throughput
+**大语言模型性能**：
+- **OLMoE-1B-7B**：最高吞吐量
+- **Mixtral-8x7B**：最高准确率，较低吞吐量
+- **Qwen3-30B**：高准确率，中等吞吐量
 
-**VLM Performance**:
-- **DeepSeek-VL2-Tiny**: Fastest, lowest accuracy
-- **DeepSeek-VL2**: Highest accuracy, lowest throughput
+**视觉语言模型性能**：
+- **DeepSeek-VL2-Tiny**：最快，最低准确率
+- **DeepSeek-VL2**：最高准确率，最低吞吐量
 
-## vLLM Optimizations
+## vLLM 优化
 
-**Source**: MoE-Inference-Bench 2024, vLLM documentation
+**来源**：MoE-Inference-Bench 2024、vLLM 文档
 
-### Expert Parallelism
+### 专家并行
 
-Distribute experts across GPUs for parallel execution.
+将专家分布到多个 GPU 以并行执行。
 
 ```python
 from vllm import LLM, SamplingParams
 
-# Enable expert parallelism
+# 启用专家并行
 llm = LLM(
     model="mistralai/Mixtral-8x7B-v0.1",
-    tensor_parallel_size=2,      # Tensor parallelism
-    enable_expert_parallel=True,  # Expert parallelism
+    tensor_parallel_size=2,      # 张量并行
+    enable_expert_parallel=True,  # 专家并行
     gpu_memory_utilization=0.9
 )
 
-# Generate
+# 生成
 outputs = llm.generate(
     prompts=["What is mixture of experts?"],
     sampling_params=SamplingParams(temperature=0.7, max_tokens=256)
 )
 ```
 
-### Parallelism Strategies
+### 并行策略
 
-**From MoE-Inference-Bench**:
+**来自 MoE-Inference-Bench**：
 
-| Strategy | Throughput Gain | Best For |
-|----------|----------------|----------|
-| **Tensor Parallelism** | High | Large models, multi-GPU |
-| **Expert Parallelism** | Moderate | MoE-specific, many experts |
-| **Pipeline Parallelism** | Low | Very large models |
+| 策略 | 吞吐量增益 | 最适合 |
+|------|-----------|--------|
+| **张量并行** | 高 | 大模型、多 GPU |
+| **专家并行** | 中 | MoE 特定、多专家 |
+| **流水线并行** | 低 | 非常大的模型 |
 
-**Recommendation**: Tensor parallelism most effective for MoE models
+**建议**：张量并行对 MoE 模型最有效
 
-### Fused MoE Kernels
+### 融合 MoE 内核
 
-**Performance Gain**: 12-18% throughput improvement
+**性能增益**：12-18% 吞吐量提升
 
 ```python
-# vLLM automatically uses fused kernels when available
+# vLLM 在可用时自动使用融合内核
 llm = LLM(
     model="mistralai/Mixtral-8x7B-v0.1",
-    use_v2_block_manager=True  # Enable fused MoE kernels
+    use_v2_block_manager=True  # 启用融合 MoE 内核
 )
 ```
 
-**What it does**:
-- Reduces kernel launch overhead
-- Combines multiple operations into single kernel
-- Better GPU utilization
+**作用**：
+- 减少内核启动开销
+- 将多个操作合并为单个内核
+- 更好的 GPU 利用率
 
-## Quantization
+## 量化
 
-**Source**: MoE-Inference-Bench quantization analysis
+**来源**：MoE-Inference-Bench 量化分析
 
-### FP8 Quantization
+### FP8 量化
 
-**Performance**: 20-30% throughput improvement over FP16
+**性能**：比 FP16 提高 20-30% 吞吐量
 
 ```python
 from vllm import LLM
 
-# FP8 quantization
+# FP8 量化
 llm = LLM(
     model="mistralai/Mixtral-8x7B-v0.1",
-    quantization="fp8"  # FP8 quantization
+    quantization="fp8"  # FP8 量化
 )
 ```
 
-**Trade-offs**:
-- Throughput: +20-30%
-- Memory: -40-50%
-- Accuracy: Minimal degradation (<1%)
+**权衡**：
+- 吞吐量：+20-30%
+- 内存：-40-50%
+- 准确率：最小退化（<1%）
 
-### INT8 Quantization
+### INT8 量化
 
 ```python
-# INT8 weight-only quantization
+# INT8 仅权重量化
 llm = LLM(
     model="mistralai/Mixtral-8x7B-v0.1",
-    quantization="awq"  # or "gptq"
+    quantization="awq"  # 或 "gptq"
 )
 ```
 
-**Performance**:
-- Throughput: +15-20%
-- Memory: -50-60%
-- Quality: Slight degradation (1-2%)
+**性能**：
+- 吞吐量：+15-20%
+- 内存：-50-60%
+- 质量：轻微退化（1-2%）
 
-## Expert Configuration
+## 专家配置
 
-**Source**: MoE-Inference-Bench hyperparameter analysis
+**来源**：MoE-Inference-Bench 超参数分析
 
-### Active Experts
+### 激活专家
 
-**Key Finding**: Single-expert activation → 50-80% higher throughput
+**关键发现**：单专家激活 → 50-80% 更高吞吐量
 
 ```python
-# Top-1 routing (best throughput)
-# Mixtral default is top-2, but top-1 can be enforced at inference
+# Top-1 路由（最佳吞吐量）
+# Mixtral 默认是 top-2，但 top-1 可在推理时强制执行
 
-# Model architecture determines this
-# Cannot change at runtime, but affects deployment planning
+# 模型架构决定这一点
+# 运行时无法更改，但影响部署规划
 ```
 
-**Performance vs Experts**:
-- 1 expert/token: +50-80% throughput vs top-2
-- 2 experts/token: Balanced (Mixtral default)
-- 3+ experts/token: Lower throughput, higher quality
+**性能 vs 专家**：
+- 1 个专家/token：比 top-2 高 50-80% 吞吐量
+- 2 个专家/token：平衡（Mixtral 默认）
+- 3+ 个专家/token：较低吞吐量，较高质量
 
-### Total Expert Count
+### 专家总数
 
-**Scaling**: Non-linear, diminishing returns at high counts
+**扩展**：非线性，高数量时收益递减
 
-| Total Experts | Throughput | Memory |
-|--------------|------------|--------|
-| 8 | Baseline | Baseline |
+| 专家总数 | 吞吐量 | 内存 |
+|---------|--------|------|
+| 8 | 基线 | 基线 |
 | 16 | +15% | +20% |
 | 32 | +25% | +45% |
 | 64 | +30% | +90% |
 | 128 | +32% | +180% |
 
-**Recommendation**: 8-32 experts for optimal throughput/memory
+**建议**：8-32 个专家实现最佳吞吐量/内存
 
-### FFN Dimension
+### FFN 维度
 
-**Key Finding**: Performance degrades with increasing FFN size
+**关键发现**：性能随 FFN 大小增加而下降
 
 ```python
-# Smaller FFN = better throughput
-# Trade-off: model capacity vs inference speed
+# 更小的 FFN = 更好的吞吐量
+# 权衡：模型容量 vs 推理速度
 ```
 
-| FFN Dimension | Throughput | Quality |
-|---------------|------------|---------|
-| 2048 | High | Moderate |
-| 4096 | Moderate | High |
-| 8192 | Low | Very High |
+| FFN 维度 | 吞吐量 | 质量 |
+|---------|--------|------|
+| 2048 | 高 | 中等 |
+| 4096 | 中等 | 高 |
+| 8192 | 低 | 非常高 |
 
-## Optimization Techniques
+## 优化技术
 
-**Source**: MoE-Inference-Bench optimization experiments
+**来源**：MoE-Inference-Bench 优化实验
 
-### 1. Speculative Decoding
+### 1. 推测解码
 
-**Performance**: 1.5-2.5× speedup
+**性能**：1.5-2.5 倍加速
 
 ```python
 from vllm import LLM, SamplingParams
 
-# Main model (large MoE)
+# 主模型（大 MoE）
 main_model = LLM(model="mistralai/Mixtral-8x7B-v0.1")
 
-# Draft model (small, fast)
+# 草稿模型（小、快）
 draft_model = LLM(model="Qwen/Qwen3-1.7B")
 
-# Speculative decoding with draft model
-# vLLM handles automatically if draft model specified
+# 使用草稿模型的推测解码
+# 如果指定了草稿模型，vLLM 会自动处理
 ```
 
-**Best draft models** (from research):
-- Medium-sized (1.7B-3B parameters)
-- Qwen3-1.7B most effective
-- Too small (<1B): low acceptance rate
-- Too large (>7B): overhead dominates
+**最佳草稿模型**（来自研究）：
+- 中等规模（1.7B-3B 参数）
+- Qwen3-1.7B 最有效
+- 太小（<1B）：接受率低
+- 太大（>7B）：开销占主导
 
-### 2. Expert Pruning
+### 2. 专家剪枝
 
-**Performance**: 50% pruning → significant throughput gain
+**性能**：50% 剪枝 → 显著吞吐量提升
 
 ```python
-# Prune least-used experts (offline)
-# Example: Keep top-50% experts by usage
+# 离线剪枝最少使用的专家
+# 示例：按使用量保留前 50% 专家
 
-# Requires profiling on representative data:
-# 1. Track expert utilization
-# 2. Prune unused/rarely-used experts
-# 3. Fine-tune pruned model (optional)
+# 需要在代表性数据上分析：
+# 1. 跟踪专家利用率
+# 2. 剪枝未使用/很少使用的专家
+# 3. 微调剪枝后的模型（可选）
 ```
 
-**Trade-off**:
-- 50% pruning: +40-60% throughput, -2-5% accuracy
-- 75% pruning: +80-120% throughput, -5-15% accuracy
+**权衡**：
+- 50% 剪枝：+40-60% 吞吐量，-2-5% 准确率
+- 75% 剪枝：+80-120% 吞吐量，-5-15% 准确率
 
-### 3. Batch Size Tuning
+### 3. 批次大小调优
 
 ```python
-# Larger batches = better throughput (until OOM)
+# 更大批次 = 更好吞吐量（直到 OOM）
 llm = LLM(
     model="mistralai/Mixtral-8x7B-v0.1",
-    max_num_seqs=256,        # Maximum batch size
-    max_num_batched_tokens=8192  # Total tokens in batch
+    max_num_seqs=256,        # 最大批次大小
+    max_num_batched_tokens=8192  # 批次中总 token 数
 )
 ```
 
-**Optimal batch sizes** (H100):
-- Mixtral-8x7B: 64-128
-- Smaller MoE (8 experts): 128-256
-- Larger MoE (>16 experts): 32-64
+**最佳批次大小**（H100）：
+- Mixtral-8x7B：64-128
+- 更小的 MoE（8 个专家）：128-256
+- 更大的 MoE（>16 个专家）：32-64
 
-## Production Deployment
+## 生产部署
 
-### Single GPU (Consumer Hardware)
+### 单 GPU（消费级硬件）
 
 ```python
 from vllm import LLM
 
-# Optimize for single GPU
+# 单 GPU 优化
 llm = LLM(
     model="mistralai/Mixtral-8x7B-v0.1",
-    gpu_memory_utilization=0.95,  # Use 95% of VRAM
-    max_num_seqs=32,              # Smaller batches
-    quantization="awq"            # Quantize to fit
+    gpu_memory_utilization=0.95,  # 使用 95% 显存
+    max_num_seqs=32,              # 较小批次
+    quantization="awq"            # 量化以适应
 )
 ```
 
-**Minimum requirements**:
-- Mixtral-8x7B: 48GB VRAM (FP16) or 24GB (INT8)
-- Expert parallelism not needed
+**最低要求**：
+- Mixtral-8x7B：48GB 显存（FP16）或 24GB（INT8）
+- 不需要专家并行
 
-### Multi-GPU (Data Center)
+### 多 GPU（数据中心）
 
 ```python
-# Tensor parallelism + Expert parallelism
+# 张量并行 + 专家并行
 llm = LLM(
     model="mistralai/Mixtral-8x7B-v0.1",
-    tensor_parallel_size=2,       # Split across 2 GPUs
-    enable_expert_parallel=True,  # Distribute experts
+    tensor_parallel_size=2,       # 拆分到 2 个 GPU
+    enable_expert_parallel=True,  # 分布专家
     gpu_memory_utilization=0.9
 )
 ```
 
-**Scaling strategy**:
-- 2 GPUs: Tensor parallelism
-- 4+ GPUs: Tensor + expert parallelism
-- 8+ GPUs: Consider pipeline parallelism
+**扩展策略**：
+- 2 个 GPU：张量并行
+- 4+ 个 GPU：张量 + 专家并行
+- 8+ 个 GPU：考虑流水线并行
 
-### Production Configuration
+### 生产配置
 
 ```python
-# Optimized for production
+# 生产优化
 llm = LLM(
     model="mistralai/Mixtral-8x7B-v0.1",
 
-    # Parallelism
+    # 并行
     tensor_parallel_size=2,
     enable_expert_parallel=True,
 
-    # Memory
+    # 内存
     gpu_memory_utilization=0.9,
-    swap_space=4,  # 4GB CPU swap
+    swap_space=4,  # 4GB CPU 交换
 
-    # Performance
-    use_v2_block_manager=True,  # Fused kernels
+    # 性能
+    use_v2_block_manager=True,  # 融合内核
     max_num_seqs=64,
     max_num_batched_tokens=4096,
 
-    # Optional: Quantization
+    # 可选：量化
     quantization="fp8"
 )
 ```
 
-### Monitoring
+### 监控
 
 ```python
 import time
 
-# Track metrics
+# 跟踪指标
 def monitor_inference(llm, prompts):
     start = time.time()
     outputs = llm.generate(prompts)
@@ -319,30 +319,30 @@ def monitor_inference(llm, prompts):
     total_time = end - start
     total_tokens = sum(len(o.outputs[0].token_ids) for o in outputs)
 
-    print(f"Throughput: {total_tokens / total_time:.2f} tokens/sec")
-    print(f"Latency: {total_time / len(prompts):.2f} sec/request")
+    print(f"吞吐量：{total_tokens / total_time:.2f} tokens/秒")
+    print(f"延迟：{total_time / len(prompts):.2f} 秒/请求")
 
     return outputs
 
-# Usage
-outputs = monitor_inference(llm, ["Prompt 1", "Prompt 2"])
+# 使用
+outputs = monitor_inference(llm, ["提示词 1", "提示词 2"])
 ```
 
-## Optimization Checklist
+## 优化检查清单
 
-**From MoE-Inference-Bench best practices:**
+**来自 MoE-Inference-Bench 最佳实践：**
 
-- [ ] Use FP8 quantization (20-30% speedup)
-- [ ] Enable fused MoE kernels (12-18% speedup)
-- [ ] Tune batch size for your hardware
-- [ ] Use tensor parallelism for multi-GPU
-- [ ] Consider speculative decoding (1.5-2.5× speedup)
-- [ ] Profile expert utilization, prune if needed
-- [ ] Optimize active expert count (top-1 vs top-2)
-- [ ] Monitor and tune GPU memory utilization
+- [ ] 使用 FP8 量化（20-30% 加速）
+- [ ] 启用融合 MoE 内核（12-18% 加速）
+- [ ] 为硬件调优批次大小
+- [ ] 多 GPU 使用张量并行
+- [ ] 考虑推测解码（1.5-2.5 倍加速）
+- [ ] 分析专家利用率，必要时剪枝
+- [ ] 优化激活专家数（top-1 vs top-2）
+- [ ] 监控并调优 GPU 内存利用率
 
-## Resources
+## 资源
 
-- **MoE-Inference-Bench**: https://arxiv.org/abs/2508.17467
-- **vLLM Documentation**: https://docs.vllm.ai
-- **PyTorch MoE Optimization**: https://pytorch.org/blog/accelerating-moe-model/
+- **MoE-Inference-Bench**：https://arxiv.org/abs/2508.17467
+- **vLLM 文档**：https://docs.vllm.ai
+- **PyTorch MoE 优化**：https://pytorch.org/blog/accelerating-moe-model/

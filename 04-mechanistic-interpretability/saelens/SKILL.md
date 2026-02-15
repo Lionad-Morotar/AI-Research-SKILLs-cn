@@ -8,45 +8,45 @@ tags: [Sparse Autoencoders, SAE, Mechanistic Interpretability, Feature Discovery
 dependencies: [sae-lens>=6.0.0, transformer-lens>=2.0.0, torch>=2.0.0]
 ---
 
-# SAELens: Sparse Autoencoders for Mechanistic Interpretability
+# SAELens：用于机制可解释性的稀疏自编码器
 
-SAELens is the primary library for training and analyzing Sparse Autoencoders (SAEs) - a technique for decomposing polysemantic neural network activations into sparse, interpretable features. Based on Anthropic's groundbreaking research on monosemanticity.
+SAELens 是用于训练和分析稀疏自编码器（SAE）的主要库——这是一种将多义性神经网络激活分解为稀疏、可解释特征的技术。基于 Anthropic 关于单义性的开创性研究。
 
 **GitHub**: [jbloomAus/SAELens](https://github.com/jbloomAus/SAELens) (1,100+ stars)
 
-## The Problem: Polysemanticity & Superposition
+## 问题：多义性与叠加
 
-Individual neurons in neural networks are **polysemantic** - they activate in multiple, semantically distinct contexts. This happens because models use **superposition** to represent more features than they have neurons, making interpretability difficult.
+神经网络中的单个神经元是**多义性的**——它们在多个语义不同的上下文中激活。这是因为模型使用**叠加**来表示比其神经元数量更多的特征，从而导致可解释性困难。
 
-**SAEs solve this** by decomposing dense activations into sparse, monosemantic features - typically only a small number of features activate for any given input, and each feature corresponds to an interpretable concept.
+**SAE 通过将稠密激活分解为稀疏、单义性的特征来解决这个问题**——通常对于任何给定输入，只有少量特征被激活，每个特征对应一个可解释的概念。
 
-## When to Use SAELens
+## 何时使用 SAELens
 
-**Use SAELens when you need to:**
-- Discover interpretable features in model activations
-- Understand what concepts a model has learned
-- Study superposition and feature geometry
-- Perform feature-based steering or ablation
-- Analyze safety-relevant features (deception, bias, harmful content)
+**在以下情况下使用 SAELens：**
+- 发现模型激活中的可解释特征
+- 理解模型学习到的概念
+- 研究叠加和特征几何
+- 执行基于特征的引导或消融
+- 分析安全相关特征（欺骗、偏见、有害内容）
 
-**Consider alternatives when:**
-- You need basic activation analysis → Use **TransformerLens** directly
-- You want causal intervention experiments → Use **pyvene** or **TransformerLens**
-- You need production steering → Consider direct activation engineering
+**在以下情况下考虑替代方案：**
+- 需要基础激活分析 → 直接使用 **TransformerLens**
+- 想要进行因果干预实验 → 使用 **pyvene** 或 **TransformerLens**
+- 需要生产环境引导 → 考虑直接激活工程
 
-## Installation
+## 安装
 
 ```bash
 pip install sae-lens
 ```
 
-Requirements: Python 3.10+, transformer-lens>=2.0.0
+要求：Python 3.10+, transformer-lens>=2.0.0
 
-## Core Concepts
+## 核心概念
 
-### What SAEs Learn
+### SAE 学习什么
 
-SAEs are trained to reconstruct model activations through a sparse bottleneck:
+SAE 通过稀疏瓶颈训练来重建模型激活：
 
 ```
 Input Activation → Encoder → Sparse Features → Decoder → Reconstructed Activation
@@ -55,18 +55,18 @@ Input Activation → Encoder → Sparse Features → Decoder → Reconstructed A
                  penalty                          loss
 ```
 
-**Loss Function**: `MSE(original, reconstructed) + L1_coefficient × L1(features)`
+**损失函数**：`MSE(original, reconstructed) + L1_coefficient × L1(features)`
 
-### Key Validation (Anthropic Research)
+### 关键验证（Anthropic 研究）
 
-In "Towards Monosemanticity", human evaluators found **70% of SAE features genuinely interpretable**. Features discovered include:
-- DNA sequences, legal language, HTTP requests
-- Hebrew text, nutrition statements, code syntax
-- Sentiment, named entities, grammatical structures
+在《Towards Monosemanticity》中，人类评估者发现 **70% 的 SAE 特征是真正可解释的**。发现的特征包括：
+- DNA 序列、法律语言、HTTP 请求
+- 希伯来文本、营养声明、代码语法
+- 情感、命名实体、语法结构
 
-## Workflow 1: Loading and Analyzing Pre-trained SAEs
+## 工作流 1：加载和分析预训练 SAE
 
-### Step-by-Step
+### 分步指南
 
 ```python
 from transformer_lens import HookedTransformer
@@ -100,24 +100,24 @@ reconstructed = sae.decode(sae_features)
 reconstruction_error = (activations - reconstructed).norm()
 ```
 
-### Available Pre-trained SAEs
+### 可用的预训练 SAE
 
 | Release | Model | Layers |
 |---------|-------|--------|
-| `gpt2-small-res-jb` | GPT-2 Small | Multiple residual streams |
-| `gemma-2b-res` | Gemma 2B | Residual streams |
-| Various on HuggingFace | Search tag `saelens` | Various |
+| `gpt2-small-res-jb` | GPT-2 Small | 多个残差流 |
+| `gemma-2b-res` | Gemma 2B | 残差流 |
+| Various on HuggingFace | 搜索标签 `saelens` | 各种 |
 
-### Checklist
-- [ ] Load model with TransformerLens
-- [ ] Load matching SAE for target layer
-- [ ] Encode activations to sparse features
-- [ ] Identify top-activating features per token
-- [ ] Validate reconstruction quality
+### 检查清单
+- [ ] 使用 TransformerLens 加载模型
+- [ ] 为目标层加载匹配的 SAE
+- [ ] 将激活编码为稀疏特征
+- [ ] 识别每个 token 的顶级激活特征
+- [ ] 验证重建质量
 
-## Workflow 2: Training a Custom SAE
+## 工作流 2：训练自定义 SAE
 
-### Step-by-Step
+### 分步指南
 
 ```python
 from sae_lens import SAE, LanguageModelSAERunnerConfig, SAETrainingRunner
@@ -164,36 +164,36 @@ print(f"L0 (avg active features): {trainer.metrics['l0']}")
 print(f"CE Loss Recovered: {trainer.metrics['ce_loss_score']}")
 ```
 
-### Key Hyperparameters
+### 关键超参数
 
-| Parameter | Typical Value | Effect |
+| 参数 | 典型值 | 效果 |
 |-----------|---------------|--------|
-| `d_sae` | 4-16× d_model | More features, higher capacity |
-| `l1_coefficient` | 5e-5 to 1e-4 | Higher = sparser, less accurate |
-| `lr` | 1e-4 to 1e-3 | Standard optimizer LR |
-| `l1_warm_up_steps` | 500-2000 | Prevents early feature death |
+| `d_sae` | 4-16× d_model | 更多特征，更高容量 |
+| `l1_coefficient` | 5e-5 到 1e-4 | 更高 = 更稀疏，精度更低 |
+| `lr` | 1e-4 到 1e-3 | 标准优化器学习率 |
+| `l1_warm_up_steps` | 500-2000 | 防止早期特征死亡 |
 
-### Evaluation Metrics
+### 评估指标
 
-| Metric | Target | Meaning |
+| 指标 | 目标值 | 含义 |
 |--------|--------|---------|
-| **L0** | 50-200 | Average active features per token |
-| **CE Loss Score** | 80-95% | Cross-entropy recovered vs original |
-| **Dead Features** | <5% | Features that never activate |
-| **Explained Variance** | >90% | Reconstruction quality |
+| **L0** | 50-200 | 每个 token 的平均活跃特征数 |
+| **CE Loss Score** | 80-95% | 相比原始的交叉熵恢复率 |
+| **Dead Features** | <5% | 从不激活的特征 |
+| **Explained Variance** | >90% | 重建质量 |
 
-### Checklist
-- [ ] Choose target layer and hook point
-- [ ] Set expansion factor (d_sae = 4-16× d_model)
-- [ ] Tune L1 coefficient for desired sparsity
-- [ ] Enable L1 warm-up to prevent dead features
-- [ ] Monitor metrics during training (W&B)
-- [ ] Validate L0 and CE loss recovery
-- [ ] Check dead feature ratio
+### 检查清单
+- [ ] 选择目标层和 hook 点
+- [ ] 设置扩展因子（d_sae = 4-16× d_model）
+- [ ] 调整 L1 系数以获得所需稀疏度
+- [ ] 启用 L1 warm-up 防止特征死亡
+- [ ] 训练期间监控指标（W&B）
+- [ ] 验证 L0 和 CE 损失恢复
+- [ ] 检查死亡特征比例
 
-## Workflow 3: Feature Analysis and Steering
+## 工作流 3：特征分析和引导
 
-### Analyzing Individual Features
+### 分析单个特征
 
 ```python
 from transformer_lens import HookedTransformer
@@ -224,7 +224,7 @@ for text in test_texts:
     print(f"{activation:.3f}: {text}")
 ```
 
-### Feature Steering
+### 特征引导
 
 ```python
 def steer_with_feature(model, sae, prompt, feature_idx, strength=5.0):
@@ -248,7 +248,7 @@ def steer_with_feature(model, sae, prompt, feature_idx, strength=5.0):
     return model.to_string(output[0])
 ```
 
-### Feature Attribution
+### 特征归因
 
 ```python
 # Which features most affect a specific output?
@@ -273,9 +273,9 @@ for idx, val in zip(top_features.indices, top_features.values):
     print(f"  Feature {idx.item()}: {val.item():.3f}")
 ```
 
-## Common Issues & Solutions
+## 常见问题与解决方案
 
-### Issue: High dead feature ratio
+### 问题：高死亡特征比例
 ```python
 # WRONG: No warm-up, features die early
 cfg = LanguageModelSAERunnerConfig(
@@ -291,7 +291,7 @@ cfg = LanguageModelSAERunnerConfig(
 )
 ```
 
-### Issue: Poor reconstruction (low CE recovery)
+### 问题：重建效果差（CE 恢复率低）
 ```python
 # Reduce sparsity penalty
 cfg = LanguageModelSAERunnerConfig(
@@ -300,7 +300,7 @@ cfg = LanguageModelSAERunnerConfig(
 )
 ```
 
-### Issue: Features not interpretable
+### 问题：特征不可解释
 ```python
 # Increase sparsity (higher L1)
 cfg = LanguageModelSAERunnerConfig(
@@ -313,7 +313,7 @@ cfg = LanguageModelSAERunnerConfig(
 )
 ```
 
-### Issue: Memory errors during training
+### 问题：训练时内存错误
 ```python
 cfg = LanguageModelSAERunnerConfig(
     train_batch_size_tokens=2048,  # Reduce batch size
@@ -322,9 +322,9 @@ cfg = LanguageModelSAERunnerConfig(
 )
 ```
 
-## Integration with Neuronpedia
+## 与 Neuronpedia 集成
 
-Browse pre-trained SAE features at [neuronpedia.org](https://neuronpedia.org):
+在 [neuronpedia.org](https://neuronpedia.org) 浏览预训练 SAE 特征：
 
 ```python
 # Features are indexed by SAE ID
@@ -332,49 +332,49 @@ Browse pre-trained SAE features at [neuronpedia.org](https://neuronpedia.org):
 # → neuronpedia.org/gpt2-small/8-res-jb/1234
 ```
 
-## Key Classes Reference
+## 核心类参考
 
-| Class | Purpose |
+| 类 | 用途 |
 |-------|---------|
-| `SAE` | Sparse Autoencoder model |
-| `LanguageModelSAERunnerConfig` | Training configuration |
-| `SAETrainingRunner` | Training loop manager |
-| `ActivationsStore` | Activation collection and batching |
-| `HookedSAETransformer` | TransformerLens + SAE integration |
+| `SAE` | 稀疏自编码器模型 |
+| `LanguageModelSAERunnerConfig` | 训练配置 |
+| `SAETrainingRunner` | 训练循环管理器 |
+| `ActivationsStore` | 激活收集和批处理 |
+| `HookedSAETransformer` | TransformerLens + SAE 集成 |
 
-## Reference Documentation
+## 参考文档
 
-For detailed API documentation, tutorials, and advanced usage, see the `references/` folder:
+详细的 API 文档、教程和高级用法，请参阅 `references/` 文件夹：
 
-| File | Contents |
+| 文件 | 内容 |
 |------|----------|
-| [references/README.md](references/README.md) | Overview and quick start guide |
-| [references/api.md](references/api.md) | Complete API reference for SAE, TrainingSAE, configurations |
-| [references/tutorials.md](references/tutorials.md) | Step-by-step tutorials for training, analysis, steering |
+| [references/README.md](references/README.md) | 概述和快速入门指南 |
+| [references/api.md](references/api.md) | SAE、TrainingSAE、配置的完整 API 参考 |
+| [references/tutorials.md](references/tutorials.md) | 训练、分析、引导的分步教程 |
 
-## External Resources
+## 外部资源
 
-### Tutorials
+### 教程
 - [Basic Loading & Analysis](https://github.com/jbloomAus/SAELens/blob/main/tutorials/basic_loading_and_analysing.ipynb)
 - [Training a Sparse Autoencoder](https://github.com/jbloomAus/SAELens/blob/main/tutorials/training_a_sparse_autoencoder.ipynb)
 - [ARENA SAE Curriculum](https://www.lesswrong.com/posts/LnHowHgmrMbWtpkxx/intro-to-superposition-and-sparse-autoencoders-colab)
 
-### Papers
+### 论文
 - [Towards Monosemanticity](https://transformer-circuits.pub/2023/monosemantic-features) - Anthropic (2023)
 - [Scaling Monosemanticity](https://transformer-circuits.pub/2024/scaling-monosemanticity/) - Anthropic (2024)
 - [Sparse Autoencoders Find Highly Interpretable Features](https://arxiv.org/abs/2309.08600) - Cunningham et al. (ICLR 2024)
 
-### Official Documentation
+### 官方文档
 - [SAELens Docs](https://jbloomaus.github.io/SAELens/)
-- [Neuronpedia](https://neuronpedia.org) - Feature browser
+- [Neuronpedia](https://neuronpedia.org) - 特征浏览器
 
-## SAE Architectures
+## SAE 架构
 
-| Architecture | Description | Use Case |
+| 架构 | 描述 | 用例 |
 |--------------|-------------|----------|
-| **Standard** | ReLU + L1 penalty | General purpose |
-| **Gated** | Learned gating mechanism | Better sparsity control |
-| **TopK** | Exactly K active features | Consistent sparsity |
+| **Standard** | ReLU + L1 惩罚 | 通用 |
+| **Gated** | 学习的门控机制 | 更好的稀疏性控制 |
+| **TopK** | 恰好 K 个活跃特征 | 一致的稀疏性 |
 
 ```python
 # TopK SAE (exactly 50 features active)

@@ -1,6 +1,6 @@
 ---
 name: lambda-labs-gpu-cloud
-description: Reserved and on-demand GPU cloud instances for ML training and inference. Use when you need dedicated GPU instances with simple SSH access, persistent filesystems, or high-performance multi-node clusters for large-scale training.
+description: 用于机器学习训练和推理的预留型和按需型 GPU 云实例。当你需要具有简单 SSH 访问、持久化文件系统或用于大规模训练的高性能多节点集群的专用 GPU 实例时使用。
 version: 1.0.0
 author: Orchestra Research
 license: MIT
@@ -8,156 +8,156 @@ tags: [Infrastructure, GPU Cloud, Training, Inference, Lambda Labs]
 dependencies: [lambda-cloud-client>=1.0.0]
 ---
 
-# Lambda Labs GPU Cloud
+# Lambda Labs GPU 云
 
-Comprehensive guide to running ML workloads on Lambda Labs GPU cloud with on-demand instances and 1-Click Clusters.
+在 Lambda Labs GPU 云上运行机器学习工作负载的综合指南，支持按需实例和一键集群。
 
-## When to use Lambda Labs
+## 何时使用 Lambda Labs
 
-**Use Lambda Labs when:**
-- Need dedicated GPU instances with full SSH access
-- Running long training jobs (hours to days)
-- Want simple pricing with no egress fees
-- Need persistent storage across sessions
-- Require high-performance multi-node clusters (16-512 GPUs)
-- Want pre-installed ML stack (Lambda Stack with PyTorch, CUDA, NCCL)
+**在以下情况使用 Lambda Labs：**
+- 需要具有完整 SSH 访问权限的专用 GPU 实例
+- 运行长时间训练任务（数小时到数天）
+- 希望简单定价且无出口费用
+- 需要跨会话的持久化存储
+- 需要高性能多节点集群（16-512 GPU）
+- 希望预装机器学习技术栈（包含 PyTorch、CUDA、NCCL 的 Lambda Stack）
 
-**Key features:**
-- **GPU variety**: B200, H100, GH200, A100, A10, A6000, V100
-- **Lambda Stack**: Pre-installed PyTorch, TensorFlow, CUDA, cuDNN, NCCL
-- **Persistent filesystems**: Keep data across instance restarts
-- **1-Click Clusters**: 16-512 GPU Slurm clusters with InfiniBand
-- **Simple pricing**: Pay-per-minute, no egress fees
-- **Global regions**: 12+ regions worldwide
+**主要特性：**
+- **GPU 种类丰富**：B200、H100、GH200、A100、A10、A6000、V100
+- **Lambda Stack**：预装 PyTorch、TensorFlow、CUDA、cuDNN、NCCL
+- **持久化文件系统**：实例重启后数据保留
+- **一键集群**：配备 InfiniBand 的 16-512 GPU Slurm 集群
+- **简单定价**：按分钟计费，无出口费用
+- **全球区域**：全球 12+ 个区域
 
-**Use alternatives instead:**
-- **Modal**: For serverless, auto-scaling workloads
-- **SkyPilot**: For multi-cloud orchestration and cost optimization
-- **RunPod**: For cheaper spot instances and serverless endpoints
-- **Vast.ai**: For GPU marketplace with lowest prices
+**替代方案：**
+- **Modal**：适用于无服务器、自动扩缩容的工作负载
+- **SkyPilot**：适用于多云编排和成本优化
+- **RunPod**：适用于更便宜的竞价实例和无服务器端点
+- **Vast.ai**：适用于价格最低的 GPU 市场
 
-## Quick start
+## 快速入门
 
-### Account setup
+### 账户设置
 
-1. Create account at https://lambda.ai
-2. Add payment method
-3. Generate API key from dashboard
-4. Add SSH key (required before launching instances)
+1. 在 https://lambda.ai 创建账户
+2. 添加付款方式
+3. 从控制面板生成 API 密钥
+4. 添加 SSH 密钥（启动实例前必须）
 
-### Launch via console
+### 通过控制台启动
 
-1. Go to https://cloud.lambda.ai/instances
-2. Click "Launch instance"
-3. Select GPU type and region
-4. Choose SSH key
-5. Optionally attach filesystem
-6. Launch and wait 3-15 minutes
+1. 访问 https://cloud.lambda.ai/instances
+2. 点击 "Launch instance"
+3. 选择 GPU 类型和区域
+4. 选择 SSH 密钥
+5. 可选附加文件系统
+6. 启动并等待 3-15 分钟
 
-### Connect via SSH
+### 通过 SSH 连接
 
 ```bash
-# Get instance IP from console
+# 从控制台获取实例 IP
 ssh ubuntu@<INSTANCE-IP>
 
-# Or with specific key
+# 或使用特定密钥
 ssh -i ~/.ssh/lambda_key ubuntu@<INSTANCE-IP>
 ```
 
-## GPU instances
+## GPU 实例
 
-### Available GPUs
+### 可用 GPU
 
-| GPU | VRAM | Price/GPU/hr | Best For |
-|-----|------|--------------|----------|
-| B200 SXM6 | 180 GB | $4.99 | Largest models, fastest training |
-| H100 SXM | 80 GB | $2.99-3.29 | Large model training |
-| H100 PCIe | 80 GB | $2.49 | Cost-effective H100 |
-| GH200 | 96 GB | $1.49 | Single-GPU large models |
-| A100 80GB | 80 GB | $1.79 | Production training |
-| A100 40GB | 40 GB | $1.29 | Standard training |
-| A10 | 24 GB | $0.75 | Inference, fine-tuning |
-| A6000 | 48 GB | $0.80 | Good VRAM/price ratio |
-| V100 | 16 GB | $0.55 | Budget training |
+| GPU | 显存 | 价格/GPU/小时 | 最适合 |
+|-----|------|--------------|--------|
+| B200 SXM6 | 180 GB | $4.99 | 最大型模型，最快训练 |
+| H100 SXM | 80 GB | $2.99-3.29 | 大模型训练 |
+| H100 PCIe | 80 GB | $2.49 | 高性价比 H100 |
+| GH200 | 96 GB | $1.49 | 单 GPU 大模型 |
+| A100 80GB | 80 GB | $1.79 | 生产环境训练 |
+| A100 40GB | 40 GB | $1.29 | 标准训练 |
+| A10 | 24 GB | $0.75 | 推理，微调 |
+| A6000 | 48 GB | $0.80 | 良好的显存/价格比 |
+| V100 | 16 GB | $0.55 | 经济型训练 |
 
-### Instance configurations
+### 实例配置
 
 ```
-8x GPU: Best for distributed training (DDP, FSDP)
-4x GPU: Large models, multi-GPU training
-2x GPU: Medium workloads
-1x GPU: Fine-tuning, inference, development
+8x GPU: 最适合分布式训练 (DDP, FSDP)
+4x GPU: 大模型，多 GPU 训练
+2x GPU: 中等工作负载
+1x GPU: 微调，推理，开发
 ```
 
-### Launch times
+### 启动时间
 
-- Single-GPU: 3-5 minutes
-- Multi-GPU: 10-15 minutes
+- 单 GPU：3-5 分钟
+- 多 GPU：10-15 分钟
 
 ## Lambda Stack
 
-All instances come with Lambda Stack pre-installed:
+所有实例都预装了 Lambda Stack：
 
 ```bash
-# Included software
+# 包含的软件
 - Ubuntu 22.04 LTS
-- NVIDIA drivers (latest)
+- NVIDIA 驱动（最新版）
 - CUDA 12.x
 - cuDNN 8.x
-- NCCL (for multi-GPU)
-- PyTorch (latest)
-- TensorFlow (latest)
+- NCCL（用于多 GPU）
+- PyTorch（最新版）
+- TensorFlow（最新版）
 - JAX
 - JupyterLab
 ```
 
-### Verify installation
+### 验证安装
 
 ```bash
-# Check GPU
+# 检查 GPU
 nvidia-smi
 
-# Check PyTorch
+# 检查 PyTorch
 python -c "import torch; print(torch.cuda.is_available())"
 
-# Check CUDA version
+# 检查 CUDA 版本
 nvcc --version
 ```
 
 ## Python API
 
-### Installation
+### 安装
 
 ```bash
 pip install lambda-cloud-client
 ```
 
-### Authentication
+### 认证
 
 ```python
 import os
 import lambda_cloud_client
 
-# Configure with API key
+# 使用 API 密钥配置
 configuration = lambda_cloud_client.Configuration(
     host="https://cloud.lambdalabs.com/api/v1",
     access_token=os.environ["LAMBDA_API_KEY"]
 )
 ```
 
-### List available instances
+### 列出可用实例
 
 ```python
 with lambda_cloud_client.ApiClient(configuration) as api_client:
     api = lambda_cloud_client.DefaultApi(api_client)
 
-    # Get available instance types
+    # 获取可用实例类型
     types = api.instance_types()
     for name, info in types.data.items():
         print(f"{name}: {info.instance_type.description}")
 ```
 
-### Launch instance
+### 启动实例
 
 ```python
 from lambda_cloud_client.models import LaunchInstanceRequest
@@ -166,7 +166,7 @@ request = LaunchInstanceRequest(
     region_name="us-west-1",
     instance_type_name="gpu_1x_h100_sxm5",
     ssh_key_names=["my-ssh-key"],
-    file_system_names=["my-filesystem"],  # Optional
+    file_system_names=["my-filesystem"],  # 可选
     name="training-job"
 )
 
@@ -175,7 +175,7 @@ instance_id = response.data.instance_ids[0]
 print(f"Launched: {instance_id}")
 ```
 
-### List running instances
+### 列出运行中的实例
 
 ```python
 instances = api.list_instances()
@@ -183,7 +183,7 @@ for instance in instances.data:
     print(f"{instance.name}: {instance.ip} ({instance.status})")
 ```
 
-### Terminate instance
+### 终止实例
 
 ```python
 from lambda_cloud_client.models import TerminateInstanceRequest
@@ -194,35 +194,35 @@ request = TerminateInstanceRequest(
 api.terminate_instance(request)
 ```
 
-### SSH key management
+### SSH 密钥管理
 
 ```python
 from lambda_cloud_client.models import AddSshKeyRequest
 
-# Add SSH key
+# 添加 SSH 密钥
 request = AddSshKeyRequest(
     name="my-key",
     public_key="ssh-rsa AAAA..."
 )
 api.add_ssh_key(request)
 
-# List keys
+# 列出密钥
 keys = api.list_ssh_keys()
 
-# Delete key
+# 删除密钥
 api.delete_ssh_key(key_id)
 ```
 
-## CLI with curl
+## 使用 curl 的 CLI
 
-### List instance types
+### 列出实例类型
 
 ```bash
 curl -u $LAMBDA_API_KEY: \
   https://cloud.lambdalabs.com/api/v1/instance-types | jq
 ```
 
-### Launch instance
+### 启动实例
 
 ```bash
 curl -u $LAMBDA_API_KEY: \
@@ -235,7 +235,7 @@ curl -u $LAMBDA_API_KEY: \
   }' | jq
 ```
 
-### Terminate instance
+### 终止实例
 
 ```bash
 curl -u $LAMBDA_API_KEY: \
@@ -244,126 +244,126 @@ curl -u $LAMBDA_API_KEY: \
   -d '{"instance_ids": ["<INSTANCE-ID>"]}' | jq
 ```
 
-## Persistent storage
+## 持久化存储
 
-### Filesystems
+### 文件系统
 
-Filesystems persist data across instance restarts:
+文件系统在实例重启后保留数据：
 
 ```bash
-# Mount location
+# 挂载位置
 /lambda/nfs/<FILESYSTEM_NAME>
 
-# Example: save checkpoints
+# 示例：保存检查点
 python train.py --checkpoint-dir /lambda/nfs/my-storage/checkpoints
 ```
 
-### Create filesystem
+### 创建文件系统
 
-1. Go to Storage in Lambda console
-2. Click "Create filesystem"
-3. Select region (must match instance region)
-4. Name and create
+1. 在 Lambda 控制台进入 Storage
+2. 点击 "Create filesystem"
+3. 选择区域（必须与实例区域匹配）
+4. 命名并创建
 
-### Attach to instance
+### 附加到实例
 
-Filesystems must be attached at instance launch time:
-- Via console: Select filesystem when launching
-- Via API: Include `file_system_names` in launch request
+文件系统必须在实例启动时附加：
+- 通过控制台：启动时选择文件系统
+- 通过 API：在启动请求中包含 `file_system_names`
 
-### Best practices
+### 最佳实践
 
 ```bash
-# Store on filesystem (persists)
+# 存储在文件系统（持久化）
 /lambda/nfs/storage/
   ├── datasets/
   ├── checkpoints/
   ├── models/
   └── outputs/
 
-# Local SSD (faster, ephemeral)
+# 本地 SSD（更快，临时）
 /home/ubuntu/
-  └── working/  # Temporary files
+  └── working/  # 临时文件
 ```
 
-## SSH configuration
+## SSH 配置
 
-### Add SSH key
+### 添加 SSH 密钥
 
 ```bash
-# Generate key locally
+# 本地生成密钥
 ssh-keygen -t ed25519 -f ~/.ssh/lambda_key
 
-# Add public key to Lambda console
-# Or via API
+# 将公钥添加到 Lambda 控制台
+# 或通过 API
 ```
 
-### Multiple keys
+### 多个密钥
 
 ```bash
-# On instance, add more keys
+# 在实例上添加更多密钥
 echo 'ssh-rsa AAAA...' >> ~/.ssh/authorized_keys
 ```
 
-### Import from GitHub
+### 从 GitHub 导入
 
 ```bash
-# On instance
+# 在实例上
 ssh-import-id gh:username
 ```
 
-### SSH tunneling
+### SSH 隧道
 
 ```bash
-# Forward Jupyter
+# 转发 Jupyter
 ssh -L 8888:localhost:8888 ubuntu@<IP>
 
-# Forward TensorBoard
+# 转发 TensorBoard
 ssh -L 6006:localhost:6006 ubuntu@<IP>
 
-# Multiple ports
+# 多个端口
 ssh -L 8888:localhost:8888 -L 6006:localhost:6006 ubuntu@<IP>
 ```
 
 ## JupyterLab
 
-### Launch from console
+### 从控制台启动
 
-1. Go to Instances page
-2. Click "Launch" in Cloud IDE column
-3. JupyterLab opens in browser
+1. 进入 Instances 页面
+2. 在 Cloud IDE 列点击 "Launch"
+3. JupyterLab 在浏览器中打开
 
-### Manual access
+### 手动访问
 
 ```bash
-# On instance
+# 在实例上
 jupyter lab --ip=0.0.0.0 --port=8888
 
-# From local machine with tunnel
+# 从本地机器通过隧道
 ssh -L 8888:localhost:8888 ubuntu@<IP>
-# Open http://localhost:8888
+# 打开 http://localhost:8888
 ```
 
-## Training workflows
+## 训练工作流
 
-### Single-GPU training
+### 单 GPU 训练
 
 ```bash
-# SSH to instance
+# SSH 到实例
 ssh ubuntu@<IP>
 
-# Clone repo
+# 克隆仓库
 git clone https://github.com/user/project
 cd project
 
-# Install dependencies
+# 安装依赖
 pip install -r requirements.txt
 
-# Train
+# 训练
 python train.py --epochs 100 --checkpoint-dir /lambda/nfs/storage/checkpoints
 ```
 
-### Multi-GPU training (single node)
+### 多 GPU 训练（单节点）
 
 ```python
 # train_ddp.py
@@ -379,18 +379,18 @@ def main():
     model = MyModel().to(device)
     model = DDP(model, device_ids=[device])
 
-    # Training loop...
+    # 训练循环...
 
 if __name__ == "__main__":
     main()
 ```
 
 ```bash
-# Launch with torchrun (8 GPUs)
+# 使用 torchrun 启动（8 GPU）
 torchrun --nproc_per_node=8 train_ddp.py
 ```
 
-### Checkpoint to filesystem
+### 保存检查点到文件系统
 
 ```python
 import os
@@ -398,7 +398,7 @@ import os
 checkpoint_dir = "/lambda/nfs/my-storage/checkpoints"
 os.makedirs(checkpoint_dir, exist_ok=True)
 
-# Save checkpoint
+# 保存检查点
 torch.save({
     'epoch': epoch,
     'model_state_dict': model.state_dict(),
@@ -407,139 +407,139 @@ torch.save({
 }, f"{checkpoint_dir}/checkpoint_{epoch}.pt")
 ```
 
-## 1-Click Clusters
+## 一键集群
 
-### Overview
+### 概述
 
-High-performance Slurm clusters with:
-- 16-512 NVIDIA H100 or B200 GPUs
+高性能 Slurm 集群具有：
+- 16-512 个 NVIDIA H100 或 B200 GPU
 - NVIDIA Quantum-2 400 Gb/s InfiniBand
-- GPUDirect RDMA at 3200 Gb/s
-- Pre-installed distributed ML stack
+- 3200 Gb/s 的 GPUDirect RDMA
+- 预装的分布式机器学习技术栈
 
-### Included software
+### 包含的软件
 
 - Ubuntu 22.04 LTS + Lambda Stack
-- NCCL, Open MPI
-- PyTorch with DDP and FSDP
+- NCCL、Open MPI
+- 支持 DDP 和 FSDP 的 PyTorch
 - TensorFlow
-- OFED drivers
+- OFED 驱动
 
-### Storage
+### 存储
 
-- 24 TB NVMe per compute node (ephemeral)
-- Lambda filesystems for persistent data
+- 每个计算节点 24 TB NVMe（临时）
+- Lambda 文件系统用于持久化数据
 
-### Multi-node training
+### 多节点训练
 
 ```bash
-# On Slurm cluster
+# 在 Slurm 集群上
 srun --nodes=4 --ntasks-per-node=8 --gpus-per-node=8 \
   torchrun --nnodes=4 --nproc_per_node=8 \
   --rdzv_backend=c10d --rdzv_endpoint=$MASTER_ADDR:29500 \
   train.py
 ```
 
-## Networking
+## 网络
 
-### Bandwidth
+### 带宽
 
-- Inter-instance (same region): up to 200 Gbps
-- Internet outbound: 20 Gbps max
+- 实例间（同区域）：最高 200 Gbps
+- 互联网出口：最高 20 Gbps
 
-### Firewall
+### 防火墙
 
-- Default: Only port 22 (SSH) open
-- Configure additional ports in Lambda console
-- ICMP traffic allowed by default
+- 默认：仅开放端口 22（SSH）
+- 在 Lambda 控制台配置其他端口
+- 默认允许 ICMP 流量
 
-### Private IPs
+### 私有 IP
 
 ```bash
-# Find private IP
+# 查找私有 IP
 ip addr show | grep 'inet '
 ```
 
-## Common workflows
+## 常用工作流
 
-### Workflow 1: Fine-tuning LLM
+### 工作流 1：微调大语言模型
 
 ```bash
-# 1. Launch 8x H100 instance with filesystem
+# 1. 启动带文件系统的 8x H100 实例
 
-# 2. SSH and setup
+# 2. SSH 并设置
 ssh ubuntu@<IP>
 pip install transformers accelerate peft
 
-# 3. Download model to filesystem
+# 3. 下载模型到文件系统
 python -c "
 from transformers import AutoModelForCausalLM
 model = AutoModelForCausalLM.from_pretrained('meta-llama/Llama-2-7b-hf')
 model.save_pretrained('/lambda/nfs/storage/models/llama-2-7b')
 "
 
-# 4. Fine-tune with checkpoints on filesystem
+# 4. 使用文件系统上的检查点进行微调
 accelerate launch --num_processes 8 train.py \
   --model_path /lambda/nfs/storage/models/llama-2-7b \
   --output_dir /lambda/nfs/storage/outputs \
   --checkpoint_dir /lambda/nfs/storage/checkpoints
 ```
 
-### Workflow 2: Batch inference
+### 工作流 2：批量推理
 
 ```bash
-# 1. Launch A10 instance (cost-effective for inference)
+# 1. 启动 A10 实例（推理性价比高）
 
-# 2. Run inference
+# 2. 运行推理
 python inference.py \
   --model /lambda/nfs/storage/models/fine-tuned \
   --input /lambda/nfs/storage/data/inputs.jsonl \
   --output /lambda/nfs/storage/data/outputs.jsonl
 ```
 
-## Cost optimization
+## 成本优化
 
-### Choose right GPU
+### 选择合适的 GPU
 
-| Task | Recommended GPU |
-|------|-----------------|
-| LLM fine-tuning (7B) | A100 40GB |
-| LLM fine-tuning (70B) | 8x H100 |
-| Inference | A10, A6000 |
-| Development | V100, A10 |
-| Maximum performance | B200 |
+| 任务 | 推荐 GPU |
+|------|----------|
+| 大语言模型微调（7B） | A100 40GB |
+| 大语言模型微调（70B） | 8x H100 |
+| 推理 | A10、A6000 |
+| 开发 | V100、A10 |
+| 最高性能 | B200 |
 
-### Reduce costs
+### 降低成本
 
-1. **Use filesystems**: Avoid re-downloading data
-2. **Checkpoint frequently**: Resume interrupted training
-3. **Right-size**: Don't over-provision GPUs
-4. **Terminate idle**: No auto-stop, manually terminate
+1. **使用文件系统**：避免重复下载数据
+2. **频繁保存检查点**：恢复中断的训练
+3. **合理配置**：不要过度配置 GPU
+4. **终止空闲实例**：无自动停止，需手动终止
 
-### Monitor usage
+### 监控使用
 
-- Dashboard shows real-time GPU utilization
-- API for programmatic monitoring
+- 控制面板显示实时 GPU 利用率
+- 提供 API 用于程序化监控
 
-## Common issues
+## 常见问题
 
-| Issue | Solution |
-|-------|----------|
-| Instance won't launch | Check region availability, try different GPU |
-| SSH connection refused | Wait for instance to initialize (3-15 min) |
-| Data lost after terminate | Use persistent filesystems |
-| Slow data transfer | Use filesystem in same region |
-| GPU not detected | Reboot instance, check drivers |
+| 问题 | 解决方案 |
+|------|----------|
+| 实例无法启动 | 检查区域可用性，尝试其他 GPU |
+| SSH 连接被拒绝 | 等待实例初始化（3-15 分钟） |
+| 终止后数据丢失 | 使用持久化文件系统 |
+| 数据传输缓慢 | 使用同区域文件系统 |
+| GPU 未检测到 | 重启实例，检查驱动 |
 
-## References
+## 参考资料
 
-- **[Advanced Usage](references/advanced-usage.md)** - Multi-node training, API automation
-- **[Troubleshooting](references/troubleshooting.md)** - Common issues and solutions
+- **[高级用法](references/advanced-usage.md)** - 多节点训练，API 自动化
+- **[故障排除](references/troubleshooting.md)** - 常见问题和解决方案
 
-## Resources
+## 资源
 
-- **Documentation**: https://docs.lambda.ai
-- **Console**: https://cloud.lambda.ai
-- **Pricing**: https://lambda.ai/instances
-- **Support**: https://support.lambdalabs.com
-- **Blog**: https://lambda.ai/blog
+- **文档**：https://docs.lambda.ai
+- **控制台**：https://cloud.lambda.ai
+- **定价**：https://lambda.ai/instances
+- **支持**：https://support.lambdalabs.com
+- **博客**：https://lambda.ai/blog

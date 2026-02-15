@@ -1,15 +1,15 @@
-# HQQ Advanced Usage Guide
+# HQQ 高级用法指南
 
-## Custom Backend Configuration
+## 自定义后端配置
 
-### Backend Selection by Hardware
+### 按硬件选择后端
 
 ```python
 from hqq.core.quantize import HQQLinear
 import torch
 
 def select_optimal_backend():
-    """Select best backend based on hardware."""
+    """根据硬件选择最佳后端。"""
     device = torch.cuda.get_device_properties(0)
     compute_cap = device.major * 10 + device.minor
 
@@ -22,71 +22,71 @@ def select_optimal_backend():
 
 backend = select_optimal_backend()
 HQQLinear.set_backend(backend)
-print(f"Using backend: {backend}")
+print(f"使用后端: {backend}")
 ```
 
-### Per-Layer Backend Assignment
+### 每层后端分配
 
 ```python
 from hqq.core.quantize import HQQLinear
 
 def set_layer_backends(model):
-    """Assign optimal backends per layer type."""
+    """按层类型分配最佳后端。"""
     for name, module in model.named_modules():
         if isinstance(module, HQQLinear):
             if "attn" in name:
-                module.set_backend("marlin")  # Fast for attention
+                module.set_backend("marlin")  # 注意力层快速
             elif "mlp" in name:
-                module.set_backend("bitblas")  # Flexible for MLP
+                module.set_backend("bitblas")  # MLP 灵活
             else:
                 module.set_backend("aten")
 
 set_layer_backends(model)
 ```
 
-### TorchAO Integration
+### TorchAO 集成
 
 ```python
 from hqq.core.quantize import HQQLinear
 import torchao
 
-# Enable TorchAO int4 backend
+# 启用 TorchAO int4 后端
 HQQLinear.set_backend("torchao_int4")
 
-# Configure TorchAO options
+# 配置 TorchAO 选项
 import torch
 torch._inductor.config.coordinate_descent_tuning = True
 torch._inductor.config.triton.unique_kernel_names = True
 ```
 
-## Mixed Precision Quantization
+## 混合精度量化
 
-### Layer-Specific Configuration
+### 层特定配置
 
 ```python
 from hqq.core.quantize import BaseQuantizeConfig
 from transformers import AutoModelForCausalLM
 
-# Define configs per layer pattern
+# 按层模式定义配置
 quant_configs = {
-    # Embeddings: Keep full precision
+    # 嵌入：保持全精度
     "embed_tokens": None,
     "lm_head": None,
 
-    # Attention: 4-bit with larger groups
+    # 注意力：4-bit 配合更大组
     "self_attn.q_proj": BaseQuantizeConfig(nbits=4, group_size=128),
     "self_attn.k_proj": BaseQuantizeConfig(nbits=4, group_size=128),
     "self_attn.v_proj": BaseQuantizeConfig(nbits=4, group_size=128),
     "self_attn.o_proj": BaseQuantizeConfig(nbits=4, group_size=128),
 
-    # MLP: More aggressive 2-bit
+    # MLP：更激进的 2-bit
     "mlp.gate_proj": BaseQuantizeConfig(nbits=2, group_size=32),
     "mlp.up_proj": BaseQuantizeConfig(nbits=2, group_size=32),
     "mlp.down_proj": BaseQuantizeConfig(nbits=3, group_size=64),
 }
 
 def quantize_with_mixed_precision(model, configs):
-    """Apply mixed precision quantization."""
+    """应用混合精度量化。"""
     from hqq.core.quantize import HQQLinear
 
     for name, module in model.named_modules():
@@ -94,7 +94,7 @@ def quantize_with_mixed_precision(model, configs):
             for pattern, config in configs.items():
                 if pattern in name:
                     if config is None:
-                        continue  # Skip quantization
+                        continue  # 跳过量化的
                     parent = get_parent_module(model, name)
                     setattr(parent, name.split(".")[-1],
                             HQQLinear(module, config))
@@ -102,18 +102,18 @@ def quantize_with_mixed_precision(model, configs):
     return model
 ```
 
-### Sensitivity-Based Quantization
+### 基于敏感度的量化
 
 ```python
 import torch
 from hqq.core.quantize import BaseQuantizeConfig, HQQLinear
 
 def measure_layer_sensitivity(model, calibration_data, layer_name):
-    """Measure quantization sensitivity of a layer."""
+    """测量层的量化敏感度。"""
     original_output = None
     quantized_output = None
 
-    # Get original output
+    # 获取原始输出
     def hook_original(module, input, output):
         nonlocal original_output
         original_output = output.clone()
@@ -125,7 +125,7 @@ def measure_layer_sensitivity(model, calibration_data, layer_name):
         model(calibration_data)
     handle.remove()
 
-    # Quantize and measure error
+    # 量化并测量误差
     for nbits in [4, 3, 2]:
         config = BaseQuantizeConfig(nbits=nbits, group_size=64)
         quant_layer = HQQLinear(layer, config)
@@ -136,9 +136,9 @@ def measure_layer_sensitivity(model, calibration_data, layer_name):
         error = torch.mean((original_output - quantized_output) ** 2).item()
         print(f"{layer_name} @ {nbits}-bit: MSE = {error:.6f}")
 
-# Auto-select precision based on sensitivity
+# 基于敏感度自动选择精度
 def auto_select_precision(sensitivity_results, threshold=0.01):
-    """Select precision based on sensitivity threshold."""
+    """基于敏感度阈值选择精度。"""
     configs = {}
     for layer_name, errors in sensitivity_results.items():
         for nbits, error in sorted(errors.items()):
@@ -148,55 +148,55 @@ def auto_select_precision(sensitivity_results, threshold=0.01):
     return configs
 ```
 
-## Advanced Quantization Options
+## 高级量化选项
 
-### Custom Zero Point Handling
+### 自定义零点处理
 
 ```python
 from hqq.core.quantize import BaseQuantizeConfig
 
-# Symmetric quantization (zero point = 0)
+# 对称量化（零点 = 0）
 config_symmetric = BaseQuantizeConfig(
     nbits=4,
     group_size=64,
     axis=1,
-    zero_point=False  # No zero point, symmetric
+    zero_point=False  # 无零点，对称
 )
 
-# Asymmetric quantization (learned zero point)
+# 非对称量化（学习零点）
 config_asymmetric = BaseQuantizeConfig(
     nbits=4,
     group_size=64,
     axis=1,
-    zero_point=True  # Include zero point
+    zero_point=True  # 包含零点
 )
 ```
 
-### Axis Selection
+### 轴选择
 
 ```python
 from hqq.core.quantize import BaseQuantizeConfig
 
-# Quantize along output dimension (default, better for inference)
+# 沿输出维度量化（默认，推理更好）
 config_axis1 = BaseQuantizeConfig(
     nbits=4,
     group_size=64,
-    axis=1  # Output dimension
+    axis=1  # 输出维度
 )
 
-# Quantize along input dimension (better for some architectures)
+# 沿输入维度量化（某些架构更好）
 config_axis0 = BaseQuantizeConfig(
     nbits=4,
     group_size=64,
-    axis=0  # Input dimension
+    axis=0  # 输入维度
 )
 ```
 
-### Group Size Optimization
+### 组大小优化
 
 ```python
 def find_optimal_group_size(layer, test_input, target_bits=4):
-    """Find optimal group size for a layer."""
+    """为层找到最佳组大小。"""
     from hqq.core.quantize import BaseQuantizeConfig, HQQLinear
     import torch
 
@@ -215,20 +215,20 @@ def find_optimal_group_size(layer, test_input, target_bits=4):
             memory = quant_layer.W_q.numel() * target_bits / 8
 
             results[gs] = {"mse": mse, "memory_bytes": memory}
-            print(f"Group size {gs}: MSE={mse:.6f}, Memory={memory/1024:.1f}KB")
+            print(f"组大小 {gs}: MSE={mse:.6f}, 内存={memory/1024:.1f}KB")
 
     return results
 ```
 
-## Model Export and Deployment
+## 模型导出和部署
 
-### Export for ONNX
+### 导出为 ONNX
 
 ```python
 import torch
 from transformers import AutoModelForCausalLM, HqqConfig
 
-# Load quantized model
+# 加载量化模型
 config = HqqConfig(nbits=4, group_size=64)
 model = AutoModelForCausalLM.from_pretrained(
     "meta-llama/Llama-3.1-8B",
@@ -236,7 +236,7 @@ model = AutoModelForCausalLM.from_pretrained(
     device_map="cpu"
 )
 
-# Export to ONNX (requires dequantization for compatibility)
+# 导出到 ONNX（需要反量化以兼容）
 dummy_input = torch.randint(0, 32000, (1, 128))
 torch.onnx.export(
     model,
@@ -248,19 +248,19 @@ torch.onnx.export(
 )
 ```
 
-### SafeTensors Export
+### SafeTensors 导出
 
 ```python
 from safetensors.torch import save_file
 
 def export_hqq_safetensors(model, output_path):
-    """Export HQQ model to safetensors format."""
+    """将 HQQ 模型导出为 safetensors 格式。"""
     tensors = {}
 
     for name, param in model.named_parameters():
         tensors[name] = param.data.cpu()
 
-    # Include quantization metadata
+    # 包含量化元数据
     for name, module in model.named_modules():
         if hasattr(module, "W_q"):
             tensors[f"{name}.W_q"] = module.W_q.cpu()
@@ -273,21 +273,21 @@ def export_hqq_safetensors(model, output_path):
 export_hqq_safetensors(model, "model_hqq.safetensors")
 ```
 
-## Performance Optimization
+## 性能优化
 
-### Kernel Fusion
+### 内核融合
 
 ```python
 import torch
 from hqq.core.quantize import HQQLinear
 
-# Enable torch.compile for kernel fusion
+# 启用 torch.compile 进行内核融合
 def optimize_model(model):
-    """Apply optimizations for inference."""
-    # Set optimal backend
+    """应用推理优化。"""
+    # 设置最佳后端
     HQQLinear.set_backend("marlin")
 
-    # Compile with optimizations
+    # 带优化编译
     model = torch.compile(
         model,
         mode="reduce-overhead",
@@ -299,11 +299,11 @@ def optimize_model(model):
 model = optimize_model(model)
 ```
 
-### Batch Size Optimization
+### 批量大小优化
 
 ```python
 def find_optimal_batch_size(model, tokenizer, max_batch=64):
-    """Find optimal batch size for throughput."""
+    """找到吞吐量最佳批量大小。"""
     import time
 
     prompt = "Hello, world!"
@@ -317,10 +317,10 @@ def find_optimal_batch_size(model, tokenizer, max_batch=64):
                 for k, v in inputs.items()
             }
 
-            # Warmup
+            # 预热
             model.generate(**batch_inputs, max_new_tokens=10)
 
-            # Benchmark
+            # 基准测试
             torch.cuda.synchronize()
             start = time.time()
             for _ in range(5):
@@ -334,16 +334,16 @@ def find_optimal_batch_size(model, tokenizer, max_batch=64):
                 "time": elapsed,
                 "throughput": throughput
             }
-            print(f"Batch {batch_size}: {throughput:.1f} tokens/sec")
+            print(f"批量 {batch_size}: {throughput:.1f} tokens/秒")
 
         except torch.cuda.OutOfMemoryError:
-            print(f"Batch {batch_size}: OOM")
+            print(f"批量 {batch_size}: OOM")
             break
 
     return results
 ```
 
-### Memory-Efficient Inference
+### 内存高效推理
 
 ```python
 import torch
@@ -351,25 +351,25 @@ from contextlib import contextmanager
 
 @contextmanager
 def low_memory_inference(model):
-    """Context manager for memory-efficient inference."""
-    # Disable gradient computation
+    """内存高效推理的上下文管理器。"""
+    # 禁用梯度计算
     with torch.no_grad():
-        # Enable inference mode
+        # 启用推理模式
         with torch.inference_mode():
-            # Clear cache before inference
+            # 推理前清理缓存
             torch.cuda.empty_cache()
             yield
-            # Clear cache after inference
+            # 推理后清理缓存
             torch.cuda.empty_cache()
 
-# Usage
+# 使用
 with low_memory_inference(model):
     outputs = model.generate(**inputs, max_new_tokens=100)
 ```
 
-## Benchmarking
+## 基准测试
 
-### Comprehensive Benchmark Suite
+### 综合基准测试套件
 
 ```python
 import time
@@ -385,16 +385,16 @@ class BenchmarkResult:
     perplexity: float
 
 def benchmark_hqq_model(model, tokenizer, test_texts: List[str]) -> BenchmarkResult:
-    """Comprehensive benchmark for HQQ models."""
+    """HQQ 模型的综合基准测试。"""
     device = next(model.parameters()).device
 
-    # Prepare inputs
+    # 准备输入
     inputs = tokenizer(test_texts, return_tensors="pt", padding=True).to(device)
 
-    # Memory measurement
+    # 内存测量
     torch.cuda.reset_peak_memory_stats()
 
-    # Latency measurement
+    # 延迟测量
     torch.cuda.synchronize()
     start = time.time()
 
@@ -408,12 +408,12 @@ def benchmark_hqq_model(model, tokenizer, test_texts: List[str]) -> BenchmarkRes
     torch.cuda.synchronize()
     latency = (time.time() - start) * 1000
 
-    # Calculate metrics
+    # 计算指标
     total_tokens = outputs.shape[0] * outputs.shape[1]
     throughput = total_tokens / (latency / 1000)
     memory = torch.cuda.max_memory_allocated() / 1024 / 1024
 
-    # Perplexity (simplified)
+    # 困惑度（简化）
     with torch.no_grad():
         outputs = model(**inputs, labels=inputs["input_ids"])
         perplexity = torch.exp(outputs.loss).item()
@@ -425,21 +425,21 @@ def benchmark_hqq_model(model, tokenizer, test_texts: List[str]) -> BenchmarkRes
         perplexity=perplexity
     )
 
-# Compare different configurations
+# 比较不同配置
 def compare_quantization_configs(model_name, configs: Dict[str, dict]):
-    """Compare different HQQ configurations."""
+    """比较不同的 HQQ 配置。"""
     results = {}
 
     for name, config in configs.items():
-        print(f"\nBenchmarking: {name}")
+        print(f"\n基准测试: {name}")
         model = load_hqq_model(model_name, **config)
         result = benchmark_hqq_model(model, tokenizer, test_texts)
         results[name] = result
 
-        print(f"  Latency: {result.latency_ms:.1f}ms")
-        print(f"  Throughput: {result.throughput:.1f} tok/s")
-        print(f"  Memory: {result.memory_mb:.1f}MB")
-        print(f"  Perplexity: {result.perplexity:.2f}")
+        print(f"  延迟: {result.latency_ms:.1f}ms")
+        print(f"  吞吐量: {result.throughput:.1f} tok/s")
+        print(f"  内存: {result.memory_mb:.1f}MB")
+        print(f"  困惑度: {result.perplexity:.2f}")
 
         del model
         torch.cuda.empty_cache()
@@ -447,15 +447,15 @@ def compare_quantization_configs(model_name, configs: Dict[str, dict]):
     return results
 ```
 
-## Integration Examples
+## 集成示例
 
-### LangChain Integration
+### LangChain 集成
 
 ```python
 from langchain_community.llms import HuggingFacePipeline
 from transformers import AutoModelForCausalLM, AutoTokenizer, HqqConfig, pipeline
 
-# Load HQQ model
+# 加载 HQQ 模型
 config = HqqConfig(nbits=4, group_size=64)
 model = AutoModelForCausalLM.from_pretrained(
     "meta-llama/Llama-3.1-8B",
@@ -464,7 +464,7 @@ model = AutoModelForCausalLM.from_pretrained(
 )
 tokenizer = AutoTokenizer.from_pretrained("meta-llama/Llama-3.1-8B")
 
-# Create pipeline
+# 创建流水线
 pipe = pipeline(
     "text-generation",
     model=model,
@@ -472,10 +472,10 @@ pipe = pipeline(
     max_new_tokens=256
 )
 
-# Wrap for LangChain
+# 为 LangChain 包装
 llm = HuggingFacePipeline(pipeline=pipe)
 
-# Use in chain
+# 在链中使用
 from langchain.chains import LLMChain
 from langchain.prompts import PromptTemplate
 
@@ -488,13 +488,13 @@ chain = LLMChain(llm=llm, prompt=prompt)
 result = chain.run("What is machine learning?")
 ```
 
-### Gradio Interface
+### Gradio 界面
 
 ```python
 import gradio as gr
 from transformers import AutoModelForCausalLM, AutoTokenizer, HqqConfig
 
-# Load model
+# 加载模型
 config = HqqConfig(nbits=4, group_size=64)
 model = AutoModelForCausalLM.from_pretrained(
     "meta-llama/Llama-3.1-8B",
@@ -516,12 +516,12 @@ def generate(prompt, max_tokens, temperature):
 demo = gr.Interface(
     fn=generate,
     inputs=[
-        gr.Textbox(label="Prompt"),
-        gr.Slider(10, 500, value=100, label="Max Tokens"),
-        gr.Slider(0, 2, value=0.7, label="Temperature")
+        gr.Textbox(label="提示词"),
+        gr.Slider(10, 500, value=100, label="最大 Tokens"),
+        gr.Slider(0, 2, value=0.7, label="温度")
     ],
-    outputs=gr.Textbox(label="Output"),
-    title="HQQ Quantized LLM"
+    outputs=gr.Textbox(label="输出"),
+    title="HQQ 量化大语言模型"
 )
 
 demo.launch()

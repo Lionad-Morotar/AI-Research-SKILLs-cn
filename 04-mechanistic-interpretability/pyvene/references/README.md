@@ -1,35 +1,35 @@
-# pyvene Reference Documentation
+# pyvene 参考文档
 
-This directory contains comprehensive reference materials for pyvene.
+本目录包含 pyvene 的综合参考资料。
 
-## Contents
+## 目录
 
-- [api.md](api.md) - Complete API reference for IntervenableModel, intervention types, and configurations
-- [tutorials.md](tutorials.md) - Step-by-step tutorials for causal tracing, activation patching, and trainable interventions
+- [api.md](api.md) - IntervenableModel、干预类型和配置的完整 API 参考
+- [tutorials.md](tutorials.md) - 因果追踪、激活修补和可训练干预的分步教程
 
-## Quick Links
+## 快速链接
 
-- **Official Documentation**: https://stanfordnlp.github.io/pyvene/
-- **GitHub Repository**: https://github.com/stanfordnlp/pyvene
-- **Paper**: https://arxiv.org/abs/2403.07809 (NAACL 2024)
+- **官方文档**: https://stanfordnlp.github.io/pyvene/
+- **GitHub 仓库**: https://github.com/stanfordnlp/pyvene
+- **论文**: https://arxiv.org/abs/2403.07809 (NAACL 2024)
 
-## Installation
+## 安装
 
 ```bash
 pip install pyvene
 ```
 
-## Basic Usage
+## 基本用法
 
 ```python
 import pyvene as pv
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-# Load model
+# 加载模型
 model = AutoModelForCausalLM.from_pretrained("gpt2")
 tokenizer = AutoTokenizer.from_pretrained("gpt2")
 
-# Define intervention
+# 定义干预
 config = pv.IntervenableConfig(
     representations=[
         pv.RepresentationConfig(
@@ -40,10 +40,10 @@ config = pv.IntervenableConfig(
     ]
 )
 
-# Create intervenable model
+# 创建可干预模型
 intervenable = pv.IntervenableModel(config, model)
 
-# Run intervention (swap activations from source to base)
+# 运行干预（将激活从源交换到基准）
 base_inputs = tokenizer("The cat sat on the", return_tensors="pt")
 source_inputs = tokenizer("The dog ran through the", return_tensors="pt")
 
@@ -53,21 +53,21 @@ _, outputs = intervenable(
 )
 ```
 
-## Key Concepts
+## 核心概念
 
-### Intervention Types
-- **VanillaIntervention**: Swap activations between runs
-- **AdditionIntervention**: Add source to base activations
-- **ZeroIntervention**: Zero out activations (ablation)
-- **CollectIntervention**: Collect activations without modifying
-- **RotatedSpaceIntervention**: Trainable intervention for causal discovery
+### 干预类型
+- **VanillaIntervention**: 在运行之间交换激活
+- **AdditionIntervention**: 将源激活添加到基准激活
+- **ZeroIntervention**: 将激活归零（消融）
+- **CollectIntervention**: 收集激活但不修改
+- **RotatedSpaceIntervention**: 用于因果发现的可训练干预
 
-### Components
-Target specific parts of the model:
+### 组件
+定位模型的特定部分：
 - `block_input`, `block_output`
 - `mlp_input`, `mlp_output`, `mlp_activation`
 - `attention_input`, `attention_output`
 - `query_output`, `key_output`, `value_output`
 
-### HuggingFace Integration
-Save and load interventions via HuggingFace Hub for reproducibility.
+### HuggingFace 集成
+通过 HuggingFace Hub 保存和加载干预，以实现可复现性。

@@ -11,7 +11,7 @@ import { loadFont as loadInterFont } from "@remotion/google-fonts/Inter";
 const { fontFamily: monoFont } = loadFont();
 const { fontFamily: interFont } = loadInterFont();
 
-// Apple-inspired color palette
+// Apple 风格的配色方案
 const COLORS = {
   white: "#ffffff",
   lightGray: "rgba(255, 255, 255, 0.7)",
@@ -38,7 +38,7 @@ export const SuccessScreen: React.FC<SuccessScreenProps> = ({
 
   const adjustedFrame = Math.max(0, frame - startDelay);
 
-  // Main title animation - smooth and elegant
+  // 主标题动画 - 平滑优雅
   const titleSpring = spring({
     frame: adjustedFrame,
     fps,
@@ -48,7 +48,7 @@ export const SuccessScreen: React.FC<SuccessScreenProps> = ({
   const titleOpacity = interpolate(titleSpring, [0, 1], [0, 1]);
   const titleScale = interpolate(titleSpring, [0, 1], [0.95, 1]);
 
-  // Subtitle animation
+  // 副标题动画
   const subtitleDelay = 0.4 * fps;
   const subtitleSpring = spring({
     frame: adjustedFrame - subtitleDelay,
@@ -61,11 +61,11 @@ export const SuccessScreen: React.FC<SuccessScreenProps> = ({
     extrapolateRight: "clamp",
   });
 
-  // Examples animation
+  // 示例动画
   const examplesDelay = 0.8 * fps;
   const staggerDelay = 0.15 * fps;
 
-  // Checkmark animation - elegant circle reveal
+  // 勾选标记动画 - 优雅的圆形展开
   const checkDelay = 0.1 * fps;
   const checkSpring = spring({
     frame: adjustedFrame - checkDelay,
@@ -85,7 +85,7 @@ export const SuccessScreen: React.FC<SuccessScreenProps> = ({
         textAlign: "center",
       }}
     >
-      {/* Elegant checkmark circle */}
+      {/* 优雅的勾选圆圈 */}
       <div
         style={{
           width: 80,
@@ -113,7 +113,7 @@ export const SuccessScreen: React.FC<SuccessScreenProps> = ({
         </svg>
       </div>
 
-      {/* Success title - clean typography */}
+      {/* 成功标题 - 简洁排版 */}
       <div
         style={{
           opacity: titleOpacity,
@@ -130,7 +130,7 @@ export const SuccessScreen: React.FC<SuccessScreenProps> = ({
             letterSpacing: -1,
           }}
         >
-          Ready to go
+          准备就绪
         </div>
         <div
           style={{
@@ -140,13 +140,12 @@ export const SuccessScreen: React.FC<SuccessScreenProps> = ({
             color: COLORS.lightGray,
           }}
         >
-          <span style={{ color: COLORS.white, fontWeight: 500 }}>82</span> skills
-          installed across{" "}
-          <span style={{ color: COLORS.white, fontWeight: 500 }}>5</span> agents
+          已安装 <span style={{ color: COLORS.white, fontWeight: 500 }}>82</span> 个 skills，覆盖{" "}
+          <span style={{ color: COLORS.white, fontWeight: 500 }}>5</span> 个智能体
         </div>
       </div>
 
-      {/* Divider */}
+      {/* 分隔线 */}
       <div
         style={{
           width: 40,
@@ -156,7 +155,7 @@ export const SuccessScreen: React.FC<SuccessScreenProps> = ({
         }}
       />
 
-      {/* Example prompts section */}
+      {/* 示例提示区域 */}
       <div
         style={{
           display: "flex",
@@ -176,7 +175,7 @@ export const SuccessScreen: React.FC<SuccessScreenProps> = ({
             letterSpacing: 2,
           }}
         >
-          Try asking
+          试试问
         </div>
 
         <div

@@ -1,55 +1,55 @@
-# LangChain Integration Guide
+# LangChain 集成指南
 
-Integration with vector stores, LangSmith observability, and deployment.
+与向量存储、LangSmith 可观测性和部署的集成。
 
-## Vector store integrations
+## 向量存储集成
 
-### Chroma (local, open-source)
+### Chroma（本地，开源）
 
 ```python
 from langchain_chroma import Chroma
 from langchain_openai import OpenAIEmbeddings
 
-# Create vector store
+# 创建向量存储
 vectorstore = Chroma.from_documents(
     documents=docs,
     embedding=OpenAIEmbeddings(),
     persist_directory="./chroma_db"
 )
 
-# Load existing store
+# 加载现有存储
 vectorstore = Chroma(
     persist_directory="./chroma_db",
     embedding_function=OpenAIEmbeddings()
 )
 
-# Add documents incrementally
+# 增量添加文档
 vectorstore.add_documents([new_doc1, new_doc2])
 
-# Delete documents
+# 删除文档
 vectorstore.delete(ids=["doc1", "doc2"])
 ```
 
-### Pinecone (cloud, scalable)
+### Pinecone（云端，可扩展）
 
 ```python
 from langchain_pinecone import PineconeVectorStore
 import pinecone
 
-# Initialize Pinecone
+# 初始化 Pinecone
 pinecone.init(api_key="your-api-key", environment="us-west1-gcp")
 
-# Create index (one-time)
+# 创建索引（一次性）
 pinecone.create_index("my-index", dimension=1536, metric="cosine")
 
-# Create vector store
+# 创建向量存储
 vectorstore = PineconeVectorStore.from_documents(
     documents=docs,
     embedding=OpenAIEmbeddings(),
     index_name="my-index"
 )
 
-# Query with metadata filters
+# 使用元数据过滤器查询
 results = vectorstore.similarity_search(
     "Python tutorials",
     k=4,
@@ -57,40 +57,40 @@ results = vectorstore.similarity_search(
 )
 ```
 
-### FAISS (fast similarity search)
+### FAISS（快速相似度搜索）
 
 ```python
 from langchain_community.vectorstores import FAISS
 
-# Create FAISS index
+# 创建 FAISS 索引
 vectorstore = FAISS.from_documents(docs, OpenAIEmbeddings())
 
-# Save to disk
+# 保存到磁盘
 vectorstore.save_local("./faiss_index")
 
-# Load from disk
+# 从磁盘加载
 vectorstore = FAISS.load_local(
     "./faiss_index",
     OpenAIEmbeddings(),
     allow_dangerous_deserialization=True
 )
 
-# Merge multiple indices
+# 合并多个索引
 vectorstore1 = FAISS.load_local("./index1", embeddings)
 vectorstore2 = FAISS.load_local("./index2", embeddings)
 vectorstore1.merge_from(vectorstore2)
 ```
 
-### Weaviate (production, ML-native)
+### Weaviate（生产级，原生机器学习）
 
 ```python
 from langchain_weaviate import WeaviateVectorStore
 import weaviate
 
-# Connect to Weaviate
+# 连接 Weaviate
 client = weaviate.Client("http://localhost:8080")
 
-# Create vector store
+# 创建向量存储
 vectorstore = WeaviateVectorStore.from_documents(
     documents=docs,
     embedding=OpenAIEmbeddings(),
@@ -98,24 +98,24 @@ vectorstore = WeaviateVectorStore.from_documents(
     index_name="LangChain"
 )
 
-# Hybrid search (vector + keyword)
+# 混合搜索（向量 + 关键词）
 results = vectorstore.similarity_search(
     "Python async",
     k=4,
-    alpha=0.5  # 0=keyword, 1=vector, 0.5=hybrid
+    alpha=0.5  # 0=关键词, 1=向量, 0.5=混合
 )
 ```
 
-### Qdrant (fast, open-source)
+### Qdrant（快速，开源）
 
 ```python
 from langchain_qdrant import QdrantVectorStore
 from qdrant_client import QdrantClient
 
-# Connect to Qdrant
+# 连接 Qdrant
 client = QdrantClient(host="localhost", port=6333)
 
-# Create vector store
+# 创建向量存储
 vectorstore = QdrantVectorStore.from_documents(
     documents=docs,
     embedding=OpenAIEmbeddings(),
@@ -124,19 +124,19 @@ vectorstore = QdrantVectorStore.from_documents(
 )
 ```
 
-## LangSmith observability
+## LangSmith 可观测性
 
-### Enable tracing
+### 启用追踪
 
 ```python
 import os
 
-# Set environment variables
+# 设置环境变量
 os.environ["LANGCHAIN_TRACING_V2"] = "true"
 os.environ["LANGCHAIN_API_KEY"] = "your-langsmith-api-key"
 os.environ["LANGCHAIN_PROJECT"] = "my-project"
 
-# All chains/agents automatically traced
+# 所有链/智能体自动追踪
 from langchain.agents import create_agent
 from langchain_anthropic import ChatAnthropic
 
@@ -145,18 +145,18 @@ agent = create_agent(
     tools=[calculator, search]
 )
 
-# Run - automatically logged to LangSmith
+# 运行 - 自动记录到 LangSmith
 result = agent.invoke({"input": "What is 25 * 17?"})
 
-# View traces at https://smith.langchain.com
+# 在 https://smith.langchain.com 查看追踪
 ```
 
-### Custom metadata
+### 自定义元数据
 
 ```python
 from langchain.callbacks import tracing_v2_enabled
 
-# Add custom metadata to traces
+# 向追踪添加自定义元数据
 with tracing_v2_enabled(
     project_name="my-project",
     tags=["production", "customer-support"],
@@ -165,14 +165,14 @@ with tracing_v2_enabled(
     result = agent.invoke({"input": "Help me with Python"})
 ```
 
-### Evaluate runs
+### 评估运行
 
 ```python
 from langsmith import Client
 
 client = Client()
 
-# Create dataset
+# 创建数据集
 dataset = client.create_dataset("qa-eval")
 client.create_example(
     dataset_id=dataset.id,
@@ -180,7 +180,7 @@ client.create_example(
     outputs={"answer": "Python is a programming language"}
 )
 
-# Evaluate
+# 评估
 from langchain.evaluation import load_evaluator
 
 evaluator = load_evaluator("qa")
@@ -191,9 +191,9 @@ results = client.evaluate(
 )
 ```
 
-## Deployment patterns
+## 部署模式
 
-### FastAPI server
+### FastAPI 服务器
 
 ```python
 from fastapi import FastAPI
@@ -202,7 +202,7 @@ from langchain.agents import create_agent
 
 app = FastAPI()
 
-# Initialize agent once
+# 初始化智能体一次
 agent = create_agent(
     model=llm,
     tools=[search, calculator]
@@ -216,10 +216,10 @@ async def chat(query: Query):
     result = agent.invoke({"input": query.input})
     return {"response": result["output"]}
 
-# Run: uvicorn main:app --reload
+# 运行：uvicorn main:app --reload
 ```
 
-### Streaming responses
+### 流式响应
 
 ```python
 from fastapi.responses import StreamingResponse
@@ -237,7 +237,7 @@ async def chat_stream(query: Query):
     return StreamingResponse(generate(), media_type="text/plain")
 ```
 
-### Docker deployment
+### Docker 部署
 
 ```dockerfile
 # Dockerfile
@@ -254,7 +254,7 @@ CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
 ```
 
 ```bash
-# Build and run
+# 构建并运行
 docker build -t langchain-app .
 docker run -p 8000:8000 \
   -e OPENAI_API_KEY=your-key \
@@ -262,7 +262,7 @@ docker run -p 8000:8000 \
   langchain-app
 ```
 
-### Kubernetes deployment
+### Kubernetes 部署
 
 ```yaml
 # deployment.yaml
@@ -300,7 +300,7 @@ spec:
             cpu: "2000m"
 ```
 
-## Model integrations
+## 模型集成
 
 ### OpenAI
 
@@ -340,7 +340,7 @@ llm = ChatGoogleGenerativeAI(
 )
 ```
 
-### Local models (Ollama)
+### 本地模型（Ollama）
 
 ```python
 from langchain_community.llms import Ollama
@@ -363,21 +363,21 @@ llm = AzureChatOpenAI(
 )
 ```
 
-## Tool integrations
+## 工具集成
 
-### Web search
+### 网页搜索
 
 ```python
 from langchain_community.tools import DuckDuckGoSearchRun, TavilySearchResults
 
-# DuckDuckGo (free)
+# DuckDuckGo（免费）
 search = DuckDuckGoSearchRun()
 
-# Tavily (best quality)
+# Tavily（最佳质量）
 search = TavilySearchResults(api_key="your-key")
 ```
 
-### Wikipedia
+### 维基百科
 
 ```python
 from langchain_community.tools import WikipediaQueryRun
@@ -393,23 +393,23 @@ from langchain_experimental.tools import PythonREPLTool
 
 python_repl = PythonREPLTool()
 
-# Agent can execute Python code
+# 智能体可以执行 Python 代码
 agent = create_agent(model=llm, tools=[python_repl])
 result = agent.invoke({"input": "Calculate the 10th Fibonacci number"})
 ```
 
-### Shell commands
+### Shell 命令
 
 ```python
 from langchain_community.tools import ShellTool
 
 shell = ShellTool()
 
-# Agent can run shell commands
+# 智能体可以运行 shell 命令
 agent = create_agent(model=llm, tools=[shell])
 ```
 
-### SQL databases
+### SQL 数据库
 
 ```python
 from langchain_community.utilities import SQLDatabase
@@ -427,7 +427,7 @@ agent = create_sql_agent(
 result = agent.run("How many users are in the database?")
 ```
 
-## Memory integrations
+## 记忆集成
 
 ### Redis
 
@@ -435,7 +435,7 @@ result = agent.run("How many users are in the database?")
 from langchain.memory import RedisChatMessageHistory
 from langchain.memory import ConversationBufferMemory
 
-# Redis-backed memory
+# Redis 支持的记忆
 message_history = RedisChatMessageHistory(
     url="redis://localhost:6379",
     session_id="user-123"
@@ -469,9 +469,9 @@ message_history = MongoDBChatMessageHistory(
 )
 ```
 
-## Caching
+## 缓存
 
-### In-memory cache
+### 内存缓存
 
 ```python
 from langchain.cache import InMemoryCache
@@ -479,12 +479,12 @@ from langchain.globals import set_llm_cache
 
 set_llm_cache(InMemoryCache())
 
-# Same query uses cache
-response1 = llm.invoke("What is Python?")  # API call
-response2 = llm.invoke("What is Python?")  # Cached
+# 相同查询使用缓存
+response1 = llm.invoke("What is Python?")  # API 调用
+response2 = llm.invoke("What is Python?")  # 缓存
 ```
 
-### SQLite cache
+### SQLite 缓存
 
 ```python
 from langchain.cache import SQLiteCache
@@ -492,7 +492,7 @@ from langchain.cache import SQLiteCache
 set_llm_cache(SQLiteCache(database_path=".langchain.db"))
 ```
 
-### Redis cache
+### Redis 缓存
 
 ```python
 from langchain.cache import RedisCache
@@ -501,9 +501,9 @@ from redis import Redis
 set_llm_cache(RedisCache(redis_=Redis(host="localhost", port=6379)))
 ```
 
-## Monitoring & logging
+## 监控与日志
 
-### Custom callbacks
+### 自定义回调
 
 ```python
 from langchain.callbacks.base import BaseCallbackHandler
@@ -521,7 +521,7 @@ class CustomCallback(BaseCallbackHandler):
     def on_tool_end(self, output, **kwargs):
         print(f"Tool finished with: {output}")
 
-# Use callback
+# 使用回调
 agent = create_agent(
     model=llm,
     tools=[calculator],
@@ -529,7 +529,7 @@ agent = create_agent(
 )
 ```
 
-### Token counting
+### Token 计数
 
 ```python
 from langchain.callbacks import get_openai_callback
@@ -540,23 +540,23 @@ with get_openai_callback() as cb:
     print(f"Cost: ${cb.total_cost:.4f}")
 ```
 
-## Best practices
+## 最佳实践
 
-1. **Use LangSmith in production** - Essential for debugging
-2. **Cache aggressively** - LLM calls are expensive
-3. **Set timeouts** - Prevent hanging requests
-4. **Add retries** - Handle transient failures
-5. **Monitor costs** - Track token usage
-6. **Version your prompts** - Track changes
-7. **Use async** - Better performance for I/O
-8. **Persistent memory** - Don't lose conversation history
-9. **Secure API keys** - Use environment variables
-10. **Test integrations** - Verify connections before production
+1. **生产环境使用 LangSmith** - 调试必备
+2. **积极缓存** - 大语言模型调用很昂贵
+3. **设置超时** - 防止请求挂起
+4. **添加重试** - 处理瞬态故障
+5. **监控成本** - 跟踪 Token 使用
+6. **版本控制提示词** - 跟踪变更
+7. **使用异步** - I/O 性能更好
+8. **持久化记忆** - 不要丢失对话历史
+9. **保护 API 密钥** - 使用环境变量
+10. **测试集成** - 生产前验证连接
 
-## Resources
+## 资源
 
-- **LangSmith**: https://smith.langchain.com
-- **Vector Stores**: https://python.langchain.com/docs/integrations/vectorstores
-- **Model Providers**: https://python.langchain.com/docs/integrations/llms
-- **Tools**: https://python.langchain.com/docs/integrations/tools
-- **Deployment Guide**: https://docs.langchain.com/deploy
+- **LangSmith**：https://smith.langchain.com
+- **向量存储**：https://python.langchain.com/docs/integrations/vectorstores
+- **模型提供商**：https://python.langchain.com/docs/integrations/llms
+- **工具**：https://python.langchain.com/docs/integrations/tools
+- **部署指南**：https://docs.langchain.com/deploy

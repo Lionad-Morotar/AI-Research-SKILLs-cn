@@ -1,15 +1,15 @@
-# Phoenix Advanced Usage Guide
+# Phoenix 高级用法指南
 
-## Custom Evaluators
+## 自定义评估器
 
-### Template-Based Evaluators
+### 基于模板的评估器
 
 ```python
 from phoenix.evals import OpenAIModel, llm_classify
 
 eval_model = OpenAIModel(model="gpt-4o")
 
-# Custom template for specific evaluation
+# 用于特定评估的自定义模板
 CUSTOM_EVAL_TEMPLATE = """
 You are evaluating an AI assistant's response.
 
@@ -42,7 +42,7 @@ def custom_evaluator(input_text, output_text, reference_text):
     }
 ```
 
-### Multi-Criteria Evaluator
+### 多标准评估器
 
 ```python
 from phoenix.evals import OpenAIModel, llm_classify
@@ -57,7 +57,7 @@ class EvaluationResult:
     explanation: str
 
 def multi_criteria_evaluator(input_text, output_text, criteria: List[str]):
-    """Evaluate output against multiple criteria."""
+    """根据多个标准评估输出。"""
     results = []
 
     for criterion in criteria:
@@ -89,7 +89,7 @@ def multi_criteria_evaluator(input_text, output_text, criteria: List[str]):
 
     return results
 
-# Usage
+# 使用示例
 results = multi_criteria_evaluator(
     input_text="What is Python?",
     output_text="Python is a programming language...",
@@ -97,7 +97,7 @@ results = multi_criteria_evaluator(
 )
 ```
 
-### Batch Evaluation with Concurrency
+### 带并发的批量评估
 
 ```python
 from phoenix.evals import run_evals, OpenAIModel
@@ -107,14 +107,14 @@ import asyncio
 client = Client()
 eval_model = OpenAIModel(model="gpt-4o")
 
-# Get spans to evaluate
+# 获取要评估的 span
 spans_df = client.get_spans_dataframe(
     project_name="production",
     filter_condition="span_kind == 'LLM'",
     limit=1000
 )
 
-# Run evaluations with concurrency control
+# 运行带并发控制的评估
 eval_results = run_evals(
     dataframe=spans_df,
     evaluators=[
@@ -123,16 +123,16 @@ eval_results = run_evals(
         ToxicityEvaluator(eval_model)
     ],
     provide_explanation=True,
-    concurrency=10  # Control parallel evaluations
+    concurrency=10  # 控制并行评估
 )
 
-# Log results back to Phoenix
+# 将结果记录回 Phoenix
 client.log_evaluations(eval_results)
 ```
 
-## Advanced Experiments
+## 高级实验
 
-### A/B Testing Prompts
+### A/B 测试提示词
 
 ```python
 from phoenix import Client
@@ -140,7 +140,7 @@ from phoenix.experiments import run_experiment
 
 client = Client()
 
-# Define prompt variants
+# 定义提示词变体
 PROMPT_A = """
 Answer the following question concisely:
 {question}
@@ -168,7 +168,7 @@ def create_model_with_prompt(prompt_template):
         return {"answer": response.choices[0].message.content}
     return model_fn
 
-# Run experiments for each variant
+# 为每个变体运行实验
 results_a = run_experiment(
     dataset_name="qa-test-set",
     task=create_model_with_prompt(PROMPT_A),
@@ -183,12 +183,12 @@ results_b = run_experiment(
     experiment_name="prompt-variant-b"
 )
 
-# Compare results
-print(f"Variant A accuracy: {results_a.aggregate_metrics['accuracy']}")
-print(f"Variant B accuracy: {results_b.aggregate_metrics['accuracy']}")
+# 比较结果
+print(f"变体 A 准确率：{results_a.aggregate_metrics['accuracy']}")
+print(f"变体 B 准确率：{results_b.aggregate_metrics['accuracy']}")
 ```
 
-### Model Comparison Experiment
+### 模型比较实验
 
 ```python
 from phoenix.experiments import run_experiment
@@ -216,7 +216,7 @@ def create_model_fn(model_name):
             return {"answer": response.content[0].text}
     return model_fn
 
-# Run experiments for each model
+# 为每个模型运行实验
 all_results = {}
 for model in MODELS:
     results = run_experiment(
@@ -227,14 +227,14 @@ for model in MODELS:
     )
     all_results[model] = results
 
-# Summary comparison
+# 汇总比较
 for model, results in all_results.items():
-    print(f"{model}: quality={results.aggregate_metrics['quality']:.2f}")
+    print(f"{model}：质量={results.aggregate_metrics['quality']:.2f}")
 ```
 
-## Production Deployment
+## 生产部署
 
-### Kubernetes Deployment
+### Kubernetes 部署
 
 ```yaml
 # phoenix-deployment.yaml
@@ -307,7 +307,7 @@ spec:
     targetPort: 4317
 ```
 
-### Docker Compose Setup
+### Docker Compose 设置
 
 ```yaml
 # docker-compose.yml
@@ -347,7 +347,7 @@ volumes:
   phoenix_data:
 ```
 
-### High Availability Setup
+### 高可用设置
 
 ```yaml
 # phoenix-ha.yaml
@@ -390,9 +390,9 @@ spec:
               key: database-url
 ```
 
-## Advanced Tracing
+## 高级追踪
 
-### Custom Span Attributes
+### 自定义 Span 属性
 
 ```python
 from opentelemetry import trace
@@ -403,12 +403,12 @@ tracer = trace.get_tracer(__name__)
 
 def process_request(user_id: str, query: str):
     with tracer.start_as_current_span("process_request") as span:
-        # Add custom attributes
+        # 添加自定义属性
         span.set_attribute("user.id", user_id)
         span.set_attribute("input.value", query)
         span.set_attribute("custom.priority", "high")
 
-        # Process and add output
+        # 处理并添加输出
         result = do_processing(query)
         span.set_attribute("output.value", result)
         span.set_attribute("output.tokens", count_tokens(result))
@@ -416,16 +416,16 @@ def process_request(user_id: str, query: str):
         return result
 ```
 
-### Distributed Tracing
+### 分布式追踪
 
 ```python
 from opentelemetry import trace
 from opentelemetry.propagate import inject, extract
 
-# Service A: Inject trace context
+# 服务 A：注入追踪上下文
 def call_service_b(request_data):
     headers = {}
-    inject(headers)  # Inject trace context into headers
+    inject(headers)  # 将追踪上下文注入 headers
 
     response = requests.post(
         "http://service-b/process",
@@ -434,23 +434,23 @@ def call_service_b(request_data):
     )
     return response.json()
 
-# Service B: Extract trace context
+# 服务 B：提取追踪上下文
 from flask import Flask, request
 
 app = Flask(__name__)
 
 @app.route("/process", methods=["POST"])
 def process():
-    # Extract trace context from incoming request
+    # 从传入请求中提取追踪上下文
     context = extract(request.headers)
 
     with tracer.start_as_current_span("service_b_process", context=context):
-        # Continue the trace
+        # 继续追踪
         result = process_data(request.json)
         return {"result": result}
 ```
 
-### Session Tracking
+### 会话追踪
 
 ```python
 from phoenix.otel import register
@@ -461,27 +461,27 @@ tracer = trace.get_tracer(__name__)
 
 def handle_conversation(session_id: str, user_message: str):
     with tracer.start_as_current_span("conversation_turn") as span:
-        # Add session context
+        # 添加会话上下文
         span.set_attribute("session.id", session_id)
         span.set_attribute("input.value", user_message)
 
-        # Get conversation history
+        # 获取对话历史
         history = get_session_history(session_id)
         span.set_attribute("conversation.turn_count", len(history))
 
-        # Generate response
+        # 生成响应
         response = generate_response(history + [user_message])
         span.set_attribute("output.value", response)
 
-        # Save to history
+        # 保存到历史
         save_to_history(session_id, user_message, response)
 
         return response
 ```
 
-## Data Management
+## 数据管理
 
-### Export and Backup
+### 导出和备份
 
 ```python
 from phoenix import Client
@@ -491,28 +491,28 @@ from datetime import datetime, timedelta
 client = Client()
 
 def export_project_data(project_name: str, days: int = 30):
-    """Export project data for backup."""
-    # Get spans
+    """导出项目数据以进行备份。"""
+    # 获取 span
     spans_df = client.get_spans_dataframe(
         project_name=project_name,
         start_time=datetime.now() - timedelta(days=days)
     )
 
-    # Get evaluations
+    # 获取评估
     evals_df = client.get_evaluations(project_name=project_name)
 
-    # Save to files
+    # 保存到文件
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     spans_df.to_parquet(f"backup/{project_name}_spans_{timestamp}.parquet")
     evals_df.to_parquet(f"backup/{project_name}_evals_{timestamp}.parquet")
 
     return spans_df, evals_df
 
-# Export data
+# 导出数据
 export_project_data("production", days=7)
 ```
 
-### Data Retention Policy
+### 数据保留策略
 
 ```python
 from phoenix import Client
@@ -521,29 +521,29 @@ from datetime import datetime, timedelta
 client = Client()
 
 def cleanup_old_data(project_name: str, retention_days: int = 90):
-    """Delete data older than retention period."""
+    """删除超过保留期的数据。"""
     cutoff_date = datetime.now() - timedelta(days=retention_days)
 
-    # Get old traces
+    # 获取旧的追踪
     old_spans = client.get_spans_dataframe(
         project_name=project_name,
         end_time=cutoff_date
     )
 
-    # Delete old traces
+    # 删除旧的追踪
     trace_ids = old_spans["trace_id"].unique()
     for trace_id in trace_ids:
         client.delete_trace(trace_id=trace_id)
 
-    print(f"Deleted {len(trace_ids)} traces older than {retention_days} days")
+    print(f"已删除 {len(trace_ids)} 条超过 {retention_days} 天的追踪")
 
-# Run cleanup
+# 运行清理
 cleanup_old_data("production", retention_days=90)
 ```
 
-## Integration Patterns
+## 集成模式
 
-### CI/CD Evaluation Pipeline
+### CI/CD 评估流水线
 
 ```python
 # evaluate_in_ci.py
@@ -565,23 +565,23 @@ def run_ci_evaluation():
         experiment_name=f"ci-{os.environ['CI_COMMIT_SHA'][:8]}"
     )
 
-    # Check thresholds
+    # 检查阈值
     if results.aggregate_metrics['accuracy'] < 0.9:
-        print(f"FAIL: Accuracy {results.aggregate_metrics['accuracy']:.2f} < 0.9")
+        print(f"失败：准确率 {results.aggregate_metrics['accuracy']:.2f} < 0.9")
         sys.exit(1)
 
     if results.aggregate_metrics['hallucination_rate'] > 0.05:
-        print(f"FAIL: Hallucination rate too high")
+        print(f"失败：幻觉率过高")
         sys.exit(1)
 
-    print("PASS: All evaluation thresholds met")
+    print("通过：所有评估阈值已满足")
     sys.exit(0)
 
 if __name__ == "__main__":
     run_ci_evaluation()
 ```
 
-### Alerting Integration
+### 告警集成
 
 ```python
 from phoenix import Client
@@ -590,7 +590,7 @@ import requests
 def check_and_alert():
     client = Client()
 
-    # Get recent error rate
+    # 获取最近的错误率
     spans_df = client.get_spans_dataframe(
         project_name="production",
         filter_condition="status_code == 'ERROR'",
@@ -604,16 +604,16 @@ def check_and_alert():
 
     error_rate = len(spans_df) / max(len(total_spans), 1)
 
-    if error_rate > 0.05:  # 5% threshold
-        # Send Slack alert
+    if error_rate > 0.05:  # 5% 阈值
+        # 发送 Slack 告警
         requests.post(
             os.environ["SLACK_WEBHOOK_URL"],
             json={
-                "text": f"🚨 High error rate in production: {error_rate:.1%}",
+                "text": f"🚨 生产环境错误率过高：{error_rate:.1%}",
                 "channel": "#alerts"
             }
         )
 
-# Run periodically
+# 定期运行
 check_and_alert()
 ```

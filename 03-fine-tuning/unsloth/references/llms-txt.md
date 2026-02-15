@@ -1,6 +1,6 @@
 # Unsloth - Llms-Txt
 
-**Pages:** 136
+**页数：** 136
 
 ---
 
@@ -256,13 +256,13 @@ In summary, for **dataset preparation**:
 * You need a **list of (audio, text)** pairs.
 * Use the HF `datasets` library to handle loading and optional preprocessing (like resampling).
 * Include any **special tags** in the text that you want the model to learn (ensure they are in `<angle_brackets>` format so the model treats them as distinct tokens).
-* (Optional) If multi-speaker, you could include a speaker ID token in the text or use a separate speaker embedding approach, but that’s beyond this basic guide (Elise is single-speaker).
+* (可选) If multi-speaker, you could include a speaker ID token in the text or use a separate speaker embedding approach, but that’s beyond this basic guide (Elise is single-speaker).
 
 ### Fine-Tuning TTS with Unsloth
 
 Now, let’s start fine-tuning! We’ll illustrate using Python code (which you can run in a Jupyter notebook, Colab, etc.).
 
-**Step 1: Load the Model and Dataset**
+**Step 1: Load the Model and 数据集**
 
 In all our  TTS notebooks, we enable LoRA (16-bit) training and disable QLoRA (4-bit) training with: `load_in_4bit = False`. This is so the model can usually learn your dataset better and have higher accuracy.
 ```
@@ -273,7 +273,7 @@ Example 4 (unknown):
 If memory is very limited or if dataset is large, you can stream or load in chunks. Here, 3h of audio easily fits in RAM. If using your own dataset CSV, load it similarly.
 {% endhint %}
 
-**Step 2: Advanced - Preprocess the data for training (Optional)**
+**Step 2: 高级 - Preprocess the data for training (可选)**
 
 We need to prepare inputs for the Trainer. For text-to-speech, one approach is to train the model in a causal manner: concatenate text and audio token IDs as the target sequence. However, since Orpheus is a decoder-only LLM that outputs audio, we can feed the text as input (context) and have the audio token ids as labels. In practice, Unsloth’s integration might do this automatically if the model’s config identifies it as text-to-speech. If not, we can do something like:
 ```
@@ -1630,7 +1630,7 @@ Example 1 (python):
 ```python
 trainer = SFTTrainer(
     ....
-    args = TrainingArguments(
+    args = 训练Arguments(
         ....
         output_dir = "outputs",
         save_strategy = "steps",
@@ -2446,13 +2446,13 @@ gpt-oss-120b QLoRA 4-bit fine-tuning will use around **68GB** of unified memory.
 
 <div><figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2F4jXOLrycoFzr4uVnCap0%2Fdgx7.png?alt=media&#x26;token=d6e2c2ac-fae0-4ee6-9cd3-972af33d43a5" alt=""><figcaption></figcaption></figure> <figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FKOSKQeZ7ZtfRHzFaSGFI%2Fdgx8.png?alt=media&#x26;token=0be758e7-bae5-4e28-89a7-cc2ba75c346b" alt=""><figcaption></figcaption></figure></div>
 
-And that's it! Have fun training and running LLMs completely locally on your NVIDIA DGX Spark!
+就是这样！ Have fun training and running LLMs completely locally on your NVIDIA DGX Spark!
 
 Thanks to Tim from [AnythingLLM](https://github.com/Mintplex-Labs/anything-llm) for providing a great fine-tuning tutorial with Unsloth on DGX Spark:
 
 {% embed url="<https://www.youtube.com/watch?t=962s&v=zs-J9sKxvoM>" %}
 
-**Examples:**
+**示例:**
 
 Example 1 (unknown):
 ```unknown
@@ -2488,14 +2488,14 @@ The below commands can be used to run the RL notebook as well. After Jupyter Not
 
 **URL:** llms-txt#4bit-pre-quantized-models-we-support-for-4x-faster-downloading-+-no-ooms.
 
-**Contents:**
-  - Fine-tuning Hyperparameters (LoRA)
+**目录:**
+  - 微调 Hyperparameters (LoRA)
   - Data Preparation
   - Train the model
-  - Inference: Run Your Trained Model
+  - 推理: Run Your Trained Model
   - Save and Export Your Model
   - :sparkles: Saving to Llama.cpp
-  - 🏁 And that's it!&#x20;
+  - 🏁 就是这样！&#x20;
 - ❓FAQ (Frequently Asked Questions)
 
 fourbit_models = [
@@ -2518,7 +2518,7 @@ model, tokenizer = FastLanguageModel.from_pretrained(
 You should see output similar to the example below. Note: We explicitly change the `dtype` to `float32` to ensure correct training behavior.
 {% endstep %}
 
-### Fine-tuning Hyperparameters (LoRA)
+### 微调 Hyperparameters (LoRA)
 
 Now it's time to adjust your training hyperparameters. For a deeper dive into how, when, and what to tune, check out our [detailed hyperparameters guide](https://docs.unsloth.ai/get-started/fine-tuning-llms-guide/lora-hyperparameters-guide).
 
@@ -2558,7 +2558,7 @@ During training, monitor the loss to ensure that it is decreasing over time. Thi
 <figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FmcHwJsR2kzTpab4gTgUY%2Fimage.png?alt=media&#x26;token=03b873b3-8e1c-42ee-826e-d62feab7d703" alt=""><figcaption></figcaption></figure>
 {% endstep %}
 
-### Inference: Run Your Trained Model
+### 推理: Run Your Trained Model
 
 Now it's time to run inference with your fine-tuned model. You can modify the instruction and input, but leave the output blank.
 
@@ -2592,7 +2592,7 @@ If you prefer to merge the model and push to the hugging-face hub directly:
 {% endstep %}
 {% endstepper %}
 
-### 🏁 And that's it!&#x20;
+### 🏁 就是这样！&#x20;
 
 You've fine-tuned gpt-oss with Unsloth. We're currently working on RL and GRPO implementations, as well as improved model saving and running, so stay tuned.
 
@@ -2612,13 +2612,13 @@ No, currently no framework supports fp4 or MXFP4 training. Unsloth however is th
 
 No, currently no library or framework supports this.
 
-#### 4. Can I do Reinforcement Learning (RL) or GRPO with gpt-oss?
+#### 4. Can I do 强化学习 (RL) or GRPO with gpt-oss?
 
 Yes! Unsloth now supports RL for gpt-oss with GRPO/GSPO. We made it work on a free Kaggle notebook and achieved the fastest inference for RL. [Read more here](https://docs.unsloth.ai/new/gpt-oss-reinforcement-learning)
 
 ***Acknowledgements:** A huge thank you to* [*Eyera*](https://huggingface.co/Orenguteng) *for contributing to this guide!*
 
-**Examples:**
+**示例:**
 
 Example 1 (python):
 ```python
@@ -2671,42 +2671,42 @@ dataset = dataset.map(formatting_prompts_func, batched = True,)
 
 ---
 
-## Continued Pretraining
+## 继续预训练
 
 **URL:** llms-txt#continued-pretraining
 
-**Contents:**
-- What is Continued Pretraining?
-- Advanced Features:
+**目录:**
+- What is 继续预训练?
+- 高级 Features:
   - Loading LoRA adapters for continued finetuning
-  - Continued Pretraining & Finetuning the `lm_head` and `embed_tokens` matrices
+  - 继续预训练 & Finetuning the `lm_head` and `embed_tokens` matrices
 
 AKA as Continued Finetuning. Unsloth allows you to continually pretrain so a model can learn a new language.
 
 * The [text completion notebook](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Mistral_\(7B\)-Text_Completion.ipynb) is for continued pretraining/raw text.
 * The [continued pretraining notebook](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Mistral_v0.3_\(7B\)-CPT.ipynb) is for learning another language.
 
-You can read more about continued pretraining and our release in our [blog post](https://unsloth.ai/blog/contpretraining).
+You can 了解更多 about continued pretraining and our release in our [blog post](https://unsloth.ai/blog/contpretraining).
 
-## What is Continued Pretraining?
+## What is 继续预训练?
 
 Continued or continual pretraining (CPT) is necessary to “steer” the language model to understand new domains of knowledge, or out of distribution domains. Base models like Llama-3 8b or Mistral 7b are first pretrained on gigantic datasets of trillions of tokens (Llama-3 for e.g. is 15 trillion).
 
 But sometimes these models have not been well trained on other languages, or text specific domains, like law, medicine or other areas. So continued pretraining (CPT) is necessary to make the language model learn new tokens or datasets.
 
-## Advanced Features:
+## 高级 Features:
 
 ### Loading LoRA adapters for continued finetuning
 
 If you saved a LoRA adapter through Unsloth, you can also continue training using your LoRA weights. The optimizer state will be reset as well. To load even optimizer states to continue finetuning, see the next section.
 
-### Continued Pretraining & Finetuning the `lm_head` and `embed_tokens` matrices
+### 继续预训练 & Finetuning the `lm_head` and `embed_tokens` matrices
 
 Add `lm_head` and `embed_tokens`. For Colab, sometimes you will go out of memory for Llama-3 8b. If so, just add `lm_head`.
 
 Then use 2 different learning rates - a 2-10x smaller one for the `lm_head` or `embed_tokens` like so:
 
-**Examples:**
+**示例:**
 
 Example 1 (python):
 ```python
@@ -2753,7 +2753,7 @@ trainer = UnslothTrainer(
 
 **URL:** llms-txt#colors-for-the-balls
 
-**Contents:**
+**目录:**
 - :detective: Extra Findings & Tips
 
 BALL_COLORS = [
@@ -3611,7 +3611,7 @@ bash
 
 The `--no-build-isolation` flag helps avoid potential build issues in WSL environments.
 
-**Examples:**
+**示例:**
 
 Example 1 (unknown):
 ```unknown
@@ -3653,11 +3653,11 @@ Example 4 (unknown):
 
 **URL:** llms-txt#gemma-3n:-how-to-run-&-fine-tune
 
-**Contents:**
+**目录:**
 - 🖥️ Running Gemma 3n
-  - :gear: Official Recommended Settings
-  - :llama: Tutorial: How to Run Gemma 3n in Ollama
-  - 📖 Tutorial: How to Run Gemma 3n in llama.cpp
+  - :gear: Official 推荐设置
+  - :llama: 教程: How to Run Gemma 3n in Ollama
+  - 📖 教程: How to Run Gemma 3n in llama.cpp
 
 Run Google's new Gemma 3n locally with Dynamic GGUFs on llama.cpp, Ollama, Open WebUI and fine-tune with Unsloth!
 
@@ -3667,7 +3667,7 @@ Google’s Gemma 3n multimodal model handles image, audio, video, and text input
 
 Gemma 3n has **32K context length**, 30s audio input, OCR, auto speech recognition (ASR), and speech translation via prompts.
 
-<a href="#running-gemma-3n" class="button primary">Running Tutorial</a><a href="#fine-tuning-gemma-3n-with-unsloth" class="button secondary">Fine-tuning Tutorial</a><a href="#fixes-for-gemma-3n" class="button secondary">Fixes + Technical Analysis</a>
+<a href="#running-gemma-3n" class="button primary">Running 教程</a><a href="#fine-tuning-gemma-3n-with-unsloth" class="button secondary">微调 教程</a><a href="#fixes-for-gemma-3n" class="button secondary">Fixes + Technical Analysis</a>
 
 **Unsloth Gemma 3n (Instruct) uploads with optimal configs:**
 
@@ -3683,7 +3683,7 @@ Currently Gemma 3n is only supported in **text format** for inference.
 We’ve [fixed issues](#fixes-for-gemma-3n) with GGUFs not working properly in Ollama only. Please redownload if using Ollama.
 {% endhint %}
 
-### :gear: Official Recommended Settings
+### :gear: Official 推荐设置
 
 According to the Gemma team, the official recommended settings for inference:
 
@@ -3694,7 +3694,7 @@ According to the Gemma team, the official recommended settings for inference:
 * Min\_P of 0.00 (optional, but 0.01 works well, llama.cpp default is 0.1)
 * Top\_P of 0.95
 * Repetition Penalty of 1.0. (1.0 means disabled in llama.cpp and transformers)
-* Chat template:&#x20;
+* 聊天模板:&#x20;
 
 <pre data-overflow="wrap"><code><strong>&#x3C;bos>&#x3C;start_of_turn>user\nHello!&#x3C;end_of_turn>\n&#x3C;start_of_turn>model\nHey there!&#x3C;end_of_turn>\n&#x3C;start_of_turn>user\nWhat is 1+1?&#x3C;end_of_turn>\n&#x3C;start_of_turn>model\n
   </strong></code></pre>
@@ -3706,7 +3706,7 @@ According to the Gemma team, the official recommended settings for inference:
 llama.cpp an other inference engines auto add a \<bos> - DO NOT add TWO \<bos> tokens! You should ignore the \<bos> when prompting the model!
 {% endhint %}
 
-### :llama: Tutorial: How to Run Gemma 3n in Ollama
+### :llama: 教程: How to Run Gemma 3n in Ollama
 
 {% hint style="success" %}
 Please re download Gemma 3N quants or remove the old ones via Ollama since there are some bug fixes. You can do the below to delete the old file and refresh it:
@@ -3715,7 +3715,7 @@ Please re download Gemma 3N quants or remove the old ones via Ollama since there
 
 2. Run the model! Note you can call `ollama serve`in another terminal if it fails! We include all our fixes and suggested parameters (temperature etc) in `params` in our Hugging Face upload!
 
-### 📖 Tutorial: How to Run Gemma 3n in llama.cpp
+### 📖 教程: How to Run Gemma 3n in llama.cpp
 
 {% hint style="info" %}
 We would first like to thank [Xuan-Son Nguyen](https://x.com/ngxson) from Hugging Face, [Georgi Gerganov](https://x.com/ggerganov) from the llama.cpp team on making Gemma 3N work in llama.cpp!
@@ -3727,7 +3727,7 @@ We would first like to thank [Xuan-Son Nguyen](https://x.com/ngxson) from Huggin
 
 3. **OR** download the model via (after installing `pip install huggingface_hub hf_transfer` ). You can choose Q4\_K\_M, or other quantized versions (like BF16 full precision).&#x20;
 
-**Examples:**
+**示例:**
 
 Example 1 (unknown):
 ```unknown
@@ -3761,11 +3761,11 @@ ollama run hf.co/unsloth/gemma-3n-E4B-it-GGUF:UD-Q4_K_XL
 
 ---
 
-## Troubleshooting Inference
+## 故障排除 推理
 
 **URL:** llms-txt#troubleshooting-inference
 
-**Contents:**
+**目录:**
   - Running in Unsloth works well, but after exporting & running on other platforms, the results are poor
 - Saving to `safetensors`, not `bin` format in Colab
 - If saving to GGUF or vLLM 16bit crashes
@@ -3815,7 +3815,7 @@ RUN git clone --depth=1 https://github.com/facebookresearch/xformers --recursive
 
 **URL:** llms-txt#we're-installing-the-latest-torch,-triton,-openai's-triton-kernels,-transformers-and-unsloth!
 
-**Contents:**
+**目录:**
   - Configuring gpt-oss and Reasoning Effort
 
 !pip install --upgrade -qqq uv
@@ -3892,15 +3892,15 @@ model, tokenizer = FastLanguageModel.from_pretrained(
 
 **URL:** llms-txt#devstral:-how-to-run-&-fine-tune
 
-**Contents:**
+**目录:**
 - 🖥️ **Running Devstral**
-  - :gear: Official Recommended Settings
-- :llama: Tutorial: How to Run Devstral in Ollama
-- 📖 Tutorial: How to Run Devstral in llama.cpp  <a href="#tutorial-how-to-run-llama-4-scout-in-llama.cpp" id="tutorial-how-to-run-llama-4-scout-in-llama.cpp"></a>
+  - :gear: Official 推荐设置
+- :llama: 教程: How to Run Devstral in Ollama
+- 📖 教程: How to Run Devstral in llama.cpp  <a href="#tutorial-how-to-run-llama-4-scout-in-llama.cpp" id="tutorial-how-to-run-llama-4-scout-in-llama.cpp"></a>
 
 Run and fine-tune Mistral Devstral 1.1, including Small-2507 and 2505.
 
-**Devstral-Small-2507** (Devstral 1.1) is Mistral's new agentic LLM for software engineering. It excels at tool-calling, exploring codebases, and powering coding agents. Mistral AI released the original 2505 version in May, 2025.
+**Devstral-Small-2507** (Devstral 1.1) is Mistral's new agentic 大语言模型 for software engineering. It excels at tool-calling, exploring codebases, and powering coding agents. Mistral AI released the original 2505 version in May, 2025.
 
 Finetuned from [**Mistral-Small-3.1**](https://huggingface.co/unsloth/Mistral-Small-3.1-24B-Instruct-2503-GGUF), Devstral supports a 128k context window. Devstral Small 1.1 has improved performance, achieving a score of 53.6% performance on [SWE-bench verified](https://openai.com/index/introducing-swe-bench-verified/), making it (July 10, 2025) the #1 open model on the benchmark.
 
@@ -3925,7 +3925,7 @@ All Devstral uploads use our Unsloth [Dynamic 2.0](https://docs.unsloth.ai/basic
 
 ## 🖥️ **Running Devstral**
 
-### :gear: Official Recommended Settings
+### :gear: Official 推荐设置
 
 According to Mistral AI, these are the recommended settings for inference:
 
@@ -3939,14 +3939,14 @@ According to Mistral AI, these are the recommended settings for inference:
 Our dynamic uploads have the '`UD`' prefix in them. Those without are not dynamic however still utilize our calibration dataset.
 {% endhint %}
 
-## :llama: Tutorial: How to Run Devstral in Ollama
+## :llama: 教程: How to Run Devstral in Ollama
 
 1. Install `ollama` if you haven't already!&#x20;
 
 2. Run the model with our dynamic quant. Note you can call `ollama serve &`in another terminal if it fails! We include all suggested parameters (temperature etc) in `params` in our Hugging Face upload!
 3. Also Devstral supports 128K context lengths, so best to enable [**KV cache quantization**](https://github.com/ollama/ollama/blob/main/docs/faq.md#how-can-i-set-the-quantization-type-for-the-kv-cache). We use 8bit quantization which saves 50% memory usage. You can also try `"q4_0"`
 
-## 📖 Tutorial: How to Run Devstral in llama.cpp  <a href="#tutorial-how-to-run-llama-4-scout-in-llama.cpp" id="tutorial-how-to-run-llama-4-scout-in-llama.cpp"></a>
+## 📖 教程: How to Run Devstral in llama.cpp  <a href="#tutorial-how-to-run-llama-4-scout-in-llama.cpp" id="tutorial-how-to-run-llama-4-scout-in-llama.cpp"></a>
 
 1. Obtain the latest `llama.cpp` on [GitHub here](https://github.com/ggml-org/llama.cpp). You can follow the build instructions below as well. Change `-DGGML_CUDA=ON` to `-DGGML_CUDA=OFF` if you don't have a GPU or just want CPU inference.
 
@@ -3954,7 +3954,7 @@ Our dynamic uploads have the '`UD`' prefix in them. Those without are not dynami
 
 3. **OR** download the model via (after installing `pip install huggingface_hub hf_transfer` ). You can choose Q4\_K\_M, or other quantized versions (like BF16 full precision).
 
-**Examples:**
+**示例:**
 
 Example 1 (unknown):
 ```unknown
@@ -4007,16 +4007,16 @@ RUN git clone https://github.com/triton-lang/triton.git && \
 
 ---
 
-## FAQ + Is Fine-tuning Right For Me?
+## FAQ + Is 微调 Right For Me?
 
 **URL:** llms-txt#faq-+-is-fine-tuning-right-for-me?
 
-**Contents:**
+**目录:**
 - Understanding Fine-Tuning
   - Real-World Applications of Fine-Tuning
 - The Benefits of Fine-Tuning
 - Common Misconceptions
-  - Does Fine-Tuning Add New Knowledge to a Model?
+  - Does Fine-Tuning Add 新增 Knowledge to a Model?
   - Is RAG Always Better Than Fine-Tuning?
   - Is Fine-Tuning Expensive?
 - FAQ:
@@ -4037,7 +4037,7 @@ Think of fine-tuning as creating a specialized expert out of a generalist model.
 
 ### Real-World Applications of Fine-Tuning
 
-Fine-tuning can be applied across various domains and needs. Here are a few practical examples of how it makes a difference:
+微调 can be applied across various domains and needs. Here are a few practical examples of how it makes a difference:
 
 * **Sentiment Analysis for Finance** – Train an LLM to determine if a news headline impacts a company positively or negatively, tailoring its understanding to financial context.
 * **Customer Support Chatbots** – Fine-tune on past customer interactions to provide more accurate and personalized responses in a company’s style and terminology.
@@ -4075,7 +4075,7 @@ Even in a hybrid setup that uses both fine-tuning and RAG, the fine-tuned model 
 
 Despite fine-tuning’s advantages, a few myths persist. Let’s address two of the most common misconceptions about fine-tuning:
 
-### Does Fine-Tuning Add New Knowledge to a Model?
+### Does Fine-Tuning Add 新增 Knowledge to a Model?
 
 **Yes - it absolutely can.** A common myth suggests that fine-tuning doesn’t introduce new knowledge, but in reality it does. If your fine-tuning dataset contains new domain-specific information, the model will learn that content during training and incorporate it into its responses. In effect, fine-tuning *can and does* teach the model new facts and patterns from scratch.
 
@@ -4120,9 +4120,9 @@ There’s no single “best” approach to fine-tuning - only best practices for
 
 **URL:** llms-txt#connect-via-ssh
 
-**Contents:**
-  - ⚙️ Advanced Settings
-  - **🔒 Security Notes**
+**目录:**
+  - ⚙️ 高级 Settings
+  - **🔒 Security 注意s**
 
 ssh -i ~/.ssh/container_key -p 2222 unsloth@localhost
 bash
@@ -4150,9 +4150,9 @@ docker run -d -e JUPYTER_PORT=8000 \
 
 Example 1 (unknown):
 ```unknown
-### ⚙️ Advanced Settings
+### ⚙️ 高级 Settings
 
-| Variable           | Description                        | Default   |
+| Variable           | Description                        | 默认   |
 | ------------------ | ---------------------------------- | --------- |
 | `JUPYTER_PASSWORD` | Jupyter Lab password               | `unsloth` |
 | `JUPYTER_PORT`     | Jupyter Lab port inside container  | `8888`    |
@@ -4166,7 +4166,7 @@ Example 2 (unknown):
 * SSH access: `-p 2222:22`
 
 {% hint style="warning" %}
-**Important**: Use volume mounts to preserve your work between container runs.
+**重要**: Use volume mounts to preserve your work between container runs.
 {% endhint %}
 ```
 
@@ -5020,7 +5020,7 @@ Example 2 (json):
 ```json
 "Instruction": "Task we want the model to perform."
 
-"Input": "Optional, but useful, it will essentially be the user's query."
+"Input": "可选, but useful, it will essentially be the user's query."
 
 "Output": "The expected result of the task and the output of the model."
 ```
@@ -5537,7 +5537,7 @@ Since vLLM 0.7.3 (2025 February 20th) <https://github.com/vllm-project/vllm/rele
 
 All our GGUFs are at <https://huggingface.co/unsloth/QwQ-32B-GGUF>!
 
-**Examples:**
+**示例:**
 
 Example 1 (unknown):
 ```unknown
@@ -5583,8 +5583,8 @@ So change `{%- if add_generation_prompt %} {{- '<|im_start|>assistant\n<think>\n
 
 **URL:** llms-txt#push-to-hugging-face-hub-(requires-a-token)
 
-**Contents:**
-- Video Tutorials
+**目录:**
+- Video 教程s
 
 model.push_to_hub_merged(
     "your-username/model-name", tokenizer, save_method="merged_16bit", token="your-token"
@@ -5821,7 +5821,7 @@ We fixed all distilled and the original R1 versions with the correct padding tok
 
 <table data-full-width="true"><thead><tr><th>MoE Bits</th><th>Type</th><th>Disk Size</th><th>Accuracy</th><th>Link</th><th>Details</th></tr></thead><tbody><tr><td>1.58bit</td><td>UD-IQ1_S</td><td><strong>131GB</strong></td><td>Fair</td><td><a href="https://huggingface.co/unsloth/DeepSeek-R1-GGUF/tree/main/DeepSeek-R1-UD-IQ1_S">Link</a></td><td>MoE all 1.56bit. <code>down_proj</code> in MoE mixture of 2.06/1.56bit</td></tr><tr><td>1.73bit</td><td>UD-IQ1_M</td><td><strong>158GB</strong></td><td>Good</td><td><a href="https://huggingface.co/unsloth/DeepSeek-R1-GGUF/tree/main/DeepSeek-R1-UD-IQ1_M">Link</a></td><td>MoE all 1.56bit. <code>down_proj</code> in MoE left at 2.06bit</td></tr><tr><td>2.22bit</td><td>UD-IQ2_XXS</td><td><strong>183GB</strong></td><td>Better</td><td><a href="https://huggingface.co/unsloth/DeepSeek-R1-GGUF/tree/main/DeepSeek-R1-UD-IQ2_XXS">Link</a></td><td>MoE all 2.06bit. <code>down_proj</code> in MoE mixture of 2.5/2.06bit</td></tr><tr><td>2.51bit</td><td>UD-Q2_K_XL</td><td><strong>212GB</strong></td><td>Best</td><td><a href="https://huggingface.co/unsloth/DeepSeek-R1-GGUF/tree/main/DeepSeek-R1-UD-Q2_K_XL">Link</a></td><td>MoE all 2.5bit. <code>down_proj</code> in MoE mixture of 3.5/2.5bit</td></tr></tbody></table>
 
-**Examples:**
+**示例:**
 
 Example 1 (unknown):
 ```unknown
@@ -5855,11 +5855,11 @@ The prompt used is as below:
 
 **URL:** llms-txt#ibm-granite-4.0
 
-**Contents:**
-- Run Granite-4.0 Tutorials
-  - :gear: Recommended Inference Settings
-  - :llama: Ollama: Run Granite-4.0 Tutorial
-  - 📖 llama.cpp: Run Granite-4.0 Tutorial
+**目录:**
+- Run Granite-4.0 教程s
+  - :gear: 推荐 推理 Settings
+  - :llama: Ollama: Run Granite-4.0 教程
+  - 📖 llama.cpp: Run Granite-4.0 教程
 
 How to run IBM Granite-4.0 with Unsloth GGUFs on llama.cpp, Ollama and how to fine-tune!
 
@@ -5867,7 +5867,7 @@ IBM releases Granite-4.0 models with 3 sizes including **Nano** (350M & 1B), **M
 
 Learn [how to run](#run-granite-4.0-tutorials) Unsloth Granite-4.0 Dynamic GGUFs or fine-tune/RL the model. You can [fine-tune Granite-4.0](#fine-tuning-granite-4.0-in-unsloth) with our free Colab notebook for a support agent use-case.
 
-<a href="#run-granite-4.0-tutorials" class="button secondary">Running Tutorial</a><a href="#fine-tuning-granite-4.0-in-unsloth" class="button secondary">Fine-tuning Tutorial</a>
+<a href="#run-granite-4.0-tutorials" class="button secondary">Running 教程</a><a href="#fine-tuning-granite-4.0-in-unsloth" class="button secondary">微调 教程</a>
 
 **Unsloth Granite-4.0 uploads:**
 
@@ -5875,7 +5875,7 @@ Learn [how to run](#run-granite-4.0-tutorials) Unsloth Granite-4.0 Dynamic GGUFs
 
 You can also view our [Granite-4.0 collection](https://huggingface.co/collections/unsloth/granite-40-68ddf64b4a8717dc22a9322d) for all uploads including Dynamic Float8 quants etc.
 
-**Granite-4.0 Models Explanations:**
+**Granite-4.0 模型 Explanations:**
 
 * **Nano and H-Nano:** The 350M and 1B models offer strong instruction-following abilities, enabling advanced on-device and edge AI and research/fine-tuning applications.
 * **H-Small (MoE):** Enterprise workhorse for daily tasks, supports multiple long-context sessions on entry GPUs like L40S (32B total, 9B active).
@@ -5883,9 +5883,9 @@ You can also view our [Granite-4.0 collection](https://huggingface.co/collection
 * **H-Micro (Dense):** Lightweight, efficient for high-volume, low-complexity workloads; ideal for local and edge deployment (3B total).
 * **Micro (Dense):** Alternative dense option when Mamba2 isn’t fully supported (3B total).
 
-## Run Granite-4.0 Tutorials
+## Run Granite-4.0 教程s
 
-### :gear: Recommended Inference Settings
+### :gear: 推荐 推理 Settings
 
 IBM recommends these settings:
 
@@ -5894,16 +5894,16 @@ IBM recommends these settings:
 * <mark style="background-color:green;">**Temperature of 0.0**</mark>
 * Top\_K = 0
 * Top\_P = 1.0
-* Recommended minimum context: 16,384
+* 推荐 minimum context: 16,384
 * Maximum context length window: 131,072 (128K context)
 
-### :llama: Ollama: Run Granite-4.0 Tutorial
+### :llama: Ollama: Run Granite-4.0 教程
 
 1. Install `ollama` if you haven't already!&#x20;
 
 2. Run the model! Note you can call `ollama serve`in another terminal if it fails! We include all our fixes and suggested parameters (temperature etc) in `params` in our Hugging Face upload! You can change the model name '`granite-4.0-h-small-GGUF`' to any Granite model like 'granite-4.0-h-micro:Q8\_K\_XL'.
 
-### 📖 llama.cpp: Run Granite-4.0 Tutorial
+### 📖 llama.cpp: Run Granite-4.0 教程
 
 1. Obtain the latest `llama.cpp` on [GitHub here](https://github.com/ggml-org/llama.cpp). You can follow the build instructions below as well. Change `-DGGML_CUDA=ON` to `-DGGML_CUDA=OFF` if you don't have a GPU or just want CPU inference.
 
@@ -5911,7 +5911,7 @@ IBM recommends these settings:
 
 3. **OR** download the model via (after installing `pip install huggingface_hub hf_transfer` ). You can choose Q4\_K\_M, or other quantized versions (like BF16 full precision).
 
-**Examples:**
+**示例:**
 
 Example 1 (unknown):
 ```unknown
@@ -5959,7 +5959,7 @@ python llama.cpp/convert_hf_to_gguf.py merged_model \
 
 **URL:** llms-txt#setting-up-wandb
 
-**Contents:**
+**目录:**
 - :question:How do I do Early Stopping?
 
 os.environ["WANDB_PROJECT"] = "<name>"
@@ -5968,7 +5968,7 @@ os.environ["WANDB_LOG_MODEL"] = "checkpoint"
 report_to = "wandb",
 logging_steps = 1, # Change if needed
 save_steps = 100 # Change if needed
-run_name = "<name>" # (Optional)
+run_name = "<name>" # (可选)
 
 import wandb
 run = wandb.init()
@@ -6015,7 +6015,7 @@ Then train the model as usual via `trainer.train() .`
 
 Example 1 (unknown):
 ```unknown
-Then in `TrainingArguments()` set
+Then in `训练Arguments()` set
 ```
 
 Example 2 (unknown):
@@ -6575,11 +6575,11 @@ delta=1.5 # two sided
 
 **URL:** llms-txt#gpt-oss:-how-to-run-&-fine-tune
 
-**Contents:**
+**目录:**
 - :scroll:Unsloth fixes for gpt-oss
   - :1234: Precision issues
 - 🖥️ **Running gpt-oss**
-  - :gear: Recommended Settings
+  - :gear: 推荐设置
   - Run gpt-oss-20B
 
 Run & fine-tune OpenAI's new open-source models!
@@ -6640,7 +6640,7 @@ Our chat templates for the GGUF, our BnB and BF16 uploads and all versions are f
 
 We found multiple precision issues in Tesla T4 and float16 machines primarily since the model was trained using BF16, and so outliers and overflows existed. MXFP4 is not actually supported on Ampere and older GPUs, so Triton provides `tl.dot_scaled` for MXFP4 matrix multiplication. It upcasts the matrices to BF16 internaly on the fly.
 
-We made a [MXFP4 inference notebook](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/GPT_OSS_MXFP4_\(20B\)-Inference.ipynb) as well in Tesla T4 Colab!
+We made a [MXFP4 inference notebook](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/GPT_OSS_MXFP4_\(20B\)-推理.ipynb) as well in Tesla T4 Colab!
 
 {% hint style="info" %}
 [Software emulation](https://triton-lang.org/main/python-api/generated/triton.language.dot_scaled.html) enables targeting hardware architectures without native microscaling operation support. Right now for such case, microscaled lhs/rhs are upcasted to `bf16` element type beforehand for dot computation,
@@ -6666,7 +6666,7 @@ The `gpt-oss` models offer three distinct levels of reasoning effort you can cho
 * **Medium**: A balance between performance and speed.
 * **High**: Provides the strongest reasoning performance for tasks that require it, though this results in higher latency.
 
-### :gear: Recommended Settings
+### :gear: 推荐设置
 
 OpenAI recommends these inference settings for both models:
 
@@ -6675,7 +6675,7 @@ OpenAI recommends these inference settings for both models:
 * <mark style="background-color:green;">**Temperature of 1.0**</mark>
 * Top\_K = 0 (or experiment with 100 for possible better results)
 * Top\_P = 1.0
-* Recommended minimum context: 16,384
+* 推荐 minimum context: 16,384
 * Maximum context length window: 131,072
 
 The end of sentence/generation token: EOS is `<|return|>`
@@ -6694,11 +6694,11 @@ You can run the model on Google Colab, Docker, LM Studio or llama.cpp for now. S
 
 > **You can run gpt-oss-20b for free with our** [**Google Colab notebook**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/GPT_OSS_MXFP4_\(20B\)-Inference.ipynb)
 
-#### 🐋 Docker: Run gpt-oss-20b Tutorial
+#### 🐋 Docker: Run gpt-oss-20b 教程
 
 If you already have Docker desktop, all you need to do is run the command below and you're done:
 
-#### :sparkles: Llama.cpp: Run gpt-oss-20b Tutorial
+#### :sparkles: Llama.cpp: Run gpt-oss-20b 教程
 
 1. Obtain the latest `llama.cpp` on [GitHub here](https://github.com/ggml-org/llama.cpp). You can follow the build instructions below as well. Change `-DGGML_CUDA=ON` to `-DGGML_CUDA=OFF` if you don't have a GPU or just want CPU inference.
 
@@ -6706,7 +6706,7 @@ If you already have Docker desktop, all you need to do is run the command below 
 
 3. Download the model via (after installing `pip install huggingface_hub hf_transfer` ).
 
-**Examples:**
+**示例:**
 
 Example 1 (python):
 ```python
@@ -6788,7 +6788,7 @@ import pygame
 from random import randint  # For generating colors/shapes/positions randomly 
 pygame.init()
 
-**Examples:**
+**示例:**
 
 Example 1 (unknown):
 ```unknown
@@ -6811,18 +6811,18 @@ model_outputs = llm.generate(model_input, sampling_param)
 
 **URL:** llms-txt#magistral:-how-to-run-&-fine-tune
 
-**Contents:**
+**目录:**
 - 🖥️ **Running Magistral**
-  - :gear: Official Recommended Settings
+  - :gear: Official 推荐设置
   - :question:Testing the model
-- :llama: Tutorial: How to Run Magistral in Ollama
-- 📖 Tutorial: How to Run Magistral in llama.cpp  <a href="#tutorial-how-to-run-llama-4-scout-in-llama.cpp" id="tutorial-how-to-run-llama-4-scout-in-llama.cpp"></a>
+- :llama: 教程: How to Run Magistral in Ollama
+- 📖 教程: How to Run Magistral in llama.cpp  <a href="#tutorial-how-to-run-llama-4-scout-in-llama.cpp" id="tutorial-how-to-run-llama-4-scout-in-llama.cpp"></a>
 
 Meet Magistral - Mistral's new reasoning models.
 
-**Magistral-Small-2509** is a reasoning LLM developed by Mistral AI. It excels at coding and mathematics and supports multiple languages.  Magistral supports a 128k token context window and was finetuned from [**Mistral-Small-3.2**](https://huggingface.co/unsloth/Mistral-Small-3.2-24B-Instruct-2506). Magistral runs perfectly well locally on a single RTX 4090 or a Mac with 16 to 24GB RAM.
+**Magistral-Small-2509** is a reasoning 大语言模型 developed by Mistral AI. It excels at coding and mathematics and supports multiple languages.  Magistral supports a 128k token context window and was finetuned from [**Mistral-Small-3.2**](https://huggingface.co/unsloth/Mistral-Small-3.2-24B-Instruct-2506). Magistral runs perfectly well locally on a single RTX 4090 or a Mac with 16 to 24GB RAM.
 
-<a href="#running-magistral" class="button primary">Running Magistral Tutorial</a> <a href="#fine-tuning-magistral-with-unsloth" class="button secondary">Fine-tuning Magistral</a>
+<a href="#running-magistral" class="button primary">Running Magistral 教程</a> <a href="#fine-tuning-magistral-with-unsloth" class="button secondary">微调 Magistral</a>
 
 {% hint style="success" %}
 Update: **Magistral-2509** new update is out as of September, 2025!\
@@ -6840,7 +6840,7 @@ All uploads use Unsloth [Dynamic 2.0](https://docs.unsloth.ai/basics/unsloth-dyn
 
 ## 🖥️ **Running Magistral**
 
-### :gear: Official Recommended Settings
+### :gear: Official 推荐设置
 
 According to Mistral AI, these are the recommended settings for inference:
 
@@ -6873,7 +6873,7 @@ Mistral has their own vibe checking prompts which can be used to evaluate Magist
 
 <mark style="color:green;">**We provide some**</mark> [<mark style="color:green;">**example outputs**</mark>](#sample-outputs) <mark style="color:green;">**at the end of the blog.**</mark>
 
-## :llama: Tutorial: How to Run Magistral in Ollama
+## :llama: 教程: How to Run Magistral in Ollama
 
 1. Install `ollama` if you haven't already!&#x20;
 
@@ -6882,7 +6882,7 @@ Mistral has their own vibe checking prompts which can be used to evaluate Magist
 3. Also Magistral supports 40K context lengths, so best to enable [**KV cache quantization**](https://github.com/ollama/ollama/blob/main/docs/faq.md#how-can-i-set-the-quantization-type-for-the-kv-cache). We use 8bit quantization which saves 50% memory usage. You can also try `"q4_0"` or `"q8_0"`
 4. **Ollama also sets the default context length to 4096**, as [mentioned here](https://github.com/ollama/ollama/blob/main/docs/faq.md#how-can-i-specify-the-context-window-size). Use `OLLAMA_CONTEXT_LENGTH=8192` to change it to 8192. Magistral supports up to 128K, but 40K (40960) is tested most.
 
-## 📖 Tutorial: How to Run Magistral in llama.cpp  <a href="#tutorial-how-to-run-llama-4-scout-in-llama.cpp" id="tutorial-how-to-run-llama-4-scout-in-llama.cpp"></a>
+## 📖 教程: How to Run Magistral in llama.cpp  <a href="#tutorial-how-to-run-llama-4-scout-in-llama.cpp" id="tutorial-how-to-run-llama-4-scout-in-llama.cpp"></a>
 
 1. Obtain the latest `llama.cpp` on [GitHub here](https://github.com/ggml-org/llama.cpp). You can follow the build instructions below as well. Change `-DGGML_CUDA=ON` to `-DGGML_CUDA=OFF` if you don't have a GPU or just want CPU inference.
 
@@ -6896,7 +6896,7 @@ In llama.cpp, please use `--jinja` to enable the system prompt!
 
 3. **OR** download the model via (after installing `pip install huggingface_hub hf_transfer` ). You can choose UD-Q4\_K\_XL, (Unsloth Dynamic), Q4\_K\_M, or other quantized versions (like BF16 full precision).
 
-**Examples:**
+**示例:**
 
 Example 1 (unknown):
 ```unknown
@@ -6943,16 +6943,16 @@ prompt_6 = "If it takes 30 minutes to dry 12 T-shirts in the sun, how long does 
 
 **URL:** llms-txt#from-https://mlabonne.github.io/blog/posts/quantize_llama_2_models_using_ggml.html
 
-**Contents:**
+**目录:**
   - Running in Unsloth works well, but after exporting & running on other platforms, the results are poor
   - Saving to GGUF / vLLM 16bit crashes
   - How do I manually save to GGUF?
 
 ALLOWED_QUANTS = \
 {
-    "not_quantized"  : "Recommended. Fast conversion. Slow inference, big files.",
-    "fast_quantized" : "Recommended. Fast conversion. OK inference, OK file size.",
-    "quantized"      : "Recommended. Slow conversion. Fast inference, small files.",
+    "not_quantized"  : "推荐. Fast conversion. Slow inference, big files.",
+    "fast_quantized" : "推荐. Fast conversion. OK inference, OK file size.",
+    "quantized"      : "推荐. Slow conversion. Fast inference, small files.",
     "f32"     : "Not recommended. Retains 100% accuracy, but super slow and memory hungry.",
     "f16"     : "Fastest conversion + retains 100% accuracy. Slow and memory hungry.",
     "q8_0"    : "Fast conversion. High resource use, but generally acceptable.",
@@ -7004,7 +7004,7 @@ python llama.cpp/convert_hf_to_gguf.py merged_model \
     --split-max-size 50G
 bash
 
-**Examples:**
+**示例:**
 
 Example 1 (unknown):
 ```unknown
@@ -7062,12 +7062,12 @@ Compile llama.cpp from source like below:
 
 **URL:** llms-txt#phi-4-reasoning:-how-to-run-&-fine-tune
 
-**Contents:**
+**目录:**
 - 🖥️ **Running Phi-4 reasoning**
-  - :gear: Official Recommended Settings
-  - **Phi-4 reasoning Chat templates**
-  - 🦙 Ollama: Run Phi-4 reasoning Tutorial
-  - 📖 Llama.cpp: Run Phi-4 reasoning Tutorial
+  - :gear: Official 推荐设置
+  - **Phi-4 reasoning 聊天模板s**
+  - 🦙 Ollama: Run Phi-4 reasoning 教程
+  - 📖 Llama.cpp: Run Phi-4 reasoning 教程
 
 Learn to run & fine-tune Phi-4 reasoning models locally with Unsloth + our Dynamic 2.0 quants
 
@@ -7083,14 +7083,14 @@ All Phi-4 reasoning uploads use our [Unsloth Dynamic 2.0](https://docs.unsloth.a
 
 ## 🖥️ **Running Phi-4 reasoning**
 
-### :gear: Official Recommended Settings
+### :gear: Official 推荐设置
 
 According to Microsoft, these are the recommended settings for inference:
 
 * <mark style="background-color:blue;">**Temperature = 0.8**</mark>
 * Top\_P = 0.95
 
-### **Phi-4 reasoning Chat templates**
+### **Phi-4 reasoning 聊天模板s**
 
 Please ensure you use the correct chat template as the 'mini' variant has a different one.
 
@@ -7106,13 +7106,13 @@ This format is used for general conversation and instructions:
 Yes, the chat template/prompt format is this long!
 {% endhint %}
 
-### 🦙 Ollama: Run Phi-4 reasoning Tutorial
+### 🦙 Ollama: Run Phi-4 reasoning 教程
 
 1. Install `ollama` if you haven't already!
 
 2. Run the model! Note you can call `ollama serve`in another terminal if it fails. We include all our fixes and suggested parameters (temperature etc) in `params` in our Hugging Face upload.
 
-### 📖 Llama.cpp: Run Phi-4 reasoning Tutorial
+### 📖 Llama.cpp: Run Phi-4 reasoning 教程
 
 {% hint style="warning" %}
 You must use `--jinja` in llama.cpp to enable reasoning for the models, expect for the 'mini' variant. Otherwise no token will be provided.
@@ -7122,7 +7122,7 @@ You must use `--jinja` in llama.cpp to enable reasoning for the models, expect f
 
 2. Download the model via (after installing `pip install huggingface_hub hf_transfer` ). You can choose Q4\_K\_M, or other quantized versions.
 
-**Examples:**
+**示例:**
 
 Example 1 (unknown):
 ```unknown
@@ -7148,20 +7148,20 @@ ollama run hf.co/unsloth/Phi-4-mini-reasoning-GGUF:Q4_K_XL
 
 ---
 
-## Vision Fine-tuning
+## Vision 微调
 
 **URL:** llms-txt#vision-fine-tuning
 
-**Contents:**
-  - Vision Fine-tuning Dataset
+**目录:**
+  - Vision 微调 数据集
   - Multi-image training
 
 Learn how to fine-tune vision/multimodal LLMs with Unsloth
 
 Fine-tuning vision models enables model to excel at certain tasks normal LLMs won't be as good as such as object/movement detection. **You can also train** [**VLMs with RL**](https://docs.unsloth.ai/new/vision-reinforcement-learning-vlm-rl)**.** We have many free notebooks for vision fine-tuning:
 
-* **NEW: Qwen3-VL (8B) Vision:** [**Notebook**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Qwen3_VL_\(8B\)-Vision.ipynb)
-* **Gemma 3 (4B) Vision:** [Notebook](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Gemma3_\(4B\)-Vision.ipynb)
+* **NEW: Qwen3-VL (8B) Vision:** [**笔记本**](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Qwen3_VL_\(8B\)-Vision.ipynb)
+* **Gemma 3 (4B) Vision:** [笔记本](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Gemma3_\(4B\)-Vision.ipynb)
 * **Llama 3.2 Vision** fine-tuning for radiography: [Notebook](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Llama3.2_\(11B\)-Vision.ipynb)\
   How can we assist medical professionals in analyzing Xrays, CT Scans & ultrasounds faster.
 * **Qwen2.5 VL** fine-tuning for converting handwriting to LaTeX: [Notebook](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Qwen2.5_VL_\(7B\)-Vision.ipynb)\
@@ -7175,7 +7175,7 @@ It is best to ensure your dataset has images of all the same size/dimensions. Us
 
 To finetune vision models, we now allow you to select which parts of the mode to finetune. You can select to only finetune the vision layers, or the language layers, or the attention / MLP layers! We set them all on by default!
 
-### Vision Fine-tuning Dataset
+### Vision 微调 数据集
 
 The dataset for fine-tuning a vision or multimodal model is similar to standard question & answer pair [datasets ](https://docs.unsloth.ai/get-started/fine-tuning-llms-guide/datasets-guide), but this time, they also includes image inputs. For example, the [Llama 3.2 Vision Notebook](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Llama3.2_\(11B\)-Vision.ipynb#scrollTo=vITh0KVJ10qX) uses a radiography case to show how AI can help medical professionals analyze X-rays, CT scans, and ultrasounds more efficiently.
 
@@ -7207,7 +7207,7 @@ In order to fine-tune or train a VLM like Qwen3-VL with multi-images the most st
 
 Using map kicks in dataset standardization and arrow processing rules which can be strict and more complicated to define.
 
-**Examples:**
+**示例:**
 
 Example 1 (python):
 ```python
@@ -7270,7 +7270,7 @@ Let's convert the dataset into the "correct" format for finetuning:
 
 **URL:** llms-txt#function-to-prepare-the-gsm8k-dataset
 
-**Contents:**
+**目录:**
   - Reward Functions/Verifier
   - Train your model
 
@@ -7293,7 +7293,7 @@ epsilon=0.2,
 epsilon_high=0.28, # one sided
 delta=1.5 # two sided
 
-**Examples:**
+**示例:**
 
 Example 1 (unknown):
 ```unknown
@@ -7343,11 +7343,11 @@ The **GRPOConfig** defines key hyperparameters for training:
 
 ---
 
-## Tutorial: How to Train gpt-oss with RL
+## 教程: How to Train gpt-oss with RL
 
 **URL:** llms-txt#tutorial:-how-to-train-gpt-oss-with-rl
 
-**Contents:**
+**目录:**
   - Install Unsloth
   - Load gpt-oss with Unsloth
   - 2048 game environment (minimal)
@@ -7356,7 +7356,7 @@ The **GRPOConfig** defines key hyperparameters for training:
   - Reward function time!
   - Configure GRPO
   - Train your model
-  - Inference (after training)
+  - 推理 (after training)
   - Save / Export your fine-tuned mode
 
 Learn to train OpenAI gpt-oss with GRPO to autonomously beat 2048 locally or on Colab.
@@ -7543,7 +7543,7 @@ trainer = GRPOTrainer(
     reward_funcs=[function_works, no_cheating, strategy_succeeds],
     args=training_args,
     train_dataset=dataset,
-    # Optional eval split:
+    # 可选 eval split:
     # train_dataset=new_dataset["train"],
     # eval_dataset=new_dataset["test"],
 )
@@ -7974,7 +7974,7 @@ locale.getpreferredencoding = lambda: "UTF-8"
 }
 ```
 
-**Examples:**
+**示例:**
 
 Example 1 (unknown):
 ```unknown
@@ -8018,7 +8018,7 @@ As usual, set up your trainer and your evaluation dataset. The below is used to 
 
 **URL:** llms-txt#unsloth-benchmarks
 
-**Contents:**
+**目录:**
 - Context length benchmarks
   - **Llama 3.1 (8B) max. context length**
   - **Llama 3.3 (70B) max. context length**
@@ -8028,7 +8028,7 @@ Unsloth recorded benchmarks on NVIDIA GPUs.
 * For more detailed benchmarks, read our [Llama 3.3 Blog](https://unsloth.ai/blog/llama3-3).&#x20;
 * Benchmarking of Unsloth was also conducted by [🤗Hugging Face](https://huggingface.co/blog/unsloth-trl).
 
-Tested on H100 and [Blackwell](https://docs.unsloth.ai/basics/fine-tuning-llms-with-blackwell-rtx-50-series-and-unsloth) GPUs. We tested using the Alpaca Dataset, a batch size of 2, gradient accumulation steps of 4, rank = 32, and applied QLoRA on all linear layers (q, k, v, o, gate, up, down):
+Tested on H100 and [Blackwell](https://docs.unsloth.ai/basics/fine-tuning-llms-with-blackwell-rtx-50-series-and-unsloth) GPUs. We tested using the Alpaca 数据集, a batch size of 2, gradient accumulation steps of 4, rank = 32, and applied QLoRA on all linear layers (q, k, v, o, gate, up, down):
 
 <table data-full-width="false"><thead><tr><th>Model</th><th>VRAM</th><th>🦥Unsloth speed</th><th>🦥VRAM reduction</th><th>🦥Longer context</th><th>😊Hugging Face + FA2</th></tr></thead><tbody><tr><td>Llama 3.3 (70B)</td><td>80GB</td><td>2x</td><td>>75%</td><td>13x longer</td><td>1x</td></tr><tr><td>Llama 3.1 (8B)</td><td>80GB</td><td>2x</td><td>>70%</td><td>12x longer</td><td>1x</td></tr></tbody></table>
 
@@ -8063,12 +8063,12 @@ We tested Llama 3.3 (70B) Instruct on a 80GB A100 and did 4bit QLoRA on all line
 
 ---
 
-## Fine-tuning LLMs with NVIDIA DGX Spark and Unsloth
+## 微调 LLMs with NVIDIA DGX Spark and Unsloth
 
 **URL:** llms-txt#fine-tuning-llms-with-nvidia-dgx-spark-and-unsloth
 
-**Contents:**
-  - ⚡ Step-by-Step Tutorial
+**目录:**
+  - ⚡ Step-by-Step 教程
 
 Tutorial on how to fine-tune and do reinforcement learning (RL) with OpenAI gpt-oss on NVIDIA DGX Spark.
 
@@ -8076,7 +8076,7 @@ Unsloth enables local fine-tuning of LLMs with up to **200B parameters** on the 
 
 As shown at [OpenAI DevDay](https://x.com/UnslothAI/status/1976284209842118714), gpt-oss-20b was trained with RL and Unsloth on DGX Spark to auto-win 2048. You can train using Unsloth in a Docker container or virtual environment on DGX Spark.
 
-<div align="center" data-full-width="false"><figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FupFB7CQgzOvR4nJO9pAS%2Funsloth%20nvidia%20dgx%20spark.png?alt=media&#x26;token=1f14c0ff-99a9-40e9-ba7f-30b462ab4f5f" alt="" width="375"><figcaption></figcaption></figure> <figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FjgfO6NvzOLLtw5xVQEHs%2FNotebooks%20on%20dgx.png?alt=media&#x26;token=88a067a5-c16c-4c73-b073-4b4917551069" alt="" width="375"><figcaption></figcaption></figure></div>
+<div align="center" data-full-width="false"><figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FupFB7CQgzOvR4nJO9pAS%2Funsloth%20nvidia%20dgx%20spark.png?alt=media&#x26;token=1f14c0ff-99a9-40e9-ba7f-30b462ab4f5f" alt="" width="375"><figcaption></figcaption></figure> <figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FjgfO6NvzOLLtw5xVQEHs%2F笔记本%20on%20dgx.png?alt=media&#x26;token=88a067a5-c16c-4c73-b073-4b4917551069" alt="" width="375"><figcaption></figcaption></figure></div>
 
 In this tutorial, we’ll train gpt-oss-20b with RL using Unsloth notebooks after installing Unsloth on your DGX Spark. gpt-oss-120b will use around **68GB** of unified memory.
 
@@ -8084,7 +8084,7 @@ After 1,000 steps and 4 hours of RL training, the gpt-oss model greatly outperfo
 
 <div><figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FtzJW3WE7SKKyQ7HqJ4mS%2Fopenai%20devday%20unsloth%20feature.png?alt=media&#x26;token=fe2e0f9a-012f-4022-b57b-cdadf364ca7d" alt="" width="375"><figcaption><p>You can watch Unsloth featured on OpenAI DevDay 2025 <a href="https://youtu.be/1HL2YHRj270?si=8SR6EChF34B1g-5r&#x26;t=1080">here</a>.</p></figcaption></figure> <figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FJRXY3YyhIzc283oy7e4H%2FScreenshot%202025-10-13%20at%204.22.32%E2%80%AFPM.png?alt=media&#x26;token=c06b9bb5-89b3-49ea-b8d5-11124dbd317b" alt="" width="375"><figcaption><p>gpt-oss trained with RL consistently outperforms on 2048.</p></figcaption></figure></div>
 
-### ⚡ Step-by-Step Tutorial
+### ⚡ Step-by-Step 教程
 
 {% stepper %}
 {% step %}
@@ -8161,16 +8161,16 @@ source .venv/bin/activate
 
 ---
 
-## Tutorial: How to Fine-tune gpt-oss
+## 教程: How to Fine-tune gpt-oss
 
 **URL:** llms-txt#tutorial:-how-to-fine-tune-gpt-oss
 
-**Contents:**
-- 🌐 Colab gpt-oss Fine-tuning
+**目录:**
+- 🌐 Colab gpt-oss 微调
   - Install Unsloth (in Colab)
   - Configuring gpt-oss and Reasoning Effort
-  - Fine-tuning Hyperparameters (LoRA)
-  - Try Inference
+  - 微调 Hyperparameters (LoRA)
+  - Try 推理
   - Data Preparation
   - Train the model
   - Inference: Run your trained model
@@ -8194,9 +8194,9 @@ Unsloth gpt-oss fine-tuning, when compared to all other FA2 implementations, ach
 * **QLoRA requirements:** gpt-oss-20b = 14GB VRAM • gpt-oss-120b = 65GB VRAM.
 * **BF16 LoRA requirements:** gpt-oss-20b = 44GB VRAM • gpt-oss-120b = 210GB VRAM.
 
-<a href="#local-gpt-oss-fine-tuning" class="button secondary">Local Guide</a><a href="#colab-gpt-oss-fine-tuning" class="button secondary">Colab Guide</a>
+<a href="#local-gpt-oss-fine-tuning" class="button secondary">Local 指南</a><a href="#colab-gpt-oss-fine-tuning" class="button secondary">Colab 指南</a>
 
-## 🌐 Colab gpt-oss Fine-tuning
+## 🌐 Colab gpt-oss 微调
 
 This section covers fine-tuning gpt-oss using our Google Colab [notebooks](https://docs.unsloth.ai/get-started/unsloth-notebooks). You can also save and use the gpt-oss notebook into your favorite code editor and follow our [local gpt-oss guide](#local-gpt-oss-fine-tuning).
 
@@ -8230,7 +8230,7 @@ You should see output similar to the example below. Note: We explicitly change t
 <figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FOMNOnDuWl2c95WuxSkDA%2Fchrome_DGMDHldw0J.png?alt=media&#x26;token=a086266b-7b88-4fcf-a7cd-5a17cc57e7f9" alt=""><figcaption></figcaption></figure>
 {% endstep %}
 
-### Fine-tuning Hyperparameters (LoRA)
+### 微调 Hyperparameters (LoRA)
 
 Now it's time to adjust your training hyperparameters. For a deeper dive into how, when, and what to tune, check out our [detailed hyperparameters guide](https://docs.unsloth.ai/get-started/fine-tuning-llms-guide/lora-hyperparameters-guide).
 
@@ -8284,7 +8284,7 @@ During training, monitor the loss to ensure that it is decreasing over time. Thi
 <figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FmcHwJsR2kzTpab4gTgUY%2Fimage.png?alt=media&#x26;token=03b873b3-8e1c-42ee-826e-d62feab7d703" alt=""><figcaption></figcaption></figure>
 {% endstep %}
 
-### Inference: Run your trained model
+### 推理: Run your trained model
 
 Now it's time to run inference with your fine-tuned model. You can modify the instruction and input, but leave the output blank.
 
@@ -8323,7 +8323,7 @@ If you prefer to merge the model and push to the hugging-face hub directly:
 {% endstep %}
 {% endstepper %}
 
-## 🖥️ Local gpt-oss Fine-tuning
+## 🖥️ Local gpt-oss 微调
 
 This chapter covers fine-tuning gpt-oss on your local device. While **gpt-oss-20b** fine-tuning can operate on just 14GB VRAM, we recommend having at least 16GB VRAM available to ensure stable and reliable training runs.
 
@@ -8340,7 +8340,7 @@ Ensure your device is [Unsloth compatible](https://docs.unsloth.ai/get-started/b
 
 Note that `pip install unsloth` will not work for this setup, as we need to use the latest PyTorch, Triton and related packages. Install Unsloth using this specific command:
 
-**Examples:**
+**示例:**
 
 Example 1 (python):
 ```python
@@ -8424,23 +8424,23 @@ If you prefer to merge the model and push to the hugging-face hub directly:
 
 ---
 
-## Advanced RL Documentation
+## 高级 RL Documentation
 
 **URL:** llms-txt#advanced-rl-documentation
 
-**Contents:**
-- Training Parameters
+**目录:**
+- 训练 Parameters
 - Generation Parameters
 - Batch & Throughput Parameters
   - Parameters that control batches
-  - GRPO Batch Examples
+  - GRPO Batch 示例
   - Quick Formula Reference
 
 Advanced documentation settings when using Unsloth with GRPO.
 
 Detailed guides on doing GRPO with Unsloth for Batching, Generation & Training Parameters:
 
-## Training Parameters
+## 训练 Parameters
 
 * **`beta`** *(float, default 0.0)*: KL coefficient.
   * `0.0` ⇒ no reference model loaded (lower memory, faster).
@@ -8466,7 +8466,7 @@ Detailed guides on doing GRPO with Unsloth for Batching, Generation & Training P
   * `"bnpo"`: normalizes by **active tokens in the local batch** only (results can vary with local batch size; equals GRPO when `per_device_train_batch_size == 1`).
 * **`mask_truncated_completions`** *(bool, default False)*:\
   When `True`, truncated completions are excluded from loss (recommended by DAPO for stability).\
-  **Note**: There are some KL issues with this flag, so we recommend to disable it.
+  **注意**: There are some KL issues with this flag, so we recommend to disable it.
 
 This can zero out all `completion_mask` entries when many completions are truncated, making `n_mask_per_reward = 0` and causing KL to become NaN. [See](https://github.com/unslothai/unsloth-zoo/blob/e705f7cb50aa3470a0b6e36052c61b7486a39133/unsloth_zoo/rl_replacements.py#L184)
 * **`vllm_importance_sampling_correction`** *(bool, default True)*:\
@@ -8515,13 +8515,13 @@ Example: `4 / 2 = 2`.
 
 **Must be > 2** for GRPO to work.
 
-### GRPO Batch Examples
+### GRPO Batch 示例
 
 The tables below illustrate how batches flow through steps, when optimizer updates occur, and how new batches are generated.
 
 **Generation cycle A**
 
-| Step | Batch    | Notes                                  |
+| Step | Batch    | 注意s                                  |
 | ---: | -------- | -------------------------------------- |
 |    0 | \[0,0,0] |                                        |
 |    1 | \[1,1,1] | → optimizer update (accum = 2 reached) |
@@ -8530,7 +8530,7 @@ The tables below illustrate how batches flow through steps, when optimizer updat
 
 **Generation cycle B**
 
-| Step | Batch    | Notes                                  |
+| Step | Batch    | 注意s                                  |
 | ---: | -------- | -------------------------------------- |
 |    0 | \[4,4,4] |                                        |
 |    1 | \[5,5,5] | → optimizer update (accum = 2 reached) |
@@ -8539,7 +8539,7 @@ The tables below illustrate how batches flow through steps, when optimizer updat
 
 **Generation cycle A**
 
-| Step | Batch    | Notes                                |
+| Step | Batch    | 注意s                                |
 | ---: | -------- | ------------------------------------ |
 |    0 | \[0,0,0] |                                      |
 |    1 | \[1,1,1] |                                      |
@@ -8548,7 +8548,7 @@ The tables below illustrate how batches flow through steps, when optimizer updat
 
 **Generation cycle B**
 
-| Step | Batch    | Notes                                |
+| Step | Batch    | 注意s                                |
 | ---: | -------- | ------------------------------------ |
 |    0 | \[4,4,4] |                                      |
 |    1 | \[5,5,5] |                                      |
@@ -8557,7 +8557,7 @@ The tables below illustrate how batches flow through steps, when optimizer updat
 
 **Generation cycle A**
 
-| Step | Batch    | Notes                                |
+| Step | Batch    | 注意s                                |
 | ---: | -------- | ------------------------------------ |
 |    0 | \[0,0,0] |                                      |
 |    1 | \[0,1,1] |                                      |
@@ -8566,7 +8566,7 @@ The tables below illustrate how batches flow through steps, when optimizer updat
 
 **Generation cycle B**
 
-| Step | Batch    | Notes                                |
+| Step | Batch    | 注意s                                |
 | ---: | -------- | ------------------------------------ |
 |    0 | \[4,4,4] |                                      |
 |    1 | \[4,5,5] |                                      |
@@ -8575,21 +8575,21 @@ The tables below illustrate how batches flow through steps, when optimizer updat
 
 **Generation cycle A**
 
-| Step | Batch           | Notes                                |
+| Step | Batch           | 注意s                                |
 | ---: | --------------- | ------------------------------------ |
 |    0 | \[0,0,0, 1,1,1] |                                      |
 |    1 | \[2,2,2, 3,3,3] | optimizer update (accum = 2 reached) |
 
 **Generation cycle B**
 
-| Step | Batch           | Notes                                |
+| Step | Batch           | 注意s                                |
 | ---: | --------------- | ------------------------------------ |
 |    0 | \[4,4,4, 5,5,5] |                                      |
 |    1 | \[6,6,6, 7,7,7] | optimizer update (accum = 2 reached) |
 
 ### Quick Formula Reference
 
-**Examples:**
+**示例:**
 
 Example 1 (python):
 ```python
@@ -8620,7 +8620,7 @@ unique_prompts = effective_batch_size / num_generations
 
 **URL:** llms-txt#chat-templates
 
-**Contents:**
+**目录:**
   - List of Colab chat template notebooks:
 - Multi turn conversations
 - Customizable Chat Templates
@@ -8637,7 +8637,7 @@ In our GitHub, we have a list of every chat template Unsloth uses including for 
 * [ChatML](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Llama3_\(8B\)-Ollama.ipynb)
 * [Ollama](https://colab.research.google.com/drive/1WZDi7APtQ9VsvOrQSSC5DDtxq159j8iZ?usp=sharing)
 * [Text Classification](https://github.com/timothelaborie/text_classification_scripts/blob/main/unsloth_classification.ipynb) by Timotheeee
-* [Multiple Datasets](https://colab.research.google.com/drive/1njCCbE1YVal9xC83hjdo2hiGItpY_D6t?usp=sharing) by Flail
+* [Multiple 数据集](https://colab.research.google.com/drive/1njCCbE1YVal9xC83hjdo2hiGItpY_D6t?usp=sharing) by Flail
 
 ## Multi turn conversations
 
@@ -8710,7 +8710,7 @@ You can use our `get_chat_template` to format it. Select `chat_template` to be a
 
 You can also make your own custom chat templates! For example our internal chat template we use is below. You must pass in a `tuple` of `(custom_template, eos_token)` where the `eos_token` must be used inside the template.
 
-**Examples:**
+**示例:**
 
 Example 1 (unknown):
 ```unknown
@@ -8747,7 +8747,7 @@ def formatting_prompts_func(examples):
 
 **URL:** llms-txt#unsloth-dynamic-ggufs-on-aider-polyglot
 
-**Contents:**
+**目录:**
   - ⭐**Key results**
 - 🦥Unsloth Dynamic Quantization
   - ⚙️Benchmark setup
@@ -8907,7 +8907,7 @@ Head over to our [DeepSeek V3.1 guide](https://docs.unsloth.ai/models/tutorials-
 
 then use `llama.cpp` to directly download the weights. We set the optimal suggested parameters like temperature, the chat template etc already as well:
 
-**Examples:**
+**示例:**
 
 Example 1 (unknown):
 ```unknown
@@ -8972,7 +8972,7 @@ from unsloth import is_bfloat16_supported
 trainer = Trainer(
     model = model,
     train_dataset = dataset,
-    args = TrainingArguments(
+    args = 训练Arguments(
         per_device_train_batch_size = 1,
         gradient_accumulation_steps = 4,
         warmup_steps = 5,
@@ -8994,7 +8994,7 @@ python
 model.save_pretrained("lora_model")  # Local saving
 tokenizer.save_pretrained("lora_model")
 
-**Examples:**
+**示例:**
 
 Example 1 (unknown):
 ```unknown
@@ -9024,17 +9024,17 @@ After training completes (or if you stop it mid-way when you feel it’s suffici
 
 ---
 
-## Fine-tuning LLMs Guide
+## 微调 LLMs 指南
 
 **URL:** llms-txt#fine-tuning-llms-guide
 
-**Contents:**
-- 1. Understand Fine-tuning
+**目录:**
+- 1. Understand 微调
 - 2. Choose the Right Model + Method
-- 3. Your Dataset
-- 4. Understand Training Hyperparameters
+- 3. Your 数据集
+- 4. Understand 训练 Hyperparameters
 - 5. Installing + Requirements
-- 6. Training + Evaluation
+- 6. 训练 + Evaluation
   - Evaluation
 - 7. Running + Saving the model
   - Saving the model
@@ -9042,7 +9042,7 @@ After training completes (or if you stop it mid-way when you feel it’s suffici
 
 Learn all the basics and best practices of fine-tuning. Beginner-friendly.
 
-## 1. Understand Fine-tuning
+## 1. Understand 微调
 
 Fine-tuning an LLM customizes its behavior, enhances + injects knowledge, and optimizes performance for domains/specific tasks. For example:
 
@@ -9051,7 +9051,7 @@ Fine-tuning an LLM customizes its behavior, enhances + injects knowledge, and op
 
 With [Unsloth](https://github.com/unslothai/unsloth), you can fine-tune for free on Colab, Kaggle, or locally with just 3GB VRAM by using our [notebooks](https://docs.unsloth.ai/get-started/unsloth-notebooks). By fine-tuning a pre-trained model (e.g. Llama-3.1-8B) on a specialized dataset, you can:
 
-* **Update + Learn New Knowledge**: Inject and learn new domain-specific information.
+* **Update + Learn 新增 Knowledge**: Inject and learn new domain-specific information.
 * **Customize Behavior**: Adjust the model’s tone, personality, or response style.
 * **Optimize for Tasks**: Improve accuracy and relevance for specific use cases.
 
@@ -9063,7 +9063,7 @@ With [Unsloth](https://github.com/unslothai/unsloth), you can fine-tune for free
 
 You can think of a fine-tuned model as a specialized agent designed to do specific tasks more effectively and efficiently. **Fine-tuning can replicate all of RAG's capabilities**, but not vice versa.
 
-#### Fine-tuning misconceptions:
+#### 微调 misconceptions:
 
 You may have heard that fine-tuning does not make a model learn new knowledge or RAG performs better than fine-tuning. That is **false**. Read more FAQ + misconceptions [here](https://docs.unsloth.ai/beginner-start-here/faq-+-is-fine-tuning-right-for-me#fine-tuning-vs.-rag-whats-the-difference):
 
@@ -9094,7 +9094,7 @@ There are other settings which you can toggle:
 * **`dtype = None`** – Defaults to None; use `torch.float16` or `torch.bfloat16` for newer GPUs.
 * **`load_in_4bit = True`** – Enables 4-bit quantization, reducing memory use 4× for fine-tuning. Disabling it enables LoRA 16-bit fine-tuning. You can also enable 16-bit LoRA with `load_in_16bit = True`
 * To enable full fine-tuning (FFT), set `full_finetuning = True`. For 8-bit fine-tuning, set `load_in_8bit = True`.
-* **Note:** Only one training method can be set to `True` at a time.
+* **注意:** Only one training method can be set to `True` at a time.
 
 We recommend starting with QLoRA, as it is one of the most accessible and effective methods for training models. Our [dynamic 4-bit](https://unsloth.ai/blog/dynamic-4bit) quants, the accuracy loss for QLoRA compared to LoRA is now largely recovered.
 
@@ -9114,7 +9114,7 @@ For LLMs, datasets are collections of data that can be used to train our models.
 * Fine-tuning can learn from an existing repository of documents and continuously expand its knowledge base, but just dumping data alone won’t work as well. For optimal results, curate a well-structured dataset, ideally as question-answer pairs. This enhances learning, understanding, and response accuracy.
 * But, that's not always the case, e.g. if you are fine-tuning a LLM for code, just dumping all your code data can actually enable your model to yield significant performance improvements, even without structured formatting. So it really depends on your use case.
 
-***Read more about creating your dataset:***
+***了解更多 about creating your dataset:***
 
 {% content-ref url="fine-tuning-llms-guide/datasets-guide" %}
 [datasets-guide](https://docs.unsloth.ai/get-started/fine-tuning-llms-guide/datasets-guide)
@@ -9122,7 +9122,7 @@ For LLMs, datasets are collections of data that can be used to train our models.
 
 For most of our notebook examples, we utilize the [Alpaca dataset](https://docs.unsloth.ai/basics/tutorial-how-to-finetune-llama-3-and-use-in-ollama#id-6.-alpaca-dataset) however other notebooks like Vision will use different datasets which may need images in the answer ouput as well.
 
-## 4. Understand Training Hyperparameters
+## 4. Understand 训练 Hyperparameters
 
 Learn how to choose the right [hyperparameters](https://docs.unsloth.ai/get-started/fine-tuning-llms-guide/lora-hyperparameters-guide) using best practices from research and real-world experiments - and understand how each one affects your model's performance.
 
@@ -9146,7 +9146,7 @@ Next, you'll need to install Unsloth. Unsloth currently only supports Windows an
 [install-and-update](https://docs.unsloth.ai/get-started/install-and-update)
 {% endcontent-ref %}
 
-## 6. Training + Evaluation
+## 6. 训练 + Evaluation
 
 Once you have everything set, it's time to train! If something's not working, remember you can always change hyperparameters, your dataset etc.&#x20;
 
@@ -9191,7 +9191,7 @@ After saving the model, we can again use Unsloth to run the model itself! Use `F
 
 You've successfully fine-tuned a language model and exported it to your desired inference engine with Unsloth!
 
-To learn more about fine-tuning tips and tricks, head over to our blogs which provide tremendous and educational value: <https://unsloth.ai/blog/>
+To 了解更多 about fine-tuning tips and tricks, head over to our blogs which provide tremendous and educational value: <https://unsloth.ai/blog/>
 
 If you need any help on fine-tuning, you can also join our Discord server [here](https://discord.gg/unsloth) or [Reddit r/unsloth](https://www.reddit.com/r/unsloth/). Thanks for reading and hopefully this was helpful!
 
@@ -9203,10 +9203,10 @@ If you need any help on fine-tuning, you can also join our Discord server [here]
 
 **URL:** llms-txt#add-lora-adapter-to-the-model-for-parameter-efficient-fine-tuning
 
-**Contents:**
+**目录:**
 - :butterfly:Qwen 2.5 VL Vision RL Issues and Quirks
 - :medal:Reward Functions to reduce gibberish
-- :checkered\_flag:GSPO Reinforcement Learning
+- :checkered\_flag:GSPO 强化学习
 
 model = FastVisionModel.get_peft_model(
     model,
@@ -9334,7 +9334,7 @@ To penalize `addCriterion` and gibberish outputs, we edited the reward function 
 
 Example 4 (unknown):
 ```unknown
-## :checkered\_flag:GSPO Reinforcement Learning
+## :checkered\_flag:GSPO 强化学习
 
 This update in addition adds GSPO ([Group Sequence Policy Optimization](https://arxiv.org/abs/2507.18071)) which is a variant of GRPO made by the Qwen team at Alibaba. They noticed that GRPO implicitly results in importance weights for each token, even though explicitly advantages do not scale or change with each token.
 
@@ -9851,7 +9851,7 @@ Example 4 (python):
 ```python
 def sliding_window_causal(b, h, q_idx, kv_idx):
     causal_mask = q_idx >= kv_idx
-    window_mask = q_idx - kv_idx <= SLIDING_WINDOW # Default Flex Attention
+    window_mask = q_idx - kv_idx <= SLIDING_WINDOW # 默认 Flex Attention
     window_mask = q_idx - kv_idx <  SLIDING_WINDOW # GPT-OSS version
     return causal_mask & window_mask
 ```
@@ -9881,13 +9881,13 @@ docker run -d -e JUPYTER_PORT=8000 \
   unsloth/unsloth
 ```
 
-### **🔒 Security Notes**
+### **🔒 Security 注意s**
 
 * Container runs as non-root `unsloth` user by default
 * Use `USER_PASSWORD` for sudo operations inside container
 * SSH access requires public key authentication
 
-**Examples:**
+**示例:**
 
 Example 1 (unknown):
 ```unknown
@@ -9920,7 +9920,7 @@ Example 3 (unknown):
 
 **URL:** llms-txt#float8
 
-**Contents:**
+**目录:**
   - :mobile\_phone:ExecuTorch - QAT for mobile deployment
   - :sunflower:How to enable QAT
   - :person\_tipping\_hand:Acknowledgements
@@ -9950,7 +9950,7 @@ Example 1 (unknown):
 {% column %}
 With Unsloth and TorchAO’s QAT support, you can also fine-tune a model in Unsloth and seamlessly export it to [ExecuTorch](https://github.com/pytorch/executorch) (PyTorch’s solution for on-device inference) and deploy it directly on mobile. See an example in action [here](https://huggingface.co/metascroy/Qwen3-4B-int8-int4-unsloth) with more detailed workflows on the way!
 
-**Announcement coming soon!**
+**Announcement 即将推出!**
 {% endcolumn %}
 
 {% column %}
@@ -10174,7 +10174,7 @@ text = tokenizer.apply_chat_template(
     messages,
     tokenize=False,
     add_generation_prompt=True,
-    enable_thinking=True  # Default is True
+    enable_thinking=True  # 默认 is True
 )
 ```
 
@@ -10331,7 +10331,7 @@ To get a consistent voice, provide **contextual examples**, like a few reference
 ```python
 from datasets import load_dataset, Audio
 
-**Examples:**
+**示例:**
 
 Example 1 (python):
 ```python
@@ -10350,10 +10350,10 @@ model, tokenizer = FastModel.from_pretrained(
 
 **URL:** llms-txt#grok-2
 
-**Contents:**
-- :gear: Recommended Settings
+**目录:**
+- :gear: 推荐设置
   - Sampling parameters
-- Run Grok 2 Tutorial:
+- Run Grok 2 教程:
   - ✨ Run in llama.cpp
 
 Run xAI's Grok 2 model locally!
@@ -10364,9 +10364,9 @@ The **3-bit Q3\_K\_XL** model runs on a single **128GB Mac** or **24GB VRAM + 12
 
 All uploads use Unsloth [Dynamic 2.0](https://docs.unsloth.ai/basics/unsloth-dynamic-2.0-ggufs) for SOTA 5-shot MMLU and KL Divergence performance, meaning you can run quantized Grok LLMs with minimal accuracy loss.
 
-<a href="#run-in-llama.cpp" class="button secondary">Run in llama.cpp Tutorial</a>
+<a href="#run-in-llama.cpp" class="button secondary">Run in llama.cpp 教程</a>
 
-## :gear: Recommended Settings
+## :gear: 推荐设置
 
 The 3-bit dynamic quant uses 118GB (126GiB) of disk space - this works well in a 128GB RAM unified memory Mac or on a 1x24GB card and 128GB of RAM.  It is recommended to have at least 120GB RAM to run this 3-bit quant.
 
@@ -10390,7 +10390,7 @@ There are no official sampling parameters to run the model, thus you can use sta
 * Set the <mark style="background-color:green;">**temperature = 1.0**</mark>
 * &#x20;<mark style="background-color:green;">**Min\_P = 0.01**</mark> (optional, but 0.01 works well, llama.cpp default is 0.1)
 
-## Run Grok 2 Tutorial:
+## Run Grok 2 教程:
 
 Currently you can only run Grok 2 in llama.cpp.
 
@@ -10418,7 +10418,7 @@ You can also customize the regex, for example `-ot "\.(6|7|8|9|[0-9][0-9]|[0-9][
 {% step %}
 Download the model via (after installing `pip install huggingface_hub hf_transfer` ). You can choose `UD-Q3_K_XL` (dynamic 3-bit quant) or other quantized versions like `Q4_K_M` . We <mark style="background-color:green;">**recommend using our 2.7bit dynamic quant**</mark><mark style="background-color:green;">**&#x20;**</mark><mark style="background-color:green;">**`UD-Q2_K_XL`**</mark><mark style="background-color:green;">**&#x20;**</mark><mark style="background-color:green;">**or above to balance size and accuracy**</mark>.
 
-**Examples:**
+**示例:**
 
 Example 1 (bash):
 ```bash
@@ -10459,7 +10459,7 @@ export LLAMA_CACHE="unsloth/grok-2-GGUF"
 
 **URL:** llms-txt#saving-to-sglang-for-deployment
 
-**Contents:**
+**目录:**
   - :computer:Installing SGLang
   - :truck:Deploying SGLang models
   - :fire\_engine:SGLang Deployment Server Flags, Engine Arguments & Options
@@ -10488,7 +10488,7 @@ After saving your finetune, you can simply do:
 
 ### :fire\_engine:SGLang Deployment Server Flags, Engine Arguments & Options
 
-**Examples:**
+**示例:**
 
 Example 1 (python):
 ```python
@@ -10521,9 +10521,9 @@ uv pip install "sglang" --prerelease=allow
 
 **URL:** llms-txt#llama-4:-how-to-run-&-fine-tune
 
-**Contents:**
-- :gear: Official Recommended Settings
-- 📖 Tutorial: How to Run Llama-4-Scout in llama.cpp
+**目录:**
+- :gear: Official 推荐设置
+- 📖 教程: How to Run Llama-4-Scout in llama.cpp
 
 How to run Llama 4 locally using our dynamic GGUFs which recovers accuracy compared to standard quantization.
 
@@ -10560,7 +10560,7 @@ For best results, use the 2.42-bit (IQ2\_XXS) or larger versions.
 | 3.5-bit  | Q3\_K\_XL | 193GB     | [Link](https://huggingface.co/unsloth/Llama-4-Maverick-17B-128E-Instruct-GGUF/tree/main/UD-Q3_K_XL) |
 | 4.5-bit  | Q4\_K\_XL | 243GB     | [Link](https://huggingface.co/unsloth/Llama-4-Maverick-17B-128E-Instruct-GGUF/tree/main/UD-Q4_K_XL) |
 
-## :gear: Official Recommended Settings
+## :gear: Official 推荐设置
 
 According to Meta, these are the recommended settings for inference:
 
@@ -10574,13 +10574,13 @@ According to Meta, these are the recommended settings for inference:
 * A BOS token of `<|begin_of_text|>` is auto added during tokenization (do NOT add it manually!)&#x20;
 * According to <https://www.llama.com/docs/model-cards-and-prompt-formats/llama4_omni/>, there is an <mark style="background-color:yellow;">**suggested optional system prompt**</mark>, which is listed below:
 
-## 📖 Tutorial: How to Run Llama-4-Scout in llama.cpp
+## 📖 教程: How to Run Llama-4-Scout in llama.cpp
 
 1. Obtain the latest `llama.cpp` on [GitHub here](https://github.com/ggml-org/llama.cpp). You can follow the build instructions below as well. Change `-DGGML_CUDA=ON` to `-DGGML_CUDA=OFF` if you don't have a GPU or just want CPU inference.
 
 2. Download the model via (after installing `pip install huggingface_hub hf_transfer` ). You can choose Q4\_K\_M, or other quantized versions (like BF16 full precision). More versions at: <https://huggingface.co/unsloth/Llama-4-Scout-17B-16E-Instruct-GGUF>
 
-**Examples:**
+**示例:**
 
 Example 1 (unknown):
 ```unknown
@@ -10619,9 +10619,9 @@ cp llama.cpp/build/bin/llama-* llama.cpp
 
 **URL:** llms-txt#print-output
 
-**Contents:**
-  - 🦥 Unsloth: Run DeepSeek-OCR Tutorial
-- 🦥 **Fine-tuning DeepSeek-OCR**
+**目录:**
+  - 🦥 Unsloth: Run DeepSeek-OCR 教程
+- 🦥 **微调 DeepSeek-OCR**
   - Fine-tuned Evaluation Results:
 
 for output in model_outputs:
@@ -10746,7 +10746,7 @@ Example 1 (unknown):
 ```unknown
 {% endcode %}
 
-### 🦥 Unsloth: Run DeepSeek-OCR Tutorial
+### 🦥 Unsloth: Run DeepSeek-OCR 教程
 
 1. Obtain the latest `unsloth` via `pip install --upgrade unsloth` . If you already have Unsloth, update it via `pip install --upgrade --force-reinstall --no-deps --no-cache-dir unsloth unsloth_zoo`
 2. Then use the code below to run DeepSeek-OCR:
@@ -10758,14 +10758,14 @@ Example 2 (unknown):
 ```unknown
 {% endcode %}
 
-## 🦥 **Fine-tuning DeepSeek-OCR**
+## 🦥 **微调 DeepSeek-OCR**
 
 Unsloth supports fine-tuning of DeepSeek-OCR. Since the default model isn’t fine-tunable, we added changes from the [Stranger Vision HF](https://huggingface.co/strangervisionhf) team, to then enable fine-tuning. As usual, Unsloth trains DeepSeek-OCR 1.4x faster with 40% less VRAM and 5x longer context lengths - no accuracy degradation.\
 \
 We created two free DeepSeek-OCR Colab notebooks (with and without eval):
 
-* DeepSeek-OCR: [Fine-tuning only notebook](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Deepseek_OCR_\(3B\).ipynb)
-* DeepSeek-OCR: [Fine-tuning + Evaluation notebook](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Deepseek_OCR_\(3B\)-Eval.ipynb) (A100)
+* DeepSeek-OCR: [微调 only notebook](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Deepseek_OCR_\(3B\).ipynb)
+* DeepSeek-OCR: [微调 + Evaluation notebook](https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Deepseek_OCR_\(3B\)-Eval.ipynb) (A100)
 
 Fine-tuning DeepSeek-OCR on a 200K sample Persian dataset resulted in substantial gains in Persian text detection and understanding. We evaluated the base model against our fine-tuned version on 200 Persian transcript samples, observing an **88.26% absolute improvement** in Character Error Rate (CER). After only 60 training steps (batch size = 8), the mean CER decreased from **149.07%** to a mean of **60.81%**. This means the fine-tuned model is **57%** more accurate at understanding Persian.
 
@@ -11668,7 +11668,7 @@ To push to Hugging Face hub:
 
 All supported quantization options for `quantization_method` are listed below:
 
-**Examples:**
+**示例:**
 
 Example 1 (python):
 ```python
@@ -11697,8 +11697,8 @@ model.push_to_hub_gguf("hf_username/directory", tokenizer, quantization_method =
 
 **URL:** llms-txt#how-to-fine-tune-llms-with-unsloth-&-docker
 
-**Contents:**
-  - ⚡ Step-by-Step Tutorial
+**目录:**
+  - ⚡ Step-by-Step 教程
   - 📖 Usage Example
 
 Learn how to fine-tune LLMs or do Reinforcement Learning (RL) with Unsloth's Docker image.
@@ -11718,7 +11718,7 @@ Unsloth’s Docker image is stable, up-to-date and works in [supported setups](h
 You can now use our main Docker image `unsloth/unsloth` for Blackwell and 50-series GPUs - no separate image needed.
 {% endhint %}
 
-### ⚡ Step-by-Step Tutorial
+### ⚡ Step-by-Step 教程
 
 {% stepper %}
 {% step %}
@@ -11759,7 +11759,7 @@ Access the `unsloth-notebooks` tabs to see Unsloth notebooks.
 
 #### Start training with Unsloth
 
-If you're new, follow our step-by-step [Fine-tuning Guide](https://docs.unsloth.ai/get-started/fine-tuning-llms-guide), [RL Guide](https://docs.unsloth.ai/get-started/reinforcement-learning-rl-guide) or just save/copy any of our premade [notebooks](https://docs.unsloth.ai/get-started/unsloth-notebooks).
+If you're new, follow our step-by-step [微调 指南](https://docs.unsloth.ai/get-started/fine-tuning-llms-guide), [RL 指南](https://docs.unsloth.ai/get-started/reinforcement-learning-rl-guide) or just save/copy any of our premade [notebooks](https://docs.unsloth.ai/get-started/unsloth-notebooks).
 
 <figure><img src="https://3215535692-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FxhOjnexMCB3dmuQFQ2Zq%2Fuploads%2FlXvwMkWQ72p6nxFzD0ev%2FScreenshot_from_2025-09-30_21-40-29.png?alt=media&#x26;token=2a5f135d-6138-4670-aca7-ca22b5f730d7" alt=""><figcaption></figcaption></figure>
 {% endstep %}
@@ -11775,7 +11775,7 @@ If you're new, follow our step-by-step [Fine-tuning Guide](https://docs.unsloth.
 
 If you don't have an SSH key pair:
 
-**Examples:**
+**示例:**
 
 Example 1 (bash):
 ```bash
@@ -11804,7 +11804,7 @@ docker run -d -e JUPYTER_PORT=8000 \
 
 **URL:** llms-txt#google-colab
 
-**Contents:**
+**目录:**
   - Colab Example Code
 
 To install and run Unsloth on Google Colab, follow the steps below:

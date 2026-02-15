@@ -1,103 +1,103 @@
-# Whisper Language Support Guide
+# Whisper 语言支持指南
 
-Complete guide to Whisper's multilingual capabilities.
+Whisper 多语言功能的完整指南。
 
-## Supported languages (99 total)
+## 支持的语言（共 99 种）
 
-### Top-tier support (WER < 10%)
+### 顶级支持（WER < 10%）
 
-- English (en)
-- Spanish (es)
-- French (fr)
-- German (de)
-- Italian (it)
-- Portuguese (pt)
-- Dutch (nl)
-- Polish (pl)
-- Russian (ru)
-- Japanese (ja)
-- Korean (ko)
-- Chinese (zh)
+- 英语 (en)
+- 西班牙语 (es)
+- 法语 (fr)
+- 德语 (de)
+- 意大利语 (it)
+- 葡萄牙语 (pt)
+- 荷兰语 (nl)
+- 波兰语 (pl)
+- 俄语 (ru)
+- 日语 (ja)
+- 韩语 (ko)
+- 中文 (zh)
 
-### Good support (WER 10-20%)
+### 良好支持（WER 10-20%）
 
-- Arabic (ar)
-- Turkish (tr)
-- Vietnamese (vi)
-- Swedish (sv)
-- Finnish (fi)
-- Czech (cs)
-- Romanian (ro)
-- Hungarian (hu)
-- Danish (da)
-- Norwegian (no)
-- Thai (th)
-- Hebrew (he)
-- Greek (el)
-- Indonesian (id)
-- Malay (ms)
+- 阿拉伯语 (ar)
+- 土耳其语 (tr)
+- 越南语 (vi)
+- 瑞典语 (sv)
+- 芬兰语 (fi)
+- 捷克语 (cs)
+- 罗马尼亚语 (ro)
+- 匈牙利语 (hu)
+- 丹麦语 (da)
+- 挪威语 (no)
+- 泰语 (th)
+- 希伯来语 (he)
+- 希腊语 (el)
+- 印尼语 (id)
+- 马来语 (ms)
 
-### Full list (99 languages)
+### 完整列表（99 种语言）
 
-Afrikaans, Albanian, Amharic, Arabic, Armenian, Assamese, Azerbaijani, Bashkir, Basque, Belarusian, Bengali, Bosnian, Breton, Bulgarian, Burmese, Cantonese, Catalan, Chinese, Croatian, Czech, Danish, Dutch, English, Estonian, Faroese, Finnish, French, Galician, Georgian, German, Greek, Gujarati, Haitian Creole, Hausa, Hawaiian, Hebrew, Hindi, Hungarian, Icelandic, Indonesian, Italian, Japanese, Javanese, Kannada, Kazakh, Khmer, Korean, Lao, Latin, Latvian, Lingala, Lithuanian, Luxembourgish, Macedonian, Malagasy, Malay, Malayalam, Maltese, Maori, Marathi, Moldavian, Mongolian, Myanmar, Nepali, Norwegian, Nynorsk, Occitan, Pashto, Persian, Polish, Portuguese, Punjabi, Pushto, Romanian, Russian, Sanskrit, Serbian, Shona, Sindhi, Sinhala, Slovak, Slovenian, Somali, Spanish, Sundanese, Swahili, Swedish, Tagalog, Tajik, Tamil, Tatar, Telugu, Thai, Tibetan, Turkish, Turkmen, Ukrainian, Urdu, Uzbek, Vietnamese, Welsh, Yiddish, Yoruba
+南非语、阿尔巴尼亚语、阿姆哈拉语、阿拉伯语、亚美尼亚语、阿萨姆语、阿塞拜疆语、巴什基尔语、巴斯克语、白俄罗斯语、孟加拉语、波斯尼亚语、布列塔尼语、保加利亚语、缅甸语、粤语、加泰罗尼亚语、中文、克罗地亚语、捷克语、丹麦语、荷兰语、英语、爱沙尼亚语、法罗语、芬兰语、法语、加利西亚语、格鲁吉亚语、德语、希腊语、古吉拉特语、海地克里奥尔语、豪萨语、夏威夷语、希伯来语、印地语、匈牙利语、冰岛语、印尼语、意大利语、日语、爪哇语、卡纳达语、哈萨克语、高棉语、韩语、老挝语、拉丁语、拉脱维亚语、林加拉语、立陶宛语、卢森堡语、马其顿语、马达加斯加语、马来语、马拉雅拉姆语、马耳他语、毛利语、马拉地语、摩尔多瓦语、蒙古语、缅甸语、尼泊尔语、挪威语、新挪威语、奥克语、普什图语、波斯语、波兰语、葡萄牙语、旁遮普语、普什图语、罗马尼亚语、俄语、梵语、塞尔维亚语、绍纳语、信德语、僧伽罗语、斯洛伐克语、斯洛文尼亚语、索马里语、西班牙语、巽他语、斯瓦希里语、瑞典语、他加禄语、塔吉克语、泰米尔语、鞑靼语、泰卢固语、泰语、藏语、土耳其语、土库曼语、乌克兰语、乌尔都语、乌兹别克语、越南语、威尔士语、意第绪语、约鲁巴语
 
-## Usage examples
+## 使用示例
 
-### Auto-detect language
+### 自动检测语言
 
 ```python
 import whisper
 
 model = whisper.load_model("turbo")
 
-# Auto-detect language
+# 自动检测语言
 result = model.transcribe("audio.mp3")
 
-print(f"Detected language: {result['language']}")
-print(f"Text: {result['text']}")
+print(f"检测到的语言：{result['language']}")
+print(f"文本：{result['text']}")
 ```
 
-### Specify language (faster)
+### 指定语言（更快）
 
 ```python
-# Specify language for faster transcription
-result = model.transcribe("audio.mp3", language="es")  # Spanish
-result = model.transcribe("audio.mp3", language="fr")  # French
-result = model.transcribe("audio.mp3", language="ja")  # Japanese
+# 指定语言以加快转录速度
+result = model.transcribe("audio.mp3", language="es")  # 西班牙语
+result = model.transcribe("audio.mp3", language="fr")  # 法语
+result = model.transcribe("audio.mp3", language="ja")  # 日语
 ```
 
-### Translation to English
+### 翻译为英语
 
 ```python
-# Translate any language to English
+# 将任何语言翻译为英语
 result = model.transcribe(
     "spanish_audio.mp3",
-    task="translate"  # Translates to English
+    task="translate"  # 翻译为英语
 )
 
-print(f"Original language: {result['language']}")
-print(f"English translation: {result['text']}")
+print(f"原始语言：{result['language']}")
+print(f"英语翻译：{result['text']}")
 ```
 
-## Language-specific tips
+## 特定语言技巧
 
-### Chinese
+### 中文
 
 ```python
-# Chinese works well with larger models
+# 中文使用较大模型效果更好
 model = whisper.load_model("large")
 
 result = model.transcribe(
     "chinese_audio.mp3",
     language="zh",
-    initial_prompt="这是一段关于技术的讨论"  # Context helps
+    initial_prompt="这是一段关于技术的讨论"  # 上下文有帮助
 )
 ```
 
-### Japanese
+### 日语
 
 ```python
-# Japanese benefits from initial prompt
+# 日语受益于初始提示词
 result = model.transcribe(
     "japanese_audio.mp3",
     language="ja",
@@ -105,10 +105,10 @@ result = model.transcribe(
 )
 ```
 
-### Arabic
+### 阿拉伯语
 
 ```python
-# Arabic: Use large model for best results
+# 阿拉伯语：使用大模型以获得最佳结果
 model = whisper.load_model("large")
 
 result = model.transcribe(
@@ -117,73 +117,73 @@ result = model.transcribe(
 )
 ```
 
-## Model size recommendations
+## 模型大小建议
 
-| Language Tier | Recommended Model | WER |
-|---------------|-------------------|-----|
-| Top-tier (en, es, fr, de) | base/turbo | < 10% |
-| Good (ar, tr, vi) | medium/large | 10-20% |
-| Lower-resource | large | 20-30% |
+| 语言层级 | 推荐模型 | WER |
+|---------|---------|-----|
+| 顶级（en, es, fr, de） | base/turbo | < 10% |
+| 良好（ar, tr, vi） | medium/large | 10-20% |
+| 低资源 | large | 20-30% |
 
-## Performance by language
+## 各语言性能
 
-### English
+### 英语
 
-- **tiny**: WER ~15%
-- **base**: WER ~8%
-- **small**: WER ~5%
-- **medium**: WER ~4%
-- **large**: WER ~3%
-- **turbo**: WER ~3.5%
+- **tiny**：WER ~15%
+- **base**：WER ~8%
+- **small**：WER ~5%
+- **medium**：WER ~4%
+- **large**：WER ~3%
+- **turbo**：WER ~3.5%
 
-### Spanish
+### 西班牙语
 
-- **tiny**: WER ~20%
-- **base**: WER ~12%
-- **medium**: WER ~6%
-- **large**: WER ~4%
+- **tiny**：WER ~20%
+- **base**：WER ~12%
+- **medium**：WER ~6%
+- **large**：WER ~4%
 
-### Chinese
+### 中文
 
-- **small**: WER ~15%
-- **medium**: WER ~8%
-- **large**: WER ~5%
+- **small**：WER ~15%
+- **medium**：WER ~8%
+- **large**：WER ~5%
 
-## Best practices
+## 最佳实践
 
-1. **Use English-only models** - Better for small models (tiny/base)
-2. **Specify language** - Faster than auto-detect
-3. **Add initial prompt** - Improves accuracy for technical terms
-4. **Use larger models** - For low-resource languages
-5. **Test on sample** - Quality varies by accent/dialect
-6. **Consider audio quality** - Clear audio = better results
-7. **Check language codes** - Use ISO 639-1 codes (2 letters)
+1. **使用英语专用模型** - 对小模型（tiny/base）效果更好
+2. **指定语言** - 比自动检测更快
+3. **添加初始提示词** - 提高技术术语的准确性
+4. **使用更大的模型** - 针对低资源语言
+5. **在样本上测试** - 质量因口音/方言而异
+6. **考虑音频质量** - 清晰的音频 = 更好的结果
+7. **检查语言代码** - 使用 ISO 639-1 代码（2 个字母）
 
-## Language detection
+## 语言检测
 
 ```python
-# Detect language only (no transcription)
+# 仅检测语言（不转录）
 import whisper
 
 model = whisper.load_model("base")
 
-# Load audio
+# 加载音频
 audio = whisper.load_audio("audio.mp3")
 audio = whisper.pad_or_trim(audio)
 
-# Make log-Mel spectrogram
+# 制作 log-Mel 频谱图
 mel = whisper.log_mel_spectrogram(audio).to(model.device)
 
-# Detect language
+# 检测语言
 _, probs = model.detect_language(mel)
 detected_language = max(probs, key=probs.get)
 
-print(f"Detected language: {detected_language}")
-print(f"Confidence: {probs[detected_language]:.2%}")
+print(f"检测到的语言：{detected_language}")
+print(f"置信度：{probs[detected_language]:.2%}")
 ```
 
-## Resources
+## 资源
 
-- **Paper**: https://arxiv.org/abs/2212.04356
-- **GitHub**: https://github.com/openai/whisper
-- **Model Card**: https://github.com/openai/whisper/blob/main/model-card.md
+- **论文**：https://arxiv.org/abs/2212.04356
+- **GitHub**：https://github.com/openai/whisper
+- **模型卡片**：https://github.com/openai/whisper/blob/main/model-card.md

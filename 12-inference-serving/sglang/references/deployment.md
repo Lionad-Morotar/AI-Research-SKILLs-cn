@@ -1,10 +1,10 @@
-# Production Deployment Guide
+# 生产部署指南
 
-Complete guide to deploying SGLang in production environments.
+在生产环境中部署 SGLang 的完整指南。
 
-## Server Deployment
+## 服务器部署
 
-### Basic server
+### 基本服务器
 
 ```bash
 python -m sglang.launch_server \
@@ -14,84 +14,84 @@ python -m sglang.launch_server \
     --mem-fraction-static 0.9
 ```
 
-### Multi-GPU (Tensor Parallelism)
+### 多 GPU（张量并行）
 
 ```bash
-# Llama 3-70B on 4 GPUs
+# 在 4 个 GPU 上运行 Llama 3-70B
 python -m sglang.launch_server \
     --model-path meta-llama/Meta-Llama-3-70B-Instruct \
     --tp 4 \
     --port 30000
 ```
 
-### Quantization
+### 量化
 
 ```bash
-# FP8 quantization (H100)
+# FP8 量化（H100）
 python -m sglang.launch_server \
     --model-path meta-llama/Meta-Llama-3-70B-Instruct \
     --quantization fp8 \
     --tp 4
 
-# INT4 AWQ quantization
+# INT4 AWQ 量化
 python -m sglang.launch_server \
     --model-path TheBloke/Llama-2-70B-AWQ \
     --quantization awq \
     --tp 2
 
-# INT4 GPTQ quantization
+# INT4 GPTQ 量化
 python -m sglang.launch_server \
     --model-path TheBloke/Llama-2-70B-GPTQ \
     --quantization gptq \
     --tp 2
 ```
 
-## Docker Deployment
+## Docker 部署
 
 ### Dockerfile
 
 ```dockerfile
 FROM nvidia/cuda:12.1.0-devel-ubuntu22.04
 
-# Install Python
+# 安装 Python
 RUN apt-get update && apt-get install -y python3.10 python3-pip git
 
-# Install SGLang
+# 安装 SGLang
 RUN pip3 install "sglang[all]" flashinfer -i https://flashinfer.ai/whl/cu121/torch2.4/
 
-# Copy model (or download at runtime)
+# 复制模型（或在运行时下载）
 WORKDIR /app
 
-# Expose port
+# 暴露端口
 EXPOSE 30000
 
-# Start server
+# 启动服务器
 CMD ["python3", "-m", "sglang.launch_server", \
      "--model-path", "meta-llama/Meta-Llama-3-8B-Instruct", \
      "--host", "0.0.0.0", \
      "--port", "30000"]
 ```
 
-### Build and run
+### 构建和运行
 
 ```bash
-# Build image
+# 构建镜像
 docker build -t sglang:latest .
 
-# Run with GPU
+# 使用 GPU 运行
 docker run --gpus all -p 30000:30000 sglang:latest
 
-# Run with specific GPUs
+# 使用特定 GPU 运行
 docker run --gpus '"device=0,1,2,3"' -p 30000:30000 sglang:latest
 
-# Run with custom model
+# 使用自定义模型运行
 docker run --gpus all -p 30000:30000 \
     -e MODEL_PATH="meta-llama/Meta-Llama-3-70B-Instruct" \
     -e TP_SIZE="4" \
     sglang:latest
 ```
 
-## Kubernetes Deployment
+## Kubernetes 部署
 
 ### Deployment YAML
 
@@ -154,33 +154,33 @@ spec:
   type: LoadBalancer
 ```
 
-## Monitoring
+## 监控
 
-### Health checks
+### 健康检查
 
 ```bash
-# Health endpoint
+# 健康端点
 curl http://localhost:30000/health
 
-# Model info
+# 模型信息
 curl http://localhost:30000/v1/models
 
-# Server stats
+# 服务器统计
 curl http://localhost:30000/stats
 ```
 
-### Prometheus metrics
+### Prometheus 指标
 
 ```bash
-# Start server with metrics
+# 启动带指标的服务器
 python -m sglang.launch_server \
     --model-path meta-llama/Meta-Llama-3-8B-Instruct \
     --enable-metrics
 
-# Metrics endpoint
+# 指标端点
 curl http://localhost:30000/metrics
 
-# Key metrics:
+# 关键指标：
 # - sglang_request_total
 # - sglang_request_duration_seconds
 # - sglang_tokens_generated_total
@@ -190,27 +190,27 @@ curl http://localhost:30000/metrics
 # - sglang_gpu_memory_used_bytes
 ```
 
-### Logging
+### 日志
 
 ```bash
-# Enable debug logging
+# 启用调试日志
 python -m sglang.launch_server \
     --model-path meta-llama/Meta-Llama-3-8B-Instruct \
     --log-level debug
 
-# Log to file
+# 日志写入文件
 python -m sglang.launch_server \
     --model-path meta-llama/Meta-Llama-3-8B-Instruct \
     --log-file /var/log/sglang.log
 ```
 
-## Load Balancing
+## 负载均衡
 
-### NGINX configuration
+### NGINX 配置
 
 ```nginx
 upstream sglang_backend {
-    least_conn;  # Route to least busy instance
+    least_conn;  # 路由到最不繁忙的实例
     server sglang-1:30000 max_fails=3 fail_timeout=30s;
     server sglang-2:30000 max_fails=3 fail_timeout=30s;
     server sglang-3:30000 max_fails=3 fail_timeout=30s;
@@ -226,7 +226,7 @@ server {
         proxy_read_timeout 300s;
         proxy_connect_timeout 10s;
 
-        # For streaming
+        # 用于流式输出
         proxy_buffering off;
         proxy_cache off;
     }
@@ -237,9 +237,9 @@ server {
 }
 ```
 
-## Autoscaling
+## 自动扩缩容
 
-### HPA based on GPU utilization
+### 基于 GPU 利用率的 HPA
 
 ```yaml
 apiVersion: autoscaling/v2
@@ -260,10 +260,10 @@ spec:
         name: nvidia_gpu_duty_cycle
       target:
         type: AverageValue
-        averageValue: "80"  # Scale when GPU >80%
+        averageValue: "80"  # GPU >80% 时扩容
 ```
 
-### HPA based on active requests
+### 基于活跃请求数的 HPA
 
 ```yaml
 metrics:
@@ -273,79 +273,79 @@ metrics:
       name: sglang_active_requests
     target:
       type: AverageValue
-      averageValue: "50"  # Scale when >50 active requests per pod
+      averageValue: "50"  # 每个 pod >50 活跃请求时扩容
 ```
 
-## Performance Tuning
+## 性能调优
 
-### Memory optimization
+### 内存优化
 
 ```bash
-# Reduce memory usage
+# 减少内存使用
 python -m sglang.launch_server \
     --model-path meta-llama/Meta-Llama-3-70B-Instruct \
     --tp 4 \
-    --mem-fraction-static 0.85 \  # Use 85% of GPU memory
-    --max-radix-cache-len 8192    # Limit cache to 8K tokens
+    --mem-fraction-static 0.85 \  # 使用 85% GPU 内存
+    --max-radix-cache-len 8192    # 限制缓存为 8K token
 ```
 
-### Throughput optimization
+### 吞吐量优化
 
 ```bash
-# Maximize throughput
+# 最大化吞吐量
 python -m sglang.launch_server \
     --model-path meta-llama/Meta-Llama-3-8B-Instruct \
-    --mem-fraction-static 0.95 \  # More memory for batching
-    --max-radix-cache-len 16384 \ # Larger cache
-    --max-running-requests 256    # More concurrent requests
+    --mem-fraction-static 0.95 \  # 更多内存用于批处理
+    --max-radix-cache-len 16384 \ # 更大的缓存
+    --max-running-requests 256    # 更多并发请求
 ```
 
-### Latency optimization
+### 延迟优化
 
 ```bash
-# Minimize latency
+# 最小化延迟
 python -m sglang.launch_server \
     --model-path meta-llama/Meta-Llama-3-8B-Instruct \
-    --max-running-requests 32 \   # Fewer concurrent (less queueing)
-    --schedule-policy fcfs         # First-come first-served
+    --max-running-requests 32 \   # 更少并发（减少排队）
+    --schedule-policy fcfs         # 先来先服务
 ```
 
-## Multi-Node Deployment
+## 多节点部署
 
-### Ray cluster setup
+### Ray 集群设置
 
 ```bash
-# Head node
+# 主节点
 ray start --head --port=6379
 
-# Worker nodes
+# 工作节点
 ray start --address='head-node:6379'
 
-# Launch server across cluster
+# 跨集群启动服务器
 python -m sglang.launch_server \
     --model-path meta-llama/Meta-Llama-3-405B-Instruct \
     --tp 8 \
-    --num-nodes 2  # Use 2 nodes (8 GPUs each)
+    --num-nodes 2  # 使用 2 个节点（各 8 GPU）
 ```
 
-## Security
+## 安全
 
-### API authentication
+### API 认证
 
 ```bash
-# Start with API key
+# 使用 API 密钥启动
 python -m sglang.launch_server \
     --model-path meta-llama/Meta-Llama-3-8B-Instruct \
     --api-key YOUR_SECRET_KEY
 
-# Client request
+# 客户端请求
 curl http://localhost:30000/v1/chat/completions \
   -H "Authorization: Bearer YOUR_SECRET_KEY" \
   -H "Content-Type: application/json" \
   -d '{"model": "default", "messages": [...]}'
 ```
 
-### Network policies (Kubernetes)
+### 网络策略（Kubernetes）
 
 ```yaml
 apiVersion: networking.k8s.io/v1
@@ -362,129 +362,129 @@ spec:
   - from:
     - podSelector:
         matchLabels:
-          app: api-gateway  # Only allow from gateway
+          app: api-gateway  # 只允许来自网关的请求
     ports:
     - protocol: TCP
       port: 30000
 ```
 
-## Troubleshooting
+## 故障排除
 
-### High memory usage
+### 内存使用过高
 
-**Check**:
+**检查**：
 ```bash
 nvidia-smi
 curl http://localhost:30000/stats | grep cache
 ```
 
-**Solutions**:
+**解决方案**：
 ```bash
-# Reduce cache size
+# 减少缓存大小
 --max-radix-cache-len 4096
 
-# Reduce memory fraction
+# 减少内存比例
 --mem-fraction-static 0.75
 
-# Enable quantization
+# 启用量化
 --quantization fp8
 ```
 
-### Low throughput
+### 吞吐量低
 
-**Check**:
+**检查**：
 ```bash
 curl http://localhost:30000/stats | grep queue_size
 ```
 
-**Solutions**:
+**解决方案**：
 ```bash
-# Increase batch size
+# 增加批大小
 --max-running-requests 256
 
-# Add more GPUs
---tp 4  # Increase tensor parallelism
+# 添加更多 GPU
+--tp 4  # 增加张量并行度
 
-# Check cache hit rate (should be >70%)
+# 检查缓存命中率（应 >70%）
 curl http://localhost:30000/stats | grep cache_hit_rate
 ```
 
-### High latency
+### 延迟高
 
-**Check**:
+**检查**：
 ```bash
 curl http://localhost:30000/metrics | grep duration
 ```
 
-**Solutions**:
+**解决方案**：
 ```bash
-# Reduce concurrent requests
+# 减少并发请求数
 --max-running-requests 32
 
-# Use FCFS scheduling (no batching delay)
+# 使用 FCFS 调度（无批处理延迟）
 --schedule-policy fcfs
 
-# Add more replicas (horizontal scaling)
+# 添加更多副本（水平扩展）
 ```
 
-### OOM errors
+### OOM 错误
 
-**Solutions**:
+**解决方案**：
 ```bash
-# Reduce batch size
+# 减少批大小
 --max-running-requests 128
 
-# Reduce cache
+# 减少缓存
 --max-radix-cache-len 2048
 
-# Enable quantization
+# 启用量化
 --quantization awq
 
-# Increase tensor parallelism
+# 增加张量并行度
 --tp 8
 ```
 
-## Best Practices
+## 最佳实践
 
-1. **Use RadixAttention** - Enabled by default, 5-10× speedup for agents
-2. **Monitor cache hit rate** - Target >70% for agent/few-shot workloads
-3. **Set health checks** - Use `/health` endpoint for k8s probes
-4. **Enable metrics** - Monitor with Prometheus + Grafana
-5. **Use load balancing** - Distribute load across replicas
-6. **Tune memory** - Start with `--mem-fraction-static 0.9`, adjust based on OOM
-7. **Use quantization** - FP8 on H100, AWQ/GPTQ on A100
-8. **Set up autoscaling** - Scale based on GPU utilization or active requests
-9. **Log to persistent storage** - Use `--log-file` for debugging
-10. **Test before production** - Run load tests with expected traffic patterns
+1. **使用 RadixAttention** - 默认启用，对智能体有 5-10 倍加速
+2. **监控缓存命中率** - 智能体/少样本工作流目标 >70%
+3. **设置健康检查** - 使用 `/health` 端点用于 k8s 探针
+4. **启用指标** - 使用 Prometheus + Grafana 监控
+5. **使用负载均衡** - 在副本间分配负载
+6. **调优内存** - 从 `--mem-fraction-static 0.9` 开始，根据 OOM 调整
+7. **使用量化** - H100 用 FP8，A100 用 AWQ/GPTQ
+8. **设置自动扩缩容** - 基于 GPU 利用率或活跃请求数扩容
+9. **日志持久化** - 使用 `--log-file` 用于调试
+10. **生产前测试** - 使用预期流量模式运行负载测试
 
-## Cost Optimization
+## 成本优化
 
-### GPU selection
+### GPU 选择
 
-**A100 80GB** ($3-4/hour):
-- Llama 3-70B with FP8 (TP=4)
-- Throughput: 10,000-15,000 tok/s
-- Cost per 1M tokens: $0.20-0.30
+**A100 80GB**（$3-4/小时）：
+- Llama 3-70B 配合 FP8（TP=4）
+- 吞吐量：10,000-15,000 tok/s
+- 每 1M token 成本：$0.20-0.30
 
-**H100 80GB** ($6-8/hour):
-- Llama 3-70B with FP8 (TP=4)
-- Throughput: 20,000-30,000 tok/s
-- Cost per 1M tokens: $0.15-0.25 (2× faster)
+**H100 80GB**（$6-8/小时）：
+- Llama 3-70B 配合 FP8（TP=4）
+- 吞吐量：20,000-30,000 tok/s
+- 每 1M token 成本：$0.15-0.25（快 2 倍）
 
-**L4** ($0.50-1/hour):
+**L4**（$0.50-1/小时）：
 - Llama 3-8B
-- Throughput: 1,500-2,500 tok/s
-- Cost per 1M tokens: $0.20-0.40
+- 吞吐量：1,500-2,500 tok/s
+- 每 1M token 成本：$0.20-0.40
 
-### Batching for cost efficiency
+### 批处理以提高成本效率
 
-**Low batch (batch=1)**:
-- Throughput: 1,000 tok/s
-- Cost: $3/hour ÷ 1M tok/hour = $3/M tokens
+**低批次（batch=1）**：
+- 吞吐量：1,000 tok/s
+- 成本：$3/小时 ÷ 1M tok/小时 = $3/M tokens
 
-**High batch (batch=128)**:
-- Throughput: 8,000 tok/s
-- Cost: $3/hour ÷ 8M tok/hour = $0.375/M tokens
-- **8× cost reduction**
+**高批次（batch=128）**：
+- 吞吐量：8,000 tok/s
+- 成本：$3/小时 ÷ 8M tok/小时 = $0.375/M tokens
+- **8 倍成本降低**
 
-**Recommendation**: Target batch size 64-256 for optimal cost/latency.
+**推荐**：目标批大小 64-256 以获得最佳成本/延迟比。

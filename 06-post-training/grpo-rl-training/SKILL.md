@@ -1,6 +1,6 @@
 ---
 name: grpo-rl-training
-description: Expert guidance for GRPO/RL fine-tuning with TRL for reasoning and task-specific model training
+description: 使用 TRL 进行 GRPO/RL 微调的专家指导，用于推理和特定任务模型训练
 version: 1.0.0
 author: Orchestra Research
 license: MIT
@@ -8,78 +8,77 @@ tags: [Post-Training, Reinforcement Learning, GRPO, TRL, RLHF, Reward Modeling, 
 dependencies: [transformers>=4.47.0, trl>=0.14.0, datasets>=3.2.0, peft>=0.14.0, torch]
 ---
 
-# GRPO/RL Training with TRL
+# 使用 TRL 进行 GRPO/RL 训练
 
-Expert-level guidance for implementing Group Relative Policy Optimization (GRPO) using the Transformer Reinforcement Learning (TRL) library. This skill provides battle-tested patterns, critical insights, and production-ready workflows for fine-tuning language models with custom reward functions.
+使用 Transformer Reinforcement Learning (TRL) 库实现 Group Relative Policy Optimization (GRPO) 的专家级指导。本 skill 提供经过实战检验的模式、关键洞察和可用于生产的工作流，用于使用自定义奖励函数微调语言模型。
 
-## When to Use This Skill
+## 何时使用本 Skill
 
-Use GRPO training when you need to:
-- **Enforce specific output formats** (e.g., XML tags, JSON, structured reasoning)
-- **Teach verifiable tasks** with objective correctness metrics (math, coding, fact-checking)
-- **Improve reasoning capabilities** by rewarding chain-of-thought patterns
-- **Align models to domain-specific behaviors** without labeled preference data
-- **Optimize for multiple objectives** simultaneously (format + correctness + style)
+在以下情况下使用 GRPO 训练：
+- **强制特定输出格式**（如 XML 标签、JSON、结构化推理）
+- **教授可验证任务**，具有客观正确性指标（数学、编程、事实核查）
+- **提升推理能力**，通过奖励思维链模式
+- **将模型对齐到领域特定行为**，无需标注偏好数据
+- **同时优化多个目标**（格式 + 正确性 + 风格）
 
-**Do NOT use GRPO for:**
-- Simple supervised fine-tuning tasks (use SFT instead)
-- Tasks without clear reward signals
-- When you already have high-quality preference pairs (use DPO/PPO instead)
+**不要在以下情况使用 GRPO：**
+- 简单的监督微调任务（改用 SFT）
+- 没有明确奖励信号的任务
+- 当你已有高质量偏好对时（改用 DPO/PPO）
 
 ---
 
-## Core Concepts
+## 核心概念
 
-### 1. GRPO Algorithm Fundamentals
+### 1. GRPO 算法基础
 
-**Key Mechanism:**
-- Generates **multiple completions** for each prompt (group size: 4-16)
-- Compares completions within each group using reward functions
-- Updates policy to favor higher-rewarded responses relative to the group
+**关键机制：**
+- 为每个提示生成**多个补全**（组大小：4-16）
+- 使用奖励函数比较组内的补全
+- 更新策略以偏向组内高奖励的响应
 
-**Critical Difference from PPO:**
-- No separate reward model needed
-- More sample-efficient (learns from within-group comparisons)
-- Simpler to implement and debug
+**与 PPO 的关键区别：**
+- 不需要单独的奖励模型
+- 更高的样本效率（从组内比较中学习）
+- 更容易实现和调试
 
-**Mathematical Intuition:**
+**数学直觉：**
 ```
-For each prompt p:
-  1. Generate N completions: {c₁, c₂, ..., cₙ}
-  2. Compute rewards: {r₁, r₂, ..., rₙ}
-  3. Learn to increase probability of high-reward completions
-     relative to low-reward ones in the same group
+对于每个提示 p：
+  1. 生成 N 个补全：{c₁, c₂, ..., cₙ}
+  2. 计算奖励：{r₁, r₂, ..., rₙ}
+  3. 学习增加同一组中高奖励补全相对于低奖励补全的概率
 ```
 
-### 2. Reward Function Design Philosophy
+### 2. 奖励函数设计哲学
 
-**Golden Rules:**
-1. **Compose multiple reward functions** - Each handles one aspect (format, correctness, style)
-2. **Scale rewards appropriately** - Higher weight = stronger signal
-3. **Use incremental rewards** - Partial credit for partial compliance
-4. **Test rewards independently** - Debug each reward function in isolation
+**黄金法则：**
+1. **组合多个奖励函数** - 每个处理一个方面（格式、正确性、风格）
+2. **适当缩放奖励** - 更高权重 = 更强信号
+3. **使用增量奖励** - 部分合规获得部分分数
+4. **独立测试奖励** - 单独调试每个奖励函数
 
-**Reward Function Types:**
+**奖励函数类型：**
 
-| Type | Use Case | Example Weight |
+| 类型 | 用例 | 示例权重 |
 |------|----------|----------------|
-| **Correctness** | Verifiable tasks (math, code) | 2.0 (highest) |
-| **Format** | Strict structure enforcement | 0.5-1.0 |
-| **Length** | Encourage verbosity/conciseness | 0.1-0.5 |
-| **Style** | Penalize unwanted patterns | -0.5 to 0.5 |
+| **正确性** | 可验证任务（数学、代码） | 2.0（最高） |
+| **格式** | 严格结构强制 | 0.5-1.0 |
+| **长度** | 鼓励详尽/简洁 | 0.1-0.5 |
+| **风格** | 惩罚不需要的模式 | -0.5 到 0.5 |
 
 ---
 
-## Implementation Workflow
+## 实现工作流
 
-### Step 1: Dataset Preparation
+### 步骤 1：数据集准备
 
-**Critical Requirements:**
-- Prompts in chat format (list of dicts with 'role' and 'content')
-- Include system prompts to set expectations
-- For verifiable tasks, include ground truth answers as additional columns
+**关键要求：**
+- 提示使用聊天格式（包含 'role' 和 'content' 的字典列表）
+- 包含系统提示以设定期望
+- 对于可验证任务，将标准答案作为附加列包含
 
-**Example Structure:**
+**示例结构：**
 ```python
 from datasets import load_dataset, Dataset
 
@@ -110,14 +109,14 @@ def prepare_dataset(raw_data):
     })
 ```
 
-**Pro Tips:**
-- Use one-shot or few-shot examples in system prompt for complex formats
-- Keep prompts concise (max_prompt_length: 256-512 tokens)
-- Validate data quality before training (garbage in = garbage out)
+**专业技巧：**
+- 在系统提示中使用单样本或少样本示例来处理复杂格式
+- 保持提示简洁（max_prompt_length：256-512 tokens）
+- 训练前验证数据质量（垃圾进 = 垃圾出）
 
-### Step 2: Reward Function Implementation
+### 步骤 2：奖励函数实现
 
-**Template Structure:**
+**模板结构：**
 ```python
 def reward_function_name(
     prompts,        # List[List[Dict]]: Original prompts
@@ -142,7 +141,7 @@ def reward_function_name(
     return rewards
 ```
 
-**Example 1: Correctness Reward (Math/Coding)**
+**示例 1：正确性奖励（数学/编程）**
 ```python
 def correctness_reward(prompts, completions, answer, **kwargs):
     """Reward correct answers with high score."""
@@ -152,7 +151,7 @@ def correctness_reward(prompts, completions, answer, **kwargs):
             for ans, gt in zip(extracted, answer)]
 ```
 
-**Example 2: Format Reward (Structured Output)**
+**示例 2：格式奖励（结构化输出）**
 ```python
 import re
 
@@ -164,7 +163,7 @@ def format_reward(completions, **kwargs):
             for r in responses]
 ```
 
-**Example 3: Incremental Format Reward (Partial Credit)**
+**示例 3：增量格式奖励（部分分数）**
 ```python
 def incremental_format_reward(completions, **kwargs):
     """Award partial credit for format compliance."""
@@ -190,12 +189,12 @@ def incremental_format_reward(completions, **kwargs):
     return rewards
 ```
 
-**Critical Insight:**
-Combine 3-5 reward functions for robust training. Order matters less than diversity of signals.
+**关键洞察：**
+组合 3-5 个奖励函数以实现稳健训练。顺序不如信号多样性重要。
 
-### Step 3: Training Configuration
+### 步骤 3：训练配置
 
-**Memory-Optimized Config (Small GPU)**
+**内存优化配置（小 GPU）**
 ```python
 from trl import GRPOConfig
 
@@ -235,7 +234,7 @@ training_args = GRPOConfig(
 )
 ```
 
-**High-Performance Config (Large GPU)**
+**高性能配置（大 GPU）**
 ```python
 training_args = GRPOConfig(
     output_dir="outputs/grpo-model",
@@ -252,18 +251,18 @@ training_args = GRPOConfig(
 )
 ```
 
-**Critical Hyperparameters:**
+**关键超参数：**
 
-| Parameter | Impact | Tuning Advice |
+| 参数 | 影响 | 调优建议 |
 |-----------|--------|---------------|
-| `num_generations` | Group size for comparison | Start with 8, increase to 16 if GPU allows |
-| `learning_rate` | Convergence speed/stability | 5e-6 (safe), 1e-5 (faster, riskier) |
-| `max_completion_length` | Output verbosity | Match your task (512 for reasoning, 256 for short answers) |
-| `gradient_accumulation_steps` | Effective batch size | Increase if GPU memory limited |
+| `num_generations` | 用于比较的组大小 | 从 8 开始，如果 GPU 允许增加到 16 |
+| `learning_rate` | 收敛速度/稳定性 | 5e-6（安全），1e-5（更快，风险更高） |
+| `max_completion_length` | 输出详尽程度 | 匹配你的任务（推理用 512，简短回答用 256） |
+| `gradient_accumulation_steps` | 有效批次大小 | 如果 GPU 内存有限则增加 |
 
-### Step 4: Model Setup and Training
+### 步骤 4：模型设置和训练
 
-**Standard Setup (Transformers)**
+**标准设置（Transformers）**
 ```python
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -315,7 +314,7 @@ trainer.train()
 trainer.save_model("final_model")
 ```
 
-**Unsloth Setup (2-3x Faster)**
+**Unsloth 设置（快 2-3 倍）**
 ```python
 from unsloth import FastLanguageModel
 
@@ -343,21 +342,21 @@ trainer.train()
 
 ---
 
-## Critical Training Insights
+## 关键训练洞察
 
-### 1. Loss Behavior (EXPECTED PATTERN)
-- **Loss starts near 0 and INCREASES during training**
-- This is CORRECT - loss measures KL divergence from initial policy
-- Model is learning (diverging from original behavior to optimize rewards)
-- Monitor reward metrics instead of loss for progress
+### 1. 损失行为（预期模式）
+- **损失从接近 0 开始，在训练过程中上升**
+- 这是正确的 - 损失衡量与初始策略的 KL 散度
+- 模型正在学习（从原始行为偏离以优化奖励）
+- 监控奖励指标而非损失来跟踪进度
 
-### 2. Reward Tracking
-Key metrics to watch:
-- `reward`: Average across all completions
-- `reward_std`: Diversity within groups (should remain > 0)
-- `kl`: KL divergence from reference (should grow moderately)
+### 2. 奖励跟踪
+需要关注的关键指标：
+- `reward`：所有补全的平均值
+- `reward_std`：组内多样性（应保持 > 0）
+- `kl`：与参考模型的 KL 散度（应适度增长）
 
-**Healthy Training Pattern:**
+**健康的训练模式：**
 ```
 Step   Reward    Reward_Std   KL
 100    0.5       0.3          0.02
@@ -366,27 +365,27 @@ Step   Reward    Reward_Std   KL
 400    1.5       0.15         0.12
 ```
 
-**Warning Signs:**
-- Reward std → 0 (model collapsing to single response)
-- KL exploding (> 0.5) (diverging too much, reduce LR)
-- Reward stuck (reward functions too harsh or model capacity issue)
+**警告信号：**
+- 奖励标准差 → 0（模型坍缩为单一响应）
+- KL 爆炸（> 0.5）（偏离太多，降低学习率）
+- 奖励停滞（奖励函数太苛刻或模型容量问题）
 
-### 3. Common Pitfalls and Solutions
+### 3. 常见陷阱和解决方案
 
-| Problem | Symptom | Solution |
+| 问题 | 症状 | 解决方案 |
 |---------|---------|----------|
-| **Mode collapse** | All completions identical | Increase `num_generations`, add diversity penalty |
-| **No learning** | Flat rewards | Check reward function logic, increase LR |
-| **OOM errors** | GPU memory exceeded | Reduce `num_generations`, enable gradient checkpointing |
-| **Slow training** | < 1 it/s | Enable `use_vllm=True`, use Unsloth, reduce seq length |
-| **Format ignored** | Model doesn't follow structure | Increase format reward weight, add incremental rewards |
+| **模式坍缩** | 所有补全相同 | 增加 `num_generations`，添加多样性惩罚 |
+| **无学习** | 奖励平坦 | 检查奖励函数逻辑，增加学习率 |
+| **OOM 错误** | GPU 内存超限 | 减少 `num_generations`，启用梯度检查点 |
+| **训练慢** | < 1 it/s | 启用 `use_vllm=True`，使用 Unsloth，减少序列长度 |
+| **格式被忽略** | 模型不遵循结构 | 增加格式奖励权重，添加增量奖励 |
 
 ---
 
-## Advanced Patterns
+## 高级模式
 
-### 1. Multi-Stage Training
-For complex tasks, train in stages:
+### 1. 多阶段训练
+对于复杂任务，分阶段训练：
 
 ```python
 # Stage 1: Format compliance (epochs=1)
@@ -406,7 +405,7 @@ trainer_stage2 = GRPOTrainer(
 trainer_stage2.train()
 ```
 
-### 2. Adaptive Reward Scaling
+### 2. 自适应奖励缩放
 ```python
 class AdaptiveReward:
     def __init__(self, base_reward_func, initial_weight=1.0):
@@ -425,7 +424,7 @@ class AdaptiveReward:
             self.weight *= 0.9
 ```
 
-### 3. Custom Dataset Integration
+### 3. 自定义数据集集成
 ```python
 def load_custom_knowledge_base(csv_path):
     """Example: School communication platform docs."""
@@ -444,9 +443,9 @@ def load_custom_knowledge_base(csv_path):
 
 ---
 
-## Deployment and Inference
+## 部署和推理
 
-### Save and Merge LoRA
+### 保存和合并 LoRA
 ```python
 # Merge LoRA adapters into base model
 if hasattr(trainer.model, 'merge_and_unload'):
@@ -455,7 +454,7 @@ if hasattr(trainer.model, 'merge_and_unload'):
     tokenizer.save_pretrained("production_model")
 ```
 
-### Inference Example
+### 推理示例
 ```python
 from transformers import pipeline
 
@@ -480,41 +479,41 @@ print(result[0]['generated_text'])
 
 ---
 
-## Best Practices Checklist
+## 最佳实践检查清单
 
-**Before Training:**
-- [ ] Validate dataset format (prompts as List[Dict])
-- [ ] Test reward functions on sample data
-- [ ] Calculate expected max_prompt_length from data
-- [ ] Choose appropriate num_generations based on GPU memory
-- [ ] Set up logging (wandb recommended)
+**训练前：**
+- [ ] 验证数据集格式（提示为 List[Dict]）
+- [ ] 在样本数据上测试奖励函数
+- [ ] 根据数据计算预期的 max_prompt_length
+- [ ] 根据 GPU 内存选择合适的 num_generations
+- [ ] 设置日志记录（推荐 wandb）
 
-**During Training:**
-- [ ] Monitor reward progression (should increase)
-- [ ] Check reward_std (should stay > 0.1)
-- [ ] Watch for OOM errors (reduce batch size if needed)
-- [ ] Sample generations every 50-100 steps
-- [ ] Validate format compliance on holdout set
+**训练中：**
+- [ ] 监控奖励进展（应该增加）
+- [ ] 检查 reward_std（应保持 > 0.1）
+- [ ] 留意 OOM 错误（必要时减少批次大小）
+- [ ] 每 50-100 步采样生成结果
+- [ ] 在保留集上验证格式合规性
 
-**After Training:**
-- [ ] Merge LoRA weights if using PEFT
-- [ ] Test on diverse prompts
-- [ ] Compare to baseline model
-- [ ] Document reward weights and hyperparameters
-- [ ] Save reproducibility config
+**训练后：**
+- [ ] 如果使用 PEFT 则合并 LoRA 权重
+- [ ] 在多样化提示上测试
+- [ ] 与基线模型比较
+- [ ] 记录奖励权重和超参数
+- [ ] 保存可复现配置
 
 ---
 
-## Troubleshooting Guide
+## 故障排除指南
 
-### Debugging Workflow
-1. **Isolate reward functions** - Test each independently
-2. **Check data distribution** - Ensure diversity in prompts
-3. **Reduce complexity** - Start with single reward, add gradually
-4. **Monitor generations** - Print samples every N steps
-5. **Validate extraction logic** - Ensure answer parsing works
+### 调试工作流
+1. **隔离奖励函数** - 单独测试每个函数
+2. **检查数据分布** - 确保提示的多样性
+3. **降低复杂度** - 从单一奖励开始，逐步添加
+4. **监控生成结果** - 每 N 步打印样本
+5. **验证提取逻辑** - 确保答案解析正常工作
 
-### Quick Fixes
+### 快速修复
 ```python
 # Debug reward function
 def debug_reward(completions, **kwargs):
@@ -530,43 +529,42 @@ trainer.generate_completions(dataset[:1])  # Generate without updating
 
 ---
 
-## References and Resources
+## 参考资料和资源
 
-**Official Documentation:**
+**官方文档：**
 - TRL GRPO Trainer: https://huggingface.co/docs/trl/grpo_trainer
 - DeepSeek R1 Paper: https://arxiv.org/abs/2501.12948
 - Unsloth Docs: https://docs.unsloth.ai/
 
-**Example Repositories:**
+**示例仓库：**
 - Open R1 Implementation: https://github.com/huggingface/open-r1
 - TRL Examples: https://github.com/huggingface/trl/tree/main/examples
 
-**Recommended Reading:**
+**推荐阅读：**
 - Progressive Disclosure Pattern for agent instructions
 - Reward shaping in RL (Ng et al.)
 - LoRA paper (Hu et al., 2021)
 
 ---
 
-## Usage Instructions for Agents
+## 智能体使用说明
 
-When this skill is loaded:
+当加载本 skill 时：
 
-1. **Read this entire file** before implementing GRPO training
-2. **Start with the simplest reward function** (e.g., length-based) to validate setup
-3. **Use the templates** in `templates/` directory as starting points
-4. **Reference examples** in `examples/` for task-specific implementations
-5. **Follow the workflow** sequentially (don't skip steps)
-6. **Debug incrementally** - add one reward function at a time
+1. **在实现 GRPO 训练前阅读整个文件**
+2. **从最简单的奖励函数开始**（如基于长度的）来验证设置
+3. **使用模板**在 `templates/` 目录作为起点
+4. **参考示例**在 `examples/` 获取特定任务实现
+5. **按顺序遵循工作流**（不要跳过步骤）
+6. **增量调试** - 一次添加一个奖励函数
 
-**Critical Reminders:**
-- Always use multiple reward functions (3-5 is optimal)
-- Monitor reward metrics, not loss
-- Test reward functions before training
-- Start small (num_generations=4), scale up gradually
-- Save checkpoints frequently (every 100 steps)
+**关键提醒：**
+- 始终使用多个奖励函数（3-5 个最佳）
+- 监控奖励指标，而非损失
+- 训练前测试奖励函数
+- 从小规模开始（num_generations=4），逐步扩大
+- 频繁保存检查点（每 100 步）
 
-This skill is designed for **expert-level implementation**. Beginners should start with supervised fine-tuning before attempting GRPO.
-
+本 skill 专为**专家级实现**设计。初学者在尝试 GRPO 前应从监督微调开始。
 
 

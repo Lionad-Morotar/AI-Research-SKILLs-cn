@@ -1,6 +1,6 @@
 ---
 name: gguf-quantization
-description: GGUF format and llama.cpp quantization for efficient CPU/GPU inference. Use when deploying models on consumer hardware, Apple Silicon, or when needing flexible quantization from 2-8 bit without GPU requirements.
+description: GGUF 格式和 llama.cpp 量化，用于高效的 CPU/GPU 推理。适用于在消费级硬件、Apple Silicon 上部署模型，或在无需 GPU 的情况下进行 2-8 位灵活量化。
 version: 1.0.0
 author: Orchestra Research
 license: MIT
@@ -8,35 +8,35 @@ tags: [GGUF, Quantization, llama.cpp, CPU Inference, Apple Silicon, Model Compre
 dependencies: [llama-cpp-python>=0.2.0]
 ---
 
-# GGUF - Quantization Format for llama.cpp
+# GGUF - llama.cpp 的量化格式
 
-The GGUF (GPT-Generated Unified Format) is the standard file format for llama.cpp, enabling efficient inference on CPUs, Apple Silicon, and GPUs with flexible quantization options.
+GGUF（GPT-Generated Unified Format）是 llama.cpp 的标准文件格式，支持在 CPU、Apple Silicon 和 GPU 上通过灵活的量化选项进行高效推理。
 
-## When to use GGUF
+## 何时使用 GGUF
 
-**Use GGUF when:**
-- Deploying on consumer hardware (laptops, desktops)
-- Running on Apple Silicon (M1/M2/M3) with Metal acceleration
-- Need CPU inference without GPU requirements
-- Want flexible quantization (Q2_K to Q8_0)
-- Using local AI tools (LM Studio, Ollama, text-generation-webui)
+**使用 GGUF 的场景：**
+- 在消费级硬件（笔记本电脑、台式机）上部署
+- 在 Apple Silicon（M1/M2/M3）上运行，支持 Metal 加速
+- 需要 CPU 推理，无需 GPU
+- 需要灵活的量化选项（Q2_K 到 Q8_0）
+- 使用本地 AI 工具（LM Studio、Ollama、text-generation-webui）
 
-**Key advantages:**
-- **Universal hardware**: CPU, Apple Silicon, NVIDIA, AMD support
-- **No Python runtime**: Pure C/C++ inference
-- **Flexible quantization**: 2-8 bit with various methods (K-quants)
-- **Ecosystem support**: LM Studio, Ollama, koboldcpp, and more
-- **imatrix**: Importance matrix for better low-bit quality
+**主要优势：**
+- **通用硬件支持**：支持 CPU、Apple Silicon、NVIDIA、AMD
+- **无需 Python 运行时**：纯 C/C++ 推理
+- **灵活量化**：2-8 位，支持多种方法（K-quants）
+- **生态系统支持**：LM Studio、Ollama、koboldcpp 等
+- **imatrix**：重要性矩阵，提升低位量化质量
 
-**Use alternatives instead:**
-- **AWQ/GPTQ**: Maximum accuracy with calibration on NVIDIA GPUs
-- **HQQ**: Fast calibration-free quantization for HuggingFace
-- **bitsandbytes**: Simple integration with transformers library
-- **TensorRT-LLM**: Production NVIDIA deployment with maximum speed
+**替代方案：**
+- **AWQ/GPTQ**：在 NVIDIA GPU 上通过校准获得最大精度
+- **HQQ**：适用于 HuggingFace 的快速无校准量化
+- **bitsandbytes**：与 transformers 库简单集成
+- **TensorRT-LLM**：生产环境 NVIDIA 部署，最大速度
 
-## Quick start
+## 快速开始
 
-### Installation
+### 安装
 
 ```bash
 # Clone llama.cpp
@@ -56,7 +56,7 @@ make GGML_METAL=1
 pip install llama-cpp-python
 ```
 
-### Convert model to GGUF
+### 将模型转换为 GGUF
 
 ```bash
 # Install requirements
@@ -71,7 +71,7 @@ python convert_hf_to_gguf.py ./path/to/model \
     --outtype f16
 ```
 
-### Quantize model
+### 量化模型
 
 ```bash
 # Basic quantization to Q4_K_M
@@ -82,7 +82,7 @@ python convert_hf_to_gguf.py ./path/to/model \
 ./llama-quantize --imatrix model.imatrix model-f16.gguf model-q4_k_m.gguf Q4_K_M
 ```
 
-### Run inference
+### 运行推理
 
 ```bash
 # CLI inference
@@ -95,23 +95,23 @@ python convert_hf_to_gguf.py ./path/to/model \
 ./llama-cli -m model-q4_k_m.gguf -ngl 35 -p "Hello!"
 ```
 
-## Quantization types
+## 量化类型
 
-### K-quant methods (recommended)
+### K-quant 方法（推荐）
 
 | Type | Bits | Size (7B) | Quality | Use Case |
 |------|------|-----------|---------|----------|
-| Q2_K | 2.5 | ~2.8 GB | Low | Extreme compression |
-| Q3_K_S | 3.0 | ~3.0 GB | Low-Med | Memory constrained |
-| Q3_K_M | 3.3 | ~3.3 GB | Medium | Balance |
-| Q4_K_S | 4.0 | ~3.8 GB | Med-High | Good balance |
-| Q4_K_M | 4.5 | ~4.1 GB | High | **Recommended default** |
-| Q5_K_S | 5.0 | ~4.6 GB | High | Quality focused |
-| Q5_K_M | 5.5 | ~4.8 GB | Very High | High quality |
-| Q6_K | 6.0 | ~5.5 GB | Excellent | Near-original |
-| Q8_0 | 8.0 | ~7.2 GB | Best | Maximum quality |
+| Q2_K | 2.5 | ~2.8 GB | Low | 极限压缩 |
+| Q3_K_S | 3.0 | ~3.0 GB | Low-Med | 内存受限场景 |
+| Q3_K_M | 3.3 | ~3.3 GB | Medium | 平衡选择 |
+| Q4_K_S | 4.0 | ~3.8 GB | Med-High | 良好平衡 |
+| Q4_K_M | 4.5 | ~4.1 GB | High | **推荐默认选项** |
+| Q5_K_S | 5.0 | ~4.6 GB | High | 注重质量 |
+| Q5_K_M | 5.5 | ~4.8 GB | Very High | 高质量 |
+| Q6_K | 6.0 | ~5.5 GB | Excellent | 接近原始质量 |
+| Q8_0 | 8.0 | ~7.2 GB | Best | 最高质量 |
 
-### Legacy methods
+### 传统方法
 
 | Type | Description |
 |------|-------------|
@@ -120,11 +120,11 @@ python convert_hf_to_gguf.py ./path/to/model \
 | Q5_0 | 5-bit, basic |
 | Q5_1 | 5-bit with delta |
 
-**Recommendation**: Use K-quant methods (Q4_K_M, Q5_K_M) for best quality/size ratio.
+**推荐**：使用 K-quant 方法（Q4_K_M、Q5_K_M）获得最佳质量/体积比。
 
-## Conversion workflows
+## 转换工作流
 
-### Workflow 1: HuggingFace to GGUF
+### 工作流 1：HuggingFace 到 GGUF
 
 ```bash
 # 1. Download model
@@ -142,7 +142,7 @@ python convert_hf_to_gguf.py ./llama-3.1-8b \
 ./llama-cli -m llama-3.1-8b-q4_k_m.gguf -p "Hello!" -n 50
 ```
 
-### Workflow 2: With importance matrix (better quality)
+### 工作流 2：使用重要性矩阵（更高质量）
 
 ```bash
 # 1. Convert to GGUF
@@ -170,7 +170,7 @@ EOF
     Q4_K_M
 ```
 
-### Workflow 3: Multiple quantizations
+### 工作流 3：批量量化
 
 ```bash
 #!/bin/bash
@@ -188,7 +188,7 @@ for QUANT in Q4_K_M Q5_K_M Q6_K Q8_0; do
 done
 ```
 
-## Python usage
+## Python 使用
 
 ### llama-cpp-python
 
@@ -213,7 +213,7 @@ output = llm(
 print(output["choices"][0]["text"])
 ```
 
-### Chat completion
+### 聊天补全
 
 ```python
 from llama_cpp import Llama
@@ -238,7 +238,7 @@ response = llm.create_chat_completion(
 print(response["choices"][0]["message"]["content"])
 ```
 
-### Streaming
+### 流式输出
 
 ```python
 from llama_cpp import Llama
@@ -254,9 +254,9 @@ for chunk in llm(
     print(chunk["choices"][0]["text"], end="", flush=True)
 ```
 
-## Server mode
+## 服务器模式
 
-### Start OpenAI-compatible server
+### 启动 OpenAI 兼容服务器
 
 ```bash
 # Start server
@@ -274,7 +274,7 @@ python -m llama_cpp.server \
     --port 8080
 ```
 
-### Use with OpenAI client
+### 使用 OpenAI 客户端
 
 ```python
 from openai import OpenAI
@@ -292,7 +292,7 @@ response = client.chat.completions.create(
 print(response.choices[0].message.content)
 ```
 
-## Hardware optimization
+## 硬件优化
 
 ### Apple Silicon (Metal)
 
@@ -324,7 +324,7 @@ make clean && make GGML_CUDA=1
 CUDA_VISIBLE_DEVICES=0 ./llama-cli -m model.gguf -ngl 35
 ```
 
-### CPU optimization
+### CPU 优化
 
 ```bash
 # Build with AVX2/AVX512
@@ -342,7 +342,7 @@ llm = Llama(
 )
 ```
 
-## Integration with tools
+## 工具集成
 
 ### Ollama
 
@@ -380,24 +380,24 @@ cp model-q4_k_m.gguf text-generation-webui/models/
 python server.py --model model-q4_k_m.gguf --loader llama.cpp --n-gpu-layers 35
 ```
 
-## Best practices
+## 最佳实践
 
-1. **Use K-quants**: Q4_K_M offers best quality/size balance
-2. **Use imatrix**: Always use importance matrix for Q4 and below
-3. **GPU offload**: Offload as many layers as VRAM allows
-4. **Context length**: Start with 4096, increase if needed
-5. **Thread count**: Match physical CPU cores, not logical
-6. **Batch size**: Increase n_batch for faster prompt processing
+1. **使用 K-quants**：Q4_K_M 提供最佳质量/体积平衡
+2. **使用 imatrix**：Q4 及更低量化时务必使用重要性矩阵
+3. **GPU 卸载**：在显存允许范围内尽可能多地卸载层数
+4. **上下文长度**：从 4096 开始，按需增加
+5. **线程数**：匹配物理 CPU 核心数，而非逻辑核心数
+6. **批处理大小**：增加 n_batch 以加速提示词处理
 
-## Common issues
+## 常见问题
 
-**Model loads slowly:**
+**模型加载缓慢：**
 ```bash
 # Use mmap for faster loading
 ./llama-cli -m model.gguf --mmap
 ```
 
-**Out of memory:**
+**内存不足：**
 ```bash
 # Reduce GPU layers
 ./llama-cli -m model.gguf -ngl 20  # Reduce from 35
@@ -406,19 +406,19 @@ python server.py --model model-q4_k_m.gguf --loader llama.cpp --n-gpu-layers 35
 ./llama-quantize model-f16.gguf model-q3_k_m.gguf Q3_K_M
 ```
 
-**Poor quality at low bits:**
+**低位量化质量差：**
 ```bash
 # Always use imatrix for Q4 and below
 ./llama-imatrix -m model-f16.gguf -f calibration.txt -o model.imatrix
 ./llama-quantize --imatrix model.imatrix model-f16.gguf model-q4_k_m.gguf Q4_K_M
 ```
 
-## References
+## 参考资料
 
-- **[Advanced Usage](references/advanced-usage.md)** - Batching, speculative decoding, custom builds
-- **[Troubleshooting](references/troubleshooting.md)** - Common issues, debugging, benchmarks
+- **[Advanced Usage](references/advanced-usage.md)** - 批处理、投机解码、自定义构建
+- **[Troubleshooting](references/troubleshooting.md)** - 常见问题、调试、基准测试
 
-## Resources
+## 资源
 
 - **Repository**: https://github.com/ggml-org/llama.cpp
 - **Python Bindings**: https://github.com/abetlen/llama-cpp-python

@@ -1,16 +1,16 @@
-# Online RL Methods
+# 在线 RL 方法
 
-Guide to online reinforcement learning with PPO, GRPO, RLOO, and OnlineDPO.
+PPO、GRPO、RLOO 和 OnlineDPO 在线强化学习指南。
 
-## Overview
+## 概述
 
-Online RL generates completions during training and optimizes based on rewards.
+在线 RL 在训练期间生成补全并基于奖励进行优化。
 
-## PPO (Proximal Policy Optimization)
+## PPO（近端策略优化）
 
-Classic RL algorithm for LLM alignment.
+用于大语言模型对齐的经典 RL 算法。
 
-### Basic Usage
+### 基本用法
 
 ```bash
 python -m trl.scripts.ppo \
@@ -25,30 +25,30 @@ python -m trl.scripts.ppo \
     --kl_coef 0.05
 ```
 
-### Key Parameters
+### 关键参数
 
-- `kl_coef`: KL penalty (0.05-0.2)
-- `num_ppo_epochs`: Epochs per batch (2-4)
-- `cliprange`: PPO clip (0.1-0.3)
-- `vf_coef`: Value function coef (0.1)
+- `kl_coef`: KL 惩罚系数 (0.05-0.2)
+- `num_ppo_epochs`: 每批次轮数 (2-4)
+- `cliprange`: PPO 裁剪范围 (0.1-0.3)
+- `vf_coef`: 价值函数系数 (0.1)
 
-## GRPO (Group Relative Policy Optimization)
+## GRPO（组相对策略优化）
 
-Memory-efficient online RL.
+内存高效的在线 RL。
 
-### Basic Usage
+### 基本用法
 
 ```python
 from trl import GRPOTrainer, GRPOConfig
 from datasets import load_dataset
 
-# Define reward function
+# 定义奖励函数
 def reward_func(completions, **kwargs):
     return [len(set(c.split())) for c in completions]
 
 config = GRPOConfig(
     output_dir="model-grpo",
-    num_generations=4,  # Completions per prompt
+    num_generations=4,  # 每个提示词的补全数
     max_new_tokens=128
 )
 
@@ -61,22 +61,22 @@ trainer = GRPOTrainer(
 trainer.train()
 ```
 
-### Key Parameters
+### 关键参数
 
-- `num_generations`: 2-8 completions
+- `num_generations`: 2-8 个补全
 - `max_new_tokens`: 64-256
-- Learning rate: 1e-5 to 1e-4
+- 学习率: 1e-5 到 1e-4
 
-## Memory Comparison
+## 内存对比
 
-| Method | Memory (7B) | Speed | Use Case |
-|--------|-------------|-------|----------|
-| PPO | 40GB | Medium | Maximum control |
-| GRPO | 24GB | Fast | **Memory-constrained** |
-| OnlineDPO | 28GB | Fast | No reward model |
+| 方法 | 内存 (7B) | 速度 | 使用场景 |
+|------|-----------|------|----------|
+| PPO | 40GB | 中等 | 最大控制力 |
+| GRPO | 24GB | 快 | **内存受限** |
+| OnlineDPO | 28GB | 快 | 无需奖励模型 |
 
-## References
+## 参考资料
 
-- PPO paper: https://arxiv.org/abs/1707.06347
-- GRPO paper: https://arxiv.org/abs/2402.03300
-- TRL docs: https://huggingface.co/docs/trl/
+- PPO 论文: https://arxiv.org/abs/1707.06347
+- GRPO 论文: https://arxiv.org/abs/2402.03300
+- TRL 文档: https://huggingface.co/docs/trl/

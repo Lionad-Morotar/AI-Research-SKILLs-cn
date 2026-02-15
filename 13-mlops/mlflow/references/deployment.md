@@ -1,65 +1,65 @@
-# Deployment Guide
+# 部署指南
 
-Complete guide to deploying MLflow models to production environments.
+将 MLflow 模型部署到生产环境的完整指南。
 
-## Table of Contents
-- Deployment Options
-- Local Serving
-- REST API Serving
-- Docker Deployment
-- Cloud Deployment
-- Batch Inference
-- Production Patterns
-- Monitoring
+## 目录
+- 部署选项
+- 本地服务
+- REST API 服务
+- Docker 部署
+- 云平台部署
+- 批量推理
+- 生产模式
+- 监控
 
-## Deployment Options
+## 部署选项
 
-MLflow supports multiple deployment targets:
+MLflow 支持多种部署目标：
 
-| Target | Use Case | Complexity |
+| 目标 | 用例 | 复杂度 |
 |--------|----------|------------|
-| **Local Server** | Development, testing | Low |
-| **REST API** | Production serving | Medium |
-| **Docker** | Containerized deployment | Medium |
-| **AWS SageMaker** | Managed AWS deployment | High |
-| **Azure ML** | Managed Azure deployment | High |
-| **Kubernetes** | Scalable orchestration | High |
-| **Batch** | Offline predictions | Low |
+| **本地服务器** | 开发、测试 | 低 |
+| **REST API** | 生产服务 | 中 |
+| **Docker** | 容器化部署 | 中 |
+| **AWS SageMaker** | 托管 AWS 部署 | 高 |
+| **Azure ML** | 托管 Azure 部署 | 高 |
+| **Kubernetes** | 可扩展编排 | 高 |
+| **批量** | 离线预测 | 低 |
 
-## Local Serving
+## 本地服务
 
-### Serve Model Locally
+### 本地服务模型
 
 ```bash
-# Serve registered model
+# 服务已注册的模型
 mlflow models serve -m "models:/product-classifier/Production" -p 5001
 
-# Serve from run
+# 从运行中服务
 mlflow models serve -m "runs:/abc123/model" -p 5001
 
-# Serve with custom host
+# 使用自定义主机服务
 mlflow models serve -m "models:/my-model/Production" -h 0.0.0.0 -p 8080
 
-# Serve with workers (for scalability)
+# 使用多 worker 服务（用于扩展）
 mlflow models serve -m "models:/my-model/Production" -p 5001 --workers 4
 ```
 
-**Output:**
+**输出：**
 ```
 Serving model on http://127.0.0.1:5001
 ```
 
-### Test Local Server
+### 测试本地服务器
 
 ```bash
-# Single prediction
+# 单次预测
 curl http://127.0.0.1:5001/invocations \
   -H 'Content-Type: application/json' \
   -d '{
     "inputs": [[1.0, 2.0, 3.0, 4.0]]
   }'
 
-# Batch predictions
+# 批量预测
 curl http://127.0.0.1:5001/invocations \
   -H 'Content-Type: application/json' \
   -d '{
@@ -69,13 +69,13 @@ curl http://127.0.0.1:5001/invocations \
     ]
   }'
 
-# CSV input
+# CSV 输入
 curl http://127.0.0.1:5001/invocations \
   -H 'Content-Type: text/csv' \
   --data-binary @data.csv
 ```
 
-### Python Client
+### Python 客户端
 
 ```python
 import requests
@@ -95,9 +95,9 @@ predictions = response.json()
 print(predictions)
 ```
 
-## REST API Serving
+## REST API 服务
 
-### Build Custom Serving API
+### 构建自定义服务 API
 
 ```python
 from flask import Flask, request, jsonify
@@ -105,16 +105,16 @@ import mlflow.pyfunc
 
 app = Flask(__name__)
 
-# Load model on startup
+# 启动时加载模型
 model = mlflow.pyfunc.load_model("models:/product-classifier/Production")
 
 @app.route('/predict', methods=['POST'])
 def predict():
-    """Prediction endpoint."""
+    """预测端点。"""
     data = request.get_json()
     inputs = data.get('inputs')
 
-    # Make predictions
+    # 进行预测
     predictions = model.predict(inputs)
 
     return jsonify({
@@ -123,14 +123,14 @@ def predict():
 
 @app.route('/health', methods=['GET'])
 def health():
-    """Health check endpoint."""
+    """健康检查端点。"""
     return jsonify({'status': 'healthy'})
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5001)
 ```
 
-### FastAPI Serving
+### FastAPI 服务
 
 ```python
 from fastapi import FastAPI
@@ -140,7 +140,7 @@ import numpy as np
 
 app = FastAPI()
 
-# Load model
+# 加载模型
 model = mlflow.pyfunc.load_model("models:/product-classifier/Production")
 
 class PredictionRequest(BaseModel):
@@ -151,7 +151,7 @@ class PredictionResponse(BaseModel):
 
 @app.post("/predict", response_model=PredictionResponse)
 async def predict(request: PredictionRequest):
-    """Make predictions."""
+    """进行预测。"""
     inputs = np.array(request.inputs)
     predictions = model.predict(inputs)
 
@@ -159,94 +159,94 @@ async def predict(request: PredictionRequest):
 
 @app.get("/health")
 async def health():
-    """Health check."""
+    """健康检查。"""
     return {"status": "healthy"}
 
-# Run with: uvicorn main:app --host 0.0.0.0 --port 5001
+# 运行命令: uvicorn main:app --host 0.0.0.0 --port 5001
 ```
 
-## Docker Deployment
+## Docker 部署
 
-### Build Docker Image
+### 构建 Docker 镜像
 
 ```bash
-# Build Docker image with MLflow
+# 使用 MLflow 构建 Docker 镜像
 mlflow models build-docker \
   -m "models:/product-classifier/Production" \
   -n product-classifier:v1
 
-# Build with custom image name
+# 使用自定义镜像名构建
 mlflow models build-docker \
   -m "runs:/abc123/model" \
   -n my-registry/my-model:latest
 
-# Build and enable MLServer (for KServe/Seldon)
+# 构建并启用 MLServer（用于 KServe/Seldon）
 mlflow models build-docker \
   -m "models:/my-model/Production" \
   -n my-model:v1 \
   --enable-mlserver
 ```
 
-### Run Docker Container
+### 运行 Docker 容器
 
 ```bash
-# Run container
+# 运行容器
 docker run -p 5001:8080 product-classifier:v1
 
-# Run with environment variables
+# 使用环境变量运行
 docker run \
   -p 5001:8080 \
   -e MLFLOW_TRACKING_URI=http://mlflow-server:5000 \
   product-classifier:v1
 
-# Run with GPU support
+# 使用 GPU 支持运行
 docker run --gpus all -p 5001:8080 product-classifier:v1
 ```
 
-### Test Docker Container
+### 测试 Docker 容器
 
 ```bash
-# Test endpoint
+# 测试端点
 curl http://localhost:5001/invocations \
   -H 'Content-Type: application/json' \
   -d '{"inputs": [[1.0, 2.0, 3.0, 4.0]]}'
 ```
 
-### Custom Dockerfile
+### 自定义 Dockerfile
 
 ```dockerfile
 FROM python:3.9-slim
 
-# Install MLflow
+# 安装 MLflow
 RUN pip install mlflow boto3
 
-# Set working directory
+# 设置工作目录
 WORKDIR /app
 
-# Copy model (alternative to downloading from tracking server)
+# 复制模型（从跟踪服务器下载的替代方案）
 COPY model/ /app/model/
 
-# Expose port
+# 暴露端口
 EXPOSE 8080
 
-# Set environment variables
+# 设置环境变量
 ENV MLFLOW_TRACKING_URI=http://mlflow-server:5000
 
-# Serve model
+# 服务模型
 CMD ["mlflow", "models", "serve", "-m", "/app/model", "-h", "0.0.0.0", "-p", "8080"]
 ```
 
-## Cloud Deployment
+## 云平台部署
 
 ### AWS SageMaker
 
-#### Deploy to SageMaker
+#### 部署到 SageMaker
 
 ```bash
-# Build and push Docker image to ECR
+# 构建并推送 Docker 镜像到 ECR
 mlflow sagemaker build-and-push-container
 
-# Deploy model to SageMaker endpoint
+# 将模型部署到 SageMaker 端点
 mlflow deployments create \
   -t sagemaker \
   -m "models:/product-classifier/Production" \
@@ -261,7 +261,7 @@ mlflow deployments create \
 ```python
 import mlflow.sagemaker
 
-# Deploy to SageMaker
+# 部署到 SageMaker
 mlflow.sagemaker.deploy(
     app_name="product-classifier",
     model_uri="models:/product-classifier/Production",
@@ -276,7 +276,7 @@ mlflow.sagemaker.deploy(
 )
 ```
 
-#### Invoke SageMaker Endpoint
+#### 调用 SageMaker 端点
 
 ```python
 import boto3
@@ -284,46 +284,46 @@ import json
 
 runtime = boto3.client('sagemaker-runtime', region_name='us-west-2')
 
-# Prepare input
+# 准备输入
 data = {
     "inputs": [[1.0, 2.0, 3.0, 4.0]]
 }
 
-# Invoke endpoint
+# 调用端点
 response = runtime.invoke_endpoint(
     EndpointName='product-classifier',
     ContentType='application/json',
     Body=json.dumps(data)
 )
 
-# Parse response
+# 解析响应
 predictions = json.loads(response['Body'].read())
 print(predictions)
 ```
 
-#### Update SageMaker Endpoint
+#### 更新 SageMaker 端点
 
 ```bash
-# Update endpoint with new model version
+# 使用新模型版本更新端点
 mlflow deployments update \
   -t sagemaker \
   -m "models:/product-classifier/Production" \
   --name product-classifier-endpoint
 ```
 
-#### Delete SageMaker Endpoint
+#### 删除 SageMaker 端点
 
 ```bash
-# Delete endpoint
+# 删除端点
 mlflow deployments delete -t sagemaker --name product-classifier-endpoint
 ```
 
 ### Azure ML
 
-#### Deploy to Azure
+#### 部署到 Azure
 
 ```bash
-# Deploy to Azure ML
+# 部署到 Azure ML
 mlflow deployments create \
   -t azureml \
   -m "models:/product-classifier/Production" \
@@ -337,7 +337,7 @@ mlflow deployments create \
 ```python
 import mlflow.azureml
 
-# Deploy to Azure ML
+# 部署到 Azure ML
 mlflow.azureml.deploy(
     model_uri="models:/product-classifier/Production",
     workspace=workspace,
@@ -348,7 +348,7 @@ mlflow.azureml.deploy(
 
 ### Kubernetes (KServe)
 
-#### Deploy to Kubernetes
+#### 部署到 Kubernetes
 
 ```yaml
 # kserve-inference.yaml
@@ -365,63 +365,63 @@ spec:
 ```
 
 ```bash
-# Apply to cluster
+# 应用到集群
 kubectl apply -f kserve-inference.yaml
 
-# Check status
+# 检查状态
 kubectl get inferenceservice product-classifier
 
-# Get endpoint URL
+# 获取端点 URL
 kubectl get inferenceservice product-classifier -o jsonpath='{.status.url}'
 ```
 
-## Batch Inference
+## 批量推理
 
-### Batch Prediction with Spark
+### 使用 Spark 进行批量预测
 
 ```python
 import mlflow.pyfunc
 from pyspark.sql import SparkSession
 
-# Load model as Spark UDF
+# 将模型加载为 Spark UDF
 model_uri = "models:/product-classifier/Production"
 predict_udf = mlflow.pyfunc.spark_udf(spark, model_uri)
 
-# Load data
+# 加载数据
 df = spark.read.parquet("s3://bucket/data/")
 
-# Apply predictions
+# 应用预测
 predictions_df = df.withColumn(
     "prediction",
     predict_udf(*df.columns)
 )
 
-# Save results
+# 保存结果
 predictions_df.write.parquet("s3://bucket/predictions/")
 ```
 
-### Batch Prediction with Pandas
+### 使用 Pandas 进行批量预测
 
 ```python
 import mlflow.pyfunc
 import pandas as pd
 
-# Load model
+# 加载模型
 model = mlflow.pyfunc.load_model("models:/product-classifier/Production")
 
-# Load data in batches
+# 分批加载数据
 batch_size = 10000
 
 for chunk in pd.read_csv("large_data.csv", chunksize=batch_size):
-    # Make predictions
+    # 进行预测
     predictions = model.predict(chunk)
 
-    # Save results
+    # 保存结果
     chunk['prediction'] = predictions
     chunk.to_csv("predictions.csv", mode='a', header=False, index=False)
 ```
 
-### Scheduled Batch Job
+### 定时批量任务
 
 ```python
 import mlflow.pyfunc
@@ -429,64 +429,64 @@ import pandas as pd
 from datetime import datetime
 
 def batch_predict():
-    """Daily batch prediction job."""
-    # Load model
+    """每日批量预测任务。"""
+    # 加载模型
     model = mlflow.pyfunc.load_model("models:/product-classifier/Production")
 
-    # Load today's data
+    # 加载今日数据
     today = datetime.now().strftime("%Y-%m-%d")
     df = pd.read_parquet(f"s3://bucket/data/{today}/")
 
-    # Predict
+    # 预测
     predictions = model.predict(df)
 
-    # Save results
+    # 保存结果
     df['prediction'] = predictions
     df['prediction_date'] = today
     df.to_parquet(f"s3://bucket/predictions/{today}/")
 
-    print(f"✅ Batch prediction complete for {today}")
+    print(f"✅ {today} 批量预测完成")
 
-# Run with scheduler (e.g., Airflow, cron)
+# 使用调度器运行（如 Airflow、cron）
 batch_predict()
 ```
 
-## Production Patterns
+## 生产模式
 
-### Blue-Green Deployment
+### 蓝绿部署
 
 ```python
 import mlflow.pyfunc
 
-# Load both models
+# 加载两个模型
 blue_model = mlflow.pyfunc.load_model("models:/product-classifier@blue")
 green_model = mlflow.pyfunc.load_model("models:/product-classifier@green")
 
-# Switch traffic (controlled by feature flag)
+# 切换流量（通过功能标志控制）
 def get_model():
     if feature_flag.is_enabled("use_green_model"):
         return green_model
     else:
         return blue_model
 
-# Serve predictions
+# 服务预测
 def predict(inputs):
     model = get_model()
     return model.predict(inputs)
 ```
 
-### Canary Deployment
+### 金丝雀部署
 
 ```python
 import random
 import mlflow.pyfunc
 
-# Load models
+# 加载模型
 stable_model = mlflow.pyfunc.load_model("models:/product-classifier@stable")
 canary_model = mlflow.pyfunc.load_model("models:/product-classifier@canary")
 
 def predict_with_canary(inputs, canary_percentage=10):
-    """Route traffic: 90% stable, 10% canary."""
+    """路由流量：90% 稳定版，10% 金丝雀版。"""
     if random.random() * 100 < canary_percentage:
         model = canary_model
         version = "canary"
@@ -496,47 +496,47 @@ def predict_with_canary(inputs, canary_percentage=10):
 
     predictions = model.predict(inputs)
 
-    # Log which version was used
+    # 记录使用的版本
     log_prediction_metrics(version, predictions)
 
     return predictions
 ```
 
-### Shadow Deployment
+### 影子部署
 
 ```python
 import mlflow.pyfunc
 import asyncio
 
-# Load models
+# 加载模型
 production_model = mlflow.pyfunc.load_model("models:/product-classifier@production")
 shadow_model = mlflow.pyfunc.load_model("models:/product-classifier@shadow")
 
 async def predict_with_shadow(inputs):
-    """Run shadow model in parallel, return production results."""
-    # Production prediction (synchronous)
+    """并行运行影子模型，返回生产结果。"""
+    # 生产预测（同步）
     production_preds = production_model.predict(inputs)
 
-    # Shadow prediction (async, don't block)
+    # 影子预测（异步，不阻塞）
     asyncio.create_task(shadow_predict(inputs))
 
     return production_preds
 
 async def shadow_predict(inputs):
-    """Run shadow model and log results."""
+    """运行影子模型并记录结果。"""
     shadow_preds = shadow_model.predict(inputs)
 
-    # Compare predictions
+    # 比较预测
     log_shadow_comparison(shadow_preds)
 ```
 
-### Model Fallback
+### 模型降级
 
 ```python
 import mlflow.pyfunc
 
 class FallbackModel:
-    """Model with fallback on error."""
+    """出错时降级的模型。"""
 
     def __init__(self, primary_uri, fallback_uri):
         self.primary = mlflow.pyfunc.load_model(primary_uri)
@@ -546,10 +546,10 @@ class FallbackModel:
         try:
             return self.primary.predict(inputs)
         except Exception as e:
-            print(f"Primary model failed: {e}, using fallback")
+            print(f"主模型失败: {e}，使用降级模型")
             return self.fallback.predict(inputs)
 
-# Use it
+# 使用方式
 model = FallbackModel(
     primary_uri="models:/product-classifier@latest",
     fallback_uri="models:/product-classifier@stable"
@@ -558,63 +558,63 @@ model = FallbackModel(
 predictions = model.predict(inputs)
 ```
 
-## Monitoring
+## 监控
 
-### Log Predictions
+### 记录预测
 
 ```python
 import mlflow
 
 def predict_and_log(model, inputs):
-    """Make predictions and log to MLflow."""
+    """进行预测并记录到 MLflow。"""
     with mlflow.start_run(run_name="inference"):
-        # Predict
+        # 预测
         predictions = model.predict(inputs)
 
-        # Log inputs
+        # 记录输入
         mlflow.log_param("num_inputs", len(inputs))
 
-        # Log predictions
+        # 记录预测
         mlflow.log_metric("avg_prediction", predictions.mean())
         mlflow.log_metric("max_prediction", predictions.max())
         mlflow.log_metric("min_prediction", predictions.min())
 
-        # Log timestamp
+        # 记录时间戳
         import time
         mlflow.log_param("timestamp", time.time())
 
     return predictions
 ```
 
-### Model Performance Monitoring
+### 模型性能监控
 
 ```python
 import mlflow
 from sklearn.metrics import accuracy_score
 
 def monitor_model_performance(model, X_test, y_test):
-    """Monitor production model performance."""
+    """监控生产模型性能。"""
     with mlflow.start_run(run_name="production-monitoring"):
-        # Predict
+        # 预测
         predictions = model.predict(X_test)
 
-        # Calculate metrics
+        # 计算指标
         accuracy = accuracy_score(y_test, predictions)
 
-        # Log metrics
+        # 记录指标
         mlflow.log_metric("production_accuracy", accuracy)
         mlflow.log_param("test_samples", len(X_test))
 
-        # Alert if performance drops
+        # 如果性能下降则告警
         if accuracy < 0.85:
-            print(f"⚠️  Alert: Production accuracy dropped to {accuracy}")
-            # Send alert (e.g., Slack, PagerDuty)
+            print(f"⚠️  告警：生产准确率降至 {accuracy}")
+            # 发送告警（如 Slack、PagerDuty）
 
-# Run periodically (e.g., daily)
+# 定期运行（如每日）
 monitor_model_performance(model, X_test, y_test)
 ```
 
-### Request Logging
+### 请求日志
 
 ```python
 from flask import Flask, request, jsonify
@@ -631,13 +631,13 @@ def predict():
     data = request.get_json()
     inputs = data.get('inputs')
 
-    # Predict
+    # 预测
     predictions = model.predict(inputs)
 
-    # Calculate latency
+    # 计算延迟
     latency = (time.time() - start_time) * 1000  # ms
 
-    # Log request
+    # 记录请求
     with mlflow.start_run(run_name="inference"):
         mlflow.log_metric("latency_ms", latency)
         mlflow.log_param("num_inputs", len(inputs))
@@ -648,30 +648,30 @@ def predict():
     })
 ```
 
-## Best Practices
+## 最佳实践
 
-### 1. Use Model Registry URIs
+### 1. 使用模型注册表 URI
 
 ```python
-# ✅ Good: Load from registry
+# ✅ 好：从注册表加载
 model = mlflow.pyfunc.load_model("models:/product-classifier/Production")
 
-# ❌ Bad: Hard-code run IDs
+# ❌ 差：硬编码运行 ID
 model = mlflow.pyfunc.load_model("runs:/abc123/model")
 ```
 
-### 2. Implement Health Checks
+### 2. 实现健康检查
 
 ```python
 @app.route('/health', methods=['GET'])
 def health():
-    """Comprehensive health check."""
+    """全面的健康检查。"""
     try:
-        # Check model loaded
+        # 检查模型是否加载
         if model is None:
             return jsonify({'status': 'unhealthy', 'reason': 'model not loaded'}), 503
 
-        # Check model can predict
+        # 检查模型能否预测
         test_input = [[1.0, 2.0, 3.0, 4.0]]
         _ = model.predict(test_input)
 
@@ -681,15 +681,15 @@ def health():
         return jsonify({'status': 'unhealthy', 'reason': str(e)}), 503
 ```
 
-### 3. Version Your Deployment
+### 3. 版本化你的部署
 
 ```python
-# Tag Docker images with model version
+# 用模型版本标记 Docker 镜像
 mlflow models build-docker \
   -m "models:/product-classifier/Production" \
   -n product-classifier:v5
 
-# Track deployment version
+# 跟踪部署版本
 client.set_model_version_tag(
     name="product-classifier",
     version="5",
@@ -698,37 +698,37 @@ client.set_model_version_tag(
 )
 ```
 
-### 4. Use Environment Variables
+### 4. 使用环境变量
 
 ```python
 import os
 import mlflow.pyfunc
 
-# Configuration via environment
+# 通过环境变量配置
 TRACKING_URI = os.getenv("MLFLOW_TRACKING_URI", "http://localhost:5000")
 MODEL_NAME = os.getenv("MODEL_NAME", "product-classifier")
 MODEL_STAGE = os.getenv("MODEL_STAGE", "Production")
 
 mlflow.set_tracking_uri(TRACKING_URI)
 
-# Load model
+# 加载模型
 model_uri = f"models:/{MODEL_NAME}/{MODEL_STAGE}"
 model = mlflow.pyfunc.load_model(model_uri)
 ```
 
-### 5. Implement Graceful Shutdown
+### 5. 实现优雅关闭
 
 ```python
 import signal
 import sys
 
 def signal_handler(sig, frame):
-    """Handle shutdown gracefully."""
-    print("Shutting down gracefully...")
+    """优雅地处理关闭。"""
+    print("正在优雅关闭...")
 
-    # Close connections
-    # Save state
-    # Finish pending requests
+    # 关闭连接
+    # 保存状态
+    # 完成待处理请求
 
     sys.exit(0)
 
@@ -736,9 +736,9 @@ signal.signal(signal.SIGINT, signal_handler)
 signal.signal(signal.SIGTERM, signal_handler)
 ```
 
-## Resources
+## 资源
 
-- **MLflow Deployment**: https://mlflow.org/docs/latest/deployment/
-- **SageMaker Integration**: https://mlflow.org/docs/latest/python_api/mlflow.sagemaker.html
-- **Azure ML Integration**: https://mlflow.org/docs/latest/python_api/mlflow.azureml.html
-- **KServe Integration**: https://kserve.github.io/website/latest/modelserving/v1beta1/mlflow/v2/
+- **MLflow 部署**: https://mlflow.org/docs/latest/deployment/
+- **SageMaker 集成**: https://mlflow.org/docs/latest/python_api/mlflow.sagemaker.html
+- **Azure ML 集成**: https://mlflow.org/docs/latest/python_api/mlflow.azureml.html
+- **KServe 集成**: https://kserve.github.io/website/latest/modelserving/v1beta1/mlflow/v2/

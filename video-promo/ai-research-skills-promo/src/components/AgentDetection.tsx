@@ -44,7 +44,7 @@ const AgentItem: React.FC<AgentItemProps> = ({ name, path, delay }) => {
   const opacity = interpolate(itemSpring, [0, 1], [0, 1]);
   const translateX = interpolate(itemSpring, [0, 1], [-20, 0]);
 
-  // Checkmark animation
+  // 勾选动画
   const checkDelay = 8;
   const checkSpring = spring({
     frame: adjustedFrame - checkDelay,
@@ -97,7 +97,7 @@ export const AgentDetection: React.FC<AgentDetectionProps> = ({
 
   const staggerDelay = 0.2 * fps;
 
-  // Header animation
+  // 标题动画
   const headerSpring = spring({
     frame: Math.max(0, frame - startDelay),
     fps,
@@ -122,7 +122,7 @@ export const AgentDetection: React.FC<AgentDetectionProps> = ({
           opacity: headerOpacity,
         }}
       >
-        ✓ Found 5 coding agents
+        ✓ 发现 5 个编程智能体
       </div>
 
       <div

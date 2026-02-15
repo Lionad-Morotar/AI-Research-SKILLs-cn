@@ -1,95 +1,95 @@
-# GPTQ Troubleshooting Guide
+# GPTQ 故障排除指南
 
-Common issues and solutions for GPTQ quantization and inference.
+GPTQ 量化和推理的常见问题及解决方案。
 
-## Installation Issues
+## 安装问题
 
-### CUDA mismatch
+### CUDA 不匹配
 ```bash
-# Check CUDA version
+# 检查 CUDA 版本
 nvcc --version
 python -c "import torch; print(torch.version.cuda)"
 
-# Install matching version
+# 安装匹配版本
 pip install auto-gptq --extra-index-url https://huggingface.github.io/autogptq-index/whl/cu118/  # CUDA 11.8
 ```
 
-### Build errors
+### 构建错误
 ```bash
-# Install build dependencies
+# 安装构建依赖
 pip install auto-gptq --no-build-isolation
 
-# On Ubuntu
+# Ubuntu
 sudo apt-get install python3-dev
 ```
 
-## Runtime Issues
+## 运行时问题
 
-### Slow inference
+### 推理速度慢
 ```python
-# Try different backends
+# 尝试不同后端
 model = AutoGPTQForCausalLM.from_quantized(
     model_name,
-    use_exllama=True  # Fastest (try v1 or v2)
+    use_exllama=True  # 最快（尝试 v1 或 v2）
 )
 
-# Or Marlin (Ampere+ GPUs)
+# 或 Marlin（Ampere+ GPU）
 model = AutoGPTQForCausalLM.from_quantized(
     model_name,
     use_marlin=True
 )
 ```
 
-### OOM during inference
+### 推理时 OOM
 ```python
-# Reduce batch size
+# 减少批量大小
 outputs = model.generate(**inputs, batch_size=1)
 
-# Use CPU offloading
+# 使用 CPU 卸载
 model = AutoGPTQForCausalLM.from_quantized(
     model_name,
     device_map="auto",
     max_memory={"cpu": "100GB"}
 )
 
-# Reduce context
-model.seqlen = 1024  # Instead of 2048
+# 减少上下文
+model.seqlen = 1024  # 而不是 2048
 ```
 
-### Poor quality outputs
+### 输出质量差
 ```python
-# Requantize with better calibration
-# 1. Use more samples (256 instead of 128)
-# 2. Use domain-specific data
-# 3. Lower dampening: damp_percent=0.005
-# 4. Enable desc_act=True
+# 用更好的校准重新量化
+# 1. 使用更多样本（256 而不是 128）
+# 2. 使用特定领域数据
+# 3. 更低阻尼：damp_percent=0.005
+# 4. 启用 desc_act=True
 ```
 
-## Quantization Issues
+## 量化问题
 
-### Very slow quantization
+### 量化非常慢
 ```bash
-# Expected times (7B model):
-# - A100: 10-15 min
-# - RTX 4090: 20-30 min
-# - CPU: 2-4 hours
+# 预期时间（7B 模型）：
+# - A100: 10-15 分钟
+# - RTX 4090: 20-30 分钟
+# - CPU: 2-4 小时
 
-# Speed up:
-# 1. Use GPU
-# 2. Reduce samples (64 instead of 256)
-# 3. Disable desc_act
-# 4. Use multi-GPU
+# 加速方法：
+# 1. 使用 GPU
+# 2. 减少样本（64 而不是 256）
+# 3. 禁用 desc_act
+# 4. 使用多 GPU
 ```
 
-### Quantization crashes
+### 量化崩溃
 ```python
-# Reduce memory usage
+# 减少内存使用
 model = AutoGPTQForCausalLM.from_pretrained(
     model_name,
     device_map="auto",
-    max_memory={"cpu": "100GB"}  # Offload to CPU
+    max_memory={"cpu": "100GB"}  # 卸载到 CPU
 )
 
-# Or quantize layer-by-layer (slower but works)
+# 或逐层量化（更慢但可行）
 model.quantize(calibration_data, batch_size=1)
 ```

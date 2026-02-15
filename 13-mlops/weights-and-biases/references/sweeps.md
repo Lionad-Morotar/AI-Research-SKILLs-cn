@@ -1,26 +1,26 @@
-# Comprehensive Hyperparameter Sweeps Guide
+# 全面超参数扫描指南
 
-Complete guide to hyperparameter optimization with W&B Sweeps.
+使用 W&B Sweeps 进行超参数优化的完整指南。
 
-## Table of Contents
-- Sweep Configuration
-- Search Strategies
-- Parameter Distributions
-- Early Termination
-- Parallel Execution
-- Advanced Patterns
-- Real-World Examples
+## 目录
+- 扫描配置
+- 搜索策略
+- 参数分布
+- 提前终止
+- 并行执行
+- 高级模式
+- 实际示例
 
-## Sweep Configuration
+## 扫描配置
 
-### Basic Sweep Config
+### 基本扫描配置
 
 ```python
 sweep_config = {
-    'method': 'bayes',  # Search strategy
+    'method': 'bayes',  # 搜索策略
     'metric': {
         'name': 'val/accuracy',
-        'goal': 'maximize'  # or 'minimize'
+        'goal': 'maximize'  # 或 'minimize'
     },
     'parameters': {
         'learning_rate': {
@@ -34,63 +34,63 @@ sweep_config = {
     }
 }
 
-# Initialize sweep
+# 初始化扫描
 sweep_id = wandb.sweep(sweep_config, project="my-project")
 ```
 
-### Complete Config Example
+### 完整配置示例
 
 ```python
 sweep_config = {
-    # Required: Search method
+    # 必需：搜索方法
     'method': 'bayes',
 
-    # Required: Optimization metric
+    # 必需：优化指标
     'metric': {
         'name': 'val/f1_score',
         'goal': 'maximize'
     },
 
-    # Required: Parameters to search
+    # 必需：要搜索的参数
     'parameters': {
-        # Continuous parameter
+        # 连续参数
         'learning_rate': {
             'distribution': 'log_uniform',
             'min': 1e-5,
             'max': 1e-1
         },
 
-        # Discrete values
+        # 离散值
         'batch_size': {
             'values': [16, 32, 64, 128]
         },
 
-        # Categorical
+        # 分类
         'optimizer': {
             'values': ['adam', 'sgd', 'rmsprop', 'adamw']
         },
 
-        # Uniform distribution
+        # 均匀分布
         'dropout': {
             'distribution': 'uniform',
             'min': 0.1,
             'max': 0.5
         },
 
-        # Integer range
+        # 整数范围
         'num_layers': {
             'distribution': 'int_uniform',
             'min': 2,
             'max': 10
         },
 
-        # Fixed value (constant across runs)
+        # 固定值（跨运行不变）
         'epochs': {
             'value': 50
         }
     },
 
-    # Optional: Early termination
+    # 可选：提前终止
     'early_terminate': {
         'type': 'hyperband',
         'min_iter': 5,
@@ -101,11 +101,11 @@ sweep_config = {
 }
 ```
 
-## Search Strategies
+## 搜索策略
 
-### 1. Grid Search
+### 1. 网格搜索
 
-Exhaustively search all combinations.
+穷举搜索所有组合。
 
 ```python
 sweep_config = {
@@ -123,27 +123,27 @@ sweep_config = {
     }
 }
 
-# Total runs: 3 × 3 × 2 = 18 runs
+# 总运行次数：3 × 3 × 2 = 18 次
 ```
 
-**Pros:**
-- Comprehensive search
-- Reproducible results
-- No randomness
+**优点：**
+- 全面搜索
+- 结果可复现
+- 无随机性
 
-**Cons:**
-- Exponential growth with parameters
-- Inefficient for continuous parameters
-- Not scalable beyond 3-4 parameters
+**缺点：**
+- 参数增加时呈指数增长
+- 对连续参数效率低
+- 超过 3-4 个参数时不可扩展
 
-**When to use:**
-- Few parameters (< 4)
-- All discrete values
-- Need complete coverage
+**何时使用：**
+- 参数较少（< 4 个）
+- 全部为离散值
+- 需要完全覆盖
 
-### 2. Random Search
+### 2. 随机搜索
 
-Randomly sample parameter combinations.
+随机采样参数组合。
 
 ```python
 sweep_config = {
@@ -170,28 +170,28 @@ sweep_config = {
     }
 }
 
-# Run 100 random trials
+# 运行 100 次随机试验
 wandb.agent(sweep_id, function=train, count=100)
 ```
 
-**Pros:**
-- Scales to many parameters
-- Can run indefinitely
-- Often finds good solutions quickly
+**优点：**
+- 可扩展到多个参数
+- 可无限运行
+- 通常能快速找到好的解决方案
 
-**Cons:**
-- No learning from previous runs
-- May miss optimal region
-- Results vary with random seed
+**缺点：**
+- 不从之前的运行中学习
+- 可能错过最优区域
+- 结果随随机种子变化
 
-**When to use:**
-- Many parameters (> 4)
-- Quick exploration
-- Limited budget
+**何时使用：**
+- 参数较多（> 4 个）
+- 快速探索
+- 预算有限
 
-### 3. Bayesian Optimization (Recommended)
+### 3. 贝叶斯优化（推荐）
 
-Learn from previous trials to sample promising regions.
+从之前的试验中学习，采样有希望的区域。
 
 ```python
 sweep_config = {
@@ -223,48 +223,48 @@ sweep_config = {
 }
 ```
 
-**Pros:**
-- Most sample-efficient
-- Learns from past trials
-- Focuses on promising regions
+**优点：**
+- 样本效率最高
+- 从过去试验中学习
+- 聚焦于有希望的区域
 
-**Cons:**
-- Initial random exploration phase
-- May get stuck in local optima
-- Slower per iteration
+**缺点：**
+- 初始随机探索阶段
+- 可能陷入局部最优
+- 每次迭代较慢
 
-**When to use:**
-- Expensive training runs
-- Need best performance
-- Limited compute budget
+**何时使用：**
+- 训练运行成本高
+- 需要最佳性能
+- 计算预算有限
 
-## Parameter Distributions
+## 参数分布
 
-### Continuous Distributions
+### 连续分布
 
 ```python
-# Log-uniform: Good for learning rates, regularization
+# 对数均匀：适合学习率、正则化
 'learning_rate': {
     'distribution': 'log_uniform',
     'min': 1e-6,
     'max': 1e-1
 }
 
-# Uniform: Good for dropout, momentum
+# 均匀：适合 dropout、动量
 'dropout': {
     'distribution': 'uniform',
     'min': 0.0,
     'max': 0.5
 }
 
-# Normal distribution
+# 正态分布
 'parameter': {
     'distribution': 'normal',
     'mu': 0.5,
     'sigma': 0.1
 }
 
-# Log-normal distribution
+# 对数正态分布
 'parameter': {
     'distribution': 'log_normal',
     'mu': 0.0,
@@ -272,30 +272,30 @@ sweep_config = {
 }
 ```
 
-### Discrete Distributions
+### 离散分布
 
 ```python
-# Fixed values
+# 固定值
 'batch_size': {
     'values': [16, 32, 64, 128, 256]
 }
 
-# Integer uniform
+# 整数均匀
 'num_layers': {
     'distribution': 'int_uniform',
     'min': 2,
     'max': 10
 }
 
-# Quantized uniform (step size)
+# 量化均匀（步长）
 'layer_size': {
     'distribution': 'q_uniform',
     'min': 32,
     'max': 512,
-    'q': 32  # Step by 32: 32, 64, 96, 128...
+    'q': 32  # 按 32 递增：32, 64, 96, 128...
 }
 
-# Quantized log-uniform
+# 量化对数均匀
 'hidden_size': {
     'distribution': 'q_log_uniform',
     'min': 32,
@@ -304,28 +304,28 @@ sweep_config = {
 }
 ```
 
-### Categorical Parameters
+### 分类参数
 
 ```python
-# Optimizers
+# 优化器
 'optimizer': {
     'values': ['adam', 'sgd', 'rmsprop', 'adamw']
 }
 
-# Model architectures
+# 模型架构
 'model': {
     'values': ['resnet18', 'resnet34', 'resnet50', 'efficientnet_b0']
 }
 
-# Activation functions
+# 激活函数
 'activation': {
     'values': ['relu', 'gelu', 'silu', 'leaky_relu']
 }
 ```
 
-## Early Termination
+## 提前终止
 
-Stop underperforming runs early to save compute.
+提前停止表现不佳的运行以节省计算资源。
 
 ### Hyperband
 
@@ -335,23 +335,23 @@ sweep_config = {
     'metric': {'name': 'val/accuracy', 'goal': 'maximize'},
     'parameters': {...},
 
-    # Hyperband early termination
+    # Hyperband 提前终止
     'early_terminate': {
         'type': 'hyperband',
-        'min_iter': 3,      # Minimum iterations before termination
-        's': 2,             # Bracket count
-        'eta': 3,           # Downsampling rate
-        'max_iter': 27      # Maximum iterations
+        'min_iter': 3,      # 终止前的最小迭代次数
+        's': 2,             # 分组数量
+        'eta': 3,           # 下采样率
+        'max_iter': 27      # 最大迭代次数
     }
 }
 ```
 
-**How it works:**
-- Runs trials in brackets
-- Keeps top 1/eta performers each round
-- Eliminates bottom performers early
+**工作原理：**
+- 在分组中运行试验
+- 每轮保留前 1/eta 的表现者
+- 早早淘汰底部表现者
 
-### Custom Termination
+### 自定义终止
 
 ```python
 def train():
@@ -363,36 +363,36 @@ def train():
 
         wandb.log({'val/accuracy': val_acc, 'epoch': epoch})
 
-        # Custom early stopping
+        # 自定义早停
         if epoch > 5 and val_acc < 0.5:
-            print("Early stop: Poor performance")
+            print("早停：表现不佳")
             break
 
         if epoch > 10 and val_acc > best_acc - 0.01:
-            print("Early stop: No improvement")
+            print("早停：无改进")
             break
 ```
 
-## Training Function
+## 训练函数
 
-### Basic Template
+### 基本模板
 
 ```python
 def train():
-    # Initialize W&B run
+    # 初始化 W&B 运行
     run = wandb.init()
 
-    # Get hyperparameters
+    # 获取超参数
     config = wandb.config
 
-    # Build model with config
+    # 使用配置构建模型
     model = build_model(
         hidden_size=config.hidden_size,
         num_layers=config.num_layers,
         dropout=config.dropout
     )
 
-    # Create optimizer
+    # 创建优化器
     optimizer = create_optimizer(
         model.parameters(),
         name=config.optimizer,
@@ -400,17 +400,17 @@ def train():
         weight_decay=config.weight_decay
     )
 
-    # Training loop
+    # 训练循环
     for epoch in range(config.epochs):
-        # Train
+        # 训练
         train_loss, train_acc = train_epoch(
             model, optimizer, train_loader, config.batch_size
         )
 
-        # Validate
+        # 验证
         val_loss, val_acc = validate(model, val_loader)
 
-        # Log metrics
+        # 记录指标
         wandb.log({
             'train/loss': train_loss,
             'train/accuracy': train_acc,
@@ -419,15 +419,15 @@ def train():
             'epoch': epoch
         })
 
-    # Log final model
+    # 记录最终模型
     torch.save(model.state_dict(), 'model.pth')
     wandb.save('model.pth')
 
-    # Finish run
+    # 结束运行
     wandb.finish()
 ```
 
-### With PyTorch
+### 使用 PyTorch
 
 ```python
 import torch
@@ -439,20 +439,20 @@ def train():
     run = wandb.init()
     config = wandb.config
 
-    # Data
+    # 数据
     train_loader = DataLoader(
         train_dataset,
         batch_size=config.batch_size,
         shuffle=True
     )
 
-    # Model
+    # 模型
     model = ResNet(
         num_classes=config.num_classes,
         dropout=config.dropout
     ).to(device)
 
-    # Optimizer
+    # 优化器
     if config.optimizer == 'adam':
         optimizer = torch.optim.Adam(
             model.parameters(),
@@ -467,12 +467,12 @@ def train():
             weight_decay=config.weight_decay
         )
 
-    # Scheduler
+    # 调度器
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
         optimizer, T_max=config.epochs
     )
 
-    # Training
+    # 训练
     for epoch in range(config.epochs):
         model.train()
         train_loss = 0.0
@@ -488,14 +488,14 @@ def train():
 
             train_loss += loss.item()
 
-        # Validation
+        # 验证
         model.eval()
         val_loss, val_acc = validate(model, val_loader)
 
-        # Step scheduler
+        # 调度器步进
         scheduler.step()
 
-        # Log
+        # 记录
         wandb.log({
             'train/loss': train_loss / len(train_loader),
             'val/loss': val_loss,
@@ -505,61 +505,61 @@ def train():
         })
 ```
 
-## Parallel Execution
+## 并行执行
 
-### Multiple Agents
+### 多智能体
 
-Run sweep agents in parallel to speed up search.
+并行运行扫描智能体以加速搜索。
 
 ```python
-# Initialize sweep once
+# 初始化扫描一次
 sweep_id = wandb.sweep(sweep_config, project="my-project")
 
-# Run multiple agents in parallel
-# Agent 1 (Terminal 1)
+# 并行运行多个智能体
+# 智能体 1（终端 1）
 wandb.agent(sweep_id, function=train, count=20)
 
-# Agent 2 (Terminal 2)
+# 智能体 2（终端 2）
 wandb.agent(sweep_id, function=train, count=20)
 
-# Agent 3 (Terminal 3)
+# 智能体 3（终端 3）
 wandb.agent(sweep_id, function=train, count=20)
 
-# Total: 60 runs across 3 agents
+# 总计：跨 3 个智能体 60 次运行
 ```
 
-### Multi-GPU Execution
+### 多 GPU 执行
 
 ```python
 import os
 
 def train():
-    # Get available GPU
+    # 获取可用 GPU
     gpu_id = os.environ.get('CUDA_VISIBLE_DEVICES', '0')
 
     run = wandb.init()
     config = wandb.config
 
-    # Train on specific GPU
+    # 在特定 GPU 上训练
     device = torch.device(f'cuda:{gpu_id}')
     model = model.to(device)
 
-    # ... rest of training ...
+    # ... 其余训练 ...
 
-# Run agents on different GPUs
-# Terminal 1
+# 在不同 GPU 上运行智能体
+# 终端 1
 # CUDA_VISIBLE_DEVICES=0 wandb agent sweep_id
 
-# Terminal 2
+# 终端 2
 # CUDA_VISIBLE_DEVICES=1 wandb agent sweep_id
 
-# Terminal 3
+# 终端 3
 # CUDA_VISIBLE_DEVICES=2 wandb agent sweep_id
 ```
 
-## Advanced Patterns
+## 高级模式
 
-### Nested Parameters
+### 嵌套参数
 
 ```python
 sweep_config = {
@@ -591,7 +591,7 @@ sweep_config = {
     }
 }
 
-# Access nested config
+# 访问嵌套配置
 def train():
     run = wandb.init()
     model_type = wandb.config.model.type
@@ -600,7 +600,7 @@ def train():
     lr = wandb.config.optimizer.lr
 ```
 
-### Conditional Parameters
+### 条件参数
 
 ```python
 sweep_config = {
@@ -614,7 +614,7 @@ sweep_config = {
             'min': 1e-5,
             'max': 1e-1
         },
-        # Only used if optimizer == 'sgd'
+        # 仅当 optimizer == 'sgd' 时使用
         'momentum': {
             'distribution': 'uniform',
             'min': 0.5,
@@ -636,13 +636,13 @@ def train():
         optimizer = torch.optim.SGD(
             model.parameters(),
             lr=config.learning_rate,
-            momentum=config.momentum  # Conditional parameter
+            momentum=config.momentum  # 条件参数
         )
 ```
 
-## Real-World Examples
+## 实际示例
 
-### Image Classification
+### 图像分类
 
 ```python
 sweep_config = {
@@ -652,7 +652,7 @@ sweep_config = {
         'goal': 'maximize'
     },
     'parameters': {
-        # Model
+        # 模型
         'architecture': {
             'values': ['resnet50', 'resnet101', 'efficientnet_b0', 'efficientnet_b3']
         },
@@ -660,7 +660,7 @@ sweep_config = {
             'values': [True, False]
         },
 
-        # Training
+        # 训练
         'learning_rate': {
             'distribution': 'log_uniform',
             'min': 1e-5,
@@ -678,7 +678,7 @@ sweep_config = {
             'max': 1e-2
         },
 
-        # Regularization
+        # 正则化
         'dropout': {
             'distribution': 'uniform',
             'min': 0.0,
@@ -690,7 +690,7 @@ sweep_config = {
             'max': 0.2
         },
 
-        # Data augmentation
+        # 数据增强
         'mixup_alpha': {
             'distribution': 'uniform',
             'min': 0.0,
@@ -709,19 +709,19 @@ sweep_config = {
 }
 ```
 
-### NLP Fine-Tuning
+### NLP 微调
 
 ```python
 sweep_config = {
     'method': 'bayes',
     'metric': {'name': 'eval/f1', 'goal': 'maximize'},
     'parameters': {
-        # Model
+        # 模型
         'model_name': {
             'values': ['bert-base-uncased', 'roberta-base', 'distilbert-base-uncased']
         },
 
-        # Training
+        # 训练
         'learning_rate': {
             'distribution': 'log_uniform',
             'min': 1e-6,
@@ -744,7 +744,7 @@ sweep_config = {
             'max': 1e-1
         },
 
-        # Optimizer
+        # 优化器
         'adam_beta1': {
             'distribution': 'uniform',
             'min': 0.8,
@@ -759,41 +759,41 @@ sweep_config = {
 }
 ```
 
-## Best Practices
+## 最佳实践
 
-### 1. Start Small
+### 1. 从小开始
 
 ```python
-# Initial exploration: Random search, 20 runs
+# 初始探索：随机搜索，20 次运行
 sweep_config_v1 = {
     'method': 'random',
     'parameters': {...}
 }
 wandb.agent(sweep_id_v1, train, count=20)
 
-# Refined search: Bayes, narrow ranges
+# 精细搜索：贝叶斯，缩小范围
 sweep_config_v2 = {
     'method': 'bayes',
     'parameters': {
         'learning_rate': {
-            'min': 5e-5,  # Narrowed from 1e-6 to 1e-4
+            'min': 5e-5,  # 从 1e-6 到 1e-4 缩小
             'max': 1e-4
         }
     }
 }
 ```
 
-### 2. Use Log Scales
+### 2. 使用对数刻度
 
 ```python
-# ✅ Good: Log scale for learning rate
+# ✅ 好：学习率使用对数刻度
 'learning_rate': {
     'distribution': 'log_uniform',
     'min': 1e-6,
     'max': 1e-2
 }
 
-# ❌ Bad: Linear scale
+# ❌ 差：线性刻度
 'learning_rate': {
     'distribution': 'uniform',
     'min': 0.000001,
@@ -801,29 +801,29 @@ sweep_config_v2 = {
 }
 ```
 
-### 3. Set Reasonable Ranges
+### 3. 设置合理范围
 
 ```python
-# Base ranges on prior knowledge
-'learning_rate': {'min': 1e-5, 'max': 1e-3},  # Typical for Adam
-'batch_size': {'values': [16, 32, 64]},       # GPU memory limits
-'dropout': {'min': 0.1, 'max': 0.5}           # Too high hurts training
+# 基于先验知识设定范围
+'learning_rate': {'min': 1e-5, 'max': 1e-3},  # Adam 的典型值
+'batch_size': {'values': [16, 32, 64]},       # GPU 内存限制
+'dropout': {'min': 0.1, 'max': 0.5}           # 太高会影响训练
 ```
 
-### 4. Monitor Resource Usage
+### 4. 监控资源使用
 
 ```python
 def train():
     run = wandb.init()
 
-    # Log system metrics
+    # 记录系统指标
     wandb.log({
         'system/gpu_memory_allocated': torch.cuda.memory_allocated(),
         'system/gpu_memory_reserved': torch.cuda.memory_reserved()
     })
 ```
 
-### 5. Save Best Models
+### 5. 保存最佳模型
 
 ```python
 def train():
@@ -835,13 +835,13 @@ def train():
 
         if val_acc > best_acc:
             best_acc = val_acc
-            # Save best checkpoint
+            # 保存最佳检查点
             torch.save(model.state_dict(), 'best_model.pth')
             wandb.save('best_model.pth')
 ```
 
-## Resources
+## 资源
 
-- **Sweeps Documentation**: https://docs.wandb.ai/guides/sweeps
-- **Configuration Reference**: https://docs.wandb.ai/guides/sweeps/configuration
-- **Examples**: https://github.com/wandb/examples/tree/master/examples/wandb-sweeps
+- **扫描文档**: https://docs.wandb.ai/guides/sweeps
+- **配置参考**: https://docs.wandb.ai/guides/sweeps/configuration
+- **示例**: https://github.com/wandb/examples/tree/master/examples/wandb-sweeps

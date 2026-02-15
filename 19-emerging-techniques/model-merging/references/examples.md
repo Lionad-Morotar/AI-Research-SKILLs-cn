@@ -1,21 +1,21 @@
-# Model Merging Examples
+# 模型合并示例
 
-Real-world merge configurations from successful models on HuggingFace and research papers.
+来自 HuggingFace 成功模型和研究论文的真实世界合并配置。
 
-## Table of Contents
-- Successful Merges
-- Mixtral-based Merges
-- Llama-based Merges
-- Task-Specific Merges
-- Production Examples
+## 目录
+- 成功合并
+- 基于 Mixtral 的合并
+- 基于 Llama 的合并
+- 任务特定合并
+- 生产示例
 
-## Successful Merges
+## 成功合并
 
 ### Marcoro14-7B-slerp
 
-**Achievement**: #1 on Open LLM Leaderboard (February 2024)
-**Method**: SLERP
-**Source**: HuggingFace
+**成就**：Open LLM Leaderboard #1（2024 年 2 月）
+**方法**：SLERP
+**来源**：HuggingFace
 
 ```yaml
 # marcoro14-7b-slerp.yml
@@ -27,19 +27,19 @@ slices:
       - model: EmbeddedLLM/Mistral-7B-Merge-14-v0.1
         layer_range: [0, 32]
 parameters:
-  t: 0.5  # Equal blend
+  t: 0.5  # 均等混合
 dtype: bfloat16
 ```
 
-**Results**:
-- Average: 74.32 on Open LLM Leaderboard
-- Strong across all tasks
-- Smooth capability combination
+**结果**：
+- Open LLM Leaderboard 平均分：74.32
+- 所有任务表现强劲
+- 平滑的能力组合
 
-### goliath-120b (Mixtral MoE)
+### goliath-120b（Mixtral MoE）
 
-**Method**: Linear + SLERP
-**Achievement**: Top-performing 120B model
+**方法**：线性 + SLERP
+**成就**：顶级 120B 模型
 
 ```yaml
 # goliath-120b.yml
@@ -53,18 +53,18 @@ slices:
 parameters:
   t:
     - filter: self_attn
-      value: [0, 0.5, 0.3, 0.7, 1]  # Layer-specific blending
+      value: [0, 0.5, 0.3, 0.7, 1]  # 层特定混合
     - filter: mlp
       value: [1, 0.5, 0.7, 0.3, 0]
-    - value: 0.5  # Default
+    - value: 0.5  # 默认
 dtype: float16
 ```
 
-## Mixtral-based Merges
+## 基于 Mixtral 的合并
 
-### Math + Code Specialist
+### 数学 + 代码专家
 
-**Goal**: Combine mathematical reasoning with code generation
+**目标**：结合数学推理与代码生成
 
 ```yaml
 # math-code-mixtral.yml
@@ -73,19 +73,19 @@ base_model: mistralai/Mixtral-8x7B-v0.1
 models:
   - model: WizardLM/WizardMath-7B-V1.1
     parameters:
-      weight: 0.6  # Emphasize math
+      weight: 0.6  # 强调数学
   - model: ajibawa-2023/Code-Mixtral-8x7B
     parameters:
-      weight: 0.4  # Add code
+      weight: 0.4  # 添加代码
 dtype: bfloat16
 ```
 
-**Expected capabilities**:
-- Strong mathematical reasoning
-- Code generation and understanding
-- Technical problem-solving
+**期望能力**：
+- 强数学推理
+- 代码生成和理解
+- 技术问题解决
 
-### Chat + Roleplay Merge
+### 聊天 + 角色扮演合并
 
 ```yaml
 # chat-roleplay.yml
@@ -101,7 +101,7 @@ parameters:
 dtype: bfloat16
 ```
 
-### Multi-Task TIES Merge
+### 多任务 TIES 合并
 
 ```yaml
 # multi-task-mixtral.yml
@@ -125,11 +125,11 @@ parameters:
 dtype: bfloat16
 ```
 
-## Llama-based Merges
+## 基于 Llama 的合并
 
-### Platypus-Hermes Merge
+### Platypus-Hermes 合并
 
-**Models**: Garage-bAInd/Platypus2-13B + WizardLM/WizardLM-13B-V1.2
+**模型**：Garage-bAInd/Platypus2-13B + WizardLM/WizardLM-13B-V1.2
 
 ```yaml
 # platypus-hermes-13b.yml
@@ -147,9 +147,9 @@ models:
 dtype: float16
 ```
 
-### DARE-TIES Llama Merge
+### DARE-TIES Llama 合并
 
-**Source**: DARE paper (arXiv 2311.03099)
+**来源**：DARE 论文（arXiv 2311.03099）
 
 ```yaml
 # dare-ties-llama.yml
@@ -158,10 +158,10 @@ base_model: meta-llama/Llama-2-7b-hf
 models:
   - model: WizardLM/WizardLM-7B-V1.0
     parameters:
-      density: 0.5   # Keep top 50%
+      density: 0.5   # 保留前 50%
       weight: 0.6
       dare:
-        drop_rate: 0.9  # Drop 90% of deltas
+        drop_rate: 0.9  # 丢弃 90% 的增量
   - model: garage-bAInd/Platypus-7B
     parameters:
       density: 0.5
@@ -173,11 +173,11 @@ parameters:
 dtype: bfloat16
 ```
 
-## Task-Specific Merges
+## 任务特定合并
 
-### Medical Domain
+### 医疗领域
 
-**Goal**: Create medical specialist model
+**目标**：创建医疗专家模型
 
 ```yaml
 # medical-specialist.yml
@@ -186,14 +186,14 @@ base_model: mistralai/Mistral-7B-v0.1
 models:
   - model: medalpaca/medalpaca-7b
     parameters:
-      weight: 0.7  # Strong medical knowledge
+      weight: 0.7  # 强医疗知识
   - model: teknium/OpenHermes-2.5-Mistral-7B
     parameters:
-      weight: 0.3  # Add general chat ability
+      weight: 0.3  # 添加通用聊天能力
 dtype: bfloat16
 ```
 
-### Legal Assistant
+### 法律助手
 
 ```yaml
 # legal-assistant.yml
@@ -207,14 +207,14 @@ slices:
 parameters:
   t:
     - filter: self_attn
-      value: 0.7  # Emphasize legal model in attention
+      value: 0.7  # 在注意力中强调法律模型
     - filter: mlp
-      value: 0.3  # More general chat in MLPs
+      value: 0.3  # MLP 中更多通用聊天
     - value: 0.5
 dtype: bfloat16
 ```
 
-### Multilingual Merge
+### 多语言合并
 
 ```yaml
 # multilingual-merge.yml
@@ -222,24 +222,24 @@ merge_method: linear
 models:
   - model: mistralai/Mistral-7B-v0.1
     parameters:
-      weight: 0.4  # English
+      weight: 0.4  # 英语
   - model: CohereForAI/aya-23-7B
     parameters:
-      weight: 0.3  # Multilingual
+      weight: 0.3  # 多语言
   - model: Qwen/Qwen3-7B
     parameters:
-      weight: 0.3  # Asian languages
+      weight: 0.3  # 亚洲语言
 dtype: bfloat16
 ```
 
-## Production Examples
+## 生产示例
 
-### Gradual Merge (Safer)
+### 渐进式合并（更安全）
 
-**Strategy**: Merge incrementally, test at each step
+**策略**：增量合并，每步测试
 
 ```yaml
-# Step 1: Merge two models
+# 步骤 1：合并两个模型
 # step1.yml
 merge_method: slerp
 slices:
@@ -249,34 +249,34 @@ slices:
       - model: specialist_1
         layer_range: [0, 32]
 parameters:
-  t: 0.3  # Conservative blend
+  t: 0.3  # 保守混合
 dtype: bfloat16
 ```
 
 ```yaml
-# Step 2: Add third model to result
+# 步骤 2：将第三个模型添加到结果
 # step2.yml
 merge_method: slerp
 slices:
   - sources:
-      - model: ./merged_step1  # Previous merge
+      - model: ./merged_step1  # 上一次合并
         layer_range: [0, 32]
       - model: specialist_2
         layer_range: [0, 32]
 parameters:
-  t: 0.3  # Conservative
+  t: 0.3  # 保守
 dtype: bfloat16
 ```
 
-**Benefits**:
-- Test after each merge
-- Easier to debug
-- Can stop if quality degrades
+**优点**：
+- 每次合并后测试
+- 更容易调试
+- 质量下降时可停止
 
-### A/B Testing Setup
+### A/B 测试设置
 
 ```yaml
-# variant_a.yml - Conservative
+# variant_a.yml - 保守
 merge_method: slerp
 slices:
   - sources:
@@ -285,12 +285,12 @@ slices:
       - model: specialist
         layer_range: [0, 32]
 parameters:
-  t: 0.3  # 30% specialist
+  t: 0.3  # 30% 专家
 dtype: bfloat16
 ```
 
 ```yaml
-# variant_b.yml - Aggressive
+# variant_b.yml - 激进
 merge_method: slerp
 slices:
   - sources:
@@ -299,40 +299,40 @@ slices:
       - model: specialist
         layer_range: [0, 32]
 parameters:
-  t: 0.7  # 70% specialist
+  t: 0.7  # 70% 专家
 dtype: bfloat16
 ```
 
-**Test both**, choose best performer
+**测试两者**，选择表现最佳者
 
-### Frankenmerge (Experimental)
+### Frankenmerge（实验性）
 
-**Warning**: Experimental, may not work
+**警告**：实验性，可能不工作
 
 ```yaml
 # frankenmerge.yml
 merge_method: passthrough
 slices:
-  # First 8 layers from model A
+  # 模型 A 的前 8 层
   - sources:
       - model: model_a
         layer_range: [0, 8]
 
-  # Middle 16 layers from model B
+  # 模型 B 的中间 16 层
   - sources:
       - model: model_b
         layer_range: [8, 24]
 
-  # Last 8 layers from model C
+  # 模型 C 的最后 8 层
   - sources:
       - model: model_c
         layer_range: [24, 32]
 dtype: bfloat16
 ```
 
-**Use case**: Create models with non-standard layer counts
+**用例**：创建非标准层数的模型
 
-### MoE from Merges
+### 从合并创建 MoE
 
 ```yaml
 # moe-from-merges.yml
@@ -362,32 +362,32 @@ experts:
 dtype: bfloat16
 ```
 
-**Result**: Dynamic expert selection based on prompt
+**结果**：基于提示词的动态专家选择
 
-## Command-Line Examples
+## 命令行示例
 
-### Basic Merge
+### 基础合并
 
 ```bash
-# Simple two-model SLERP
+# 简单的双模型 SLERP
 mergekit-yaml config.yml ./output-model \
   --cuda \
   --lazy-unpickle
 ```
 
-### Large Model Merge (Low VRAM)
+### 大模型合并（低显存）
 
 ```bash
-# Merge on CPU (slow but works with 8GB VRAM)
+# 在 CPU 上合并（慢但 8GB 显存可用）
 mergekit-yaml config.yml ./output-model \
-  --allow-crimes \  # Enable CPU offloading
+  --allow-crimes \  # 启用 CPU 卸载
   --low-cpu-memory
 ```
 
-### Merge and Upload
+### 合并并上传
 
 ```bash
-# Merge and push to HuggingFace
+# 合并并推送到 HuggingFace
 mergekit-yaml config.yml ./merged-model --cuda
 
 cd merged-model
@@ -402,27 +402,27 @@ tokenizer.push_to_hub("username/my-merged-model")
 EOF
 ```
 
-### Batch Merging
+### 批量合并
 
 ```bash
-# Merge multiple configs
+# 合并多个配置
 for config in configs/*.yml; do
   output="./output/$(basename $config .yml)"
   mergekit-yaml $config $output --cuda
 done
 ```
 
-## Tips from Successful Merges
+## 成功合并的技巧
 
-1. **Start Conservative**: Use t=0.3-0.5 for SLERP, test before going higher
-2. **Match Architectures**: Only merge models with same base architecture
-3. **Test Extensively**: Benchmark on multiple tasks before deploying
-4. **Layer-Specific Merging**: Different t values for attention vs MLP often works better
-5. **DARE for Many Models**: When merging 3+ models, DARE-TIES often best
-6. **Gradual Merging**: For production, merge incrementally and test
+1. **从保守开始**：SLERP 使用 t=0.3-0.5，测试后再提高
+2. **匹配架构**：只合并相同基础架构的模型
+3. **广泛测试**：部署前在多个任务上基准测试
+4. **层特定合并**：注意力与 MLP 使用不同的 t 值通常效果更好
+5. **合并 3+ 模型时使用 DARE**：DARE-TIES 通常最佳
+6. **渐进式合并**：生产环境，增量合并并测试
 
-## Resources
+## 资源
 
-- **HuggingFace Models**: Browse merged models for inspiration
-- **Open LLM Leaderboard**: See top-performing merges
-- **mergekit Examples**: https://github.com/arcee-ai/mergekit/tree/main/examples
+- **HuggingFace 模型**：浏览合并模型获取灵感
+- **Open LLM Leaderboard**：查看顶级合并模型
+- **mergekit 示例**：https://github.com/arcee-ai/mergekit/tree/main/examples

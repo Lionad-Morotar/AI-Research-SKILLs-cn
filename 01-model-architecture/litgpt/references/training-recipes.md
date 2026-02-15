@@ -1,21 +1,21 @@
-# Training Recipes
+# 训练配方
 
-Complete hyperparameter configurations for LoRA, QLoRA, and full fine-tuning across different model sizes.
+针对不同模型规模的 LoRA、QLoRA 和全量微调的完整超参数配置。
 
-## Overview
+## 概述
 
-LitGPT provides optimized training configurations in `config_hub/finetune/` for various model architectures and fine-tuning methods.
+LitGPT 在 `config_hub/finetune/` 中为各种模型架构和微调方法提供了优化的训练配置。
 
-**Key Configuration Files**:
-- `config_hub/finetune/*/lora.yaml` - LoRA fine-tuning
-- `config_hub/finetune/*/qlora.yaml` - 4-bit quantized LoRA
-- `config_hub/finetune/*/full.yaml` - Full fine-tuning
+**核心配置文件**：
+- `config_hub/finetune/*/lora.yaml` - LoRA 微调
+- `config_hub/finetune/*/qlora.yaml` - 4 位量化 LoRA
+- `config_hub/finetune/*/full.yaml` - 全量微调
 
-## LoRA Fine-tuning Recipes
+## LoRA 微调配方
 
 ### TinyLlama 1.1B LoRA
 
-**Configuration**:
+**配置**：
 ```yaml
 global_batch_size: 8
 micro_batch_size: 8
@@ -23,13 +23,13 @@ lr_warmup_steps: 10
 epochs: 3
 max_seq_length: 512
 
-# LoRA specific
+# LoRA 专用
 lora_r: 8
 lora_alpha: 16
 lora_dropout: 0.05
 ```
 
-**Command**:
+**命令**：
 ```bash
 litgpt finetune_lora TinyLlama/TinyLlama-1.1B-intermediate-step-1431k-3T \
   --data JSON \
@@ -43,12 +43,12 @@ litgpt finetune_lora TinyLlama/TinyLlama-1.1B-intermediate-step-1431k-3T \
   --lora_alpha 16
 ```
 
-**Memory**: ~4GB VRAM
-**Time**: ~30 minutes on RTX 3090
+**显存**：~4GB VRAM
+**时间**：RTX 3090 上约 30 分钟
 
 ### Llama 2 7B LoRA
 
-**Configuration**:
+**配置**：
 ```yaml
 global_batch_size: 8
 micro_batch_size: 2
@@ -56,13 +56,13 @@ lr_warmup_steps: 10
 epochs: 4
 max_seq_length: 512
 
-# LoRA specific
+# LoRA 专用
 lora_r: 8
 lora_alpha: 16
 lora_dropout: 0.05
 ```
 
-**Command**:
+**命令**：
 ```bash
 litgpt finetune_lora meta-llama/Llama-2-7b-hf \
   --data JSON \
@@ -75,13 +75,13 @@ litgpt finetune_lora meta-llama/Llama-2-7b-hf \
   --lora_alpha 16
 ```
 
-**Memory**: ~16GB VRAM
-**Gradient Accumulation**: 4 steps (8 / 2)
-**Time**: ~6 hours on A100
+**显存**：~16GB VRAM
+**梯度累积**：4 步（8 / 2）
+**时间**：A100 上约 6 小时
 
 ### Llama 3 8B LoRA
 
-**Configuration**:
+**配置**：
 ```yaml
 global_batch_size: 8
 micro_batch_size: 1
@@ -89,13 +89,13 @@ lr_warmup_steps: 10
 epochs: 2
 max_seq_length: 512
 
-# LoRA specific
+# LoRA 专用
 lora_r: 8
 lora_alpha: 16
 lora_dropout: 0.05
 ```
 
-**Command**:
+**命令**：
 ```bash
 litgpt finetune_lora meta-llama/Llama-3.2-8B \
   --data JSON \
@@ -107,13 +107,13 @@ litgpt finetune_lora meta-llama/Llama-3.2-8B \
   --lora_r 8
 ```
 
-**Memory**: ~20GB VRAM
-**Gradient Accumulation**: 8 steps
-**Time**: ~8 hours on A100
+**显存**：~20GB VRAM
+**梯度累积**：8 步
+**时间**：A100 上约 8 小时
 
 ### Mistral 7B LoRA
 
-**Configuration**:
+**配置**：
 ```yaml
 global_batch_size: 8
 micro_batch_size: 2
@@ -125,7 +125,7 @@ lora_r: 8
 lora_alpha: 16
 ```
 
-**Command**:
+**命令**：
 ```bash
 litgpt finetune_lora mistralai/Mistral-7B-v0.1 \
   --data JSON \
@@ -136,11 +136,11 @@ litgpt finetune_lora mistralai/Mistral-7B-v0.1 \
   --lora_r 8
 ```
 
-**Memory**: ~16GB VRAM
+**显存**：~16GB VRAM
 
 ### Phi-2 LoRA
 
-**Configuration**:
+**配置**：
 ```yaml
 global_batch_size: 8
 micro_batch_size: 4
@@ -152,7 +152,7 @@ lora_r: 8
 lora_alpha: 16
 ```
 
-**Command**:
+**命令**：
 ```bash
 litgpt finetune_lora microsoft/phi-2 \
   --data JSON \
@@ -163,12 +163,12 @@ litgpt finetune_lora microsoft/phi-2 \
   --lora_r 8
 ```
 
-**Memory**: ~8GB VRAM
-**Time**: ~20 minutes on RTX 3090
+**显存**：~8GB VRAM
+**时间**：RTX 3090 上约 20 分钟
 
 ### Falcon 7B LoRA
 
-**Configuration**:
+**配置**：
 ```yaml
 global_batch_size: 8
 micro_batch_size: 1
@@ -180,7 +180,7 @@ lora_r: 8
 lora_alpha: 16
 ```
 
-**Command**:
+**命令**：
 ```bash
 litgpt finetune_lora tiiuae/falcon-7b \
   --data JSON \
@@ -191,11 +191,11 @@ litgpt finetune_lora tiiuae/falcon-7b \
   --lora_r 8
 ```
 
-**Memory**: ~18GB VRAM
+**显存**：~18GB VRAM
 
 ### Gemma 7B LoRA
 
-**Configuration**:
+**配置**：
 ```yaml
 global_batch_size: 6
 micro_batch_size: 1
@@ -207,7 +207,7 @@ lora_r: 8
 lora_alpha: 16
 ```
 
-**Command**:
+**命令**：
 ```bash
 litgpt finetune_lora google/gemma-7b \
   --data JSON \
@@ -219,16 +219,16 @@ litgpt finetune_lora google/gemma-7b \
   --lora_r 8
 ```
 
-**Memory**: ~18GB VRAM
-**Note**: Longer warmup (200 steps) for stability
+**显存**：~18GB VRAM
+**注意**：需要更长的预热（200 步）以保持稳定性
 
-## QLoRA Fine-tuning Recipes
+## QLoRA 微调配方
 
-QLoRA uses 4-bit quantization to reduce memory by ~75%.
+QLoRA 使用 4 位量化，可减少约 75% 的显存占用。
 
 ### TinyLlama 1.1B QLoRA
 
-**Configuration**:
+**配置**：
 ```yaml
 global_batch_size: 8
 micro_batch_size: 8
@@ -241,7 +241,7 @@ lora_alpha: 16
 quantize: "bnb.nf4"
 ```
 
-**Command**:
+**命令**：
 ```bash
 litgpt finetune_lora TinyLlama/TinyLlama-1.1B-intermediate-step-1431k-3T \
   --quantize bnb.nf4 \
@@ -253,11 +253,11 @@ litgpt finetune_lora TinyLlama/TinyLlama-1.1B-intermediate-step-1431k-3T \
   --lora_r 8
 ```
 
-**Memory**: ~2GB VRAM (75% reduction)
+**显存**：~2GB VRAM（减少 75%）
 
 ### Llama 2 7B QLoRA
 
-**Configuration**:
+**配置**：
 ```yaml
 global_batch_size: 8
 micro_batch_size: 2
@@ -271,7 +271,7 @@ lora_alpha: 16
 quantize: "bnb.nf4"
 ```
 
-**Command**:
+**命令**：
 ```bash
 litgpt finetune_lora meta-llama/Llama-2-7b-hf \
   --quantize bnb.nf4 \
@@ -283,11 +283,11 @@ litgpt finetune_lora meta-llama/Llama-2-7b-hf \
   --lora_r 8
 ```
 
-**Memory**: ~6GB VRAM (consumer GPU friendly)
+**显存**：~6GB VRAM（适合消费级 GPU）
 
 ### Llama 3 8B QLoRA
 
-**Configuration**:
+**配置**：
 ```yaml
 global_batch_size: 8
 micro_batch_size: 2
@@ -300,7 +300,7 @@ lora_alpha: 16
 quantize: "bnb.nf4"
 ```
 
-**Command**:
+**命令**：
 ```bash
 litgpt finetune_lora meta-llama/Llama-3.2-8B \
   --quantize bnb.nf4 \
@@ -312,11 +312,11 @@ litgpt finetune_lora meta-llama/Llama-3.2-8B \
   --lora_r 8
 ```
 
-**Memory**: ~8GB VRAM
+**显存**：~8GB VRAM
 
 ### Mistral 7B QLoRA
 
-**Configuration**:
+**配置**：
 ```yaml
 global_batch_size: 8
 micro_batch_size: 2
@@ -329,11 +329,11 @@ lora_alpha: 16
 quantize: "bnb.nf4"
 ```
 
-**Memory**: ~6GB VRAM
+**显存**：~6GB VRAM
 
 ### Phi-2 QLoRA
 
-**Configuration**:
+**配置**：
 ```yaml
 global_batch_size: 8
 micro_batch_size: 4
@@ -346,11 +346,11 @@ lora_alpha: 16
 quantize: "bnb.nf4"
 ```
 
-**Memory**: ~3GB VRAM
+**显存**：~3GB VRAM
 
 ### Falcon 7B QLoRA
 
-**Configuration**:
+**配置**：
 ```yaml
 global_batch_size: 8
 micro_batch_size: 1
@@ -363,11 +363,11 @@ lora_alpha: 16
 quantize: "bnb.nf4"
 ```
 
-**Memory**: ~6GB VRAM
+**显存**：~6GB VRAM
 
 ### Gemma 2B QLoRA
 
-**Configuration**:
+**配置**：
 ```yaml
 global_batch_size: 6
 micro_batch_size: 2
@@ -380,11 +380,11 @@ lora_alpha: 16
 quantize: "bnb.nf4"
 ```
 
-**Memory**: ~3GB VRAM
+**显存**：~3GB VRAM
 
 ### Gemma 7B QLoRA
 
-**Configuration**:
+**配置**：
 ```yaml
 global_batch_size: 6
 micro_batch_size: 1
@@ -397,15 +397,15 @@ lora_alpha: 16
 quantize: "bnb.nf4"
 ```
 
-**Memory**: ~6GB VRAM
+**显存**：~6GB VRAM
 
-## Full Fine-tuning Recipes
+## 全量微调配方
 
-Full fine-tuning updates all model parameters (requires more memory).
+全量微调更新所有模型参数（需要更多显存）。
 
-### TinyLlama 1.1B Full
+### TinyLlama 1.1B 全量微调
 
-**Configuration**:
+**配置**：
 ```yaml
 global_batch_size: 8
 micro_batch_size: 2
@@ -415,7 +415,7 @@ max_seq_length: 512
 learning_rate: 5e-5
 ```
 
-**Command**:
+**命令**：
 ```bash
 litgpt finetune_full TinyLlama/TinyLlama-1.1B-intermediate-step-1431k-3T \
   --data JSON \
@@ -427,12 +427,12 @@ litgpt finetune_full TinyLlama/TinyLlama-1.1B-intermediate-step-1431k-3T \
   --train.learning_rate 5e-5
 ```
 
-**Memory**: ~12GB VRAM
-**Time**: ~4 hours on A100
+**显存**：~12GB VRAM
+**时间**：A100 上约 4 小时
 
-### Phi-2 Full
+### Phi-2 全量微调
 
-**Configuration**:
+**配置**：
 ```yaml
 global_batch_size: 8
 micro_batch_size: 1
@@ -442,7 +442,7 @@ max_seq_length: 512
 learning_rate: 3e-5
 ```
 
-**Command**:
+**命令**：
 ```bash
 litgpt finetune_full microsoft/phi-2 \
   --data JSON \
@@ -453,51 +453,51 @@ litgpt finetune_full microsoft/phi-2 \
   --train.learning_rate 3e-5
 ```
 
-**Memory**: ~24GB VRAM
+**显存**：~24GB VRAM
 
-## Common Hyperparameter Patterns
+## 通用超参数模式
 
-### Learning Rates
+### 学习率
 
-| Model Size | LoRA LR | Full Fine-tune LR |
-|------------|---------|-------------------|
+| 模型规模 | LoRA 学习率 | 全量微调学习率 |
+|----------|-------------|----------------|
 | <2B | 3e-4 | 5e-5 |
 | 2-10B | 1e-4 | 3e-5 |
 | 10-70B | 5e-5 | 1e-5 |
 
-### LoRA Rank (r)
+### LoRA 秩（r）
 
-- **r=8**: Default, good balance (recommended)
-- **r=16**: More capacity, 2× trainable params
-- **r=32**: Maximum capacity, slower training
-- **r=4**: Minimal, fastest training
+- **r=8**：默认值，平衡性好（推荐）
+- **r=16**：更大容量，可训练参数翻倍
+- **r=32**：最大容量，训练较慢
+- **r=4**：最小配置，训练最快
 
-**Rule of thumb**: Start with r=8, increase if underfitting.
+**经验法则**：从 r=8 开始，如果欠拟合则增加。
 
-### Batch Sizes
+### 批大小
 
-| GPU VRAM | Micro Batch | Global Batch |
-|----------|-------------|--------------|
+| GPU 显存 | 微批次大小 | 全局批次大小 |
+|----------|------------|--------------|
 | 8GB | 1 | 8 |
 | 16GB | 2 | 8-16 |
 | 40GB | 4 | 16-32 |
 | 80GB | 8 | 32-64 |
 
-### Warmup Steps
+### 预热步数
 
-- **Small models (<2B)**: 10-50 steps
-- **Medium models (2-10B)**: 100-200 steps
-- **Large models (>10B)**: 200-500 steps
+- **小模型（<2B）**：10-50 步
+- **中等模型（2-10B）**：100-200 步
+- **大模型（>10B）**：200-500 步
 
-### Epochs
+### 训练轮数
 
-- **Instruction tuning**: 1-3 epochs
-- **Domain adaptation**: 3-5 epochs
-- **Small datasets (<10K)**: 5-10 epochs
+- **指令微调**：1-3 轮
+- **领域适配**：3-5 轮
+- **小数据集（<10K）**：5-10 轮
 
-## Advanced Configurations
+## 高级配置
 
-### Custom Learning Rate Schedule
+### 自定义学习率调度
 
 ```bash
 litgpt finetune_lora meta-llama/Llama-2-7b-hf \
@@ -507,113 +507,113 @@ litgpt finetune_lora meta-llama/Llama-2-7b-hf \
   --train.lr_decay_iters 10000
 ```
 
-### Gradient Accumulation
+### 梯度累积
 
 ```bash
-# Simulate global_batch_size=128 with 16GB GPU
+# 在 16GB GPU 上模拟 global_batch_size=128
 litgpt finetune_lora meta-llama/Llama-2-7b-hf \
   --train.global_batch_size 128 \
   --train.micro_batch_size 2
-# Accumulates over 64 steps (128 / 2)
+# 累积 64 步（128 / 2）
 ```
 
-### Mixed Precision
+### 混合精度
 
 ```bash
 litgpt finetune_lora meta-llama/Llama-2-7b-hf \
-  --precision bf16-mixed  # BF16 mixed precision
-# or
-  --precision 16-mixed  # FP16 mixed precision
+  --precision bf16-mixed  # BF16 混合精度
+# 或
+  --precision 16-mixed  # FP16 混合精度
 ```
 
-### Longer Context
+### 更长上下文
 
 ```bash
 litgpt finetune_lora meta-llama/Llama-3.1-8B \
   --train.max_seq_length 8192 \
-  --train.micro_batch_size 1  # Reduce batch for memory
+  --train.micro_batch_size 1  # 为节省显存减小批次
 ```
 
-## Memory Optimization
+## 显存优化
 
-### Out of Memory? Try These
+### 显存不足？尝试以下方法
 
-1. **Enable quantization**:
+1. **启用量化**：
    ```bash
-   --quantize bnb.nf4  # 4-bit QLoRA
+   --quantize bnb.nf4  # 4 位 QLoRA
    ```
 
-2. **Reduce batch size**:
+2. **减小批次大小**：
    ```bash
    --train.micro_batch_size 1
    ```
 
-3. **Lower LoRA rank**:
+3. **降低 LoRA 秩**：
    ```bash
-   --lora_r 4  # Instead of 8
+   --lora_r 4  # 代替 8
    ```
 
-4. **Use FSDP** (multi-GPU):
+4. **使用 FSDP**（多 GPU）：
    ```bash
    litgpt finetune_lora meta-llama/Llama-2-7b-hf \
-     --devices 4  # Use 4 GPUs with FSDP
+     --devices 4  # 使用 4 个 GPU 和 FSDP
    ```
 
-5. **Gradient checkpointing**:
+5. **梯度检查点**：
    ```bash
    --train.gradient_accumulation_iters 16
    ```
 
-## Data Format
+## 数据格式
 
-LitGPT expects JSON data in instruction format:
+LitGPT 期望使用指令格式的 JSON 数据：
 
 ```json
 [
   {
-    "instruction": "What is the capital of France?",
+    "instruction": "法国的首都是什么？",
     "input": "",
-    "output": "The capital of France is Paris."
+    "output": "法国的首都是巴黎。"
   },
   {
-    "instruction": "Translate to Spanish:",
-    "input": "Hello world",
+    "instruction": "翻译成西班牙语：",
+    "input": "你好世界",
     "output": "Hola mundo"
   }
 ]
 ```
 
-**Load custom data**:
+**加载自定义数据**：
 ```bash
 litgpt finetune_lora meta-llama/Llama-2-7b-hf \
   --data JSON \
   --data.json_path data/my_dataset.json \
-  --data.val_split_fraction 0.1  # 10% validation
+  --data.val_split_fraction 0.1  # 10% 用于验证
 ```
 
-## Merge and Deploy
+## 合并与部署
 
-After fine-tuning, merge LoRA weights:
+微调完成后，合并 LoRA 权重：
 
 ```bash
 litgpt merge_lora checkpoints/meta-llama/Llama-2-7b-hf/final_lora.pth
 ```
 
-Generate with merged model:
+使用合并后的模型生成：
 
 ```bash
 litgpt generate checkpoints/meta-llama/Llama-2-7b-hf-merged/ \
-  --prompt "What is machine learning?"
+  --prompt "什么是机器学习？"
 ```
 
-Or serve via API:
+或通过 API 服务：
 
 ```bash
 litgpt serve checkpoints/meta-llama/Llama-2-7b-hf-merged/
 ```
 
-## References
+## 参考资料
 
-- Configuration hub: `config_hub/finetune/`
-- Fine-tuning tutorial: `tutorials/finetune_*.md`
-- Memory guide: `tutorials/oom.md`
+- 配置中心：`config_hub/finetune/`
+- 微调教程：`tutorials/finetune_*.md`
+- 显存指南：`tutorials/oom.md`

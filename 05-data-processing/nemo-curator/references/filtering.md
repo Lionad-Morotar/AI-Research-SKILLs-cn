@@ -1,60 +1,60 @@
-# Quality Filtering Guide
+# 质量过滤指南
 
-Complete guide to NeMo Curator's 30+ quality filters.
+NeMo Curator 30 多种质量过滤器的完整指南。
 
-## Text-based filters
+## 基于文本的过滤器
 
-### Word count
+### 词数统计
 
 ```python
 from nemo_curator.filters import WordCountFilter
 
-# Filter by word count
+# 按词数过滤
 dataset = dataset.filter(WordCountFilter(min_words=50, max_words=100000))
 ```
 
-### Repeated content
+### 重复内容
 
 ```python
 from nemo_curator.filters import RepeatedLinesFilter
 
-# Remove documents with >30% repeated lines
+# 移除重复行超过 30% 的文档
 dataset = dataset.filter(RepeatedLinesFilter(max_repeated_line_fraction=0.3))
 ```
 
-### Symbol ratio
+### 符号比率
 
 ```python
 from nemo_curator.filters import SymbolToWordRatioFilter
 
-# Remove documents with too many symbols
+# 移除符号过多的文档
 dataset = dataset.filter(SymbolToWordRatioFilter(max_symbol_to_word_ratio=0.3))
 ```
 
-### URL ratio
+### URL 比率
 
 ```python
 from nemo_curator.filters import UrlRatioFilter
 
-# Remove documents with many URLs
+# 移除 URL 过多的文档
 dataset = dataset.filter(UrlRatioFilter(max_url_ratio=0.2))
 ```
 
-## Language filtering
+## 语言过滤
 
 ```python
 from nemo_curator.filters import LanguageIdentificationFilter
 
-# Keep only English documents
+# 仅保留英文文档
 dataset = dataset.filter(LanguageIdentificationFilter(target_languages=["en"]))
 
-# Multiple languages
+# 多语言支持
 dataset = dataset.filter(LanguageIdentificationFilter(target_languages=["en", "es", "fr"]))
 ```
 
-## Classifier-based filtering
+## 基于分类器的过滤
 
-### Quality classifier
+### 质量分类器
 
 ```python
 from nemo_curator.classifiers import QualityClassifier
@@ -65,24 +65,24 @@ quality_clf = QualityClassifier(
     device="cuda"
 )
 
-# Filter low-quality (threshold > 0.5 = high quality)
+# 过滤低质量内容（阈值 > 0.5 = 高质量）
 dataset = dataset.filter(lambda doc: quality_clf(doc["text"]) > 0.5)
 ```
 
-### NSFW classifier
+### NSFW 分类器
 
 ```python
 from nemo_curator.classifiers import NSFWClassifier
 
 nsfw_clf = NSFWClassifier(threshold=0.9, device="cuda")
 
-# Remove NSFW content
+# 移除 NSFW 内容
 dataset = dataset.filter(lambda doc: nsfw_clf(doc["text"]) < 0.9)
 ```
 
-## Heuristic filters
+## 启发式过滤器
 
-Full list of 30+ filters:
+30 多种过滤器的完整列表：
 - WordCountFilter
 - RepeatedLinesFilter
 - UrlRatioFilter
@@ -92,11 +92,11 @@ Full list of 30+ filters:
 - WhiteSpaceFilter
 - ParenthesesFilter
 - LongWordFilter
-- And 20+ more...
+- 以及另外 20 多种...
 
-## Best practices
+## 最佳实践
 
-1. **Apply cheap filters first** - Word count before GPU classifiers
-2. **Tune thresholds on sample** - Test on 10k docs before full run
-3. **Use GPU classifiers sparingly** - Expensive but effective
-4. **Chain filters efficiently** - Order by cost (cheap → expensive)
+1. **先应用低成本过滤器** - 在使用 GPU 分类器之前先进行词数统计
+2. **在样本上调整阈值** - 在全量运行前先在 1 万篇文档上测试
+3. **谨慎使用 GPU 分类器** - 成本高但效果好
+4. **高效链接过滤器** - 按成本排序（低成本 → 高成本）

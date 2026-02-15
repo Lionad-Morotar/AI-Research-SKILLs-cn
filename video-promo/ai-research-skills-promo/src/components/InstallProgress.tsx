@@ -47,29 +47,29 @@ export const InstallProgress: React.FC<InstallProgressProps> = ({
 
   const adjustedFrame = Math.max(0, frame - startDelay);
 
-  // Progress bar animation - 1 second for full progress (scene is 1.25s total at 4x speed)
+  // 进度条动画 - 完整进度需要1秒（场景在4倍速下总共1.25秒）
   const progressDuration = 1 * fps;
   const progress = interpolate(adjustedFrame, [0, progressDuration], [0, 100], {
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.quad),
   });
 
-  // Spinning indicator
+  // 旋转指示器
   const spinnerChars = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
   const spinnerIndex = Math.floor(adjustedFrame / 3) % spinnerChars.length;
   const spinner = progress < 100 ? spinnerChars[spinnerIndex] : "✓";
 
-  // Current skill being installed
+  // 当前正在安装的 skill
   const skillIndex = Math.min(
     SKILL_NAMES.length - 1,
     Math.floor((progress / 100) * SKILL_NAMES.length)
   );
   const currentSkill = SKILL_NAMES[skillIndex];
 
-  // Installed count
+  // 已安装数量
   const installedCount = Math.floor((progress / 100) * 82);
 
-  // Fade in
+  // 淡入效果
   const fadeIn = spring({
     frame: adjustedFrame,
     fps,
@@ -86,7 +86,7 @@ export const InstallProgress: React.FC<InstallProgressProps> = ({
         fontFamily: monoFont,
       }}
     >
-      {/* Installing header */}
+      {/* 安装标题 */}
       <div
         style={{
           fontSize: 18,
@@ -101,12 +101,12 @@ export const InstallProgress: React.FC<InstallProgressProps> = ({
         </span>
         <span>
           {progress < 100
-            ? `Installing skills to 5 agents...`
-            : `Installation complete!`}
+            ? `正在为 5 个智能体安装 skills...`
+            : `安装完成！`}
         </span>
       </div>
 
-      {/* Progress bar */}
+      {/* 进度条 */}
       <div
         style={{
           width: "100%",
@@ -126,7 +126,7 @@ export const InstallProgress: React.FC<InstallProgressProps> = ({
         />
       </div>
 
-      {/* Current skill */}
+      {/* 当前 skill */}
       <div
         style={{
           fontSize: 16,
@@ -138,12 +138,12 @@ export const InstallProgress: React.FC<InstallProgressProps> = ({
         <span>
           {progress < 100 ? (
             <>
-              Installing:{" "}
+              正在安装：{" "}
               <span style={{ color: COLORS.text }}>{currentSkill}</span>
             </>
           ) : (
             <span style={{ color: COLORS.green }}>
-              All skills installed successfully
+              所有 skills 安装成功
             </span>
           )}
         </span>
@@ -152,7 +152,7 @@ export const InstallProgress: React.FC<InstallProgressProps> = ({
         </span>
       </div>
 
-      {/* Skill list scrolling */}
+      {/* skill 列表滚动 */}
       {progress < 100 && (
         <div
           style={{

@@ -1,19 +1,19 @@
-# Llama-Factory Documentation Index
+# Llama-Factory 文档索引
 
-## Categories
+## 分类
 
-###  Images
-**File:** `_images.md`
-**Pages:** 3
+### 图片
+**文件：**`_images.md`
+**页数：**3
 
-### Advanced
-**File:** `advanced.md`
-**Pages:** 14
+### 高级
+**文件：**`advanced.md`
+**页数：**14
 
-### Getting Started
-**File:** `getting_started.md`
-**Pages:** 7
+### 入门指南
+**文件：**`getting_started.md`
+**页数：**7
 
-### Other
-**File:** `other.md`
-**Pages:** 1
+### 其他
+**文件：**`other.md`
+**页数：**1

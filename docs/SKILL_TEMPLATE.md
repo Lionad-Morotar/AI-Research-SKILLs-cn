@@ -1,6 +1,6 @@
 ---
 name: example-skill-name
-description: Brief third-person description of what this skill does and when to use it. Include key terms and triggers for discovery. Maximum 1024 characters.
+description: 简要第三人称描述此 skill 的功能及使用场景。包含关键术语和触发词以便发现。最多 1024 个字符。
 version: 1.0.0
 author: Orchestra Research
 license: MIT
@@ -8,99 +8,99 @@ tags: [Tag One, Tag Two, Tag Three, Key Concept, Use Case]
 dependencies: [package1>=1.0.0, package2>=2.0.0]
 ---
 
-# [Skill Title]
+# [Skill 标题]
 
-## Quick start
+## 快速开始
 
-[One paragraph overview of what this skill provides]
+[一段概述此 skill 提供的功能]
 
-**Basic usage**:
+**基本用法**:
 ```[language]
-# Minimal working example (5-10 lines)
+# 最小可运行示例（5-10 行）
 import library
 result = library.function(input)
 print(result)
 ```
 
-## Common workflows
+## 常用工作流
 
-### Workflow 1: [Primary Use Case]
+### 工作流 1：[主要用例]
 
-Copy this checklist and track progress:
+复制此清单并跟踪进度：
 
 ```
-Task Progress:
-- [ ] Step 1: [First action]
-- [ ] Step 2: [Second action]
-- [ ] Step 3: [Validation step]
-- [ ] Step 4: [Completion step]
+任务进度：
+- [ ] 步骤 1：[第一个操作]
+- [ ] 步骤 2：[第二个操作]
+- [ ] 步骤 3：[验证步骤]
+- [ ] 步骤 4：[完成步骤]
 ```
 
-**Step 1: [First action]**
+**步骤 1：[第一个操作]**
 
-[Brief instruction - assume Claude knows basics]
+[简要说明 - 假设 Claude 已了解基础知识]
 
 ```[language]
-# Code example
-[concise code]
+# 代码示例
+[简洁代码]
 ```
 
-**Step 2: [Second action]**
+**步骤 2：[第二个操作]**
 
-[Brief instruction]
+[简要说明]
 
 ```[language]
-# Code example
-[concise code]
+# 代码示例
+[简洁代码]
 ```
 
-**Step 3: [Validation step]**
+**步骤 3：[验证步骤]**
 
-Run validator and fix errors if found:
+运行验证器并在发现错误时修复：
 
 ```bash
 validate_script.py input.json
-# If errors: fix → validate again → continue
+# 如果有错误：修复 → 再次验证 → 继续
 ```
 
-**Step 4: [Completion step]**
+**步骤 4：[完成步骤]**
 
-[Final action]
+[最后操作]
 
-### Workflow 2: [Secondary Use Case]
+### 工作流 2：[次要用例]
 
-[Similar structure with checklist]
+[类似结构，包含清单]
 
-## When to use vs alternatives
+## 何时使用与替代方案
 
-**Use this when:**
-- [Specific scenario 1]
-- [Specific scenario 2]
+**在以下情况使用此 skill：**
+- [特定场景 1]
+- [特定场景 2]
 
-**Use [Alternative] instead when:**
-- [Different scenario]
+**在以下情况使用 [替代方案]：**
+- [不同场景]
 
-## Common issues
+## 常见问题
 
-**Issue: [Error message or problem]**
+**问题：[错误信息或问题描述]**
 
-Fix by adjusting [parameter]:
+通过调整 [参数] 修复：
 ```[language]
-# Solution code
-[concise fix]
+# 解决方案代码
+[简洁修复]
 ```
 
-**Issue: [Another common problem]**
+**问题：[另一个常见问题]**
 
-Check [specific requirement], then [action].
+检查 [特定要求]，然后 [操作]。
 
-## Advanced topics
+## 高级主题
 
-**[Advanced feature 1]**: See [references/advanced-features.md](references/advanced-features.md)
-**[Advanced feature 2]**: See [references/optimization.md](references/optimization.md)
-**[API reference]**: See [references/api-reference.md](references/api-reference.md)
+**[高级功能 1]**：参见 [references/advanced-features.md](references/advanced-features.md)
+**[高级功能 2]**：参见 [references/optimization.md](references/optimization.md)
+**[API 参考]**：参见 [references/api-reference.md](references/api-reference.md)
 
-## Resources
+## 资源
 
-- Official docs: [URL]
-- GitHub: [URL]
+- 官方文档：[URL]
+- GitHub：[URL]

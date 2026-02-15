@@ -1,21 +1,21 @@
-# GPTQ Integration Guide
+# GPTQ 集成指南
 
-Integration with transformers, PEFT, vLLM, and other frameworks.
+与 transformers、PEFT、vLLM 和其他框架的集成。
 
-## Transformers Integration
+## Transformers 集成
 
-### Auto-detection
+### 自动检测
 ```python
 from transformers import AutoModelForCausalLM
 
-# Automatically detects and loads GPTQ model
+# 自动检测并加载 GPTQ 模型
 model = AutoModelForCausalLM.from_pretrained(
     "TheBloke/Llama-2-13B-GPTQ",
     device_map="auto"
 )
 ```
 
-### Manual loading
+### 手动加载
 ```python
 from auto_gptq import AutoGPTQForCausalLM
 
@@ -26,23 +26,23 @@ model = AutoGPTQForCausalLM.from_quantized(
 )
 ```
 
-## QLoRA Fine-Tuning
+## QLoRA 微调
 
 ```python
 from transformers import AutoModelForCausalLM, TrainingArguments
 from peft import prepare_model_for_kbit_training, LoraConfig, get_peft_model
 from trl import SFTTrainer
 
-# Load GPTQ model
+# 加载 GPTQ 模型
 model = AutoModelForCausalLM.from_pretrained(
     "TheBloke/Llama-2-70B-GPTQ",
     device_map="auto"
 )
 
-# Prepare for training
+# 准备训练
 model = prepare_model_for_kbit_training(model)
 
-# LoRA config
+# LoRA 配置
 lora_config = LoraConfig(
     r=16,
     lora_alpha=32,
@@ -54,7 +54,7 @@ lora_config = LoraConfig(
 
 model = get_peft_model(model, lora_config)
 
-# Train (70B model on single A100!)
+# 训练（单卡 A100 上 70B 模型！）
 trainer = SFTTrainer(
     model=model,
     train_dataset=dataset,
@@ -71,12 +71,12 @@ trainer = SFTTrainer(
 trainer.train()
 ```
 
-## vLLM Integration
+## vLLM 集成
 
 ```python
 from vllm import LLM, SamplingParams
 
-# Load GPTQ model in vLLM
+# 在 vLLM 中加载 GPTQ 模型
 llm = LLM(
     model="TheBloke/Llama-2-70B-GPTQ",
     quantization="gptq",
@@ -84,7 +84,7 @@ llm = LLM(
     gpu_memory_utilization=0.95
 )
 
-# Generate
+# 生成
 sampling_params = SamplingParams(
     temperature=0.7,
     top_p=0.9,
@@ -94,10 +94,10 @@ sampling_params = SamplingParams(
 outputs = llm.generate(["Explain AI"], sampling_params)
 ```
 
-## Text Generation Inference (TGI)
+## 文本生成推理（TGI）
 
 ```bash
-# Docker with GPTQ support
+# 带 GPTQ 支持的 Docker
 docker run --gpus all -p 8080:80 \
     -v $PWD/data:/data \
     ghcr.io/huggingface/text-generation-inference:latest \
@@ -105,7 +105,7 @@ docker run --gpus all -p 8080:80 \
     --quantize gptq
 ```
 
-## LangChain Integration
+## LangChain 集成
 
 ```python
 from langchain.llms import HuggingFacePipeline
@@ -120,7 +120,7 @@ model = AutoModelForCausalLM.from_pretrained(
 pipe = pipeline("text-generation", model=model, tokenizer=tokenizer, max_new_tokens=200)
 llm = HuggingFacePipeline(pipeline=pipe)
 
-# Use in LangChain
+# 在 LangChain 中使用
 from langchain.chains import LLMChain
 from langchain.prompts import PromptTemplate
 

@@ -1,6 +1,6 @@
 ---
 name: awq-quantization
-description: Activation-aware weight quantization for 4-bit LLM compression with 3x speedup and minimal accuracy loss. Use when deploying large models (7B-70B) on limited GPU memory, when you need faster inference than GPTQ with better accuracy preservation, or for instruction-tuned and multimodal models. MLSys 2024 Best Paper Award winner.
+description: 激活感知权重量化，用于4位大语言模型压缩，可实现3倍加速且精度损失极小。适用于在有限GPU内存上部署大模型（7B-70B），需要比GPTQ更快的推理速度且更好地保持精度，或用于指令微调和多模态模型。MLSys 2024最佳论文奖得主。
 version: 1.0.0
 author: Orchestra Research
 license: MIT
@@ -8,47 +8,47 @@ tags: [Optimization, AWQ, Quantization, 4-Bit, Activation-Aware, Memory Optimiza
 dependencies: [autoawq, transformers>=4.45.0, torch>=2.0.0]
 ---
 
-# AWQ (Activation-aware Weight Quantization)
+# AWQ（激活感知权重量化）
 
-4-bit quantization that preserves salient weights based on activation patterns, achieving 3x speedup with minimal accuracy loss.
+4位量化技术，基于激活模式保留显著权重，实现3倍加速且精度损失极小。
 
-## When to use AWQ
+## 何时使用AWQ
 
-**Use AWQ when:**
-- Need 4-bit quantization with <5% accuracy loss
-- Deploying instruction-tuned or chat models (AWQ generalizes better)
-- Want ~2.5-3x inference speedup over FP16
-- Using vLLM for production serving
-- Have Ampere+ GPUs (A100, H100, RTX 40xx) for Marlin kernel support
+**使用AWQ的场景：**
+- 需要4位量化且精度损失<5%
+- 部署指令微调或聊天模型（AWQ泛化能力更好）
+- 希望相比FP16获得约2.5-3倍推理加速
+- 使用vLLM进行生产环境服务
+- 拥有Ampere+ GPU（A100、H100、RTX 40xx）以支持Marlin内核
 
-**Use GPTQ instead when:**
-- Need maximum ecosystem compatibility (more tools support GPTQ)
-- Working with ExLlamaV2 backend specifically
-- Have older GPUs without Marlin support
+**改用GPTQ的场景：**
+- 需要最大的生态系统兼容性（更多工具支持GPTQ）
+- 专门使用ExLlamaV2后端
+- 拥有不支持Marlin的旧款GPU
 
-**Use bitsandbytes instead when:**
-- Need zero calibration overhead (quantize on-the-fly)
-- Want to fine-tune with QLoRA
-- Prefer simpler integration
+**改用bitsandbytes的场景：**
+- 需要零校准开销（即时量化）
+- 希望使用QLoRA进行微调
+- 偏好更简单的集成方式
 
-## Quick start
+## 快速开始
 
-### Installation
+### 安装
 
 ```bash
-# Default (Triton kernels)
+# 默认（Triton内核）
 pip install autoawq
 
-# With optimized CUDA kernels + Flash Attention
+# 带优化CUDA内核 + Flash Attention
 pip install autoawq[kernels]
 
-# Intel CPU/XPU optimization
+# Intel CPU/XPU优化
 pip install autoawq[cpu]
 ```
 
-**Requirements**: Python 3.8+, CUDA 11.8+, Compute Capability 7.5+
+**系统要求**：Python 3.8+、CUDA 11.8+、计算能力7.5+
 
-### Load pre-quantized model
+### 加载预量化模型
 
 ```python
 from awq import AutoAWQForCausalLM
@@ -68,7 +68,7 @@ outputs = model.generate(**inputs, max_new_tokens=200)
 print(tokenizer.decode(outputs[0], skip_special_tokens=True))
 ```
 
-### Quantize your own model
+### 量化自己的模型
 
 ```python
 from awq import AutoAWQForCausalLM
@@ -96,24 +96,24 @@ model.save_quantized("mistral-7b-awq")
 tokenizer.save_pretrained("mistral-7b-awq")
 ```
 
-**Timing**: ~10-15 min for 7B, ~1 hour for 70B models.
+**耗时**：7B模型约10-15分钟，70B模型约1小时。
 
 ## AWQ vs GPTQ vs bitsandbytes
 
-| Feature | AWQ | GPTQ | bitsandbytes |
+| 特性 | AWQ | GPTQ | bitsandbytes |
 |---------|-----|------|--------------|
-| **Speedup (4-bit)** | ~2.5-3x | ~2x | ~1.5x |
-| **Accuracy loss** | <5% | ~5-10% | ~5-15% |
-| **Calibration** | Minimal (128-1K tokens) | More extensive | None |
-| **Overfitting risk** | Low | Higher | N/A |
-| **Best for** | Production inference | GPU inference | Easy integration |
-| **vLLM support** | Native | Yes | Limited |
+| **加速比（4位）** | ~2.5-3倍 | ~2倍 | ~1.5倍 |
+| **精度损失** | <5% | ~5-10% | ~5-15% |
+| **校准** | 最小（128-1K tokens） | 更大量 | 无 |
+| **过拟合风险** | 低 | 较高 | 不适用 |
+| **最适用于** | 生产推理 | GPU推理 | 简单集成 |
+| **vLLM支持** | 原生 | 是 | 有限 |
 
-**Key insight**: AWQ assumes not all weights are equally important. It protects ~1% of salient weights identified by activation patterns, reducing quantization error without mixed-precision overhead.
+**核心洞察**：AWQ假设并非所有权重同等重要。它保护由激活模式识别出的约1%的显著权重，在不增加混合精度开销的情况下降低量化误差。
 
-## Kernel backends
+## 内核后端
 
-### GEMM (default, batch inference)
+### GEMM（默认，批量推理）
 
 ```python
 quant_config = {
@@ -124,7 +124,7 @@ quant_config = {
 }
 ```
 
-### GEMV (single-token generation)
+### GEMV（单token生成）
 
 ```python
 quant_config = {
@@ -132,9 +132,9 @@ quant_config = {
 }
 ```
 
-**Limitation**: Only batch size 1, not good for large context.
+**限制**：仅支持批次大小为1，不适合大上下文。
 
-### Marlin (Ampere+ GPUs)
+### Marlin（Ampere+ GPU）
 
 ```python
 from transformers import AwqConfig, AutoModelForCausalLM
@@ -150,9 +150,9 @@ model = AutoModelForCausalLM.from_pretrained(
 )
 ```
 
-**Requirements**: Compute Capability 8.0+ (A100, H100, RTX 40xx)
+**系统要求**：计算能力8.0+（A100、H100、RTX 40xx）
 
-### ExLlamaV2 (AMD compatible)
+### ExLlamaV2（AMD兼容）
 
 ```python
 config = AwqConfig(
@@ -161,9 +161,9 @@ config = AwqConfig(
 )
 ```
 
-## HuggingFace Transformers integration
+## HuggingFace Transformers集成
 
-### Direct loading
+### 直接加载
 
 ```python
 from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -175,7 +175,7 @@ model = AutoModelForCausalLM.from_pretrained(
 tokenizer = AutoTokenizer.from_pretrained("TheBloke/zephyr-7B-alpha-AWQ")
 ```
 
-### Fused modules (recommended)
+### 融合模块（推荐）
 
 ```python
 from transformers import AwqConfig, AutoModelForCausalLM
@@ -192,9 +192,9 @@ model = AutoModelForCausalLM.from_pretrained(
 )
 ```
 
-**Note**: Fused modules cannot combine with FlashAttention2.
+**注意**：融合模块无法与FlashAttention2结合使用。
 
-## vLLM integration
+## vLLM集成
 
 ```python
 from vllm import LLM, SamplingParams
@@ -210,33 +210,33 @@ sampling = SamplingParams(temperature=0.7, max_tokens=200)
 outputs = llm.generate(["Explain AI"], sampling)
 ```
 
-## Performance benchmarks
+## 性能基准测试
 
-### Memory reduction
+### 内存缩减
 
-| Model | FP16 | AWQ 4-bit | Reduction |
+| 模型 | FP16 | AWQ 4位 | 缩减比 |
 |-------|------|-----------|-----------|
-| Mistral 7B | 14 GB | 5.5 GB | 2.5x |
-| Llama 2-13B | 26 GB | 10 GB | 2.6x |
-| Llama 2-70B | 140 GB | 35 GB | 4x |
+| Mistral 7B | 14 GB | 5.5 GB | 2.5倍 |
+| Llama 2-13B | 26 GB | 10 GB | 2.6倍 |
+| Llama 2-70B | 140 GB | 35 GB | 4倍 |
 
-### Inference speed (RTX 4090)
+### 推理速度（RTX 4090）
 
-| Model | Prefill (tok/s) | Decode (tok/s) | Memory |
+| 模型 | 预填充（tok/s） | 解码（tok/s） | 内存 |
 |-------|-----------------|----------------|--------|
 | Mistral 7B GEMM | 3,897 | 114 | 5.55 GB |
 | TinyLlama 1B GEMV | 5,179 | 431 | 2.10 GB |
 | Llama 2-13B GEMM | 2,279 | 74 | 10.28 GB |
 
-### Accuracy (perplexity)
+### 精度（困惑度）
 
-| Model | FP16 | AWQ 4-bit | Degradation |
+| 模型 | FP16 | AWQ 4位 | 退化 |
 |-------|------|-----------|-------------|
 | Llama 3 8B | 8.20 | 8.48 | +3.4% |
 | Mistral 7B | 5.25 | 5.42 | +3.2% |
 | Qwen2 72B | 4.85 | 4.95 | +2.1% |
 
-## Custom calibration data
+## 自定义校准数据
 
 ```python
 # Use custom dataset for domain-specific models
@@ -256,7 +256,7 @@ calib_samples = [
 model.quantize(tokenizer, quant_config=quant_config, calib_data=calib_samples)
 ```
 
-## Multi-GPU deployment
+## 多GPU部署
 
 ```python
 model = AutoAWQForCausalLM.from_quantized(
@@ -266,45 +266,45 @@ model = AutoAWQForCausalLM.from_quantized(
 )
 ```
 
-## Supported models
+## 支持的模型
 
-35+ architectures including:
-- **Llama family**: Llama 2/3, Code Llama, Mistral, Mixtral
-- **Qwen**: Qwen, Qwen2, Qwen2.5-VL
-- **Others**: Falcon, MPT, Phi, Yi, DeepSeek, Gemma
-- **Multimodal**: LLaVA, LLaVA-Next, Qwen2-VL
+35+种架构，包括：
+- **Llama系列**：Llama 2/3、Code Llama、Mistral、Mixtral
+- **Qwen**：Qwen、Qwen2、Qwen2.5-VL
+- **其他**：Falcon、MPT、Phi、Yi、DeepSeek、Gemma
+- **多模态**：LLaVA、LLaVA-Next、Qwen2-VL
 
-## Common issues
+## 常见问题
 
-**CUDA OOM during quantization**:
+**量化时CUDA内存溢出**：
 ```python
 # Reduce batch size
 model.quantize(tokenizer, quant_config=quant_config, max_calib_samples=64)
 ```
 
-**Slow inference**:
+**推理速度慢**：
 ```python
 # Enable fused layers
 model = AutoAWQForCausalLM.from_quantized(model_name, fuse_layers=True)
 ```
 
-**AMD GPU support**:
+**AMD GPU支持**：
 ```python
 # Use ExLlama backend
 config = AwqConfig(bits=4, version="exllama")
 ```
 
-## Deprecation notice
+## 弃用通知
 
-AutoAWQ is officially deprecated. For new projects, consider:
-- **vLLM llm-compressor**: https://github.com/vllm-project/llm-compressor
-- **MLX-LM**: For Mac devices with Apple Silicon
+AutoAWQ已正式弃用。对于新项目，建议考虑：
+- **vLLM llm-compressor**：https://github.com/vllm-project/llm-compressor
+- **MLX-LM**：适用于搭载Apple Silicon的Mac设备
 
-Existing quantized models remain usable.
+现有量化模型仍可继续使用。
 
-## References
+## 参考资料
 
-- **Paper**: AWQ: Activation-aware Weight Quantization (arXiv:2306.00978) - MLSys 2024 Best Paper
-- **GitHub**: https://github.com/casper-hansen/AutoAWQ
-- **MIT Han Lab**: https://github.com/mit-han-lab/llm-awq
-- **Models**: https://huggingface.co/models?library=awq
+- **论文**：AWQ: Activation-aware Weight Quantization (arXiv:2306.00978) - MLSys 2024最佳论文
+- **GitHub**：https://github.com/casper-hansen/AutoAWQ
+- **MIT Han Lab**：https://github.com/mit-han-lab/llm-awq
+- **模型**：https://huggingface.co/models?library=awq

@@ -1,386 +1,386 @@
-# slime Troubleshooting Guide
+# slime 故障排除指南
 
-## Common Issues and Solutions
+## 常见问题与解决方案
 
-### SGLang Issues
+### SGLang 问题
 
-#### Issue: SGLang Engine Crash
+#### 问题：SGLang 引擎崩溃
 
-**Symptoms**: Inference engine dies mid-training, connection errors
+**症状**：推理引擎在训练过程中终止，出现连接错误
 
-**Solutions**:
+**解决方案**：
 
-1. **Enable fault tolerance**:
+1. **启用容错机制**：
 ```bash
 --use-fault-tolerance
 ```
 
-2. **Increase memory allocation**:
+2. **增加内存分配**：
 ```bash
---sglang-mem-fraction-static 0.85  # Increase from 0.8
+--sglang-mem-fraction-static 0.85  # 从 0.8 增加
 ```
 
-3. **Reduce batch size**:
+3. **减小批次大小**：
 ```bash
---rollout-batch-size 16  # Reduce from 32
+--rollout-batch-size 16  # 从 32 减小
 ```
 
-4. **Disable CUDA graphs** (for debugging):
+4. **禁用 CUDA 图**（用于调试）：
 ```bash
 --sglang-disable-cuda-graph
 ```
 
-#### Issue: SGLang Router Load Imbalance
+#### 问题：SGLang 路由器负载不均衡
 
-**Symptoms**: Some SGLang engines overloaded while others idle
+**症状**：部分 SGLang 引擎过载而其他引擎空闲
 
-**Solutions**:
+**解决方案**：
 
-1. **Adjust routing strategy**:
+1. **调整路由策略**：
 ```bash
 --sglang-router-strategy round_robin
 ```
 
-2. **Increase number of engines**:
+2. **增加引擎数量**：
 ```bash
---rollout-num-gpus-per-engine 1  # More engines, less GPUs each
+--rollout-num-gpus-per-engine 1  # 更多引擎，每个引擎更少 GPU
 ```
 
-### Weight Synchronization Issues
+### 权重同步问题
 
-#### Issue: Weight Sync Timeout
+#### 问题：权重同步超时
 
-**Symptoms**: Training hangs after rollout, timeout errors
+**症状**：训练在 rollout 后挂起，出现超时错误
 
-**Solutions**:
+**解决方案**：
 
-1. **Increase sync interval** (async mode):
+1. **增加同步间隔**（异步模式）：
 ```bash
---update-weights-interval 5  # Increase from 2
+--update-weights-interval 5  # 从 2 增加
 ```
 
-2. **Use colocated mode** (eliminates network transfer):
+2. **使用共存模式**（消除网络传输）：
 ```bash
 --colocate
 ```
 
-3. **Check network bandwidth**:
+3. **检查网络带宽**：
 ```bash
-# Verify InfiniBand is enabled
+# 验证 InfiniBand 是否启用
 ibstat
 ```
 
-#### Issue: Weight Sync Failures in Multi-Node
+#### 问题：多节点权重同步失败
 
-**Symptoms**: Nodes fail to receive updated weights
+**症状**：节点无法接收更新的权重
 
-**Solutions**:
+**解决方案**：
 
-1. **Set NCCL environment**:
+1. **设置 NCCL 环境**：
 ```bash
 export NCCL_DEBUG=INFO
 export NCCL_SOCKET_IFNAME=eth0
 export NCCL_IB_DISABLE=0
 ```
 
-2. **Increase timeout**:
+2. **增加超时时间**：
 ```bash
 export NCCL_TIMEOUT=1800
 ```
 
-### Memory Issues
+### 内存问题
 
-#### Issue: OOM During Training
+#### 问题：训练期间 OOM
 
-**Symptoms**: CUDA OOM in backward pass
+**症状**：反向传播时出现 CUDA OOM
 
-**Solutions**:
+**解决方案**：
 
-1. **Enable gradient checkpointing**:
+1. **启用梯度检查点**：
 ```bash
 --recompute-activations
 ```
 
-2. **Reduce micro-batch size**:
+2. **减小微批次大小**：
 ```bash
 --micro-batch-size 1
 ```
 
-3. **Enable sequence parallelism**:
+3. **启用序列并行**：
 ```bash
 --sequence-parallel
 ```
 
-4. **Reduce global batch size**:
+4. **减小全局批次大小**：
 ```bash
---global-batch-size 128  # Reduce from 256
+--global-batch-size 128  # 从 256 减小
 ```
 
-#### Issue: OOM in Colocated Mode
+#### 问题：共存模式下的 OOM
 
-**Symptoms**: OOM when both training and inference run on same GPUs
+**症状**：当训练和推理在同一 GPU 上运行时出现 OOM
 
-**Solutions**:
+**解决方案**：
 
-1. **Reduce SGLang memory**:
+1. **减少 SGLang 内存**：
 ```bash
---sglang-mem-fraction-static 0.4  # Reduce from 0.8
+--sglang-mem-fraction-static 0.4  # 从 0.8 减少
 ```
 
-2. **Enable offloading**:
+2. **启用卸载**：
 ```bash
 --offload-optimizer-states
 ```
 
-3. **Use smaller sequence length**:
+3. **使用更小的序列长度**：
 ```bash
---seq-length 2048  # Reduce from 4096
+--seq-length 2048  # 从 4096 减小
 ```
 
-### Data Loading Issues
+### 数据加载问题
 
-#### Issue: Slow Data Loading
+#### 问题：数据加载缓慢
 
-**Symptoms**: GPU idle during data fetch, low GPU utilization
+**症状**：数据获取时 GPU 空闲，GPU 利用率低
 
-**Solutions**:
+**解决方案**：
 
-1. **Increase data workers**:
+1. **增加数据工作进程数**：
 ```bash
 --num-data-workers 4
 ```
 
-2. **Use streaming dataset**:
+2. **使用流式数据集**：
 ```bash
 --streaming-data
 ```
 
-3. **Pre-tokenize data**:
+3. **预分词数据**：
 ```python
-# Pre-process data offline
+# 离线预处理数据
 from transformers import AutoTokenizer
 tokenizer = AutoTokenizer.from_pretrained("model_path")
-# Save tokenized data
+# 保存分词后的数据
 ```
 
-#### Issue: Data Format Errors
+#### 问题：数据格式错误
 
-**Symptoms**: KeyError, missing fields, parsing failures
+**症状**：KeyError、字段缺失、解析失败
 
-**Solutions**:
+**解决方案**：
 
-1. **Verify data format**:
+1. **验证数据格式**：
 ```python
 import json
 with open("data.jsonl") as f:
     for line in f:
         data = json.loads(line)
-        assert "prompt" in data, "Missing prompt field"
-        assert "label" in data, "Missing label field"
+        assert "prompt" in data, "缺少 prompt 字段"
+        assert "label" in data, "缺少 label 字段"
 ```
 
-2. **Check key names**:
+2. **检查键名**：
 ```bash
---input-key prompt  # Must match your data
---label-key label   # Must match your data
+--input-key prompt  # 必须与你的数据匹配
+--label-key label   # 必须与你的数据匹配
 ```
 
-### Training Stability Issues
+### 训练稳定性问题
 
-#### Issue: Loss Explosion / NaN
+#### 问题：损失爆炸 / NaN
 
-**Symptoms**: Loss becomes NaN or explodes
+**症状**：损失变为 NaN 或爆炸
 
-**Solutions**:
+**解决方案**：
 
-1. **Reduce learning rate**:
+1. **降低学习率**：
 ```bash
---lr 1e-6  # Reduce from 5e-6
+--lr 1e-6  # 从 5e-6 降低
 ```
 
-2. **Enable gradient clipping**:
+2. **启用梯度裁剪**：
 ```bash
 --clip-grad 1.0
 ```
 
-3. **Check for data issues**:
+3. **检查数据问题**：
 ```python
-# Verify no empty prompts or responses
+# 验证没有空的 prompt 或 response
 for sample in dataset:
     assert len(sample["prompt"]) > 0
 ```
 
-4. **Use BF16 instead of FP16**:
+4. **使用 BF16 而非 FP16**：
 ```bash
---bf16  # More numerically stable
+--bf16  # 数值稳定性更好
 ```
 
-#### Issue: Reward Collapse
+#### 问题：奖励崩溃
 
-**Symptoms**: Reward drops to zero, model outputs garbage
+**症状**：奖励降为零，模型输出垃圾内容
 
-**Solutions**:
+**解决方案**：
 
-1. **Increase KL penalty**:
+1. **增加 KL 惩罚系数**：
 ```bash
---kl-loss-coef 0.01  # Increase from 0.001
+--kl-loss-coef 0.01  # 从 0.001 增加
 ```
 
-2. **Reduce number of samples**:
+2. **减少采样数量**：
 ```bash
---n-samples-per-prompt 4  # Reduce from 8
+--n-samples-per-prompt 4  # 从 8 减少
 ```
 
-3. **Verify reward function**:
+3. **验证奖励函数**：
 ```python
-# Test reward function independently
+# 独立测试奖励函数
 from custom_rm import reward_func
 sample = Sample(prompt="test", response="test response")
 reward = reward_func(args, sample)
-print(f"Reward: {reward}")  # Should be reasonable
+print(f"奖励: {reward}")  # 应该是合理的值
 ```
 
-### Async Training Issues
+### 异步训练问题
 
-#### Issue: Async Training Not Supported with Colocate
+#### 问题：异步训练不支持共存模式
 
-**Symptoms**: Error when using `--colocate` with `train_async.py`
+**症状**：使用 `--colocate` 与 `train_async.py` 时出错
 
-**Solution**: Colocated mode is NOT supported for async training. Use separate GPUs:
+**解决方案**：共存模式不支持异步训练。使用独立的 GPU：
 ```bash
-# Remove --colocate flag
+# 移除 --colocate 标志
 python train_async.py \
     --actor-num-gpus-per-node 4 \
     --rollout-num-gpus 4 \
-    # No --colocate
+    # 不使用 --colocate
 ```
 
-#### Issue: Stale Weights in Async Mode
+#### 问题：异步模式下权重过时
 
-**Symptoms**: Policy divergence, inconsistent behavior
+**症状**：策略发散，行为不一致
 
-**Solutions**:
+**解决方案**：
 
-1. **Reduce async buffer size**:
+1. **减小异步缓冲区大小**：
 ```bash
---async-buffer-size 2  # Reduce from 4
+--async-buffer-size 2  # 从 4 减小
 ```
 
-2. **Increase weight update frequency**:
+2. **增加权重更新频率**：
 ```bash
---update-weights-interval 1  # Sync every rollout
+--update-weights-interval 1  # 每次 rollout 都同步
 ```
 
-### Multi-Turn Training Issues
+### 多轮训练问题
 
-#### Issue: Tool Responses Included in Loss
+#### 问题：工具响应被计入损失
 
-**Symptoms**: Model learns to output tool responses verbatim
+**症状**：模型学会逐字输出工具响应
 
-**Solution**: Properly set loss mask in custom generate function:
+**解决方案**：在自定义生成函数中正确设置损失掩码：
 ```python
 def build_loss_mask(sample):
-    """Create loss mask that excludes tool responses."""
+    """创建排除工具响应的损失掩码。"""
     mask = []
     for i, token in enumerate(sample.tokens):
         if is_tool_response(token, sample.metadata):
-            mask.append(0)  # Don't compute loss
+            mask.append(0)  # 不计算损失
         else:
-            mask.append(1)  # Compute loss
+            mask.append(1)  # 计算损失
     return mask
 ```
 
-#### Issue: Multi-Turn Context Too Long
+#### 问题：多轮上下文过长
 
-**Symptoms**: OOM or truncation in multi-turn conversations
+**症状**：多轮对话中出现 OOM 或截断
 
-**Solutions**:
+**解决方案**：
 
-1. **Limit conversation history**:
+1. **限制对话历史**：
 ```python
-# In custom generate function
-conversation = sample.prompt[-10:]  # Keep last 10 turns
+# 在自定义生成函数中
+conversation = sample.prompt[-10:]  # 保留最近 10 轮
 ```
 
-2. **Increase context length**:
+2. **增加上下文长度**：
 ```bash
 --sglang-context-length 16384
 ```
 
-### Checkpoint Issues
+### 检查点问题
 
-#### Issue: Checkpoint Loading Fails
+#### 问题：检查点加载失败
 
-**Symptoms**: Cannot load saved checkpoint
+**症状**：无法加载已保存的检查点
 
-**Solutions**:
+**解决方案**：
 
-1. **Verify checkpoint path**:
+1. **验证检查点路径**：
 ```bash
 ls -la /path/to/checkpoint/
 ```
 
-2. **Check parallelism matches**:
+2. **检查并行度是否匹配**：
 ```bash
-# Checkpoint was saved with TP=2, must load with TP=2
+# 检查点使用 TP=2 保存，必须用 TP=2 加载
 --tensor-model-parallel-size 2
 ```
 
-3. **Convert HuggingFace to Megatron** (if needed):
+3. **将 HuggingFace 转换为 Megatron**（如需要）：
 ```bash
 python tools/convert_hf_to_megatron.py \
     --hf_model_path /path/to/hf/model \
     --save_path /path/to/megatron/checkpoint
 ```
 
-### Debugging Tips
+### 调试技巧
 
-#### Enable Verbose Logging
+#### 启用详细日志
 
 ```bash
 --log-level DEBUG
 export SLIME_DEBUG=1
 ```
 
-#### Check GPU Utilization
+#### 检查 GPU 利用率
 
 ```bash
 watch -n 1 nvidia-smi
 ```
 
-#### Monitor Training
+#### 监控训练
 
 ```bash
 tensorboard --logdir outputs/
 ```
 
-#### Test Custom Functions Independently
+#### 独立测试自定义函数
 
 ```python
-# Test reward function
+# 测试奖励函数
 import asyncio
 from custom_rm import reward_func
 
 async def test():
     sample = Sample(prompt="test", response="test", label="expected")
     reward = await reward_func(args, sample)
-    print(f"Reward: {reward}")
+    print(f"奖励: {reward}")
 
 asyncio.run(test())
 ```
 
-## Constraint Reference
+## 约束参考
 
-Key constraint to remember:
+需要记住的关键约束：
 
 ```
 rollout_batch_size × n_samples_per_prompt = global_batch_size × num_steps_per_rollout
 ```
 
-Example: `32 × 8 = 256 × 1`
+示例：`32 × 8 = 256 × 1`
 
-## Resources
+## 资源
 
 - GitHub Issues: https://github.com/THUDM/slime/issues
-- Documentation: https://thudm.github.io/slime/
-- Examples: `examples/` directory
+- 文档: https://thudm.github.io/slime/
+- 示例: `examples/` 目录

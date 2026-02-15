@@ -1,59 +1,59 @@
-# Production Examples
+# 生产示例
 
-Real-world production deployments using Megatron-Core and Megatron-LM.
+使用 Megatron-Core 和 Megatron-LM 的真实生产部署案例。
 
 ## Meta LLaMA 3
 
-### Overview
-- **Models**: 8B, 70B, 405B parameters
-- **Training Infrastructure**: Two 24,000 H100 GPU clusters
-- **Total Investment**: Massive scale, months of training
-- **Training Data**: 15 trillion tokens for 405B model
-- **Status**: Production deployed (llama.meta.com)
+### 概述
+- **模型**：8B, 70B, 405B 参数
+- **训练基础设施**：两个 24,000 H100 GPU 集群
+- **总投资**：大规模，数月训练
+- **训练数据**：405B 模型使用 15 万亿 token
+- **状态**：生产部署（llama.meta.com）
 
-### LLaMA 3.1 405B - Largest Open Model
+### LLaMA 3.1 405B - 最大的开放模型
 
-**Architecture**:
+**架构**：
 ```yaml
-Parameters: 405 billion
-Layers: 126
-Hidden size: 16384
-Attention heads: 128
-Query groups: 8 (GQA)
-FFN size: 53248
-Vocabulary: 128,256 tokens
-Max context: 128K tokens (supports up to)
-Position encoding: RoPE
-Activation: SwiGLU
-Normalization: RMSNorm
+参数量：4050 亿
+层数：126
+隐藏大小：16384
+注意力头：128
+查询组：8（GQA）
+FFN 大小：53248
+词汇量：128,256 tokens
+最大上下文：128K tokens（支持）
+位置编码：RoPE
+激活函数：SwiGLU
+归一化：RMSNorm
 ```
 
-**Training Configuration**:
+**训练配置**：
 ```bash
-# 1024 H100 GPUs (128 nodes × 8 GPUs)
-Tensor Parallel (TP): 8     # Within node
-Pipeline Parallel (PP): 8    # Across nodes
-Context Parallel (CP): 2     # For long sequences
-Data Parallel (DP): 8        # Remaining dimension
+# 1024 H100 GPU（128 节点 × 8 GPU）
+张量并行（TP）：8     # 节点内
+流水线并行（PP）：8   # 跨节点
+上下文并行（CP）：2   # 用于长序列
+数据并行（DP）：8     # 剩余维度
 
-Total GPUs: 8 × 8 × 2 × 8 = 1024
-Effective batch size: 2048
-Micro-batch per GPU: 1
-Sequence length: 4096 tokens
+总 GPU 数：8 × 8 × 2 × 8 = 1024
+有效批量大小：2048
+每 GPU 微批量：1
+序列长度：4096 tokens
 ```
 
-**Performance Metrics**:
-- **Sustained throughput**: 400 TFlops/GPU
-- **MFU**: ~46% on H100
-- **Uptime**: 95%+ over months
-- **Efficiency improvement**: 3× vs LLaMA 2 training
+**性能指标**：
+- **持续吞吐量**：400 TFlops/GPU
+- **MFU**：H100 上约 46%
+- **正常运行时间**：95%+ 持续数月
+- **效率提升**：相比 LLaMA 2 训练提升 3×
 
-**Training Duration**:
-- 15 trillion tokens total
-- ~54 days on 16,384 H100 GPUs
-- Or ~6 months on 1,024 H100 GPUs
+**训练时长**：
+- 总共 15 万亿 token
+- 在 16,384 H100 GPU 上约 54 天
+- 或在 1,024 H100 GPU 上约 6 个月
 
-**Key Optimizations Used**:
+**使用的关键优化**：
 ```bash
 --use-mcore-models \
 --transformer-impl transformer_engine \
@@ -66,16 +66,16 @@ Sequence length: 4096 tokens
 --bf16
 ```
 
-**Production Serving**:
-- Deployed on llama.meta.com
-- Available via API and download
-- Used in Meta products (Instagram, Facebook, WhatsApp)
+**生产服务**：
+- 部署在 llama.meta.com
+- 通过 API 和下载提供
+- 用于 Meta 产品（Instagram、Facebook、WhatsApp）
 
 ### LLaMA 3 70B
 
-**Training Configuration**:
+**训练配置**：
 ```bash
-# 64 H100 GPUs (8 nodes × 8 GPUs)
+# 64 H100 GPU（8 节点 × 8 GPU）
 TP=4, PP=4, CP=2, DP=2
 
 torchrun --nproc_per_node=8 --nnodes=8 pretrain_gpt.py \
@@ -93,288 +93,288 @@ torchrun --nproc_per_node=8 --nnodes=8 pretrain_gpt.py \
   --use-mcore-models
 ```
 
-**Memory per GPU**:
-- Model parameters: 140GB / 4 (TP) / 4 (PP) = 8.75GB
-- Optimizer states: ~17.5GB
-- Activations: ~3GB
-- **Total**: ~30GB per H100 (fits in 80GB)
+**每 GPU 内存**：
+- 模型参数：140GB / 4 (TP) / 4 (PP) = 8.75GB
+- 优化器状态：约 17.5GB
+- 激活：约 3GB
+- **总计**：H100 上约 30GB（可放入 80GB）
 
 ## NVIDIA Nemotron-4 340B
 
-### Overview
-- **Organization**: NVIDIA
-- **Parameters**: 340 billion
-- **Framework**: NeMo (built on Megatron-Core)
-- **Purpose**: Enterprise AI foundation model
-- **Status**: Commercial deployment
+### 概述
+- **组织**：NVIDIA
+- **参数**：3400 亿
+- **框架**：NeMo（基于 Megatron-Core）
+- **用途**：企业 AI 基础模型
+- **状态**：商业部署
 
-**Key Features**:
-- Mixture of Experts architecture
-- Optimized for enterprise use cases
-- NeMo framework integration
-- Production-ready deployment
+**关键特性**：
+- 混合专家架构
+- 针对企业用例优化
+- NeMo 框架集成
+- 生产就绪部署
 
-**Architecture**:
+**架构**：
 ```yaml
-Type: Mixture of Experts (MoE)
-Total parameters: 340B
-Active parameters per token: ~40B
-Experts: 8
-Router: Top-2
-Context length: 4096
+类型：混合专家（MoE）
+总参数：340B
+每 token 激活参数：约 40B
+专家数：8
+路由：Top-2
+上下文长度：4096
 ```
 
-**Training Infrastructure**:
-- NVIDIA DGX H100 systems
+**训练基础设施**：
+- NVIDIA DGX H100 系统
 - Megatron-Core + NeMo
-- Multi-node training
-- Enterprise-grade fault tolerance
+- 多节点训练
+- 企业级容错
 
-**Production Features**:
-- NeMo Guardrails integration
-- Enterprise support
-- Customization options
-- On-premise deployment available
+**生产特性**：
+- NeMo Guardrails 集成
+- 企业支持
+- 定制选项
+- 支持本地部署
 
 ## Microsoft & NVIDIA Megatron-Turing NLG 530B
 
-### Overview
-- **Organization**: Microsoft + NVIDIA collaboration
-- **Parameters**: 530 billion (largest dense model when released)
-- **Year**: 2021
-- **Framework**: DeepSpeed ZeRO-3 + Megatron tensor/pipeline parallelism
-- **Hardware**: 560 NVIDIA A100 80GB GPUs
+### 概述
+- **组织**：Microsoft + NVIDIA 合作
+- **参数**：5300 亿（发布时最大的密集模型）
+- **年份**：2021
+- **框架**：DeepSpeed ZeRO-3 + Megatron 张量/流水线并行
+- **硬件**：560 个 NVIDIA A100 80GB GPU
 
-**Architecture**:
+**架构**：
 ```yaml
-Parameters: 530 billion
-Layers: 105
-Hidden size: 20480
-Attention heads: 128
-Vocabulary: 51,200 tokens
-Sequence length: 2048
+参数量：5300 亿
+层数：105
+隐藏大小：20480
+注意力头：128
+词汇量：51,200 tokens
+序列长度：2048
 ```
 
-**Training Configuration**:
+**训练配置**：
 ```bash
-# 560 A100 80GB GPUs
-Tensor Parallel: 8
-Pipeline Parallel: 35
-Data Parallel: 2
-Total: 8 × 35 × 2 = 560
+# 560 A100 80GB GPU
+张量并行：8
+流水线并行：35
+数据并行：2
+总计：8 × 35 × 2 = 560
 
-DeepSpeed ZeRO Stage 3:
-- Full parameter sharding
-- Gradient sharding
-- Optimizer state sharding
+DeepSpeed ZeRO 阶段 3：
+- 完整参数分片
+- 梯度分片
+- 优化器状态分片
 ```
 
-**Innovations**:
-- First to combine DeepSpeed ZeRO-3 with Megatron parallelism
-- Demonstrated training at 500B+ scale
-- Proved viability of extreme parallelism
+**创新**：
+- 首次将 DeepSpeed ZeRO-3 与 Megatron 并行结合
+- 展示了 500B+ 规模的训练
+- 证明了极端并行的可行性
 
-**Performance**:
-- Trained on 339 billion tokens
-- Multiple months of training
-- Achieved state-of-the-art results in 2021
+**性能**：
+- 在 3390 亿 token 上训练
+- 数月训练时间
+- 2021 年达到最先进结果
 
 ## BigScience BLOOM 176B
 
-### Overview
-- **Organization**: BigScience (1000+ researchers)
-- **Parameters**: 176 billion
-- **Year**: 2022
-- **Framework**: Megatron-DeepSpeed
-- **Hardware**: 384 NVIDIA A100 80GB GPUs
-- **Training Duration**: 46 days
+### 概述
+- **组织**：BigScience（1000+ 研究人员）
+- **参数**：1760 亿
+- **年份**：2022
+- **框架**：Megatron-DeepSpeed
+- **硬件**：384 个 NVIDIA A100 80GB GPU
+- **训练时长**：46 天
 
-**Architecture**:
+**架构**：
 ```yaml
-Parameters: 176 billion
-Layers: 70
-Hidden size: 14336
-Attention heads: 112
-Vocabulary: 250,680 tokens (multilingual)
-Sequence length: 2048
-Languages: 46 natural languages + 13 programming languages
+参数量：1760 亿
+层数：70
+隐藏大小：14336
+注意力头：112
+词汇量：250,680 tokens（多语言）
+序列长度：2048
+语言：46 种自然语言 + 13 种编程语言
 ```
 
-**Training Configuration**:
+**训练配置**：
 ```bash
-# 384 A100 80GB GPUs on Jean Zay supercomputer
-Tensor Parallel: 4
-Pipeline Parallel: 12
-Data Parallel: 8
-Total: 4 × 12 × 8 = 384
+# Jean Zay 超级计算机上 384 A100 80GB GPU
+张量并行：4
+流水线并行：12
+数据并行：8
+总计：4 × 12 × 8 = 384
 
-Global batch size: 2048
-Micro-batch size: 4
-Learning rate: 6e-5
-Optimizer: Adam (β1=0.9, β2=0.95)
+全局批量大小：2048
+微批量大小：4
+学习率：6e-5
+优化器：Adam（β1=0.9，β2=0.95）
 ```
 
-**Training Data**:
-- 366 billion tokens (1.6TB)
-- ROOTS corpus (custom multilingual dataset)
-- 46 natural languages
-- 13 programming languages
+**训练数据**：
+- 3660 亿 token（1.6TB）
+- ROOTS 语料库（自定义多语言数据集）
+- 46 种自然语言
+- 13 种编程语言
 
-**Key Achievements**:
-- Largest multilingual open-source model at release
-- Trained on public supercomputer (Jean Zay)
-- Fully documented training process
-- Open-source model and training code
+**关键成就**：
+- 发布时最大的多语言开源模型
+- 在公共超级计算机（Jean Zay）上训练
+- 完整记录的训练过程
+- 开源模型和训练代码
 
-**Public Impact**:
-- Downloaded 100,000+ times
-- Used in hundreds of research papers
-- Enabled multilingual AI research
-- Demonstrated open science at scale
+**公共影响**：
+- 下载 100,000+ 次
+- 用于数百篇研究论文
+- 推动多语言 AI 研究
+- 展示大规模开放科学
 
 ## DeepSeek-V3
 
-### Overview
-- **Organization**: DeepSeek
-- **Parameters**: 671 billion total, 37B active per token
-- **Type**: Mixture of Experts (MoE)
-- **Year**: 2024-2025
-- **Framework**: Megatron-Core
+### 概述
+- **组织**：DeepSeek
+- **参数**：6710 亿总参数，每 token 激活 37B
+- **类型**：混合专家（MoE）
+- **年份**：2024-2025
+- **框架**：Megatron-Core
 
-**Architecture**:
+**架构**：
 ```yaml
-Type: Mixture of Experts
-Total parameters: 671B
-Active parameters per token: 37B
-Layers: 61
-Hidden size: 7168
-Attention heads: 128
-Query groups: 16
-Experts: 256 (massive MoE)
-Router top-k: 8 (Multi-head Latent Attention)
-Shared expert size: 18432
+类型：混合专家
+总参数：671B
+每 token 激活参数：37B
+层数：61
+隐藏大小：7168
+注意力头：128
+查询组：16
+专家数：256（大规模 MoE）
+路由 top-k：8（多头潜在注意力）
+共享专家大小：18432
 ```
 
-**Training Configuration**:
+**训练配置**：
 ```bash
-# 1024 H100 GPUs
-Tensor Parallel (TP): 2
-Pipeline Parallel (PP): 16
-Expert Parallel (EP): 64
-Context Parallel (CP): 1
+# 1024 H100 GPU
+张量并行（TP）：2
+流水线并行（PP）：16
+专家并行（EP）：64
+上下文并行（CP）：1
 
-Total: 2 × 16 × 64 = 2048 slots
-# Uses overlapping parallelism
+总计：2 × 16 × 64 = 2048 插槽
+# 使用重叠并行
 
-Global batch size: 4096
-Sequence length: 4096
-Training tokens: 14.8 trillion
+全局批量大小：4096
+序列长度：4096
+训练 token：14.8 万亿
 ```
 
-**Innovations**:
-- Multi-head Latent Attention (MLA) router
-- Shared experts + routed experts
-- Ultra-large expert count (256)
-- Advanced load balancing
+**创新**：
+- 多头潜在注意力（MLA）路由
+- 共享专家 + 路由专家
+- 超大规模专家数（256）
+- 高级负载均衡
 
-**Performance**:
-- Competitive with GPT-4
-- 37B active params rivals 70B+ dense models
-- Efficient inference (only 37B active)
+**性能**：
+- 与 GPT-4 相当
+- 37B 激活参数媲美 70B+ 密集模型
+- 高效推理（仅 37B 激活）
 
-## OpenAI GPT-3 175B (2020)
+## OpenAI GPT-3 175B（2020）
 
-### Overview
-- **Organization**: OpenAI
-- **Parameters**: 175 billion
-- **Year**: 2020
-- **Framework**: Megatron-inspired custom implementation
-- **Hardware**: Thousands of NVIDIA V100 GPUs
+### 概述
+- **组织**：OpenAI
+- **参数**：1750 亿
+- **年份**：2020
+- **框架**：受 Megatron 启发的自定义实现
+- **硬件**：数千个 NVIDIA V100 GPU
 
-**Architecture**:
+**架构**：
 ```yaml
-Parameters: 175 billion
-Layers: 96
-Hidden size: 12288
-Attention heads: 96
-FFN size: 49152
-Vocabulary: 50,257 tokens (GPT-2 BPE)
-Sequence length: 2048
-Context window: 2048 tokens
+参数量：1750 亿
+层数：96
+隐藏大小：12288
+注意力头：96
+FFN 大小：49152
+词汇量：50,257 tokens（GPT-2 BPE）
+序列长度：2048
+上下文窗口：2048 tokens
 ```
 
-**Training Configuration**:
+**训练配置**：
 ```bash
-# Estimated configuration
-Tensor Parallel: 4-8
-Pipeline Parallel: 8-16
-Data Parallel: Remaining GPUs
+# 估计配置
+张量并行：4-8
+流水线并行：8-16
+数据并行：剩余 GPU
 
-Global batch size: 1536
-Learning rate: 6e-5
-Training tokens: 300 billion
+全局批量大小：1536
+学习率：6e-5
+训练 token：3000 亿
 ```
 
-**Training Compute**:
+**训练计算量**：
 - 3.14 × 10^23 FLOPs
-- Equivalent to ~355 GPU-years on V100
-- Estimated cost: $4-12 million
+- 相当于 V100 上约 355 GPU 年
+- 估计成本：4-12 百万美元
 
-**Impact**:
-- Launched modern era of large language models
-- Demonstrated few-shot learning
-- Foundation for ChatGPT
+**影响**：
+- 开启了大语言模型时代
+- 展示了少样本学习
+- ChatGPT 的基础
 
 ## Stability AI StableLM
 
-### Overview
-- **Organization**: Stability AI
-- **Framework**: GPT-NeoX (Megatron + DeepSpeed)
-- **Hardware**: Training on supercomputers
-- **Status**: Open-source
+### 概述
+- **组织**：Stability AI
+- **框架**：GPT-NeoX（Megatron + DeepSpeed）
+- **硬件**：在超级计算机上训练
+- **状态**：开源
 
-**Models**:
-- StableLM-Base-Alpha: 3B, 7B
-- StableLM-Tuned-Alpha: Fine-tuned versions
-- StableCode: Code-specialized
+**模型**：
+- StableLM-Base-Alpha：3B, 7B
+- StableLM-Tuned-Alpha：微调版本
+- StableCode：代码专用
 
-**Training Configuration**:
+**训练配置**：
 ```yaml
-Framework: GPT-NeoX
-Parallelism: Megatron TP/PP + DeepSpeed ZeRO
-GPUs: A100 clusters
-Training data: 1.5 trillion tokens (The Pile)
+框架：GPT-NeoX
+并行策略：Megatron TP/PP + DeepSpeed ZeRO
+GPU：A100 集群
+训练数据：1.5 万亿 token（The Pile）
 ```
 
-**Key Features**:
-- Fully open-source (Apache 2.0)
-- GPT-NeoX framework
-- Trained on The Pile dataset
-- Multiple model sizes
+**关键特性**：
+- 完全开源（Apache 2.0）
+- GPT-NeoX 框架
+- 在 The Pile 数据集上训练
+- 多种模型尺寸
 
-## Common Production Patterns
+## 常见生产模式
 
-### Fault Tolerance
+### 容错
 
-**Checkpoint Strategy**:
+**检查点策略**：
 ```bash
---save-interval 500              # Save every 500 iterations
---save /checkpoints/model_name  # Checkpoint directory
---load /checkpoints/model_name  # Auto-resume from latest
+--save-interval 500              # 每 500 次迭代保存
+--save /checkpoints/model_name  # 检查点目录
+--load /checkpoints/model_name  # 从最新自动恢复
 ```
 
-**Monitoring**:
+**监控**：
 ```python
-# Check in progress.txt
-Job throughput: 45.2 TFLOPs/GPU
-Cumulative throughput: 44.8 TFLOPs/GPU
-Memory usage: 68.2 GB / 80 GB
-Loss: 2.143
+# 检查 progress.txt
+作业吞吐量：45.2 TFLOPs/GPU
+累计吞吐量：44.8 TFLOPs/GPU
+内存使用：68.2 GB / 80 GB
+损失：2.143
 ```
 
-### Data Pipeline
+### 数据流水线
 
-**Preprocessing**:
+**预处理**：
 ```bash
 python tools/preprocess_data.py \
   --input data.jsonl \
@@ -386,88 +386,88 @@ python tools/preprocess_data.py \
   --workers 64
 ```
 
-**Training with Preprocessed Data**:
+**使用预处理数据训练**：
 ```bash
 --data-path /data/processed_text_document \
---split 969,30,1  # Train/valid/test split
+--split 969,30,1  # 训练/验证/测试分割
 ```
 
-### Monitoring & Logging
+### 监控与日志
 
-**Key Metrics to Track**:
+**需要跟踪的关键指标**：
 ```bash
-# Training metrics
-- Loss (should steadily decrease)
-- Learning rate (follows schedule)
-- Gradient norm (watch for spikes)
-- Throughput (TFlops/GPU)
-- MFU percentage
+# 训练指标
+- 损失（应稳定下降）
+- 学习率（按计划）
+- 梯度范数（注意峰值）
+- 吞吐量（TFlops/GPU）
+- MFU 百分比
 
-# System metrics
-- GPU utilization (>90%)
-- Memory usage (<95% of capacity)
-- Network bandwidth (saturated for TP)
-- Data loading time (should be minimal)
+# 系统指标
+- GPU 利用率（>90%）
+- 内存使用（<95% 容量）
+- 网络带宽（TP 饱和）
+- 数据加载时间（应最小）
 ```
 
-**Production Monitoring Tools**:
-- TensorBoard for loss curves
-- Weights & Biases for experiment tracking
-- Prometheus + Grafana for system metrics
-- Custom scripts for MFU calculation
+**生产监控工具**：
+- TensorBoard 用于损失曲线
+- Weights & Biases 用于实验跟踪
+- Prometheus + Grafana 用于系统指标
+- 用于 MFU 计算的自定义脚本
 
-### Multi-Datacenter Training
+### 多数据中心训练
 
-**Challenges**:
-- Higher latency between datacenters
-- Network bandwidth limitations
-- Fault isolation
+**挑战**：
+- 数据中心间更高延迟
+- 网络带宽限制
+- 故障隔离
 
-**Solutions**:
+**解决方案**：
 ```bash
-# Keep TP within datacenter
---tensor-model-parallel-size 8  # Single node only
+# 保持 TP 在数据中心内
+--tensor-model-parallel-size 8  # 仅单节点
 
-# Use PP across datacenters
---pipeline-model-parallel-size 16  # Across sites
+# 跨数据中心使用 PP
+--pipeline-model-parallel-size 16  # 跨站点
 
-# Data parallel across everything
-# Automatic from remaining GPUs
+# 跨所有数据并行
+# 从剩余 GPU 自动
 ```
 
-## Lessons from Production
+## 生产经验教训
 
-1. **Fault Tolerance is Critical**
-   - Save checkpoints frequently (every 500-1000 steps)
-   - Test checkpoint recovery regularly
-   - Monitor for GPU failures
+1. **容错至关重要**
+   - 频繁保存检查点（每 500-1000 步）
+   - 定期测试检查点恢复
+   - 监控 GPU 故障
 
-2. **Data Quality Matters More Than Quantity**
-   - LLaMA 3: Carefully curated 15T tokens
-   - Better than naive web scraping
-   - Investment in data preprocessing pays off
+2. **数据质量比数量更重要**
+   - LLaMA 3：精心筛选的 15T token
+   - 优于简单网页抓取
+   - 数据预处理投资物有所值
 
-3. **Parallelism Strategy Evolves with Scale**
-   - <70B: TP + DP sufficient
-   - 70-175B: Add PP
-   - 175B+: 3D or 4D parallelism required
-   - MoE: Add EP dimension
+3. **并行策略随规模演进**
+   - <70B：TP + DP 足够
+   - 70-175B：添加 PP
+   - 175B+：需要 3D 或 4D 并行
+   - MoE：添加 EP 维度
 
-4. **Hardware Matters**
-   - H100 vs A100: 2× speedup from better hardware
-   - NVLink topology affects TP efficiency
-   - InfiniBand essential for multi-node
+4. **硬件很重要**
+   - H100 vs A100：更好的硬件带来 2× 加速
+   - NVLink 拓扑影响 TP 效率
+   - InfiniBand 对多节点至关重要
 
-5. **Monitoring is Essential**
-   - Track MFU to catch performance issues
-   - Monitor loss for training health
-   - Watch memory usage to avoid OOM
-   - Log everything for debugging
+5. **监控必不可少**
+   - 跟踪 MFU 以发现性能问题
+   - 监控损失以了解训练健康
+   - 关注内存使用以避免 OOM
+   - 记录所有内容以便调试
 
-## References
+## 参考资料
 
-- Meta LLaMA 3 technical report
-- NVIDIA Nemotron blog posts
-- Microsoft Megatron-Turing NLG paper
-- BigScience BLOOM documentation
-- DeepSeek-V3 technical report
+- Meta LLaMA 3 技术报告
+- NVIDIA Nemotron 博客文章
+- Microsoft Megatron-Turing NLG 论文
+- BigScience BLOOM 文档
+- DeepSeek-V3 技术报告

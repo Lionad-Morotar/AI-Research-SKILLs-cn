@@ -1,41 +1,41 @@
-# TransformerLens Tutorials
+# TransformerLens 教程
 
-## Tutorial 1: Basic Activation Analysis
+## 教程 1：基础激活分析
 
-### Goal
-Understand how to load models, cache activations, and inspect model internals.
+### 目标
+了解如何加载模型、缓存激活值并检查模型内部结构。
 
-### Step-by-Step
+### 分步指南
 
 ```python
 from transformer_lens import HookedTransformer
 import torch
 
-# 1. Load model
+# 1. 加载模型
 model = HookedTransformer.from_pretrained("gpt2-small")
-print(f"Model has {model.cfg.n_layers} layers, {model.cfg.n_heads} heads")
+print(f"模型有 {model.cfg.n_layers} 层，{model.cfg.n_heads} 个注意力头")
 
-# 2. Tokenize input
+# 2. 分词输入
 prompt = "The capital of France is"
 tokens = model.to_tokens(prompt)
-print(f"Tokens shape: {tokens.shape}")
-print(f"String tokens: {model.to_str_tokens(prompt)}")
+print(f"Token 形状: {tokens.shape}")
+print(f"字符串 Token: {model.to_str_tokens(prompt)}")
 
-# 3. Run with cache
+# 3. 带缓存运行
 logits, cache = model.run_with_cache(tokens)
-print(f"Logits shape: {logits.shape}")
-print(f"Cache keys: {len(cache.keys())}")
+print(f"Logits 形状: {logits.shape}")
+print(f"缓存键数量: {len(cache.keys())}")
 
-# 4. Inspect activations
+# 4. 检查激活值
 for layer in range(model.cfg.n_layers):
     resid = cache["resid_post", layer]
-    print(f"Layer {layer} residual norm: {resid.norm().item():.2f}")
+    print(f"层 {layer} 残差范数: {resid.norm().item():.2f}")
 
-# 5. Look at attention patterns
-attn = cache["pattern", 0]  # Layer 0
-print(f"Attention shape: {attn.shape}")  # [batch, heads, q_pos, k_pos]
+# 5. 查看注意力模式
+attn = cache["pattern", 0]  # 第 0 层
+print(f"注意力形状: {attn.shape}")  # [batch, heads, q_pos, k_pos]
 
-# 6. Get top predictions
+# 6. 获取 top 预测
 probs = torch.softmax(logits[0, -1], dim=-1)
 top_tokens = probs.topk(5)
 for token_id, prob in zip(top_tokens.indices, top_tokens.values):
@@ -44,18 +44,18 @@ for token_id, prob in zip(top_tokens.indices, top_tokens.values):
 
 ---
 
-## Tutorial 2: Activation Patching
+## 教程 2：激活修补
 
-### Goal
-Identify which activations causally affect model output.
+### 目标
+识别哪些激活值对模型输出有因果影响。
 
-### Concept
-1. Run model on "clean" input, cache activations
-2. Run model on "corrupted" input
-3. Patch clean activations into corrupted run
-4. Measure effect on output
+### 概念
+1. 在"干净"输入上运行模型，缓存激活值
+2. 在"损坏"输入上运行模型
+3. 将干净激活值修补到损坏运行中
+4. 测量对输出的影响
 
-### Step-by-Step
+### 分步指南
 
 ```python
 from transformer_lens import HookedTransformer
@@ -63,31 +63,31 @@ import torch
 
 model = HookedTransformer.from_pretrained("gpt2-small")
 
-# Define clean and corrupted prompts
+# 定义干净和损坏的提示词
 clean_prompt = "The Eiffel Tower is in the city of"
 corrupted_prompt = "The Colosseum is in the city of"
 
 clean_tokens = model.to_tokens(clean_prompt)
 corrupted_tokens = model.to_tokens(corrupted_prompt)
 
-# Get clean activations
+# 获取干净激活值
 _, clean_cache = model.run_with_cache(clean_tokens)
 
-# Define metric
+# 定义指标
 paris_token = model.to_single_token(" Paris")
 rome_token = model.to_single_token(" Rome")
 
 def logit_diff(logits):
-    """Positive = model prefers Paris over Rome"""
+    """正值 = 模型更偏好 Paris 而非 Rome"""
     return (logits[0, -1, paris_token] - logits[0, -1, rome_token]).item()
 
-# Baseline measurements
+# 基线测量
 clean_logits = model(clean_tokens)
 corrupted_logits = model(corrupted_tokens)
-print(f"Clean logit diff: {logit_diff(clean_logits):.3f}")
-print(f"Corrupted logit diff: {logit_diff(corrupted_logits):.3f}")
+print(f"干净 logit 差: {logit_diff(clean_logits):.3f}")
+print(f"损坏 logit 差: {logit_diff(corrupted_logits):.3f}")
 
-# Patch each layer
+# 修补每一层
 results = []
 for layer in range(model.cfg.n_layers):
     def patch_hook(activation, hook, layer=layer):
@@ -99,14 +99,14 @@ for layer in range(model.cfg.n_layers):
         fwd_hooks=[(f"blocks.{layer}.hook_resid_post", patch_hook)]
     )
     results.append(logit_diff(patched_logits))
-    print(f"Layer {layer}: {results[-1]:.3f}")
+    print(f"层 {layer}: {results[-1]:.3f}")
 
-# Find most important layer
+# 找到最重要的层
 best_layer = max(range(len(results)), key=lambda i: results[i])
-print(f"\nMost important layer: {best_layer}")
+print(f"\n最重要的层: {best_layer}")
 ```
 
-### Position-Specific Patching
+### 位置特定修补
 
 ```python
 import torch
@@ -126,24 +126,24 @@ for layer in range(model.cfg.n_layers):
         )
         results[layer, pos] = logit_diff(patched_logits)
 
-# Visualize as heatmap
+# 可视化为热力图
 import matplotlib.pyplot as plt
 plt.figure(figsize=(12, 8))
 plt.imshow(results.numpy(), aspect='auto', cmap='RdBu')
-plt.xlabel('Position')
-plt.ylabel('Layer')
-plt.colorbar(label='Logit Difference')
-plt.title('Activation Patching Results')
+plt.xlabel('位置')
+plt.ylabel('层')
+plt.colorbar(label='Logit 差值')
+plt.title('激活修补结果')
 ```
 
 ---
 
-## Tutorial 3: Direct Logit Attribution
+## 教程 3：直接 Logit 归因
 
-### Goal
-Identify which components (heads, neurons) contribute to specific predictions.
+### 目标
+识别哪些组件（注意力头、神经元）对特定预测有贡献。
 
-### Step-by-Step
+### 分步指南
 
 ```python
 from transformer_lens import HookedTransformer
@@ -155,30 +155,30 @@ prompt = "The capital of France is"
 tokens = model.to_tokens(prompt)
 logits, cache = model.run_with_cache(tokens)
 
-# Target token
+# 目标 token
 target_token = model.to_single_token(" Paris")
 
-# Get unembedding direction for target
+# 获取目标词的解嵌入方向
 target_direction = model.W_U[:, target_token]  # [d_model]
 
-# Attribution per attention head
+# 每个注意力头的归因
 head_contributions = torch.zeros(model.cfg.n_layers, model.cfg.n_heads)
 
 for layer in range(model.cfg.n_layers):
-    # Get per-head output at final position
+    # 获取最后位置的每头输出
     z = cache["z", layer][0, -1]  # [n_heads, d_head]
 
     for head in range(model.cfg.n_heads):
-        # Project through W_O to get contribution to residual
+        # 通过 W_O 投影得到对残差的贡献
         head_out = z[head] @ model.W_O[layer, head]  # [d_model]
 
-        # Dot with target direction
+        # 与目标方向点积
         contribution = (head_out @ target_direction).item()
         head_contributions[layer, head] = contribution
 
-# Find top contributing heads
+# 找到贡献最大的注意力头
 flat_idx = head_contributions.flatten().topk(10)
-print("Top 10 heads for predicting 'Paris':")
+print("预测 'Paris' 贡献最大的 10 个注意力头:")
 for idx, val in zip(flat_idx.indices, flat_idx.values):
     layer = idx.item() // model.cfg.n_heads
     head = idx.item() % model.cfg.n_heads
@@ -187,12 +187,12 @@ for idx, val in zip(flat_idx.indices, flat_idx.values):
 
 ---
 
-## Tutorial 4: Induction Head Detection
+## 教程 4：归纳头检测
 
-### Goal
-Find attention heads that implement the [A][B]...[A] → [B] pattern.
+### 目标
+找到实现 [A][B]...[A] → [B] 模式的注意力头。
 
-### Step-by-Step
+### 分步指南
 
 ```python
 from transformer_lens import HookedTransformer
@@ -200,34 +200,34 @@ import torch
 
 model = HookedTransformer.from_pretrained("gpt2-small")
 
-# Create repeated sequence pattern
-# Pattern: [A][B][C][A] - model should attend from last A to B
+# 创建重复序列模式
+# 模式: [A][B][C][A] - 模型应该从最后的 A 关注到 B
 seq = torch.randint(1000, 5000, (1, 20))
-# Repeat first half
+# 重复前半部分
 seq[0, 10:] = seq[0, :10]
 
 _, cache = model.run_with_cache(seq)
 
-# For induction heads: position i should attend to position (i - seq_len/2 + 1)
-# At position 10 (second A), should attend to position 1 (first B)
+# 对于归纳头: 位置 i 应该关注位置 (i - seq_len/2 + 1)
+# 在位置 10 (第二个 A)，应该关注位置 1 (第一个 B)
 
 induction_scores = torch.zeros(model.cfg.n_layers, model.cfg.n_heads)
 
 for layer in range(model.cfg.n_layers):
     pattern = cache["pattern", layer][0]  # [heads, q_pos, k_pos]
 
-    # Check attention from repeated positions to position after first occurrence
+    # 检查从重复位置到第一次出现后位置的关注
     for offset in range(1, 10):
-        q_pos = 10 + offset  # Position in second half
-        k_pos = offset       # Should attend to corresponding position in first half
+        q_pos = 10 + offset  # 后半部分的位置
+        k_pos = offset       # 应该关注前半部分的对应位置
 
-        # Average attention to the "correct" position
+        # 对"正确"位置的平均注意力
         induction_scores[layer] += pattern[:, q_pos, k_pos]
 
-    induction_scores[layer] /= 9  # Average over offsets
+    induction_scores[layer] /= 9  # 对偏移量取平均
 
-# Find top induction heads
-print("Top induction heads:")
+# 找到 top 归纳头
+print("top 归纳头:")
 for layer in range(model.cfg.n_layers):
     for head in range(model.cfg.n_heads):
         score = induction_scores[layer, head].item()
@@ -237,12 +237,12 @@ for layer in range(model.cfg.n_layers):
 
 ---
 
-## Tutorial 5: Logit Lens
+## 教程 5：Logit Lens
 
-### Goal
-See what the model "believes" at each layer before final unembedding.
+### 目标
+查看模型在最终解嵌入之前每一层"相信"什么。
 
-### Step-by-Step
+### 分步指南
 
 ```python
 from transformer_lens import HookedTransformer
@@ -254,31 +254,31 @@ prompt = "The quick brown fox jumps over the lazy"
 tokens = model.to_tokens(prompt)
 logits, cache = model.run_with_cache(tokens)
 
-# Get accumulated residual at each layer
-# Apply LayerNorm to match what unembedding sees
+# 获取每层的累积残差
+# 应用 LayerNorm 以匹配解嵌入所看到的内容
 accumulated = cache.accumulated_resid(layer=None, incl_mid=False, apply_ln=True)
-# Shape: [n_layers + 1, batch, pos, d_model]
+# 形状: [n_layers + 1, batch, pos, d_model]
 
-# Project to vocabulary
+# 投影到词表
 layer_logits = accumulated @ model.W_U  # [n_layers + 1, batch, pos, d_vocab]
 
-# Look at predictions for final position
-print("Layer-by-layer predictions for final token:")
+# 查看最后位置的预测
+print("逐层预测最后一个 token:")
 for layer in range(model.cfg.n_layers + 1):
     probs = torch.softmax(layer_logits[layer, 0, -1], dim=-1)
     top_token = probs.argmax()
     top_prob = probs[top_token].item()
-    print(f"Layer {layer}: {model.to_string(top_token.unsqueeze(0))!r} ({top_prob:.3f})")
+    print(f"层 {layer}: {model.to_string(top_token.unsqueeze(0))!r} ({top_prob:.3f})")
 ```
 
 ---
 
-## Tutorial 6: Steering with Activation Addition
+## 教程 6：通过激活加法进行引导
 
-### Goal
-Add a steering vector to change model behavior.
+### 目标
+添加引导向量来改变模型行为。
 
-### Step-by-Step
+### 分步指南
 
 ```python
 from transformer_lens import HookedTransformer
@@ -286,21 +286,21 @@ import torch
 
 model = HookedTransformer.from_pretrained("gpt2-small")
 
-# Get activations for contrasting prompts
+# 获取对比提示词的激活值
 positive_prompt = "I love this! It's absolutely wonderful and"
 negative_prompt = "I hate this! It's absolutely terrible and"
 
 _, pos_cache = model.run_with_cache(model.to_tokens(positive_prompt))
 _, neg_cache = model.run_with_cache(model.to_tokens(negative_prompt))
 
-# Compute steering vector (positive - negative direction)
+# 计算引导向量（正向 - 负向方向）
 layer = 6
 steering_vector = (
     pos_cache["resid_post", layer].mean(dim=1) -
     neg_cache["resid_post", layer].mean(dim=1)
 )
 
-# Generate with steering
+# 带引导生成
 test_prompt = "The movie was"
 test_tokens = model.to_tokens(test_prompt)
 
@@ -308,32 +308,32 @@ def steer_hook(activation, hook):
     activation += 2.0 * steering_vector
     return activation
 
-# Without steering
+# 无引导
 normal_output = model.generate(test_tokens, max_new_tokens=20)
-print(f"Normal: {model.to_string(normal_output[0])}")
+print(f"正常: {model.to_string(normal_output[0])}")
 
-# With positive steering
+# 带正向引导
 steered_output = model.generate(
     test_tokens,
     max_new_tokens=20,
     fwd_hooks=[(f"blocks.{layer}.hook_resid_post", steer_hook)]
 )
-print(f"Steered: {model.to_string(steered_output[0])}")
+print(f"引导后: {model.to_string(steered_output[0])}")
 ```
 
 ---
 
-## External Resources
+## 外部资源
 
-### Official Tutorials
+### 官方教程
 - [Main Demo](https://transformerlensorg.github.io/TransformerLens/generated/demos/Main_Demo.html)
 - [Exploratory Analysis](https://transformerlensorg.github.io/TransformerLens/generated/demos/Exploratory_Analysis_Demo.html)
 - [Activation Patching Demo](https://colab.research.google.com/github/TransformerLensOrg/TransformerLens/blob/main/demos/Activation_Patching_in_TL_Demo.ipynb)
 
-### ARENA Course
-Comprehensive 200+ hour curriculum: https://arena-foundation.github.io/ARENA/
+### ARENA 课程
+200+ 小时综合课程: https://arena-foundation.github.io/ARENA/
 
-### Neel Nanda's Resources
+### Neel Nanda 的资源
 - [Getting Started in Mech Interp](https://www.neelnanda.io/mechanistic-interpretability/getting-started)
 - [Mech Interp Glossary](https://www.neelnanda.io/mechanistic-interpretability/glossary)
 - [YouTube Channel](https://www.youtube.com/@neelnanda)

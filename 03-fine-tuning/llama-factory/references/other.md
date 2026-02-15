@@ -1,31 +1,31 @@
-# Llama-Factory - Other
+# Llama-Factory - 其他
 
-**Pages:** 1
+**页面数：** 1
 
 ---
 
-## Welcome to LLaMA Factory!¶
+## 欢迎使用 LLaMA Factory！¶
 
-**URL:** https://llamafactory.readthedocs.io/en/latest/
+**URL：** https://llamafactory.readthedocs.io/en/latest/
 
-**Contents:**
-- Welcome to LLaMA Factory!¶
-- Documentation¶
+**目录：**
+- 欢迎使用 LLaMA Factory！¶
+- 文档¶
 
-LLaMA Factory is an easy-to-use and efficient platform for training and fine-tuning large language models. With LLaMA Factory, you can fine-tune hundreds of pre-trained models locally without writing any code. Framework features include:
+LLaMA Factory 是一个易于使用且高效的大语言模型训练和微调平台。使用 LLaMA Factory，你可以在本地微调数百个预训练模型，无需编写任何代码。框架功能包括：
 
-Models: LLaMA, LLaVA, Mistral, Mixtral-MoE, Qwen, Yi, Gemma, Baichuan, ChatGLM, Phi, etc.
+模型：LLaMA、LLaVA、Mistral、Mixtral-MoE、Qwen、Yi、Gemma、Baichuan、ChatGLM、Phi 等。
 
-Trainers: (incremental) pre-training, (multimodal) instruction supervision fine-tuning, reward model training, PPO training, DPO training, KTO training, ORPO training, etc.
+训练器：（增量）预训练、（多模态）指令监督微调、奖励模型训练、PPO 训练、DPO 训练、KTO 训练、ORPO 训练等。
 
-Computation Precision: 16-bit full-parameter fine-tuning, frozen fine-tuning, LoRA fine-tuning, and 2/3/4/5/6/8-bit QLoRA fine-tuning based on AQLM/AWQ/GPTQ/LLM.int8/HQQ/EETQ.
+计算精度：16 位全参数微调、冻结微调、LoRA 微调，以及基于 AQLM/AWQ/GPTQ/LLM.int8/HQQ/EETQ 的 2/3/4/5/6/8 位 QLoRA 微调。
 
-Optimization Algorithms: GaLore, BAdam, DoRA, LongLoRA, LLaMA Pro, Mixture-of-Depths, LoRA+, LoftQ, and PiSSA.
+优化算法：GaLore、BAdam、DoRA、LongLoRA、LLaMA Pro、Mixture-of-Depths、LoRA+、LoftQ 和 PiSSA。
 
-Acceleration Operators: FlashAttention-2 and Unsloth.
+加速算子：FlashAttention-2 和 Unsloth。
 
-Inference Engines: Transformers and vLLM.
+推理引擎：Transformers 和 vLLM。
 
-Experiment Monitors: LlamaBoard, TensorBoard, Wandb, MLflow, SwanLab etc.
+实验监控：LlamaBoard、TensorBoard、Wandb、MLflow、SwanLab 等。
 
 ---

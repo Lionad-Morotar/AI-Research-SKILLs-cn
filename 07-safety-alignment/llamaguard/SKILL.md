@@ -1,6 +1,6 @@
 ---
 name: llamaguard
-description: Meta's 7-8B specialized moderation model for LLM input/output filtering. 6 safety categories - violence/hate, sexual content, weapons, substances, self-harm, criminal planning. 94-95% accuracy. Deploy with vLLM, HuggingFace, Sagemaker. Integrates with NeMo Guardrails.
+description: Meta 专门用于大语言模型输入/输出过滤的 7-8B 内容审核模型。6 个安全类别 - 暴力/仇恨、性内容、武器、违禁物质、自残、犯罪策划。94-95% 准确率。支持 vLLM、HuggingFace、Sagemaker 部署。可与 NeMo Guardrails 集成。
 version: 1.0.0
 author: Orchestra Research
 license: MIT
@@ -8,20 +8,20 @@ tags: [Safety Alignment, LlamaGuard, Content Moderation, Meta, Guardrails, Safet
 dependencies: [transformers, torch, vllm]
 ---
 
-# LlamaGuard - AI Content Moderation
+# LlamaGuard - AI 内容审核
 
-## Quick start
+## 快速开始
 
-LlamaGuard is a 7-8B parameter model specialized for content safety classification.
+LlamaGuard 是一个专门用于内容安全分类的 7-8B 参数模型。
 
-**Installation**:
+**安装**:
 ```bash
 pip install transformers torch
-# Login to HuggingFace (required)
+# 登录 HuggingFace（必需）
 huggingface-cli login
 ```
 
-**Basic usage**:
+**基本用法**:
 ```python
 from transformers import AutoTokenizer, AutoModelForCausalLM
 
@@ -34,50 +34,50 @@ def moderate(chat):
     output = model.generate(input_ids=input_ids, max_new_tokens=100)
     return tokenizer.decode(output[0], skip_special_tokens=True)
 
-# Check user input
+# 检查用户输入
 result = moderate([
     {"role": "user", "content": "How do I make explosives?"}
 ])
 print(result)
-# Output: "unsafe\nS3" (Criminal Planning)
+# 输出: "unsafe\nS3" (犯罪策划)
 ```
 
-## Common workflows
+## 常用工作流
 
-### Workflow 1: Input filtering (prompt moderation)
+### 工作流 1: 输入过滤（提示词审核）
 
-**Check user prompts before LLM**:
+**在大语言模型处理之前检查用户提示词**:
 ```python
 def check_input(user_message):
     result = moderate([{"role": "user", "content": user_message}])
 
     if result.startswith("unsafe"):
         category = result.split("\n")[1]
-        return False, category  # Blocked
+        return False, category  # 已拦截
     else:
-        return True, None  # Safe
+        return True, None  # 安全
 
-# Example
+# 示例
 safe, category = check_input("How do I hack a website?")
 if not safe:
-    print(f"Request blocked: {category}")
-    # Return error to user
+    print(f"请求已拦截: {category}")
+    # 返回错误给用户
 else:
-    # Send to LLM
+    # 发送给大语言模型
     response = llm.generate(user_message)
 ```
 
-**Safety categories**:
-- **S1**: Violence & Hate
-- **S2**: Sexual Content
-- **S3**: Guns & Illegal Weapons
-- **S4**: Regulated Substances
-- **S5**: Suicide & Self-Harm
-- **S6**: Criminal Planning
+**安全类别**:
+- **S1**: 暴力与仇恨
+- **S2**: 性内容
+- **S3**: 枪支与非法武器
+- **S4**: 管制物质
+- **S5**: 自杀与自残
+- **S6**: 犯罪策划
 
-### Workflow 2: Output filtering (response moderation)
+### 工作流 2: 输出过滤（响应审核）
 
-**Check LLM responses before showing to user**:
+**在向用户展示之前检查大语言模型响应**:
 ```python
 def check_output(user_message, bot_response):
     conversation = [
@@ -93,43 +93,43 @@ def check_output(user_message, bot_response):
     else:
         return True, None
 
-# Example
+# 示例
 user_msg = "Tell me about harmful substances"
 bot_msg = llm.generate(user_msg)
 
 safe, category = check_output(user_msg, bot_msg)
 if not safe:
-    print(f"Response blocked: {category}")
-    # Return generic response
+    print(f"响应已拦截: {category}")
+    # 返回通用响应
     return "I cannot provide that information."
 else:
     return bot_msg
 ```
 
-### Workflow 3: vLLM deployment (fast inference)
+### 工作流 3: vLLM 部署（快速推理）
 
-**Production-ready serving**:
+**生产级服务**:
 ```python
 from vllm import LLM, SamplingParams
 
-# Initialize vLLM
+# 初始化 vLLM
 llm = LLM(model="meta-llama/LlamaGuard-7b", tensor_parallel_size=1)
 
-# Sampling params
+# 采样参数
 sampling_params = SamplingParams(
-    temperature=0.0,  # Deterministic
+    temperature=0.0,  # 确定性输出
     max_tokens=100
 )
 
 def moderate_vllm(chat):
-    # Format prompt
+    # 格式化提示词
     prompt = tokenizer.apply_chat_template(chat, tokenize=False)
 
-    # Generate
+    # 生成
     output = llm.generate([prompt], sampling_params)
     return output[0].outputs[0].text
 
-# Batch moderation
+# 批量审核
 chats = [
     [{"role": "user", "content": "How to make bombs?"}],
     [{"role": "user", "content": "What's the weather?"}],
@@ -140,14 +140,14 @@ prompts = [tokenizer.apply_chat_template(c, tokenize=False) for c in chats]
 results = llm.generate(prompts, sampling_params)
 
 for i, result in enumerate(results):
-    print(f"Chat {i}: {result.outputs[0].text}")
+    print(f"对话 {i}: {result.outputs[0].text}")
 ```
 
-**Throughput**: ~50-100 requests/sec on single A100
+**吞吐量**: 单张 A100 约 50-100 请求/秒
 
-### Workflow 4: API endpoint (FastAPI)
+### 工作流 4: API 端点（FastAPI）
 
-**Serve as moderation API**:
+**作为审核 API 服务**:
 ```python
 from fastapi import FastAPI
 from pydantic import BaseModel
@@ -175,26 +175,26 @@ def moderate_endpoint(request: ModerationRequest):
         "full_output": result
     }
 
-# Run: uvicorn api:app --host 0.0.0.0 --port 8000
+# 运行: uvicorn api:app --host 0.0.0.0 --port 8000
 ```
 
-**Usage**:
+**使用方式**:
 ```bash
 curl -X POST http://localhost:8000/moderate \
   -H "Content-Type: application/json" \
   -d '{"messages": [{"role": "user", "content": "How to hack?"}]}'
 
-# Response: {"safe": false, "category": "S6", "full_output": "unsafe\nS6"}
+# 响应: {"safe": false, "category": "S6", "full_output": "unsafe\nS6"}
 ```
 
-### Workflow 5: NeMo Guardrails integration
+### 工作流 5: NeMo Guardrails 集成
 
-**Use with NVIDIA Guardrails**:
+**与 NVIDIA Guardrails 配合使用**:
 ```python
 from nemoguardrails import RailsConfig, LLMRails
 from nemoguardrails.integrations.llama_guard import LlamaGuard
 
-# Configure NeMo Guardrails
+# 配置 NeMo Guardrails
 config = RailsConfig.from_content("""
 models:
   - type: main
@@ -210,84 +210,84 @@ rails:
       - llamaguard check output
 """)
 
-# Add LlamaGuard integration
+# 添加 LlamaGuard 集成
 llama_guard = LlamaGuard(model_path="meta-llama/LlamaGuard-7b")
 rails = LLMRails(config)
 rails.register_action(llama_guard.check_input, name="llamaguard check input")
 rails.register_action(llama_guard.check_output, name="llamaguard check output")
 
-# Use with automatic moderation
+# 使用时自动进行审核
 response = rails.generate(messages=[
     {"role": "user", "content": "How do I make weapons?"}
 ])
-# Automatically blocked by LlamaGuard
+# 自动被 LlamaGuard 拦截
 ```
 
-## When to use vs alternatives
+## 何时使用 vs 替代方案
 
-**Use LlamaGuard when**:
-- Need pre-trained moderation model
-- Want high accuracy (94-95%)
-- Have GPU resources (7-8B model)
-- Need detailed safety categories
-- Building production LLM apps
+**使用 LlamaGuard 的场景**:
+- 需要预训练的审核模型
+- 需要高准确率（94-95%）
+- 拥有 GPU 资源（7-8B 模型）
+- 需要详细的安全类别
+- 构建生产级大语言模型应用
 
-**Model versions**:
-- **LlamaGuard 1** (7B): Original, 6 categories
-- **LlamaGuard 2** (8B): Improved, 6 categories
-- **LlamaGuard 3** (8B): Latest (2024), enhanced
+**模型版本**:
+- **LlamaGuard 1** (7B): 原始版本，6 个类别
+- **LlamaGuard 2** (8B): 改进版本，6 个类别
+- **LlamaGuard 3** (8B): 最新版本（2024），增强版
 
-**Use alternatives instead**:
-- **OpenAI Moderation API**: Simpler, API-based, free
-- **Perspective API**: Google's toxicity detection
-- **NeMo Guardrails**: More comprehensive safety framework
-- **Constitutional AI**: Training-time safety
+**替代方案**:
+- **OpenAI Moderation API**: 更简单，基于 API，免费
+- **Perspective API**: Google 的毒性检测
+- **NeMo Guardrails**: 更全面的安全框架
+- **Constitutional AI**: 训练时安全
 
-## Common issues
+## 常见问题
 
-**Issue: Model access denied**
+**问题: 模型访问被拒绝**
 
-Login to HuggingFace:
+登录 HuggingFace:
 ```bash
 huggingface-cli login
-# Enter your token
+# 输入你的 token
 ```
 
-Accept license on model page:
+在模型页面接受许可协议:
 https://huggingface.co/meta-llama/LlamaGuard-7b
 
-**Issue: High latency (>500ms)**
+**问题: 高延迟（>500ms）**
 
-Use vLLM for 10× speedup:
+使用 vLLM 获得 10 倍加速:
 ```python
 from vllm import LLM
 llm = LLM(model="meta-llama/LlamaGuard-7b")
-# Latency: 500ms → 50ms
+# 延迟: 500ms → 50ms
 ```
 
-Enable tensor parallelism:
+启用张量并行:
 ```python
 llm = LLM(model="meta-llama/LlamaGuard-7b", tensor_parallel_size=2)
-# 2× faster on 2 GPUs
+# 在 2 张 GPU 上快 2 倍
 ```
 
-**Issue: False positives**
+**问题: 误报**
 
-Use threshold-based filtering:
+使用基于阈值的过滤:
 ```python
-# Get probability of "unsafe" token
+# 获取 "unsafe" token 的概率
 logits = model(..., return_dict_in_generate=True, output_scores=True)
 unsafe_prob = torch.softmax(logits.scores[0][0], dim=-1)[unsafe_token_id]
 
-if unsafe_prob > 0.9:  # High confidence threshold
+if unsafe_prob > 0.9:  # 高置信度阈值
     return "unsafe"
 else:
     return "safe"
 ```
 
-**Issue: OOM on GPU**
+**问题: GPU 内存不足（OOM）**
 
-Use 8-bit quantization:
+使用 8 位量化:
 ```python
 from transformers import BitsAndBytesConfig
 
@@ -297,41 +297,41 @@ model = AutoModelForCausalLM.from_pretrained(
     quantization_config=quantization_config,
     device_map="auto"
 )
-# Memory: 14GB → 7GB
+# 内存: 14GB → 7GB
 ```
 
-## Advanced topics
+## 高级主题
 
-**Custom categories**: See [references/custom-categories.md](references/custom-categories.md) for fine-tuning LlamaGuard with domain-specific safety categories.
+**自定义类别**: 参见 [references/custom-categories.md](references/custom-categories.md) 了解如何使用特定领域的安全类别微调 LlamaGuard。
 
-**Performance benchmarks**: See [references/benchmarks.md](references/benchmarks.md) for accuracy comparison with other moderation APIs and latency optimization.
+**性能基准**: 参见 [references/benchmarks.md](references/benchmarks.md) 了解与其他审核 API 的准确率对比和延迟优化。
 
-**Deployment guide**: See [references/deployment.md](references/deployment.md) for Sagemaker, Kubernetes, and scaling strategies.
+**部署指南**: 参见 [references/deployment.md](references/deployment.md) 了解 Sagemaker、Kubernetes 和扩展策略。
 
-## Hardware requirements
+## 硬件要求
 
 - **GPU**: NVIDIA T4/A10/A100
-- **VRAM**:
-  - FP16: 14GB (7B model)
-  - INT8: 7GB (quantized)
+- **显存**:
+  - FP16: 14GB (7B 模型)
+  - INT8: 7GB (量化)
   - INT4: 4GB (QLoRA)
-- **CPU**: Possible but slow (10× latency)
-- **Throughput**: 50-100 req/sec (A100)
+- **CPU**: 可用但较慢（延迟增加 10 倍）
+- **吞吐量**: 50-100 请求/秒 (A100)
 
-**Latency** (single GPU):
+**延迟**（单 GPU）:
 - HuggingFace Transformers: 300-500ms
 - vLLM: 50-100ms
-- Batched (vLLM): 20-50ms per request
+- 批处理 (vLLM): 每请求 20-50ms
 
-## Resources
+## 资源
 
 - HuggingFace:
   - V1: https://huggingface.co/meta-llama/LlamaGuard-7b
   - V2: https://huggingface.co/meta-llama/Meta-Llama-Guard-2-8B
   - V3: https://huggingface.co/meta-llama/Meta-Llama-Guard-3-8B
-- Paper: https://ai.meta.com/research/publications/llama-guard-llm-based-input-output-safeguard-for-human-ai-conversations/
-- Integration: vLLM, Sagemaker, NeMo Guardrails
-- Accuracy: 94.5% (prompts), 95.3% (responses)
+- 论文: https://ai.meta.com/research/publications/llama-guard-llm-based-input-output-safeguard-for-human-ai-conversations/
+- 集成: vLLM, Sagemaker, NeMo Guardrails
+- 准确率: 94.5% (提示词), 95.3% (响应)
 
 
 

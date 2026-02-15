@@ -1,33 +1,33 @@
-# Adapter and Interceptor System
+# 适配器与拦截器系统
 
-NeMo Evaluator uses an adapter system to process requests and responses between the evaluation engine and model endpoints. The `nemo-evaluator` core library provides built-in interceptors for common use cases.
+NeMo Evaluator 使用适配器系统在评估引擎和模型端点之间处理请求和响应。`nemo-evaluator` 核心库为常见用例提供内置拦截器。
 
-## Architecture Overview
+## 架构概述
 
 ```
 ┌───────────────────────────────────────────────────────────────┐
-│                     Adapter Pipeline                           │
+│                     适配器流水线                                │
 │                                                                │
-│  Request  ───►  [Interceptor 1]  ───►  [Interceptor 2]  ───►  │
+│  请求  ───►  [拦截器 1]  ───►  [拦截器 2]  ───►                │
 │                                                                │
 │                              │                                 │
 │                              ▼                                 │
 │                  ┌───────────────────────────────────┐         │
-│                  │      Endpoint Interceptor          │        │
-│                  │   (HTTP call to Model API)         │        │
+│                  │      端点拦截器                     │        │
+│                  │   (HTTP 调用模型 API)              │        │
 │                  └───────────────────────────────────┘         │
 │                              │                                 │
 │                              ▼                                 │
-│  Response  ◄───  [Interceptor 3]  ◄───  [Interceptor 4]  ◄─── │
+│  响应  ◄───  [拦截器 3]  ◄───  [拦截器 4]  ◄───               │
 │                                                                │
 └───────────────────────────────────────────────────────────────┘
 ```
 
-Interceptors execute in order for requests, and in reverse order for responses.
+拦截器按顺序处理请求，按逆序处理响应。
 
-## Configuring Adapters
+## 配置适配器
 
-The adapter configuration is specified in the `target.api_endpoint.adapter_config` section:
+适配器配置在 `target.api_endpoint.adapter_config` 部分指定：
 
 ```yaml
 target:
@@ -46,15 +46,15 @@ target:
         - name: endpoint
         - name: reasoning
           config:
-            start_reasoning_token: "<think>"
-            end_reasoning_token: "</think>"
+            start_reasoning_token: "OUSE"
+            end_reasoning_token: "MOUSE"
 ```
 
-## Available Interceptors
+## 可用拦截器
 
-### System Message Interceptor
+### 系统消息拦截器
 
-Injects a system prompt into chat requests.
+向聊天请求注入系统提示词。
 
 ```yaml
 - name: system_message
@@ -62,11 +62,11 @@ Injects a system prompt into chat requests.
     system_message: "You are a helpful AI assistant. Think step by step."
 ```
 
-**Effect**: Prepends a system message to the messages array.
+**效果**：在消息数组前添加系统消息。
 
-### Request Logging Interceptor
+### 请求日志拦截器
 
-Logs outbound API requests for debugging and analysis.
+记录出站 API 请求，用于调试和分析。
 
 ```yaml
 - name: request_logging
@@ -74,9 +74,9 @@ Logs outbound API requests for debugging and analysis.
     max_requests: 1000
 ```
 
-### Caching Interceptor
+### 缓存拦截器
 
-Caches responses to avoid repeated API calls for identical requests.
+缓存响应以避免对相同请求重复调用 API。
 
 ```yaml
 - name: caching
@@ -89,31 +89,31 @@ Caches responses to avoid repeated API calls for identical requests.
     max_saved_responses: 1000
 ```
 
-### Endpoint Interceptor
+### 端点拦截器
 
-Performs the actual HTTP communication with the model endpoint. This is typically added automatically and has no configuration parameters.
+执行与模型端点的实际 HTTP 通信。通常自动添加，无配置参数。
 
 ```yaml
 - name: endpoint
 ```
 
-### Reasoning Interceptor
+### 推理拦截器
 
-Extracts and removes reasoning tokens (e.g., `<think>` tags) from model responses.
+从模型响应中提取并移除推理 token（如 `OUSE` 标签）。
 
 ```yaml
 - name: reasoning
   config:
-    start_reasoning_token: "<think>"
-    end_reasoning_token: "</think>"
+    start_reasoning_token: "OUSE"
+    end_reasoning_token: "MOUSE"
     enable_reasoning_tracking: true
 ```
 
-**Effect**: Strips reasoning content from the response and tracks it separately.
+**效果**：从响应中剥离推理内容并单独跟踪。
 
-### Response Logging Interceptor
+### 响应日志拦截器
 
-Logs API responses.
+记录 API 响应。
 
 ```yaml
 - name: response_logging
@@ -121,9 +121,9 @@ Logs API responses.
     max_responses: 1000
 ```
 
-### Progress Tracking Interceptor
+### 进度跟踪拦截器
 
-Reports evaluation progress to an external URL.
+向外部 URL 报告评估进度。
 
 ```yaml
 - name: progress_tracking
@@ -132,21 +132,21 @@ Reports evaluation progress to an external URL.
     progress_tracking_interval: 10
 ```
 
-### Additional Interceptors
+### 其他拦截器
 
-Other available interceptors include:
-- `payload_modifier`: Transforms request parameters
-- `response_stats`: Collects aggregated statistics from responses
-- `raise_client_errors`: Handles and raises exceptions for client errors (4xx)
+其他可用拦截器包括：
+- `payload_modifier`：转换请求参数
+- `response_stats`：从响应收集聚合统计
+- `raise_client_errors`：处理并抛出客户端错误（4xx）异常
 
-## Interceptor Chain Example
+## 拦截器链示例
 
-A typical interceptor chain for evaluation:
+典型的评估拦截器链：
 
 ```yaml
 adapter_config:
   interceptors:
-    # Pre-endpoint (request processing)
+    # 端点前（请求处理）
     - name: system_message
       config:
         system_message: "You are a helpful AI assistant."
@@ -158,22 +158,22 @@ adapter_config:
         cache_dir: "./evaluation_cache"
         reuse_cached_responses: true
 
-    # Endpoint (HTTP call)
+    # 端点（HTTP 调用）
     - name: endpoint
 
-    # Post-endpoint (response processing)
+    # 端点后（响应处理）
     - name: response_logging
       config:
         max_responses: 50
     - name: reasoning
       config:
-        start_reasoning_token: "<think>"
-        end_reasoning_token: "</think>"
+        start_reasoning_token: "OUSE"
+        end_reasoning_token: "MOUSE"
 ```
 
-## Python API Usage
+## Python API 使用
 
-You can also configure adapters programmatically:
+您也可以通过编程方式配置适配器：
 
 ```python
 from nemo_evaluator.adapters.adapter_config import AdapterConfig, InterceptorConfig
@@ -196,8 +196,8 @@ adapter_config = AdapterConfig(
         InterceptorConfig(
             name="reasoning",
             config={
-                "start_reasoning_token": "<think>",
-                "end_reasoning_token": "</think>"
+                "start_reasoning_token": "OUSE",
+                "end_reasoning_token": "MOUSE"
             }
         )
     ]
@@ -211,20 +211,20 @@ api_endpoint = ApiEndpoint(
 )
 ```
 
-## OpenAI API Compatibility
+## OpenAI API 兼容性
 
-NeMo Evaluator supports OpenAI-compatible endpoints with different endpoint types:
+NeMo Evaluator 支持不同端点类型的 OpenAI 兼容端点：
 
-### Chat Completions
+### 聊天补全
 
 ```yaml
 target:
   api_endpoint:
-    type: chat  # or omit, chat is default
+    type: chat  # 或省略，chat 是默认值
     url: http://endpoint/v1/chat/completions
 ```
 
-### Text Completions
+### 文本补全
 
 ```yaml
 target:
@@ -233,7 +233,7 @@ target:
     url: http://endpoint/v1/completions
 ```
 
-### Vision-Language Models
+### 视觉语言模型
 
 ```yaml
 target:
@@ -242,23 +242,23 @@ target:
     url: http://endpoint/v1/chat/completions
 ```
 
-## Error Handling
+## 错误处理
 
-Configure error handling via the `log_failed_requests` option:
+通过 `log_failed_requests` 选项配置错误处理：
 
 ```yaml
 adapter_config:
   log_failed_requests: true
   interceptors:
     - name: raise_client_errors
-    # ... other interceptors
+    # ... 其他拦截器
 ```
 
-## Debugging
+## 调试
 
-### Enable Logging Interceptors
+### 启用日志拦截器
 
-Add request and response logging to debug issues:
+添加请求和响应日志以调试问题：
 
 ```yaml
 adapter_config:
@@ -272,15 +272,15 @@ adapter_config:
         max_responses: 100
 ```
 
-### Common Issues
+### 常见问题
 
-**Issue: System message not applied**
+**问题：系统消息未应用**
 
-Ensure the `system_message` interceptor is listed before the `endpoint` interceptor.
+确保 `system_message` 拦截器在 `endpoint` 拦截器之前列出。
 
-**Issue: Cache not being used**
+**问题：缓存未使用**
 
-Check that `reuse_cached_responses: true` is set and the cache directory exists:
+检查是否设置了 `reuse_cached_responses: true` 且缓存目录存在：
 ```yaml
 - name: caching
   config:
@@ -288,19 +288,19 @@ Check that `reuse_cached_responses: true` is set and the cache directory exists:
     reuse_cached_responses: true
 ```
 
-**Issue: Reasoning tokens not extracted**
+**问题：推理 token 未提取**
 
-Verify the token patterns match your model's output format:
+验证 token 模式与模型输出格式完全匹配：
 ```yaml
 - name: reasoning
   config:
-    start_reasoning_token: "<think>"  # Must match model output exactly
-    end_reasoning_token: "</think>"
+    start_reasoning_token: "OUSE"  # 必须与模型输出完全匹配
+    end_reasoning_token: "MOUSE"
 ```
 
-## Custom Interceptor Discovery
+## 自定义拦截器发现
 
-NeMo Evaluator supports discovering custom interceptors via the `DiscoveryConfig` within `AdapterConfig`. You can specify modules or directories where your custom interceptors are located:
+NeMo Evaluator 支持通过 `AdapterConfig` 中的 `DiscoveryConfig` 发现自定义拦截器。您可以指定自定义拦截器所在的模块或目录：
 
 ```yaml
 adapter_config:
@@ -316,25 +316,25 @@ adapter_config:
         custom_option: value
 ```
 
-Custom interceptors must implement the standard interceptor interface expected by `nemo-evaluator`.
+自定义拦截器必须实现 `nemo-evaluator` 期望的标准拦截器接口。
 
-## Additional AdapterConfig Options
+## 其他 AdapterConfig 选项
 
-Beyond interceptors, `AdapterConfig` supports these additional fields:
+除拦截器外，`AdapterConfig` 支持以下额外字段：
 
-| Field | Description |
-|-------|-------------|
-| `discovery` | Configure custom interceptor discovery |
-| `post_eval_hooks` | List of hooks to run after evaluation |
-| `endpoint_type` | Default endpoint type (e.g., "chat") |
-| `caching_dir` | Legacy option for response caching |
-| `generate_html_report` | Generate HTML report of results |
-| `log_failed_requests` | Log requests that fail |
-| `tracking_requests_stats` | Enable request statistics |
-| `html_report_size` | Number of request-response pairs in report |
+| 字段 | 描述 |
+|------|------|
+| `discovery` | 配置自定义拦截器发现 |
+| `post_eval_hooks` | 评估后运行的钩子列表 |
+| `endpoint_type` | 默认端点类型（如 "chat"）|
+| `caching_dir` | 响应缓存的旧版选项 |
+| `generate_html_report` | 生成结果的 HTML 报告 |
+| `log_failed_requests` | 记录失败的请求 |
+| `tracking_requests_stats` | 启用请求统计 |
+| `html_report_size` | 报告中请求-响应对数量 |
 
-## Notes
+## 注意事项
 
-- The interceptor chain order matters - request interceptors run in order, response interceptors run in reverse
-- Interceptors can be enabled/disabled via the `enabled` field in `InterceptorConfig`
-- For complex custom logic, consider packaging as a custom container with your interceptors pre-installed
+- 拦截器链顺序很重要 - 请求拦截器按顺序运行，响应拦截器按逆序运行
+- 拦截器可通过 `InterceptorConfig` 中的 `enabled` 字段启用/禁用
+- 对于复杂自定义逻辑，考虑打包为预安装拦截器的自定义容器

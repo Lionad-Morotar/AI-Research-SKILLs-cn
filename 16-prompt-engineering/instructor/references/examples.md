@@ -1,8 +1,8 @@
-# Real-World Examples
+# 真实世界示例
 
-Practical examples of using Instructor for structured data extraction.
+使用 Instructor 进行结构化数据提取的实践示例。
 
-## Data Extraction
+## 数据提取
 
 ```python
 class CompanyInfo(BaseModel):
@@ -21,7 +21,7 @@ company = client.messages.create(
 )
 ```
 
-## Classification
+## 分类
 
 ```python
 class Sentiment(str, Enum):
@@ -41,7 +41,7 @@ review = client.messages.create(
 )
 ```
 
-## Multi-Entity Extraction
+## 多实体提取
 
 ```python
 class Person(BaseModel):
@@ -61,7 +61,7 @@ entities = client.messages.create(
 )
 ```
 
-## Structured Analysis
+## 结构化分析
 
 ```python
 class Analysis(BaseModel):
@@ -78,7 +78,7 @@ analysis = client.messages.create(
 )
 ```
 
-## Batch Processing
+## 批量处理
 
 ```python
 texts = ["text1", "text2", "text3"]
@@ -93,7 +93,7 @@ results = [
 ]
 ```
 
-## Streaming
+## 流式输出
 
 ```python
 for partial in client.messages.create_partial(
@@ -103,5 +103,5 @@ for partial in client.messages.create_partial(
     response_model=Report
 ):
     print(f"Progress: {partial.title}")
-    # Update UI in real-time
+    # 实时更新 UI
 ```

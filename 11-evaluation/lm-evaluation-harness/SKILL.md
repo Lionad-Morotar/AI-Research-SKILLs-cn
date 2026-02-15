@@ -1,25 +1,25 @@
 ---
 name: evaluating-llms-harness
-description: Evaluates LLMs across 60+ academic benchmarks (MMLU, HumanEval, GSM8K, TruthfulQA, HellaSwag). Use when benchmarking model quality, comparing models, reporting academic results, or tracking training progress. Industry standard used by EleutherAI, HuggingFace, and major labs. Supports HuggingFace, vLLM, APIs.
+description: 使用60+学术基准测试（MMLU、HumanEval、GSM8K、TruthfulQA、HellaSwag）评估大语言模型。适用于基准测试模型质量、比较模型、报告学术结果或跟踪训练进度。EleutherAI、HuggingFace和各大实验室使用的行业标准。支持HuggingFace、vLLM、API。
 version: 1.0.0
 author: Orchestra Research
 license: MIT
-tags: [Evaluation, LM Evaluation Harness, Benchmarking, MMLU, HumanEval, GSM8K, EleutherAI, Model Quality, Academic Benchmarks, Industry Standard]
+tags: [评估, LM评估工具, 基准测试, MMLU, HumanEval, GSM8K, EleutherAI, 模型质量, 学术基准, 行业标准]
 dependencies: [lm-eval, transformers, vllm]
 ---
 
-# lm-evaluation-harness - LLM Benchmarking
+# lm-evaluation-harness - 大语言模型基准测试
 
-## Quick start
+## 快速入门
 
-lm-evaluation-harness evaluates LLMs across 60+ academic benchmarks using standardized prompts and metrics.
+lm-evaluation-harness 使用标准化的提示词和指标，在60+学术基准测试上评估大语言模型。
 
-**Installation**:
+**安装**：
 ```bash
 pip install lm-eval
 ```
 
-**Evaluate any HuggingFace model**:
+**评估任意 HuggingFace 模型**：
 ```bash
 lm_eval --model hf \
   --model_args pretrained=meta-llama/Llama-2-7b-hf \
@@ -28,57 +28,57 @@ lm_eval --model hf \
   --batch_size 8
 ```
 
-**View available tasks**:
+**查看可用任务**：
 ```bash
 lm_eval --tasks list
 ```
 
-## Common workflows
+## 常用工作流
 
-### Workflow 1: Standard benchmark evaluation
+### 工作流 1：标准基准测试评估
 
-Evaluate model on core benchmarks (MMLU, GSM8K, HumanEval).
+在核心基准测试（MMLU、GSM8K、HumanEval）上评估模型。
 
-Copy this checklist:
+复制此清单：
 
 ```
-Benchmark Evaluation:
-- [ ] Step 1: Choose benchmark suite
-- [ ] Step 2: Configure model
-- [ ] Step 3: Run evaluation
-- [ ] Step 4: Analyze results
+基准测试评估：
+- [ ] 步骤 1：选择基准测试套件
+- [ ] 步骤 2：配置模型
+- [ ] 步骤 3：运行评估
+- [ ] 步骤 4：分析结果
 ```
 
-**Step 1: Choose benchmark suite**
+**步骤 1：选择基准测试套件**
 
-**Core reasoning benchmarks**:
-- **MMLU** (Massive Multitask Language Understanding) - 57 subjects, multiple choice
-- **GSM8K** - Grade school math word problems
-- **HellaSwag** - Common sense reasoning
-- **TruthfulQA** - Truthfulness and factuality
-- **ARC** (AI2 Reasoning Challenge) - Science questions
+**核心推理基准测试**：
+- **MMLU**（大规模多任务语言理解）- 57个学科，多项选择
+- **GSM8K** - 小学数学应用题
+- **HellaSwag** - 常识推理
+- **TruthfulQA** - 真实性和事实性
+- **ARC**（AI2 推理挑战）- 科学问题
 
-**Code benchmarks**:
-- **HumanEval** - Python code generation (164 problems)
-- **MBPP** (Mostly Basic Python Problems) - Python coding
+**代码基准测试**：
+- **HumanEval** - Python 代码生成（164道题）
+- **MBPP**（基础 Python 问题）- Python 编程
 
-**Standard suite** (recommended for model releases):
+**标准套件**（推荐用于模型发布）：
 ```bash
 --tasks mmlu,gsm8k,hellaswag,truthfulqa,arc_challenge
 ```
 
-**Step 2: Configure model**
+**步骤 2：配置模型**
 
-**HuggingFace model**:
+**HuggingFace 模型**：
 ```bash
 lm_eval --model hf \
   --model_args pretrained=meta-llama/Llama-2-7b-hf,dtype=bfloat16 \
   --tasks mmlu \
   --device cuda:0 \
-  --batch_size auto  # Auto-detect optimal batch size
+  --batch_size auto  # 自动检测最优批次大小
 ```
 
-**Quantized model (4-bit/8-bit)**:
+**量化模型（4-bit/8-bit）**：
 ```bash
 lm_eval --model hf \
   --model_args pretrained=meta-llama/Llama-2-7b-hf,load_in_4bit=True \
@@ -86,7 +86,7 @@ lm_eval --model hf \
   --device cuda:0
 ```
 
-**Custom checkpoint**:
+**自定义检查点**：
 ```bash
 lm_eval --model hf \
   --model_args pretrained=/path/to/my-model,tokenizer=/path/to/tokenizer \
@@ -94,19 +94,19 @@ lm_eval --model hf \
   --device cuda:0
 ```
 
-**Step 3: Run evaluation**
+**步骤 3：运行评估**
 
 ```bash
-# Full MMLU evaluation (57 subjects)
+# 完整 MMLU 评估（57个学科）
 lm_eval --model hf \
   --model_args pretrained=meta-llama/Llama-2-7b-hf \
   --tasks mmlu \
-  --num_fewshot 5 \  # 5-shot evaluation (standard)
+  --num_fewshot 5 \  # 5-shot 评估（标准）
   --batch_size 8 \
   --output_path results/ \
-  --log_samples  # Save individual predictions
+  --log_samples  # 保存单独的预测结果
 
-# Multiple benchmarks at once
+# 同时运行多个基准测试
 lm_eval --model hf \
   --model_args pretrained=meta-llama/Llama-2-7b-hf \
   --tasks mmlu,gsm8k,hellaswag,truthfulqa,arc_challenge \
@@ -115,9 +115,9 @@ lm_eval --model hf \
   --output_path results/llama2-7b-eval.json
 ```
 
-**Step 4: Analyze results**
+**步骤 4：分析结果**
 
-Results saved to `results/llama2-7b-eval.json`:
+结果保存至 `results/llama2-7b-eval.json`：
 
 ```json
 {
@@ -143,21 +143,21 @@ Results saved to `results/llama2-7b-eval.json`:
 }
 ```
 
-### Workflow 2: Track training progress
+### 工作流 2：跟踪训练进度
 
-Evaluate checkpoints during training.
+在训练期间评估检查点。
 
 ```
-Training Progress Tracking:
-- [ ] Step 1: Set up periodic evaluation
-- [ ] Step 2: Choose quick benchmarks
-- [ ] Step 3: Automate evaluation
-- [ ] Step 4: Plot learning curves
+训练进度跟踪：
+- [ ] 步骤 1：设置定期评估
+- [ ] 步骤 2：选择快速基准测试
+- [ ] 步骤 3：自动化评估
+- [ ] 步骤 4：绘制学习曲线
 ```
 
-**Step 1: Set up periodic evaluation**
+**步骤 1：设置定期评估**
 
-Evaluate every N training steps:
+每 N 个训练步骤评估一次：
 
 ```bash
 #!/bin/bash
@@ -169,36 +169,36 @@ STEP=$2
 lm_eval --model hf \
   --model_args pretrained=$CHECKPOINT_DIR/checkpoint-$STEP \
   --tasks gsm8k,hellaswag \
-  --num_fewshot 0 \  # 0-shot for speed
+  --num_fewshot 0 \  # 0-shot 以提高速度
   --batch_size 16 \
   --output_path results/step-$STEP.json
 ```
 
-**Step 2: Choose quick benchmarks**
+**步骤 2：选择快速基准测试**
 
-Fast benchmarks for frequent evaluation:
-- **HellaSwag**: ~10 minutes on 1 GPU
-- **GSM8K**: ~5 minutes
-- **PIQA**: ~2 minutes
+用于频繁评估的快速基准测试：
+- **HellaSwag**：在1个GPU上约10分钟
+- **GSM8K**：约5分钟
+- **PIQA**：约2分钟
 
-Avoid for frequent eval (too slow):
-- **MMLU**: ~2 hours (57 subjects)
-- **HumanEval**: Requires code execution
+避免频繁评估（太慢）：
+- **MMLU**：约2小时（57个学科）
+- **HumanEval**：需要代码执行
 
-**Step 3: Automate evaluation**
+**步骤 3：自动化评估**
 
-Integrate with training script:
+与训练脚本集成：
 
 ```python
-# In training loop
+# 在训练循环中
 if step % eval_interval == 0:
     model.save_pretrained(f"checkpoints/step-{step}")
 
-    # Run evaluation
+    # 运行评估
     os.system(f"./eval_checkpoint.sh checkpoints step-{step}")
 ```
 
-Or use PyTorch Lightning callbacks:
+或使用 PyTorch Lightning 回调：
 
 ```python
 from pytorch_lightning import Callback
@@ -208,20 +208,20 @@ class EvalHarnessCallback(Callback):
         step = trainer.global_step
         checkpoint_path = f"checkpoints/step-{step}"
 
-        # Save checkpoint
+        # 保存检查点
         trainer.save_checkpoint(checkpoint_path)
 
-        # Run lm-eval
+        # 运行 lm-eval
         os.system(f"lm_eval --model hf --model_args pretrained={checkpoint_path} ...")
 ```
 
-**Step 4: Plot learning curves**
+**步骤 4：绘制学习曲线**
 
 ```python
 import json
 import matplotlib.pyplot as plt
 
-# Load all results
+# 加载所有结果
 steps = []
 mmlu_scores = []
 
@@ -232,7 +232,7 @@ for file in sorted(glob.glob("results/step-*.json")):
         steps.append(step)
         mmlu_scores.append(data["results"]["mmlu"]["acc"])
 
-# Plot
+# 绘图
 plt.plot(steps, mmlu_scores)
 plt.xlabel("Training Step")
 plt.ylabel("MMLU Accuracy")
@@ -240,18 +240,18 @@ plt.title("Training Progress")
 plt.savefig("training_curve.png")
 ```
 
-### Workflow 3: Compare multiple models
+### 工作流 3：比较多个模型
 
-Benchmark suite for model comparison.
+用于模型比较的基准测试套件。
 
 ```
-Model Comparison:
-- [ ] Step 1: Define model list
-- [ ] Step 2: Run evaluations
-- [ ] Step 3: Generate comparison table
+模型比较：
+- [ ] 步骤 1：定义模型列表
+- [ ] 步骤 2：运行评估
+- [ ] 步骤 3：生成比较表格
 ```
 
-**Step 1: Define model list**
+**步骤 1：定义模型列表**
 
 ```bash
 # models.txt
@@ -261,7 +261,7 @@ mistralai/Mistral-7B-v0.1
 microsoft/phi-2
 ```
 
-**Step 2: Run evaluations**
+**步骤 2：运行评估**
 
 ```bash
 #!/bin/bash
@@ -272,7 +272,7 @@ TASKS="mmlu,gsm8k,hellaswag,truthfulqa"
 while read model; do
     echo "Evaluating $model"
 
-    # Extract model name for output file
+    # 提取模型名称用于输出文件
     model_name=$(echo $model | sed 's/\//-/g')
 
     lm_eval --model hf \
@@ -285,7 +285,7 @@ while read model; do
 done < models.txt
 ```
 
-**Step 3: Generate comparison table**
+**步骤 3：生成比较表格**
 
 ```python
 import json
@@ -306,7 +306,7 @@ for model in models:
         data = json.load(f)
         row = {"Model": model.replace("-", "/")}
         for task in tasks:
-            # Get primary metric for each task
+            # 获取每个任务的主要指标
             metrics = data["results"][task]
             if "acc" in metrics:
                 row[task.upper()] = f"{metrics['acc']:.3f}"
@@ -318,7 +318,7 @@ df = pd.DataFrame(results)
 print(df.to_markdown(index=False))
 ```
 
-Output:
+输出：
 ```
 | Model                  | MMLU  | GSM8K | HELLASWAG | TRUTHFULQA |
 |------------------------|-------|-------|-----------|------------|
@@ -328,24 +328,24 @@ Output:
 | microsoft/phi-2        | 0.560 | 0.613 | 0.682     | 0.447      |
 ```
 
-### Workflow 4: Evaluate with vLLM (faster inference)
+### 工作流 4：使用 vLLM 评估（更快的推理）
 
-Use vLLM backend for 5-10x faster evaluation.
+使用 vLLM 后端实现 5-10 倍更快的评估。
 
 ```
-vLLM Evaluation:
-- [ ] Step 1: Install vLLM
-- [ ] Step 2: Configure vLLM backend
-- [ ] Step 3: Run evaluation
+vLLM 评估：
+- [ ] 步骤 1：安装 vLLM
+- [ ] 步骤 2：配置 vLLM 后端
+- [ ] 步骤 3：运行评估
 ```
 
-**Step 1: Install vLLM**
+**步骤 1：安装 vLLM**
 
 ```bash
 pip install vllm
 ```
 
-**Step 2: Configure vLLM backend**
+**步骤 2：配置 vLLM 后端**
 
 ```bash
 lm_eval --model vllm \
@@ -354,137 +354,137 @@ lm_eval --model vllm \
   --batch_size auto
 ```
 
-**Step 3: Run evaluation**
+**步骤 3：运行评估**
 
-vLLM is 5-10× faster than standard HuggingFace:
+vLLM 比标准 HuggingFace 快 5-10 倍：
 
 ```bash
-# Standard HF: ~2 hours for MMLU on 7B model
+# 标准 HF：7B 模型 MMLU 约 2 小时
 lm_eval --model hf \
   --model_args pretrained=meta-llama/Llama-2-7b-hf \
   --tasks mmlu \
   --batch_size 8
 
-# vLLM: ~15-20 minutes for MMLU on 7B model
+# vLLM：7B 模型 MMLU 约 15-20 分钟
 lm_eval --model vllm \
   --model_args pretrained=meta-llama/Llama-2-7b-hf,tensor_parallel_size=2 \
   --tasks mmlu \
   --batch_size auto
 ```
 
-## When to use vs alternatives
+## 何时使用 vs 替代方案
 
-**Use lm-evaluation-harness when:**
-- Benchmarking models for academic papers
-- Comparing model quality across standard tasks
-- Tracking training progress
-- Reporting standardized metrics (everyone uses same prompts)
-- Need reproducible evaluation
+**使用 lm-evaluation-harness 的场景：**
+- 为学术论文进行模型基准测试
+- 跨标准任务比较模型质量
+- 跟踪训练进度
+- 报告标准化指标（每个人都使用相同的提示词）
+- 需要可复现的评估
 
-**Use alternatives instead:**
-- **HELM** (Stanford): Broader evaluation (fairness, efficiency, calibration)
-- **AlpacaEval**: Instruction-following evaluation with LLM judges
-- **MT-Bench**: Conversational multi-turn evaluation
-- **Custom scripts**: Domain-specific evaluation
+**使用替代方案：**
+- **HELM**（斯坦福）：更广泛的评估（公平性、效率、校准）
+- **AlpacaEval**：使用大语言模型评判的指令遵循评估
+- **MT-Bench**：对话式多轮评估
+- **自定义脚本**：领域特定评估
 
-## Common issues
+## 常见问题
 
-**Issue: Evaluation too slow**
+**问题：评估太慢**
 
-Use vLLM backend:
+使用 vLLM 后端：
 ```bash
 lm_eval --model vllm \
   --model_args pretrained=model-name,tensor_parallel_size=2
 ```
 
-Or reduce fewshot examples:
+或减少 few-shot 示例：
 ```bash
---num_fewshot 0  # Instead of 5
+--num_fewshot 0  # 而不是 5
 ```
 
-Or evaluate subset of MMLU:
+或评估 MMLU 的子集：
 ```bash
---tasks mmlu_stem  # Only STEM subjects
+--tasks mmlu_stem  # 仅 STEM 学科
 ```
 
-**Issue: Out of memory**
+**问题：内存不足**
 
-Reduce batch size:
+减小批次大小：
 ```bash
---batch_size 1  # Or --batch_size auto
+--batch_size 1  # 或 --batch_size auto
 ```
 
-Use quantization:
+使用量化：
 ```bash
 --model_args pretrained=model-name,load_in_8bit=True
 ```
 
-Enable CPU offloading:
+启用 CPU 卸载：
 ```bash
 --model_args pretrained=model-name,device_map=auto,offload_folder=offload
 ```
 
-**Issue: Different results than reported**
+**问题：结果与报告的不同**
 
-Check fewshot count:
+检查 few-shot 数量：
 ```bash
---num_fewshot 5  # Most papers use 5-shot
+--num_fewshot 5  # 大多数论文使用 5-shot
 ```
 
-Check exact task name:
+检查确切的任务名称：
 ```bash
---tasks mmlu  # Not mmlu_direct or mmlu_fewshot
+--tasks mmlu  # 不是 mmlu_direct 或 mmlu_fewshot
 ```
 
-Verify model and tokenizer match:
+验证模型和分词器匹配：
 ```bash
 --model_args pretrained=model-name,tokenizer=same-model-name
 ```
 
-**Issue: HumanEval not executing code**
+**问题：HumanEval 不执行代码**
 
-Install execution dependencies:
+安装执行依赖：
 ```bash
 pip install human-eval
 ```
 
-Enable code execution:
+启用代码执行：
 ```bash
 lm_eval --model hf \
   --model_args pretrained=model-name \
   --tasks humaneval \
-  --allow_code_execution  # Required for HumanEval
+  --allow_code_execution  # HumanEval 必需
 ```
 
-## Advanced topics
+## 高级主题
 
-**Benchmark descriptions**: See [references/benchmark-guide.md](references/benchmark-guide.md) for detailed description of all 60+ tasks, what they measure, and interpretation.
+**基准测试描述**：有关所有 60+ 任务的详细描述、测量内容和解释，请参阅 [references/benchmark-guide.md](references/benchmark-guide.md)。
 
-**Custom tasks**: See [references/custom-tasks.md](references/custom-tasks.md) for creating domain-specific evaluation tasks.
+**自定义任务**：有关创建领域特定评估任务，请参阅 [references/custom-tasks.md](references/custom-tasks.md)。
 
-**API evaluation**: See [references/api-evaluation.md](references/api-evaluation.md) for evaluating OpenAI, Anthropic, and other API models.
+**API 评估**：有关评估 OpenAI、Anthropic 和其他 API 模型，请参阅 [references/api-evaluation.md](references/api-evaluation.md)。
 
-**Multi-GPU strategies**: See [references/distributed-eval.md](references/distributed-eval.md) for data parallel and tensor parallel evaluation.
+**多 GPU 策略**：有关数据并行和张量并行评估，请参阅 [references/distributed-eval.md](references/distributed-eval.md)。
 
-## Hardware requirements
+## 硬件要求
 
-- **GPU**: NVIDIA (CUDA 11.8+), works on CPU (very slow)
-- **VRAM**:
-  - 7B model: 16GB (bf16) or 8GB (8-bit)
-  - 13B model: 28GB (bf16) or 14GB (8-bit)
-  - 70B model: Requires multi-GPU or quantization
-- **Time** (7B model, single A100):
-  - HellaSwag: 10 minutes
-  - GSM8K: 5 minutes
-  - MMLU (full): 2 hours
-  - HumanEval: 20 minutes
+- **GPU**：NVIDIA（CUDA 11.8+），支持 CPU（非常慢）
+- **显存**：
+  - 7B 模型：16GB（bf16）或 8GB（8-bit）
+  - 13B 模型：28GB（bf16）或 14GB（8-bit）
+  - 70B 模型：需要多 GPU 或量化
+- **时间**（7B 模型，单卡 A100）：
+  - HellaSwag：10 分钟
+  - GSM8K：5 分钟
+  - MMLU（完整）：2 小时
+  - HumanEval：20 分钟
 
-## Resources
+## 资源
 
 - GitHub: https://github.com/EleutherAI/lm-evaluation-harness
-- Docs: https://github.com/EleutherAI/lm-evaluation-harness/tree/main/docs
-- Task library: 60+ tasks including MMLU, GSM8K, HumanEval, TruthfulQA, HellaSwag, ARC, WinoGrande, etc.
-- Leaderboard: https://huggingface.co/spaces/HuggingFaceH4/open_llm_leaderboard (uses this harness)
+- 文档: https://github.com/EleutherAI/lm-evaluation-harness/tree/main/docs
+- 任务库：60+ 任务，包括 MMLU、GSM8K、HumanEval、TruthfulQA、HellaSwag、ARC、WinoGrande 等
+- 排行榜: https://huggingface.co/spaces/HuggingFaceH4/open_llm_leaderboard（使用此工具）
 
 
 

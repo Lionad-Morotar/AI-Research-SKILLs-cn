@@ -1,6 +1,6 @@
 ---
 name: llama-factory
-description: Expert guidance for fine-tuning LLMs with LLaMA-Factory - WebUI no-code, 100+ models, 2/3/4/5/6/8-bit QLoRA, multimodal support
+description: 使用 LLaMA-Factory 微调大语言模型的专家指导 - WebUI 无代码，支持 100+ 模型，2/3/4/5/6/8-bit QLoRA，多模态支持
 version: 1.0.0
 author: Orchestra Research
 license: MIT
@@ -10,71 +10,71 @@ dependencies: [llmtuner, torch, transformers, datasets, peft, accelerate, gradio
 
 # Llama-Factory Skill
 
-Comprehensive assistance with llama-factory development, generated from official documentation.
+基于官方文档生成的 llama-factory 开发全面辅助指南。
 
-## When to Use This Skill
+## 何时使用此 Skill
 
-This skill should be triggered when:
-- Working with llama-factory
-- Asking about llama-factory features or APIs
-- Implementing llama-factory solutions
-- Debugging llama-factory code
-- Learning llama-factory best practices
+此 skill 应在以下情况下触发：
+- 使用 llama-factory 进行开发
+- 询问 llama-factory 功能或 API
+- 实现 llama-factory 解决方案
+- 调试 llama-factory 代码
+- 学习 llama-factory 最佳实践
 
-## Quick Reference
+## 快速参考
 
-### Common Patterns
+### 常用模式
 
-*Quick reference patterns will be added as you use the skill.*
+*常用模式将在您使用此 skill 时添加。*
 
-## Reference Files
+## 参考文件
 
-This skill includes comprehensive documentation in `references/`:
+此 skill 在 `references/` 目录中包含全面的文档：
 
-- **_images.md** -  Images documentation
-- **advanced.md** - Advanced documentation
-- **getting_started.md** - Getting Started documentation
-- **other.md** - Other documentation
+- **_images.md** - 图片文档
+- **advanced.md** - 高级文档
+- **getting_started.md** - 入门文档
+- **other.md** - 其他文档
 
-Use `view` to read specific reference files when detailed information is needed.
+当需要详细信息时，使用 `view` 命令读取特定的参考文件。
 
-## Working with This Skill
+## 使用此 Skill
 
-### For Beginners
-Start with the getting_started or tutorials reference files for foundational concepts.
+### 对于初学者
+从 getting_started 或 tutorials 参考文件开始，了解基础概念。
 
-### For Specific Features
-Use the appropriate category reference file (api, guides, etc.) for detailed information.
+### 对于特定功能
+使用相应类别的参考文件（api、guides 等）获取详细信息。
 
-### For Code Examples
-The quick reference section above contains common patterns extracted from the official docs.
+### 对于代码示例
+上面的快速参考部分包含从官方文档中提取的常用模式。
 
-## Resources
+## 资源
 
 ### references/
-Organized documentation extracted from official sources. These files contain:
-- Detailed explanations
-- Code examples with language annotations
-- Links to original documentation
-- Table of contents for quick navigation
+从官方来源提取的组织化文档。这些文件包含：
+- 详细解释
+- 带语言注释的代码示例
+- 原始文档链接
+- 用于快速导航的目录
 
 ### scripts/
-Add helper scripts here for common automation tasks.
+在此处添加常见自动化任务的辅助脚本。
 
 ### assets/
-Add templates, boilerplate, or example projects here.
+在此处添加模板、样板代码或示例项目。
 
-## Notes
+## 注意事项
 
-- This skill was automatically generated from official documentation
-- Reference files preserve the structure and examples from source docs
-- Code examples include language detection for better syntax highlighting
-- Quick reference patterns are extracted from common usage examples in the docs
+- 此 skill 从官方文档自动生成
+- 参考文件保留了源文档的结构和示例
+- 代码示例包含语言检测以实现更好的语法高亮
+- 快速参考模式从文档中的常见用法示例中提取
 
-## Updating
+## 更新
 
-To refresh this skill with updated documentation:
-1. Re-run the scraper with the same configuration
-2. The skill will be rebuilt with the latest information
+要使用更新的文档刷新此 skill：
+1. 使用相同配置重新运行爬虫
+2. skill 将使用最新信息重新构建
 
 

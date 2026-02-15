@@ -1,12 +1,12 @@
-# RWKV Architecture Details
+# RWKV 架构细节
 
-## Time-Mixing and Channel-Mixing Blocks
+## 时间混合与通道混合模块
 
-RWKV alternates between **Time-Mixing** (sequence processing) and **Channel-Mixing** (feature processing) blocks.
+RWKV 在 **时间混合（Time-Mixing）**（序列处理）和 **通道混合（Channel-Mixing）**（特征处理）模块之间交替使用。
 
-### Time-Mixing Block (WKV Operation)
+### 时间混合模块（WKV 运算）
 
-The core innovation is the **WKV (Weighted Key-Value)** mechanism:
+核心创新是 **WKV（加权键值）** 机制：
 
 ```python
 # Traditional Attention (O(n²))
@@ -22,7 +22,7 @@ for t in range(T):
     ab[t+1] = exp(w) * k[t] + exp(-u) * ab[t]
 ```
 
-**Full Time-Mixing implementation**:
+**完整时间混合实现**：
 
 ```python
 class RWKV_TimeMix(nn.Module):
@@ -79,7 +79,7 @@ class RWKV_TimeMix(nn.Module):
         ...
 ```
 
-### WKV Parallel Algorithm (Training)
+### WKV 并行算法（训练）
 
 ```python
 def wkv_forward(w, u, k, v):
@@ -108,7 +108,7 @@ def wkv_forward(w, u, k, v):
     return wkv
 ```
 
-### WKV Sequential Algorithm (Inference)
+### WKV 串行算法（推理）
 
 ```python
 def wkv_inference(w, u, k, v, state):
@@ -133,9 +133,9 @@ def wkv_inference(w, u, k, v, state):
     return wkv, (new_aa, new_ab)
 ```
 
-### Channel-Mixing Block
+### 通道混合模块
 
-Replaces Transformer FFN with time-shifted variant:
+用时间偏移变体替代 Transformer 的 FFN：
 
 ```python
 class RWKV_ChannelMix(nn.Module):
@@ -160,7 +160,7 @@ class RWKV_ChannelMix(nn.Module):
 
         # Channel mixing
         k = self.key(xk)
-        k = torch.square(torch.relu(k))  # Squared ReLU activation
+        k = torch.square(torch.relu(k))  # Squared reLU activation
         kv = self.value(k)
 
         # Receptance gate
@@ -169,7 +169,7 @@ class RWKV_ChannelMix(nn.Module):
         return r * kv
 ```
 
-## RWKV Block Structure
+## RWKV 模块结构
 
 ```python
 class RWKV_Block(nn.Module):
@@ -200,9 +200,9 @@ model = nn.Sequential(
 )
 ```
 
-## Time-Decay Mechanism
+## 时间衰减机制
 
-The **time_decay** parameter `w` controls how fast information decays:
+**time_decay** 参数 `w` 控制信息衰减的速度：
 
 ```python
 # Initialization (RWKV-4)
@@ -219,13 +219,13 @@ w = -exp(time_decay)  # Range: [-exp(-5), -exp(3)] ≈ [-0.007, -20]
 # Larger w = faster decay = shorter memory
 ```
 
-**Layer-wise decay pattern**:
-- Early layers (shallow): Fast decay, capture local patterns
-- Later layers (deep): Slow decay, capture long-range dependencies
+**层级衰减模式**：
+- 早期层（浅层）：快速衰减，捕获局部模式
+- 后期层（深层）：慢速衰减，捕获长距离依赖
 
-## Receptance Gate
+## 接收门控
 
-The **receptance** mechanism controls information flow:
+**接收（receptance）** 机制控制信息流：
 
 ```python
 r = sigmoid(receptance(x))  # Range [0, 1]
@@ -235,18 +235,18 @@ output = r * wkv  # Gate the WKV output
 # Low receptance (r ≈ 0): Block information
 ```
 
-**Purpose**: Similar to LSTM forget gate, but learned per-token
+**作用**：类似 LSTM 的遗忘门，但是按 token 学习的
 
 ## RWKV-4 vs RWKV-5 vs RWKV-6 vs RWKV-7
 
-### RWKV-4 (Original)
+### RWKV-4（原始版本）
 ```python
 # Time-shift with previous token
 xx = x * time_mix + x_prev * (1 - time_mix)
 k, v, r = key(xx), value(xx), receptance(xx)
 ```
 
-### RWKV-5 (2023)
+### RWKV-5（2023）
 ```python
 # Separate time-mix for k, v, r
 xk = x * time_mix_k + x_prev * (1 - time_mix_k)
@@ -255,10 +255,10 @@ xr = x * time_mix_r + x_prev * (1 - time_mix_r)
 k, v, r = key(xk), value(xk), receptance(xr)
 ```
 
-### RWKV-6 (2024)
-- Added **multi-head time-mixing** (like multi-head attention)
-- Separate time-decay per head
-- Improved stability for large models
+### RWKV-6（2024）
+- 新增**多头时间混合**（类似多头注意力）
+- 每个头独立的 time-decay
+- 大模型稳定性提升
 
 ```python
 # Per-head processing
@@ -269,21 +269,21 @@ for h in range(n_heads):
 output = concat(wkv_0, wkv_1, ..., wkv_H)
 ```
 
-### RWKV-7 (March 2025)
-- **Multimodal support** (vision + language)
-- Improved numerical stability
-- Better scaling to 14B+ parameters
+### RWKV-7（2025 年 3 月）
+- **多模态支持**（视觉 + 语言）
+- 数值稳定性改进
+- 更好地扩展到 140 亿+ 参数
 
-## Numerical Stability
+## 数值稳定性
 
-### Issue: Exponential Overflow
+### 问题：指数溢出
 
 ```python
 # Problem: exp(wkv) can overflow
 wkv = exp(u * kv) / exp(u * k)  # Can overflow!
 ```
 
-### Solution: Log-space Computation
+### 解决方案：对数空间计算
 
 ```python
 # Stable implementation
@@ -292,16 +292,16 @@ log_wkv_den = u + log(k) + log(ab)
 wkv = exp(log_wkv_num - log_wkv_den)  # Numerically stable
 ```
 
-### Gradient Clipping
+### 梯度裁剪
 
 ```python
 # Recommended for training stability
 torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
 ```
 
-## State Management
+## 状态管理
 
-### State Shape
+### 状态形状
 
 ```python
 # For batch inference
@@ -313,7 +313,7 @@ state = torch.zeros(
 )
 ```
 
-### State Initialization
+### 状态初始化
 
 ```python
 # Zero initialization (standard)
@@ -324,7 +324,7 @@ _, state = model.forward(previous_context, None)
 # Use `state` for next turn
 ```
 
-### State Serialization
+### 状态序列化
 
 ```python
 # Save conversation state
@@ -335,10 +335,10 @@ state = torch.load('conversation_state.pt')
 out, state = model.forward(new_tokens, state)
 ```
 
-## Resources
+## 资源
 
-- Paper (RWKV): https://arxiv.org/abs/2305.13048 (May 2023)
-- Paper (RWKV-7): https://arxiv.org/abs/2503.14456 (March 2025)
-- GitHub: https://github.com/BlinkDL/RWKV-LM
-- Math derivation: https://wiki.rwkv.com/
-- CUDA kernels: https://github.com/BlinkDL/RWKV-CUDA
+- 论文（RWKV）：https://arxiv.org/abs/2305.13048（2023 年 5 月）
+- 论文（RWKV-7）：https://arxiv.org/abs/2503.14456（2025 年 3 月）
+- GitHub：https://github.com/BlinkDL/RWKV-LM
+- 数学推导：https://wiki.rwkv.com/
+- CUDA 内核：https://github.com/BlinkDL/RWKV-CUDA

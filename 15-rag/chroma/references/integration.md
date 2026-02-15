@@ -1,6 +1,6 @@
-# Chroma Integration Guide
+# Chroma 集成指南
 
-Integration with LangChain, LlamaIndex, and frameworks.
+与 LangChain、LlamaIndex 和框架的集成。
 
 ## LangChain
 
@@ -14,10 +14,10 @@ vectorstore = Chroma.from_documents(
     persist_directory="./chroma_db"
 )
 
-# Query
+# 查询
 results = vectorstore.similarity_search("query", k=3)
 
-# As retriever
+# 作为检索器
 retriever = vectorstore.as_retriever()
 ```
 
@@ -33,6 +33,6 @@ collection = db.get_or_create_collection("docs")
 vector_store = ChromaVectorStore(chroma_collection=collection)
 ```
 
-## Resources
+## 资源
 
-- **Docs**: https://docs.trychroma.com
+- **文档**：https://docs.trychroma.com

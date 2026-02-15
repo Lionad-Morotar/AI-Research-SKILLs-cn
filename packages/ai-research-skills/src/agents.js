@@ -3,13 +3,13 @@ import { homedir } from 'os';
 import { join } from 'path';
 
 /**
- * Supported coding agents with their global and local config directories
+ * 支持的编程智能体及其全局和本地配置目录
  *
- * Global: ~/.{agent}/skills/ (home directory)
- * Local:  .{agent}/skills/  (project directory)
+ * 全局: ~/.{agent}/skills/ (主目录)
+ * 本地:  .{agent}/skills/  (项目目录)
  *
- * localConfigDir/localSkillsDir define where skills go at the project level.
- * These may differ from global paths (e.g., OpenClaw uses <project>/skills/).
+ * localConfigDir/localSkillsDir 定义了项目级别的 skill 存放位置。
+ * 这些可能与全局路径不同（例如，OpenClaw 使用 <project>/skills/）。
  */
 export const SUPPORTED_AGENTS = [
   {
@@ -79,8 +79,8 @@ export const SUPPORTED_AGENTS = [
 ];
 
 /**
- * Detect which coding agents are installed on the system (global)
- * @returns {Array} List of detected agents with their paths
+ * 检测系统中安装了哪些编程智能体（全局）
+ * @returns {Array} 检测到的智能体及其路径列表
  */
 export function detectAgents() {
   const home = homedir();
@@ -103,10 +103,10 @@ export function detectAgents() {
 }
 
 /**
- * Build local agent targets for a given project directory
- * @param {Array} agents - List of agent configs (from SUPPORTED_AGENTS or detectAgents)
- * @param {string} projectDir - Absolute path to the project root
- * @returns {Array} List of agents with local paths set
+ * 为指定项目目录构建本地智能体目标
+ * @param {Array} agents - 智能体配置列表（来自 SUPPORTED_AGENTS 或 detectAgents）
+ * @param {string} projectDir - 项目根目录的绝对路径
+ * @returns {Array} 设置了本地路径的智能体列表
  */
 export function buildLocalAgentTargets(agents, projectDir) {
   return agents.map(agent => ({
@@ -119,9 +119,9 @@ export function buildLocalAgentTargets(agents, projectDir) {
 }
 
 /**
- * Detect which coding agents have local skills in a project directory
- * @param {string} projectDir - Absolute path to the project root
- * @returns {Array} List of agents with local skills directories
+ * 检测项目目录中哪些编程智能体拥有本地 skill
+ * @param {string} projectDir - 项目根目录的绝对路径
+ * @returns {Array} 拥有本地 skill 目录的智能体列表
  */
 export function detectLocalAgents(projectDir) {
   const detected = [];
@@ -146,17 +146,17 @@ export function detectLocalAgents(projectDir) {
 }
 
 /**
- * Get agent by ID
- * @param {string} id Agent ID
- * @returns {Object|null} Agent configuration or null
+ * 根据 ID 获取智能体
+ * @param {string} id 智能体 ID
+ * @returns {Object|null} 智能体配置或 null
  */
 export function getAgentById(id) {
   return SUPPORTED_AGENTS.find(agent => agent.id === id) || null;
 }
 
 /**
- * Get all supported agent IDs
- * @returns {Array<string>} List of agent IDs
+ * 获取所有支持的智能体 ID
+ * @returns {Array<string>} 智能体 ID 列表
  */
 export function getSupportedAgentIds() {
   return SUPPORTED_AGENTS.map(agent => agent.id);

@@ -1,88 +1,88 @@
-# Configuration Reference
+# 配置参考
 
-NeMo Evaluator uses Hydra for configuration management with a hierarchical override system.
+NeMo Evaluator 使用 Hydra 进行配置管理，采用分层覆盖系统。
 
-## Configuration Structure
+## 配置结构
 
 ```yaml
-# Complete configuration structure
+# 完整配置结构
 defaults:
-  - execution: local      # Execution backend
-  - deployment: none      # Model deployment method
+  - execution: local      # 执行后端
+  - deployment: none      # 模型部署方式
   - _self_
 
 execution:
-  # Executor-specific settings
+  # 执行器特定设置
   output_dir: ./results
   mode: sequential
 
 target:
-  # Model endpoint settings
+  # 模型端点设置
   api_endpoint:
     model_id: model-name
     url: http://endpoint/v1/chat/completions
     api_key_name: API_KEY
-    type: chat  # chat, completions, vlm, embedding
+    type: chat  # chat、completions、vlm、embedding
     adapter_config:
       interceptors: []
 
 evaluation:
-  # Global evaluation settings
+  # 全局评估设置
   nemo_evaluator_config:
     config:
       params:
         temperature: 0.0
         parallelism: 4
 
-  # Task list
+  # 任务列表
   tasks:
     - name: task_name
       env_vars: {}
-      nemo_evaluator_config: {}  # Per-task overrides
+      nemo_evaluator_config: {}  # 每任务覆盖
 ```
 
-## Configuration Sections
+## 配置部分
 
-### Defaults Section
+### 默认部分
 
-Selects base configurations for execution and deployment:
+选择执行和部署的基础配置：
 
 ```yaml
 defaults:
-  - execution: local    # Options: local, slurm, lepton
-  - deployment: none    # Options: none, vllm, sglang, nim
+  - execution: local    # 选项：local、slurm、lepton
+  - deployment: none    # 选项：none、vllm、sglang、nim
   - _self_
 ```
 
-Available execution configs:
-- `local` - Docker-based local execution
-- `slurm` - HPC cluster via SSH/sbatch
-- `lepton` - Lepton AI cloud platform
+可用执行配置：
+- `local` - 基于 Docker 的本地执行
+- `slurm` - 通过 SSH/sbatch 的 HPC 集群
+- `lepton` - Lepton AI 云平台
 
-Available deployment configs:
-- `none` - Evaluate existing endpoint
-- `vllm` - Deploy model with vLLM
-- `sglang` - Deploy model with SGLang
-- `nim` - Deploy model with NVIDIA NIM
+可用部署配置：
+- `none` - 评估现有端点
+- `vllm` - 用 vLLM 部署模型
+- `sglang` - 用 SGLang 部署模型
+- `nim` - 用 NVIDIA NIM 部署模型
 
-### Execution Section
+### 执行部分
 
-Controls how and where evaluations run:
+控制评估运行方式和位置：
 
 ```yaml
 execution:
-  # Common settings
-  output_dir: ./results     # Where to write results
-  mode: sequential          # sequential or parallel
+  # 通用设置
+  output_dir: ./results     # 结果写入位置
+  mode: sequential          # sequential 或 parallel
 
-  # Local executor specific
+  # 本地执行器特定
   docker_args:
     - "--gpus=all"
     - "--shm-size=16g"
   memory_limit: "64g"
   cpus: 8
 
-  # Slurm executor specific
+  # Slurm 执行器特定
   hostname: cluster.example.com
   account: my_account
   partition: gpu
@@ -91,29 +91,29 @@ execution:
   gpus_per_node: 8
   walltime: "04:00:00"
 
-  # Lepton executor specific
+  # Lepton 执行器特定
   resource_shape: gpu.a100-80g
   num_replicas: 1
 ```
 
-### Target Section
+### 目标部分
 
-Specifies the model endpoint to evaluate:
+指定要评估的模型端点：
 
 ```yaml
 target:
   api_endpoint:
-    # Required fields
+    # 必需字段
     model_id: meta/llama-3.1-8b-instruct
     url: https://integrate.api.nvidia.com/v1/chat/completions
-    api_key_name: NGC_API_KEY  # Environment variable name
+    api_key_name: NGC_API_KEY  # 环境变量名
 
-    # Optional fields
-    type: chat           # chat, completions, vlm, embedding
-    timeout: 300         # Request timeout in seconds
-    max_retries: 3       # Retry count for failed requests
+    # 可选字段
+    type: chat           # chat、completions、vlm、embedding
+    timeout: 300         # 请求超时秒数
+    max_retries: 3       # 失败请求重试次数
 
-    # Adapter configuration
+    # 适配器配置
     adapter_config:
       interceptors:
         - name: system_message
@@ -124,89 +124,89 @@ target:
             cache_dir: "./cache"
         - name: reasoning
           config:
-            start_reasoning_token: "<think>"
-            end_reasoning_token: "</think>"
+            start_reasoning_token: "OUSE"
+            end_reasoning_token: "MOUSE"
 ```
 
-### Evaluation Section
+### 评估部分
 
-Configures tasks and evaluation parameters:
+配置任务和评估参数：
 
 ```yaml
 evaluation:
-  # Global parameters (apply to all tasks)
+  # 全局参数（应用于所有任务）
   nemo_evaluator_config:
     config:
       params:
-        temperature: 0.0          # Sampling temperature
-        max_new_tokens: 512       # Max generation length
-        parallelism: 4            # Concurrent requests
-        limit_samples: null       # Limit samples (null = all)
-        num_fewshot: 5            # Few-shot examples
-        random_seed: 42           # Random seed
+        temperature: 0.0          # 采样温度
+        max_new_tokens: 512       # 最大生成长度
+        parallelism: 4            # 并发请求数
+        limit_samples: null       # 限制样本（null = 全部）
+        num_fewshot: 5            # 少样本示例数
+        random_seed: 42           # 随机种子
 
-  # Task list
+  # 任务列表
   tasks:
     - name: ifeval
 
     - name: gpqa_diamond
       env_vars:
-        HF_TOKEN: HF_TOKEN  # Task-specific env vars
+        HF_TOKEN: HF_TOKEN  # 任务特定环境变量
 
     - name: gsm8k_cot_instruct
-      nemo_evaluator_config:  # Task-specific overrides
+      nemo_evaluator_config:  # 任务特定覆盖
         config:
           params:
             temperature: 0.0
             max_new_tokens: 1024
 ```
 
-## Configuration Override Precedence
+## 配置覆盖优先级
 
-Configurations are resolved in this order (highest to lowest):
+配置按以下顺序解析（从高到低）：
 
-1. **CLI overrides**: `-o key=value`
-2. **Task-specific** `nemo_evaluator_config`
-3. **Global** `evaluation.nemo_evaluator_config`
-4. **Framework defaults** (in container)
-5. **System defaults**
+1. **CLI 覆盖**：`-o key=value`
+2. **任务特定** `nemo_evaluator_config`
+3. **全局** `evaluation.nemo_evaluator_config`
+4. **框架默认值**（容器内）
+5. **系统默认值**
 
-## CLI Override Syntax
+## CLI 覆盖语法
 
-### Basic Overrides
+### 基本覆盖
 
 ```bash
-# Override simple values
+# 覆盖简单值
 -o execution.output_dir=/custom/path
 -o target.api_endpoint.model_id=my-model
 
-# Override nested values
+# 覆盖嵌套值
 -o target.api_endpoint.adapter_config.interceptors[0].name=logging
 ```
 
-### Adding New Values
+### 添加新值
 
-Use `+` prefix to add values not in base config:
+使用 `+` 前缀添加基础配置中不存在的值：
 
 ```bash
-# Add evaluation parameter
+# 添加评估参数
 -o +evaluation.nemo_evaluator_config.config.params.limit_samples=100
 
-# Add environment variable
+# 添加环境变量
 -o +target.api_endpoint.env_vars.CUSTOM_VAR=value
 ```
 
-### Complex Values
+### 复杂值
 
 ```bash
-# Override list/array
+# 覆盖列表/数组
 -o 'evaluation.tasks=[{name: ifeval}, {name: gsm8k}]'
 
-# Override with special characters (use quotes)
+# 带特殊字符覆盖（使用引号）
 -o 'target.api_endpoint.url="http://localhost:8000/v1/chat/completions"'
 ```
 
-### Multi-Override
+### 多重覆盖
 
 ```bash
 nemo-evaluator-launcher run \
@@ -218,82 +218,82 @@ nemo-evaluator-launcher run \
   -o +evaluation.nemo_evaluator_config.config.params.limit_samples=10
 ```
 
-## Task Configuration
+## 任务配置
 
-### Task Discovery
+### 任务发现
 
-List available tasks and their requirements:
+列出可用任务及其要求：
 
 ```bash
-# List all tasks
+# 列出所有任务
 nemo-evaluator-launcher ls tasks
 
-# Output includes:
-# - Task name
-# - Container image
-# - Endpoint type (chat/completions/vlm)
-# - Required environment variables
+# 输出包括：
+# - 任务名
+# - 容器镜像
+# - 端点类型（chat/completions/vlm）
+# - 必需的环境变量
 ```
 
-### Task Environment Variables
+### 任务环境变量
 
-Some tasks require specific environment variables:
+某些任务需要特定环境变量：
 
-| Task | Required Env Vars |
-|------|------------------|
+| 任务 | 必需环境变量 |
+|------|-------------|
 | `gpqa_diamond` | `HF_TOKEN` |
 | `mmlu` | `HF_TOKEN` |
 | `math_test_500_nemo` | `JUDGE_API_KEY` |
 | `aime` | `JUDGE_API_KEY` |
-| `slidevqa` | `OPENAI_CLIENT_ID`, `OPENAI_CLIENT_SECRET` |
+| `slidevqa` | `OPENAI_CLIENT_ID`、`OPENAI_CLIENT_SECRET` |
 
-Configure in task definition:
+在任务定义中配置：
 
 ```yaml
 evaluation:
   tasks:
     - name: gpqa_diamond
       env_vars:
-        HF_TOKEN: HF_TOKEN  # Maps to $HF_TOKEN from environment
+        HF_TOKEN: HF_TOKEN  # 映射到环境中的 $HF_TOKEN
 
     - name: math_test_500_nemo
       env_vars:
-        JUDGE_API_KEY: MY_JUDGE_KEY  # Maps to $MY_JUDGE_KEY
+        JUDGE_API_KEY: MY_JUDGE_KEY  # 映射到 $MY_JUDGE_KEY
 ```
 
-### Task-Specific Parameters
+### 任务特定参数
 
-Override parameters for specific tasks:
+为特定任务覆盖参数：
 
 ```yaml
 evaluation:
   nemo_evaluator_config:
     config:
       params:
-        temperature: 0.0  # Global default
+        temperature: 0.0  # 全局默认
 
   tasks:
     - name: ifeval
-      # Uses global temperature: 0.0
+      # 使用全局温度：0.0
 
     - name: humaneval
       nemo_evaluator_config:
         config:
           params:
-            temperature: 0.8    # Override for code generation
+            temperature: 0.8    # 代码生成覆盖
             max_new_tokens: 1024
-            n_samples: 200      # Multiple samples for pass@k
+            n_samples: 200      # pass@k 的多样本
 ```
 
-## Adapter Configuration
+## 适配器配置
 
-Adapters intercept and process requests/responses:
+适配器拦截并处理请求/响应：
 
 ```yaml
 target:
   api_endpoint:
     adapter_config:
-      # Request interceptors (before API call)
+      # 请求拦截器（API 调用前）
       interceptors:
         - name: system_message
           config:
@@ -309,26 +309,26 @@ target:
             cache_dir: "./cache"
             cache_ttl: 3600
 
-      # Response interceptors (after API call)
+      # 响应拦截器（API 调用后）
         - name: reasoning
           config:
-            start_reasoning_token: "<think>"
-            end_reasoning_token: "</think>"
+            start_reasoning_token: "OUSE"
+            end_reasoning_token: "MOUSE"
             strip_reasoning: true
 
         - name: response_logging
           config:
             max_logged_responses: 100
 
-      # Error handling
+      # 错误处理
       log_failed_requests: true
       retry_on_failure: true
       max_retries: 3
 ```
 
-## Example Configurations
+## 示例配置
 
-### Minimal Local Evaluation
+### 最小本地评估
 
 ```yaml
 defaults:
@@ -350,7 +350,7 @@ evaluation:
     - name: ifeval
 ```
 
-### Production Slurm Evaluation
+### 生产 Slurm 评估
 
 ```yaml
 defaults:
@@ -388,7 +388,7 @@ evaluation:
         HF_TOKEN: HF_TOKEN
 ```
 
-### Quick Testing Configuration
+### 快速测试配置
 
 ```yaml
 defaults:
@@ -409,18 +409,18 @@ evaluation:
   nemo_evaluator_config:
     config:
       params:
-        limit_samples: 10  # Only 10 samples per task
+        limit_samples: 10  # 每任务仅 10 个样本
         parallelism: 2
   tasks:
     - name: ifeval
     - name: gsm8k_cot_instruct
 ```
 
-## Validation
+## 验证
 
-### Dry Run
+### 试运行
 
-Validate configuration without execution:
+验证配置但不执行：
 
 ```bash
 nemo-evaluator-launcher run \
@@ -429,19 +429,19 @@ nemo-evaluator-launcher run \
   --dry-run
 ```
 
-### Common Validation Errors
+### 常见验证错误
 
-**Missing required field**:
+**缺少必需字段**：
 ```
 ValidationError: target.api_endpoint.model_id is required
 ```
 
-**Invalid task name**:
+**无效任务名**：
 ```
 TaskNotFoundError: Task 'invalid_task' not found in mapping.toml
 ```
 
-**Missing environment variable**:
+**缺少环境变量**：
 ```
 EnvVarError: Task 'gpqa_diamond' requires HF_TOKEN but it is not set
 ```

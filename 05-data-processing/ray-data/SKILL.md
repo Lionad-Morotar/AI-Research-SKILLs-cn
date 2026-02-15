@@ -1,6 +1,6 @@
 ---
 name: ray-data
-description: Scalable data processing for ML workloads. Streaming execution across CPU/GPU, supports Parquet/CSV/JSON/images. Integrates with Ray Train, PyTorch, TensorFlow. Scales from single machine to 100s of nodes. Use for batch inference, data preprocessing, multi-modal data loading, or distributed ETL pipelines.
+description: 机器学习工作负载的可扩展数据处理。支持跨 CPU/GPU 的流式执行，支持 Parquet/CSV/JSON/图像格式。与 Ray Train、PyTorch、TensorFlow 集成。可从单机扩展到数百个节点。适用于批量推理、数据预处理、多模态数据加载或分布式 ETL 管道。
 version: 1.0.0
 author: Orchestra Research
 license: MIT
@@ -8,74 +8,74 @@ tags: [Data Processing, Ray Data, Distributed Computing, ML Pipelines, Batch Inf
 dependencies: ["ray[data]", pyarrow, pandas]
 ---
 
-# Ray Data - Scalable ML Data Processing
+# Ray Data - 可扩展的机器学习数据处理
 
-Distributed data processing library for ML and AI workloads.
+用于机器学习和 AI 工作负载的分布式数据处理库。
 
-## When to use Ray Data
+## 何时使用 Ray Data
 
-**Use Ray Data when:**
-- Processing large datasets (>100GB) for ML training
-- Need distributed data preprocessing across cluster
-- Building batch inference pipelines
-- Loading multi-modal data (images, audio, video)
-- Scaling data processing from laptop to cluster
+**在以下情况使用 Ray Data：**
+- 为机器学习训练处理大型数据集（>100GB）
+- 需要在集群中进行分布式数据预处理
+- 构建批量推理管道
+- 加载多模态数据（图像、音频、视频）
+- 将数据处理从笔记本电脑扩展到集群
 
-**Key features**:
-- **Streaming execution**: Process data larger than memory
-- **GPU support**: Accelerate transforms with GPUs
-- **Framework integration**: PyTorch, TensorFlow, HuggingFace
-- **Multi-modal**: Images, Parquet, CSV, JSON, audio, video
+**核心特性**：
+- **流式执行**：处理大于内存的数据
+- **GPU 支持**：使用 GPU 加速转换操作
+- **框架集成**：PyTorch、TensorFlow、HuggingFace
+- **多模态**：图像、Parquet、CSV、JSON、音频、视频
 
-**Use alternatives instead**:
-- **Pandas**: Small data (<1GB) on single machine
-- **Dask**: Tabular data, SQL-like operations
-- **Spark**: Enterprise ETL, SQL queries
+**替代方案**：
+- **Pandas**：单机上的小型数据（<1GB）
+- **Dask**：表格数据、类 SQL 操作
+- **Spark**：企业级 ETL、SQL 查询
 
-## Quick start
+## 快速入门
 
-### Installation
+### 安装
 
 ```bash
 pip install -U 'ray[data]'
 ```
 
-### Load and transform data
+### 加载和转换数据
 
 ```python
 import ray
 
-# Read Parquet files
+# 读取 Parquet 文件
 ds = ray.data.read_parquet("s3://bucket/data/*.parquet")
 
-# Transform data (lazy execution)
+# 转换数据（惰性执行）
 ds = ds.map_batches(lambda batch: {"processed": batch["text"].str.lower()})
 
-# Consume data
+# 消费数据
 for batch in ds.iter_batches(batch_size=100):
     print(batch)
 ```
 
-### Integration with Ray Train
+### 与 Ray Train 集成
 
 ```python
 import ray
 from ray.train import ScalingConfig
 from ray.train.torch import TorchTrainer
 
-# Create dataset
+# 创建数据集
 train_ds = ray.data.read_parquet("s3://bucket/train/*.parquet")
 
 def train_func(config):
-    # Access dataset in training
+    # 在训练中访问数据集
     train_ds = ray.train.get_dataset_shard("train")
 
     for epoch in range(10):
         for batch in train_ds.iter_batches(batch_size=32):
-            # Train on batch
+            # 在批次上训练
             pass
 
-# Train with Ray
+# 使用 Ray 训练
 trainer = TorchTrainer(
     train_func,
     datasets={"train": train_ds},
@@ -84,14 +84,14 @@ trainer = TorchTrainer(
 trainer.fit()
 ```
 
-## Reading data
+## 读取数据
 
-### From cloud storage
+### 从云存储读取
 
 ```python
 import ray
 
-# Parquet (recommended for ML)
+# Parquet（推荐用于机器学习）
 ds = ray.data.read_parquet("s3://bucket/data/*.parquet")
 
 # CSV
@@ -100,31 +100,31 @@ ds = ray.data.read_csv("s3://bucket/data/*.csv")
 # JSON
 ds = ray.data.read_json("gs://bucket/data/*.json")
 
-# Images
+# 图像
 ds = ray.data.read_images("s3://bucket/images/")
 ```
 
-### From Python objects
+### 从 Python 对象读取
 
 ```python
-# From list
+# 从列表创建
 ds = ray.data.from_items([{"id": i, "value": i * 2} for i in range(1000)])
 
-# From range
-ds = ray.data.range(1000000)  # Synthetic data
+# 从范围创建
+ds = ray.data.range(1000000)  # 合成数据
 
-# From pandas
+# 从 pandas 创建
 import pandas as pd
 df = pd.DataFrame({"col1": [1, 2, 3], "col2": [4, 5, 6]})
 ds = ray.data.from_pandas(df)
 ```
 
-## Transformations
+## 转换操作
 
-### Map batches (vectorized)
+### 批量映射（向量化）
 
 ```python
-# Batch transformation (fast)
+# 批量转换（快速）
 def process_batch(batch):
     batch["doubled"] = batch["value"] * 2
     return batch
@@ -132,10 +132,10 @@ def process_batch(batch):
 ds = ds.map_batches(process_batch, batch_size=1000)
 ```
 
-### Row transformations
+### 行转换
 
 ```python
-# Row-by-row (slower)
+# 逐行处理（较慢）
 def process_row(row):
     row["squared"] = row["value"] ** 2
     return row
@@ -143,92 +143,92 @@ def process_row(row):
 ds = ds.map(process_row)
 ```
 
-### Filter
+### 过滤
 
 ```python
-# Filter rows
+# 过滤行
 ds = ds.filter(lambda row: row["value"] > 100)
 ```
 
-### Group by and aggregate
+### 分组和聚合
 
 ```python
-# Group by column
+# 按列分组
 ds = ds.groupby("category").count()
 
-# Custom aggregation
+# 自定义聚合
 ds = ds.groupby("category").map_groups(lambda group: {"sum": group["value"].sum()})
 ```
 
-## GPU-accelerated transforms
+## GPU 加速转换
 
 ```python
-# Use GPU for preprocessing
+# 使用 GPU 进行预处理
 def preprocess_images_gpu(batch):
     import torch
     images = torch.tensor(batch["image"]).cuda()
-    # GPU preprocessing
+    # GPU 预处理
     processed = images * 255
     return {"processed": processed.cpu().numpy()}
 
 ds = ds.map_batches(
     preprocess_images_gpu,
     batch_size=64,
-    num_gpus=1  # Request GPU
+    num_gpus=1  # 请求 GPU
 )
 ```
 
-## Writing data
+## 写入数据
 
 ```python
-# Write to Parquet
+# 写入 Parquet
 ds.write_parquet("s3://bucket/output/")
 
-# Write to CSV
+# 写入 CSV
 ds.write_csv("output/")
 
-# Write to JSON
+# 写入 JSON
 ds.write_json("output/")
 ```
 
-## Performance optimization
+## 性能优化
 
-### Repartition
+### 重新分区
 
 ```python
-# Control parallelism
-ds = ds.repartition(100)  # 100 blocks for 100-core cluster
+# 控制并行度
+ds = ds.repartition(100)  # 为 100 核集群创建 100 个块
 ```
 
-### Batch size tuning
+### 批量大小调优
 
 ```python
-# Larger batches = faster vectorized ops
-ds.map_batches(process_fn, batch_size=10000)  # vs batch_size=100
+# 更大的批量 = 更快的向量化操作
+ds.map_batches(process_fn, batch_size=10000)  # 对比 batch_size=100
 ```
 
-### Streaming execution
+### 流式执行
 
 ```python
-# Process data larger than memory
+# 处理大于内存的数据
 ds = ray.data.read_parquet("s3://huge-dataset/")
 for batch in ds.iter_batches(batch_size=1000):
-    process(batch)  # Streamed, not loaded to memory
+    process(batch)  # 流式处理，不加载到内存
 ```
 
-## Common patterns
+## 常见模式
 
-### Batch inference
+### 批量推理
 
 ```python
 import ray
 
-# Load model
+# 加载模型
 def load_model():
-    # Load once per worker
+    # 每个 worker 加载一次
     return MyModel()
 
-# Inference function
+# 推理函数
 class BatchInference:
     def __init__(self):
         self.model = load_model()
@@ -237,16 +237,16 @@ class BatchInference:
         predictions = self.model(batch["input"])
         return {"prediction": predictions}
 
-# Run distributed inference
+# 运行分布式推理
 ds = ray.data.read_parquet("s3://data/")
 predictions = ds.map_batches(BatchInference, batch_size=32, num_gpus=1)
 predictions.write_parquet("s3://output/")
 ```
 
-### Data preprocessing pipeline
+### 数据预处理管道
 
 ```python
-# Multi-step pipeline
+# 多步骤管道
 ds = (
     ray.data.read_parquet("s3://raw/")
     .map_batches(clean_data)
@@ -256,71 +256,71 @@ ds = (
 )
 ```
 
-## Integration with ML frameworks
+## 与机器学习框架集成
 
 ### PyTorch
 
 ```python
-# Convert to PyTorch
+# 转换为 PyTorch
 torch_ds = ds.to_torch(label_column="label", batch_size=32)
 
 for batch in torch_ds:
-    # batch is dict with tensors
+    # batch 是包含张量的字典
     inputs, labels = batch["features"], batch["label"]
 ```
 
 ### TensorFlow
 
 ```python
-# Convert to TensorFlow
+# 转换为 TensorFlow
 tf_ds = ds.to_tf(feature_columns=["image"], label_column="label", batch_size=32)
 
 for features, labels in tf_ds:
-    # Train model
+    # 训练模型
     pass
 ```
 
-## Supported data formats
+## 支持的数据格式
 
-| Format | Read | Write | Use Case |
+| 格式 | 读取 | 写入 | 使用场景 |
 |--------|------|-------|----------|
-| Parquet | ✅ | ✅ | ML data (recommended) |
-| CSV | ✅ | ✅ | Tabular data |
-| JSON | ✅ | ✅ | Semi-structured |
-| Images | ✅ | ❌ | Computer vision |
-| NumPy | ✅ | ✅ | Arrays |
+| Parquet | ✅ | ✅ | 机器学习数据（推荐） |
+| CSV | ✅ | ✅ | 表格数据 |
+| JSON | ✅ | ✅ | 半结构化数据 |
+| Images | ✅ | ❌ | 计算机视觉 |
+| NumPy | ✅ | ✅ | 数组 |
 | Pandas | ✅ | ❌ | DataFrames |
 
-## Performance benchmarks
+## 性能基准
 
-**Scaling** (processing 100GB data):
-- 1 node (16 cores): ~30 minutes
-- 4 nodes (64 cores): ~8 minutes
-- 16 nodes (256 cores): ~2 minutes
+**扩展性**（处理 100GB 数据）：
+- 1 节点（16 核）：约 30 分钟
+- 4 节点（64 核）：约 8 分钟
+- 16 节点（256 核）：约 2 分钟
 
-**GPU acceleration** (image preprocessing):
-- CPU only: 1,000 images/sec
-- 1 GPU: 5,000 images/sec
-- 4 GPUs: 18,000 images/sec
+**GPU 加速**（图像预处理）：
+- 仅 CPU：1,000 张图像/秒
+- 1 GPU：5,000 张图像/秒
+- 4 GPU：18,000 张图像/秒
 
-## Use cases
+## 使用案例
 
-**Production deployments**:
-- **Pinterest**: Last-mile data processing for model training
-- **ByteDance**: Scaling offline inference with multi-modal LLMs
-- **Spotify**: ML platform for batch inference
+**生产部署**：
+- **Pinterest**：用于模型训练的最后一公里数据处理
+- **ByteDance**：使用多模态大语言模型扩展离线推理
+- **Spotify**：用于批量推理的机器学习平台
 
-## References
+## 参考资料
 
-- **[Transformations Guide](references/transformations.md)** - Map, filter, groupby operations
-- **[Integration Guide](references/integration.md)** - Ray Train, PyTorch, TensorFlow
+- **[转换指南](references/transformations.md)** - Map、filter、groupby 操作
+- **[集成指南](references/integration.md)** - Ray Train、PyTorch、TensorFlow
 
-## Resources
+## 资源
 
-- **Docs**: https://docs.ray.io/en/latest/data/data.html
-- **GitHub**: https://github.com/ray-project/ray ⭐ 36,000+
-- **Version**: Ray 2.40.0+
-- **Examples**: https://docs.ray.io/en/latest/data/examples/overview.html
+- **文档**：https://docs.ray.io/en/latest/data/data.html
+- **GitHub**：https://github.com/ray-project/ray ⭐ 36,000+
+- **版本**：Ray 2.40.0+
+- **示例**：https://docs.ray.io/en/latest/data/examples/overview.html
 
 
 

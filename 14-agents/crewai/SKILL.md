@@ -1,6 +1,6 @@
 ---
 name: crewai-multi-agent
-description: Multi-agent orchestration framework for autonomous AI collaboration. Use when building teams of specialized agents working together on complex tasks, when you need role-based agent collaboration with memory, or for production workflows requiring sequential/hierarchical execution. Built without LangChain dependencies for lean, fast execution.
+description: 用于自主 AI 协作的多智能体编排框架。适用于构建专业智能体团队协作处理复杂任务、需要基于角色的智能体协作与记忆功能，或需要顺序/层级执行的生产级工作流。不依赖 LangChain，实现精简高效的执行。
 version: 1.0.0
 author: Orchestra Research
 license: MIT
@@ -8,66 +8,66 @@ tags: [Agents, CrewAI, Multi-Agent, Orchestration, Collaboration, Role-Based, Au
 dependencies: [crewai>=1.2.0, crewai-tools>=1.2.0]
 ---
 
-# CrewAI - Multi-Agent Orchestration Framework
+# CrewAI - 多智能体编排框架
 
-Build teams of autonomous AI agents that collaborate to solve complex tasks.
+构建自主 AI 智能体团队，协作解决复杂任务。
 
-## When to use CrewAI
+## 何时使用 CrewAI
 
-**Use CrewAI when:**
-- Building multi-agent systems with specialized roles
-- Need autonomous collaboration between agents
-- Want role-based task delegation (researcher, writer, analyst)
-- Require sequential or hierarchical process execution
-- Building production workflows with memory and observability
-- Need simpler setup than LangChain/LangGraph
+**在以下场景使用 CrewAI：**
+- 构建具有专业角色的多智能体系统
+- 需要智能体之间的自主协作
+- 需要基于角色的任务分配（研究员、撰稿人、分析师）
+- 需要顺序或层级流程执行
+- 构建具有记忆和可观测性的生产级工作流
+- 需要比 LangChain/LangGraph 更简单的配置
 
-**Key features:**
-- **Standalone**: No LangChain dependencies, lean footprint
-- **Role-based**: Agents have roles, goals, and backstories
-- **Dual paradigm**: Crews (autonomous) + Flows (event-driven)
-- **50+ tools**: Web scraping, search, databases, AI services
-- **Memory**: Short-term, long-term, and entity memory
-- **Production-ready**: Tracing, enterprise features
+**核心特性：**
+- **独立运行**：不依赖 LangChain，占用空间小
+- **基于角色**：智能体具有角色、目标和背景故事
+- **双范式**：Crews（自主）+ Flows（事件驱动）
+- **50+ 工具**：网页抓取、搜索、数据库、AI 服务
+- **记忆系统**：短期记忆、长期记忆和实体记忆
+- **生产就绪**：链路追踪、企业级功能
 
-**Use alternatives instead:**
-- **LangChain**: General-purpose LLM apps, RAG pipelines
-- **LangGraph**: Complex stateful workflows with cycles
-- **AutoGen**: Microsoft ecosystem, multi-agent conversations
-- **LlamaIndex**: Document Q&A, knowledge retrieval
+**替代方案：**
+- **LangChain**：通用大语言模型应用、RAG 管道
+- **LangGraph**：具有循环的复杂有状态工作流
+- **AutoGen**：微软生态系统、多智能体对话
+- **LlamaIndex**：文档问答、知识检索
 
-## Quick start
+## 快速开始
 
-### Installation
+### 安装
 
 ```bash
-# Core framework
+# 核心框架
 pip install crewai
 
-# With 50+ built-in tools
+# 包含 50+ 内置工具
 pip install 'crewai[tools]'
 ```
 
-### Create project with CLI
+### 使用 CLI 创建项目
 
 ```bash
-# Create new crew project
+# 创建新的 crew 项目
 crewai create crew my_project
 cd my_project
 
-# Install dependencies
+# 安装依赖
 crewai install
 
-# Run the crew
+# 运行 crew
 crewai run
 ```
 
-### Simple crew (code-only)
+### 简单 crew（纯代码）
 
 ```python
 from crewai import Agent, Task, Crew, Process
 
-# 1. Define agents
+# 1. 定义智能体
 researcher = Agent(
     role="Senior Research Analyst",
     goal="Discover cutting-edge developments in AI",
@@ -82,7 +82,7 @@ writer = Agent(
     verbose=True
 )
 
-# 2. Define tasks
+# 2. 定义任务
 research_task = Task(
     description="Research the latest developments in {topic}. Find 5 key trends.",
     expected_output="A detailed report with 5 bullet points on key trends.",
@@ -93,44 +93,44 @@ write_task = Task(
     description="Write a blog post based on the research findings.",
     expected_output="A 500-word blog post in markdown format.",
     agent=writer,
-    context=[research_task]  # Uses research output
+    context=[research_task]  # 使用研究输出
 )
 
-# 3. Create and run crew
+# 3. 创建并运行 crew
 crew = Crew(
     agents=[researcher, writer],
     tasks=[research_task, write_task],
-    process=Process.sequential,  # Tasks run in order
+    process=Process.sequential,  # 任务按顺序执行
     verbose=True
 )
 
-# 4. Execute
+# 4. 执行
 result = crew.kickoff(inputs={"topic": "AI Agents"})
 print(result.raw)
 ```
 
-## Core concepts
+## 核心概念
 
-### Agents - Autonomous workers
+### Agents - 自主工作者
 
 ```python
 from crewai import Agent
 
 agent = Agent(
-    role="Data Scientist",                    # Job title/role
-    goal="Analyze data to find insights",     # What they aim to achieve
-    backstory="PhD in statistics...",         # Background context
-    llm="gpt-4o",                             # LLM to use
-    tools=[],                                 # Tools available
-    memory=True,                              # Enable memory
-    verbose=True,                             # Show reasoning
-    allow_delegation=True,                    # Can delegate to others
-    max_iter=15,                              # Max reasoning iterations
-    max_rpm=10                                # Rate limit
+    role="Data Scientist",                    # 职位/角色
+    goal="Analyze data to find insights",     # 目标
+    backstory="PhD in statistics...",         # 背景上下文
+    llm="gpt-4o",                             # 使用的大语言模型
+    tools=[],                                 # 可用工具
+    memory=True,                              # 启用记忆
+    verbose=True,                             # 显示推理过程
+    allow_delegation=True,                    # 可以委托给他人
+    max_iter=15,                              # 最大推理迭代次数
+    max_rpm=10                                # 速率限制
 )
 ```
 
-### Tasks - Units of work
+### Tasks - 工作单元
 
 ```python
 from crewai import Task
@@ -138,69 +138,69 @@ from crewai import Task
 task = Task(
     description="Analyze the sales data for Q4 2024. {context}",
     expected_output="A summary report with key metrics and trends.",
-    agent=analyst,                            # Assigned agent
-    context=[previous_task],                  # Input from other tasks
-    output_file="report.md",                  # Save to file
-    async_execution=False,                    # Run synchronously
-    human_input=False                         # No human approval needed
+    agent=analyst,                            # 分配的智能体
+    context=[previous_task],                  # 来自其他任务的输入
+    output_file="report.md",                  # 保存到文件
+    async_execution=False,                    # 同步执行
+    human_input=False                         # 无需人工审批
 )
 ```
 
-### Crews - Teams of agents
+### Crews - 智能体团队
 
 ```python
 from crewai import Crew, Process
 
 crew = Crew(
-    agents=[researcher, writer, editor],      # Team members
-    tasks=[research, write, edit],            # Tasks to complete
-    process=Process.sequential,               # Or Process.hierarchical
+    agents=[researcher, writer, editor],      # 团队成员
+    tasks=[research, write, edit],            # 要完成的任务
+    process=Process.sequential,               # 或 Process.hierarchical
     verbose=True,
-    memory=True,                              # Enable crew memory
-    cache=True,                               # Cache tool results
-    max_rpm=10,                               # Rate limit
-    share_crew=False                          # Opt-in telemetry
+    memory=True,                              # 启用团队记忆
+    cache=True,                               # 缓存工具结果
+    max_rpm=10,                               # 速率限制
+    share_crew=False                          # 遥测数据选择加入
 )
 
-# Execute with inputs
+# 使用输入执行
 result = crew.kickoff(inputs={"topic": "AI trends"})
 
-# Access results
-print(result.raw)                             # Final output
-print(result.tasks_output)                    # All task outputs
-print(result.token_usage)                     # Token consumption
+# 访问结果
+print(result.raw)                             # 最终输出
+print(result.tasks_output)                    # 所有任务输出
+print(result.token_usage)                     # Token 消耗
 ```
 
-## Process types
+## 流程类型
 
-### Sequential (default)
+### Sequential（顺序，默认）
 
-Tasks execute in order, each agent completing their task before the next:
+任务按顺序执行，每个智能体完成自己的任务后再进行下一个：
 
 ```python
 crew = Crew(
     agents=[researcher, writer],
     tasks=[research_task, write_task],
-    process=Process.sequential  # Task 1 → Task 2 → Task 3
+    process=Process.sequential  # 任务 1 → 任务 2 → 任务 3
 )
 ```
 
-### Hierarchical
+### Hierarchical（层级）
 
-Auto-creates a manager agent that delegates and coordinates:
+自动创建一个管理智能体来委托和协调：
 
 ```python
 crew = Crew(
     agents=[researcher, writer, analyst],
     tasks=[research_task, write_task, analyze_task],
-    process=Process.hierarchical,  # Manager delegates tasks
-    manager_llm="gpt-4o"           # LLM for manager
+    process=Process.hierarchical,  # 管理者委托任务
+    manager_llm="gpt-4o"           # 管理者使用的大语言模型
 )
 ```
 
-## Using tools
+## 使用工具
 
-### Built-in tools (50+)
+### 内置工具（50+）
 
 ```bash
 pip install 'crewai[tools]'
@@ -208,16 +208,16 @@ pip install 'crewai[tools]'
 
 ```python
 from crewai_tools import (
-    SerperDevTool,           # Web search
-    ScrapeWebsiteTool,       # Web scraping
-    FileReadTool,            # Read files
-    PDFSearchTool,           # Search PDFs
-    WebsiteSearchTool,       # Search websites
-    CodeDocsSearchTool,      # Search code docs
-    YoutubeVideoSearchTool,  # Search YouTube
+    SerperDevTool,           # 网页搜索
+    ScrapeWebsiteTool,       # 网页抓取
+    FileReadTool,            # 读取文件
+    PDFSearchTool,           # 搜索 PDF
+    WebsiteSearchTool,       # 搜索网站
+    CodeDocsSearchTool,      # 搜索代码文档
+    YoutubeVideoSearchTool,  # 搜索 YouTube
 )
 
-# Assign tools to agent
+# 为智能体分配工具
 researcher = Agent(
     role="Researcher",
     goal="Find accurate information",
@@ -226,7 +226,7 @@ researcher = Agent(
 )
 ```
 
-### Custom tools
+### 自定义工具
 
 ```python
 from crewai.tools import BaseTool
@@ -243,7 +243,7 @@ class CalculatorTool(BaseTool):
         except Exception as e:
             return f"Error: {str(e)}"
 
-# Use custom tool
+# 使用自定义工具
 agent = Agent(
     role="Analyst",
     goal="Perform calculations",
@@ -251,18 +251,18 @@ agent = Agent(
 )
 ```
 
-## YAML configuration (recommended)
+## YAML 配置（推荐）
 
-### Project structure
+### 项目结构
 
 ```
 my_project/
 ├── src/my_project/
 │   ├── config/
-│   │   ├── agents.yaml    # Agent definitions
-│   │   └── tasks.yaml     # Task definitions
-│   ├── crew.py            # Crew assembly
-│   └── main.py            # Entry point
+│   │   ├── agents.yaml    # 智能体定义
+│   │   └── tasks.yaml     # 任务定义
+│   ├── crew.py            # Crew 组装
+│   └── main.py            # 入口点
 └── pyproject.toml
 ```
 
@@ -371,9 +371,9 @@ if __name__ == "__main__":
     run()
 ```
 
-## Flows - Event-driven orchestration
+## Flows - 事件驱动编排
 
-For complex workflows with conditional logic, use Flows:
+对于具有条件逻辑的复杂工作流，使用 Flows：
 
 ```python
 from crewai.flow.flow import Flow, listen, start, router
@@ -400,99 +400,99 @@ class MyFlow(Flow[MyState]):
     def generate_report(self):
         return report_crew.kickoff()
 
-# Run flow
+# 运行 flow
 flow = MyFlow()
 result = flow.kickoff()
 ```
 
-See [Flows Guide](references/flows.md) for complete documentation.
+详见 [Flows 指南](references/flows.md) 获取完整文档。
 
-## Memory system
+## 记忆系统
 
 ```python
-# Enable all memory types
+# 启用所有记忆类型
 crew = Crew(
     agents=[researcher],
     tasks=[research_task],
-    memory=True,           # Enable memory
-    embedder={             # Custom embeddings
+    memory=True,           # 启用记忆
+    embedder={             # 自定义嵌入
         "provider": "openai",
         "config": {"model": "text-embedding-3-small"}
     }
 )
 ```
 
-**Memory types:** Short-term (ChromaDB), Long-term (SQLite), Entity (ChromaDB)
+**记忆类型**：短期记忆（ChromaDB）、长期记忆（SQLite）、实体记忆（ChromaDB）
 
-## LLM providers
+## 大语言模型提供商
 
 ```python
 from crewai import LLM
 
-llm = LLM(model="gpt-4o")                              # OpenAI (default)
+llm = LLM(model="gpt-4o")                              # OpenAI（默认）
 llm = LLM(model="claude-sonnet-4-5-20250929")                       # Anthropic
-llm = LLM(model="ollama/llama3.1", base_url="http://localhost:11434")  # Local
+llm = LLM(model="ollama/llama3.1", base_url="http://localhost:11434")  # 本地
 llm = LLM(model="azure/gpt-4o", base_url="https://...")              # Azure
 
 agent = Agent(role="Analyst", goal="Analyze data", llm=llm)
 ```
 
-## CrewAI vs alternatives
+## CrewAI 与替代方案对比
 
-| Feature | CrewAI | LangChain | LangGraph |
+| 特性 | CrewAI | LangChain | LangGraph |
 |---------|--------|-----------|-----------|
-| **Best for** | Multi-agent teams | General LLM apps | Stateful workflows |
-| **Learning curve** | Low | Medium | Higher |
-| **Agent paradigm** | Role-based | Tool-based | Graph-based |
-| **Memory** | Built-in | Plugin-based | Custom |
+| **最适合** | 多智能体团队 | 通用大语言模型应用 | 有状态工作流 |
+| **学习曲线** | 低 | 中等 | 较高 |
+| **智能体范式** | 基于角色 | 基于工具 | 基于图 |
+| **记忆** | 内置 | 基于插件 | 自定义 |
 
-## Best practices
+## 最佳实践
 
-1. **Clear roles** - Each agent should have a distinct specialty
-2. **YAML config** - Better organization for larger projects
-3. **Enable memory** - Improves context across tasks
-4. **Set max_iter** - Prevent infinite loops (default 15)
-5. **Limit tools** - 3-5 tools per agent max
-6. **Rate limiting** - Set max_rpm to avoid API limits
+1. **清晰的角色** - 每个智能体应该有明确的专业领域
+2. **YAML 配置** - 大型项目更好的组织方式
+3. **启用记忆** - 改善跨任务的上下文
+4. **设置 max_iter** - 防止无限循环（默认 15）
+5. **限制工具** - 每个智能体最多 3-5 个工具
+6. **速率限制** - 设置 max_rpm 避免 API 限制
 
-## Common issues
+## 常见问题
 
-**Agent stuck in loop:**
+**智能体陷入循环：**
 ```python
 agent = Agent(
     role="...",
-    max_iter=10,           # Limit iterations
-    max_rpm=5              # Rate limit
+    max_iter=10,           # 限制迭代次数
+    max_rpm=5              # 速率限制
 )
 ```
 
-**Task not using context:**
+**任务未使用上下文：**
 ```python
 task2 = Task(
     description="...",
-    context=[task1],       # Explicitly pass context
+    context=[task1],       # 显式传递上下文
     agent=writer
 )
 ```
 
-**Memory errors:**
+**记忆错误：**
 ```python
-# Use environment variable for storage
+# 使用环境变量设置存储路径
 import os
 os.environ["CREWAI_STORAGE_DIR"] = "./my_storage"
 ```
 
-## References
+## 参考资料
 
-- **[Flows Guide](references/flows.md)** - Event-driven workflows, state management
-- **[Tools Guide](references/tools.md)** - Built-in tools, custom tools, MCP
-- **[Troubleshooting](references/troubleshooting.md)** - Common issues, debugging
+- **[Flows 指南](references/flows.md)** - 事件驱动工作流、状态管理
+- **[工具指南](references/tools.md)** - 内置工具、自定义工具、MCP
+- **[故障排除](references/troubleshooting.md)** - 常见问题、调试
 
-## Resources
+## 资源
 
 - **GitHub**: https://github.com/crewAIInc/crewAI (25k+ stars)
-- **Docs**: https://docs.crewai.com
-- **Tools**: https://github.com/crewAIInc/crewAI-tools
-- **Examples**: https://github.com/crewAIInc/crewAI-examples
-- **Version**: 1.2.0+
-- **License**: MIT
+- **文档**: https://docs.crewai.com
+- **工具**: https://github.com/crewAIInc/crewAI-tools
+- **示例**: https://github.com/crewAIInc/crewAI-examples
+- **版本**: 1.2.0+
+- **许可证**: MIT

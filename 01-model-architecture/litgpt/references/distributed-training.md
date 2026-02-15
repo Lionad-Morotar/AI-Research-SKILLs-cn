@@ -1,35 +1,35 @@
-# Distributed Training
+# 分布式训练
 
-Guide to FSDP (Fully Sharded Data Parallel) distributed training in LitGPT for scaling to multiple GPUs and nodes.
+LitGPT 中 FSDP（完全分片数据并行）分布式训练指南，用于扩展到多 GPU 和多节点。
 
-## Overview
+## 概述
 
-LitGPT uses **Lightning Fabric** with **FSDP** to distribute training across multiple GPUs. FSDP shards model parameters, gradients, and optimizer states to enable training models larger than single-GPU memory.
+LitGPT 使用 **Lightning Fabric** 和 **FSDP** 在多个 GPU 之间分布式训练。FSDP 分片模型参数、梯度和优化器状态，从而能够训练超过单 GPU 内存容量的模型。
 
-**When to use FSDP**:
-- Model doesn't fit on single GPU
-- Want faster training with multi-GPU
-- Training models >7B parameters
-- Need to scale across multiple nodes
+**何时使用 FSDP**：
+- 模型无法放入单个 GPU
+- 希望通过多 GPU 加速训练
+- 训练参数量 >7B 的模型
+- 需要跨多个节点扩展
 
-## Quick Start
+## 快速开始
 
-### Single Node Multi-GPU
+### 单节点多 GPU
 
 ```bash
-# Train Llama 2 7B on 4 GPUs
+# 在 4 个 GPU 上训练 Llama 2 7B
 litgpt finetune_lora meta-llama/Llama-2-7b-hf \
   --devices 4 \
   --data JSON \
   --data.json_path data/alpaca.json
 ```
 
-FSDP is **automatically enabled** when `devices > 1`.
+当 `devices > 1` 时，FSDP **自动启用**。
 
-### Multi-Node Training
+### 多节点训练
 
 ```bash
-# Train on 2 nodes with 8 GPUs each (16 total)
+# 在 2 个节点上训练，每节点 8 个 GPU（共 16 个）
 litgpt finetune_lora meta-llama/Llama-2-70b-hf \
   --devices 8 \
   --num_nodes 2 \
@@ -37,11 +37,11 @@ litgpt finetune_lora meta-llama/Llama-2-70b-hf \
   --data.json_path data/alpaca.json
 ```
 
-## FSDP Configuration
+## FSDP 配置
 
-### Default FSDP Strategy
+### 默认 FSDP 策略
 
-When multiple devices are used, LitGPT applies this FSDP configuration:
+当使用多个设备时，LitGPT 应用以下 FSDP 配置：
 
 ```python
 from lightning.fabric.strategies import FSDPStrategy
@@ -54,42 +54,42 @@ strategy = FSDPStrategy(
 )
 ```
 
-**Parameters**:
-- `auto_wrap_policy={Block}`: Automatically wraps each transformer `Block` with FSDP
-- `state_dict_type="full"`: Saves full model (assembled on rank 0) for easy deployment
-- `sharding_strategy="HYBRID_SHARD"`: Shards parameters, gradients, and optimizer states
+**参数说明**：
+- `auto_wrap_policy={Block}`：自动用 FSDP 包装每个 transformer `Block`
+- `state_dict_type="full"`：保存完整模型（在 rank 0 上组装），便于部署
+- `sharding_strategy="HYBRID_SHARD"`：分片参数、梯度和优化器状态
 
-### Sharding Strategies
+### 分片策略
 
-| Strategy | Shards | Communication | Use Case |
+| 策略 | 分片内容 | 通信 | 使用场景 |
 |----------|--------|---------------|----------|
-| `FULL_SHARD` (ZeRO-3) | Params + Grads + Optim | All-gather before forward/backward | Maximum memory savings |
-| `SHARD_GRAD_OP` (ZeRO-2) | Grads + Optim only | Reduce-scatter after backward | Faster than FULL_SHARD |
-| `HYBRID_SHARD` (default) | All (hybrid across nodes) | Optimized for multi-node | Best for clusters |
-| `NO_SHARD` | None | Broadcast | Single GPU (no FSDP) |
+| `FULL_SHARD` (ZeRO-3) | 参数 + 梯度 + 优化器 | 前向/反向前 all-gather | 最大内存节省 |
+| `SHARD_GRAD_OP` (ZeRO-2) | 仅梯度和优化器 | 反向后 reduce-scatter | 比 FULL_SHARD 更快 |
+| `HYBRID_SHARD`（默认） | 全部（跨节点混合） | 针对多节点优化 | 最适合集群 |
+| `NO_SHARD` | 无 | 广播 | 单 GPU（无 FSDP） |
 
-**Recommendation**: Use default `HYBRID_SHARD` for multi-node, or `FULL_SHARD` for single-node multi-GPU.
+**建议**：多节点使用默认的 `HYBRID_SHARD`，单节点多 GPU 使用 `FULL_SHARD`。
 
-### State Dict Types
+### 状态字典类型
 
-| Type | Behavior | Use Case |
+| 类型 | 行为 | 使用场景 |
 |------|----------|----------|
-| `full` (default) | Gathers all shards on rank 0, saves single file | Easy deployment, inference |
-| `sharded` | Each rank saves its shard separately | Faster checkpointing, resume training |
+| `full`（默认） | 在 rank 0 上收集所有分片，保存为单个文件 | 便于部署、推理 |
+| `sharded` | 每个 rank 单独保存其分片 | 更快的检查点保存、恢复训练 |
 
-### Auto-Wrap Policy
+### 自动包装策略
 
-FSDP wraps model components based on `auto_wrap_policy`:
+FSDP 基于 `auto_wrap_policy` 包装模型组件：
 
 ```python
-auto_wrap_policy={Block}  # Wrap each transformer block
+auto_wrap_policy={Block}  # 包装每个 transformer block
 ```
 
-This means each `Block` (transformer layer) is independently sharded across GPUs. For a 32-layer model on 4 GPUs, each GPU holds ~8 layer shards.
+这意味着每个 `Block`（transformer 层）在 GPU 之间独立分片。对于 4 个 GPU 上的 32 层模型，每个 GPU 保存约 8 个层的分片。
 
-## Thunder FSDP (Advanced)
+## Thunder FSDP（高级）
 
-LitGPT includes an experimental **Thunder** extension with enhanced FSDP:
+LitGPT 包含实验性的 **Thunder** 扩展，提供增强的 FSDP：
 
 ```bash
 litgpt pretrain tiny-llama-1.1b \
@@ -99,7 +99,7 @@ litgpt pretrain tiny-llama-1.1b \
   --strategy fsdp
 ```
 
-### Thunder FSDP Configuration
+### Thunder FSDP 配置
 
 ```python
 from extensions.thunder.pretrain import ThunderFSDPStrategy
@@ -112,20 +112,20 @@ strategy = ThunderFSDPStrategy(
 )
 ```
 
-**Additional Parameters**:
-- `sharding_strategy`: `"ZERO3"` (full shard), `"ZERO2"` (grad/optim only)
-- `bucketing_strategy`: `"BLOCK"` (combine ops per block), `"LAYER"` (per layer), `"NONE"` (no bucketing)
-- `jit`: Whether to apply `thunder.jit(model)` for optimization
-- `executors`: Tuple of Thunder executors to enable
+**额外参数**：
+- `sharding_strategy`：`"ZERO3"`（完全分片）、`"ZERO2"`（仅梯度/优化器）
+- `bucketing_strategy`：`"BLOCK"`（按块合并操作）、`"LAYER"`（按层）、`"NONE"`（不分桶）
+- `jit`：是否应用 `thunder.jit(model)` 进行优化
+- `executors`：要启用的 Thunder 执行器元组
 
-**Bucketing Strategy**:
-- `"BLOCK"` (default): Combines collective operations for layer blocks → fewer communication calls
-- `"LAYER"`: Combines per layer class
-- `"NONE"`: No bucketing → more fine-grained but more overhead
+**分桶策略**：
+- `"BLOCK"`（默认）：合并层块的集合操作 → 更少的通信调用
+- `"LAYER"`：按层类合并
+- `"NONE"`：不分桶 → 更细粒度但开销更大
 
-## Pretraining with FSDP
+## 使用 FSDP 预训练
 
-### Single Node
+### 单节点
 
 ```bash
 litgpt pretrain tiny-llama-1.1b \
@@ -135,14 +135,14 @@ litgpt pretrain tiny-llama-1.1b \
   --data Alpaca2k
 ```
 
-**Memory calculation**:
-- TinyLlama 1.1B: ~4GB model + ~4GB gradients + ~8GB optimizer = 16GB per GPU without FSDP
-- With FSDP on 8 GPUs: 16GB / 8 = 2GB per GPU ✅ Fits easily
+**内存计算**：
+- TinyLlama 1.1B：约 4GB 模型 + 约 4GB 梯度 + 约 8GB 优化器 = 无 FSDP 时每 GPU 16GB
+- 使用 FSDP 在 8 个 GPU 上：16GB / 8 = 每 GPU 2GB ✅ 轻松容纳
 
-### Multi-Node
+### 多节点
 
 ```bash
-# Launch on 4 nodes with 8 GPUs each (32 total)
+# 在 4 个节点上启动，每节点 8 个 GPU（共 32 个）
 litgpt pretrain llama-2-7b \
   --devices 8 \
   --num_nodes 4 \
@@ -151,18 +151,18 @@ litgpt pretrain llama-2-7b \
   --data RedPajama
 ```
 
-**Memory calculation**:
-- Llama 2 7B: ~28GB model + ~28GB gradients + ~56GB optimizer = 112GB total
-- With FSDP on 32 GPUs: 112GB / 32 = 3.5GB per GPU ✅
+**内存计算**：
+- Llama 2 7B：约 28GB 模型 + 约 28GB 梯度 + 约 56GB 优化器 = 总计 112GB
+- 使用 FSDP 在 32 个 GPU 上：112GB / 32 = 每 GPU 3.5GB ✅
 
-## Fine-tuning with FSDP
+## 使用 FSDP 微调
 
-### LoRA Fine-tuning (Recommended)
+### LoRA 微调（推荐）
 
-LoRA fine-tuning with FSDP for >7B models:
+对 >7B 模型使用 LoRA 微调配合 FSDP：
 
 ```bash
-# Llama 2 70B LoRA on 8 GPUs
+# 在 8 个 GPU 上 LoRA 微调 Llama 2 70B
 litgpt finetune_lora meta-llama/Llama-2-70b-hf \
   --devices 8 \
   --data JSON \
@@ -172,17 +172,17 @@ litgpt finetune_lora meta-llama/Llama-2-70b-hf \
   --lora_r 8
 ```
 
-**Why LoRA with FSDP**:
-- Base model sharded with FSDP (memory efficient)
-- Only LoRA adapters trained (fast)
-- Best of both worlds for large models
+**为什么 LoRA 配合 FSDP**：
+- 基础模型通过 FSDP 分片（内存高效）
+- 仅训练 LoRA 适配器（快速）
+- 大模型的最佳组合方案
 
-### Full Fine-tuning
+### 全量微调
 
-Full fine-tuning with FSDP:
+使用 FSDP 进行全量微调：
 
 ```bash
-# Llama 2 7B full fine-tune on 4 GPUs
+# 在 4 个 GPU 上全量微调 Llama 2 7B
 litgpt finetune_full meta-llama/Llama-2-7b-hf \
   --devices 4 \
   --data JSON \
@@ -192,109 +192,109 @@ litgpt finetune_full meta-llama/Llama-2-7b-hf \
   --train.learning_rate 3e-5
 ```
 
-## Mixed Precision
+## 混合精度
 
-FSDP works with mixed precision for memory savings and speedup:
+FSDP 可与混合精度配合使用以节省内存并加速：
 
 ```bash
-# BF16 mixed precision (recommended for A100/H100)
+# BF16 混合精度（推荐用于 A100/H100）
 litgpt pretrain tiny-llama-1.1b \
   --devices 8 \
   --precision bf16-mixed
 
-# FP16 mixed precision (V100 compatible)
+# FP16 混合精度（兼容 V100）
 litgpt pretrain tiny-llama-1.1b \
   --devices 8 \
   --precision 16-mixed
 ```
 
-**Precision options**:
-- `bf16-mixed`: BF16 for computation, FP32 for master weights (best for Ampere+)
-- `16-mixed`: FP16 for computation, FP32 for master weights (V100)
-- `32-true`: Full FP32 (debugging only, slow)
+**精度选项**：
+- `bf16-mixed`：计算用 BF16，主权重用 FP32（最适合 Ampere+）
+- `16-mixed`：计算用 FP16，主权重用 FP32（V100）
+- `32-true`：完整 FP32（仅用于调试，慢）
 
-## Gradient Accumulation
+## 梯度累积
 
-Simulate larger batch sizes with gradient accumulation:
+使用梯度累积模拟更大的批次大小：
 
 ```bash
-# Simulate global_batch_size=512 with micro_batch_size=2
+# 使用 micro_batch_size=2 模拟 global_batch_size=512
 litgpt pretrain tiny-llama-1.1b \
   --devices 8 \
   --train.global_batch_size 512 \
   --train.micro_batch_size 2
-# Accumulates over 512/(8*2) = 32 steps per optimizer update
+# 每次优化器更新累积 512/(8*2) = 32 步
 ```
 
-**Formula**:
+**公式**：
 ```
-Gradient accumulation steps = global_batch_size / (devices × micro_batch_size)
+梯度累积步数 = global_batch_size / (devices × micro_batch_size)
 ```
 
-## Memory Optimization
+## 内存优化
 
-### Out of Memory? Try These
+### 内存不足？尝试这些
 
-1. **Increase devices**:
+1. **增加设备数量**：
    ```bash
-   --devices 8  # Instead of 4
+   --devices 8  # 而不是 4
    ```
 
-2. **Reduce micro batch size**:
+2. **减小微批次大小**：
    ```bash
-   --train.micro_batch_size 1  # Instead of 2
+   --train.micro_batch_size 1  # 而不是 2
    ```
 
-3. **Lower precision**:
+3. **降低精度**：
    ```bash
-   --precision bf16-mixed  # Instead of 32-true
+   --precision bf16-mixed  # 而不是 32-true
    ```
 
-4. **Use FULL_SHARD**:
+4. **使用 FULL_SHARD**：
    ```python
    strategy = FSDPStrategy(
-       sharding_strategy="FULL_SHARD"  # Maximum memory savings
+       sharding_strategy="FULL_SHARD"  # 最大内存节省
    )
    ```
 
-5. **Enable activation checkpointing** (implemented in model):
+5. **启用激活检查点**（在模型中实现）：
    ```python
-   # Recomputes activations during backward pass
-   # Trades compute for memory
+   # 在反向传播时重新计算激活值
+   # 以计算换内存
    ```
 
-6. **Use QLoRA**:
+6. **使用 QLoRA**：
    ```bash
    litgpt finetune_lora meta-llama/Llama-2-7b-hf \
      --quantize bnb.nf4 \
-     --devices 1  # May not need FSDP with quantization
+     --devices 1  # 量化后可能不需要 FSDP
    ```
 
-## Checkpointing
+## 检查点
 
-### Save Checkpoints
+### 保存检查点
 
-FSDP automatically handles checkpoint saving:
+FSDP 自动处理检查点保存：
 
 ```bash
 litgpt pretrain tiny-llama-1.1b \
   --devices 8 \
   --out_dir checkpoints/tinyllama-pretrain
-# Saves to: checkpoints/tinyllama-pretrain/final/lit_model.pth
+# 保存到：checkpoints/tinyllama-pretrain/final/lit_model.pth
 ```
 
-With `state_dict_type="full"` (default), rank 0 assembles full model and saves single file.
+使用 `state_dict_type="full"`（默认）时，rank 0 组装完整模型并保存为单个文件。
 
-### Resume Training
+### 恢复训练
 
 ```bash
 litgpt pretrain tiny-llama-1.1b \
   --devices 8 \
   --resume checkpoints/tinyllama-pretrain/
-# Automatically loads latest checkpoint
+# 自动加载最新检查点
 ```
 
-### Convert to HuggingFace
+### 转换为 HuggingFace
 
 ```bash
 python scripts/convert_lit_checkpoint.py \
@@ -302,30 +302,30 @@ python scripts/convert_lit_checkpoint.py \
   --output_dir models/tinyllama-hf
 ```
 
-## Performance Tuning
+## 性能调优
 
-### Communication Backends
+### 通信后端
 
-LitGPT uses NCCL for GPU communication:
+LitGPT 使用 NCCL 进行 GPU 通信：
 
 ```bash
-# Default (NCCL auto-configured)
+# 默认（NCCL 自动配置）
 litgpt pretrain tiny-llama-1.1b --devices 8
 
-# Explicit NCCL settings (advanced)
+# 显式 NCCL 设置（高级）
 NCCL_DEBUG=INFO \
 NCCL_IB_DISABLE=0 \
 litgpt pretrain tiny-llama-1.1b --devices 8
 ```
 
-**NCCL Environment Variables**:
-- `NCCL_DEBUG=INFO`: Enable debug logging
-- `NCCL_IB_DISABLE=0`: Use InfiniBand (if available)
-- `NCCL_SOCKET_IFNAME=eth0`: Specify network interface
+**NCCL 环境变量**：
+- `NCCL_DEBUG=INFO`：启用调试日志
+- `NCCL_IB_DISABLE=0`：使用 InfiniBand（如可用）
+- `NCCL_SOCKET_IFNAME=eth0`：指定网络接口
 
-### Multi-Node Setup
+### 多节点设置
 
-**Option 1: SLURM**
+**选项 1：SLURM**
 
 ```bash
 #!/bin/bash
@@ -339,10 +339,10 @@ srun litgpt pretrain llama-2-7b \
   --data RedPajama
 ```
 
-**Option 2: torchrun**
+**选项 2：torchrun**
 
 ```bash
-# On each node, run:
+# 在每个节点上运行：
 torchrun \
   --nproc_per_node=8 \
   --nnodes=4 \
@@ -352,21 +352,21 @@ torchrun \
   -m litgpt pretrain llama-2-7b
 ```
 
-### Profiling
+### 性能分析
 
-Enable profiling to identify bottlenecks:
+启用性能分析以识别瓶颈：
 
 ```bash
 litgpt pretrain tiny-llama-1.1b \
   --devices 8 \
   --train.max_steps 100 \
   --profile
-# Generates profiling report
+# 生成性能分析报告
 ```
 
-## Example Configurations
+## 示例配置
 
-### Llama 2 7B on 4× A100 (40GB)
+### Llama 2 7B 在 4× A100 (40GB)
 
 ```bash
 litgpt finetune_lora meta-llama/Llama-2-7b-hf \
@@ -380,10 +380,10 @@ litgpt finetune_lora meta-llama/Llama-2-7b-hf \
   --data.json_path data/alpaca.json
 ```
 
-**Memory per GPU**: ~20GB
-**Throughput**: ~5 samples/sec
+**每 GPU 内存**：约 20GB
+**吞吐量**：约 5 samples/sec
 
-### Llama 2 70B on 8× A100 (80GB)
+### Llama 2 70B 在 8× A100 (80GB)
 
 ```bash
 litgpt finetune_lora meta-llama/Llama-2-70b-hf \
@@ -397,10 +397,10 @@ litgpt finetune_lora meta-llama/Llama-2-70b-hf \
   --data.json_path data/alpaca.json
 ```
 
-**Memory per GPU**: ~70GB
-**Throughput**: ~1 sample/sec
+**每 GPU 内存**：约 70GB
+**吞吐量**：约 1 sample/sec
 
-### Llama 3 405B on 64× H100 (80GB)
+### Llama 3 405B 在 64× H100 (80GB)
 
 ```bash
 litgpt finetune_lora meta-llama/Llama-3.1-405B \
@@ -415,37 +415,37 @@ litgpt finetune_lora meta-llama/Llama-3.1-405B \
   --data.json_path data/alpaca.json
 ```
 
-**Memory per GPU**: ~60GB
-**Requires**: 64 H100 GPUs (8 nodes × 8 GPUs)
+**每 GPU 内存**：约 60GB
+**需要**：64 个 H100 GPU（8 节点 × 8 GPU）
 
-## Troubleshooting
+## 故障排除
 
 ### "CUDA out of memory"
 
-1. Reduce `micro_batch_size`
-2. Increase `devices` (more sharding)
-3. Lower `max_seq_length`
-4. Use `bf16-mixed` precision
-5. Try QLoRA (`--quantize bnb.nf4`)
+1. 减小 `micro_batch_size`
+2. 增加 `devices`（更多分片）
+3. 降低 `max_seq_length`
+4. 使用 `bf16-mixed` 精度
+5. 尝试 QLoRA（`--quantize bnb.nf4`）
 
-### "NCCL error" or Slow Communication
+### "NCCL error" 或通信缓慢
 
-1. Check network connectivity between nodes
-2. Enable InfiniBand: `NCCL_IB_DISABLE=0`
-3. Verify NCCL version: `python -c "import torch; print(torch.cuda.nccl.version())"`
-4. Test with NCCL tests: `$NCCL_HOME/build/all_reduce_perf -b 8 -e 128M`
+1. 检查节点间的网络连接
+2. 启用 InfiniBand：`NCCL_IB_DISABLE=0`
+3. 验证 NCCL 版本：`python -c "import torch; print(torch.cuda.nccl.version())"`
+4. 使用 NCCL 测试：`$NCCL_HOME/build/all_reduce_perf -b 8 -e 128M`
 
-### Training Slower Than Expected
+### 训练比预期慢
 
-1. Profile with `--profile`
-2. Check GPU utilization: `nvidia-smi dmon`
-3. Verify data loading isn't bottleneck
-4. Increase `micro_batch_size` if memory allows
-5. Use Thunder FSDP with bucketing
+1. 使用 `--profile` 进行性能分析
+2. 检查 GPU 利用率：`nvidia-smi dmon`
+3. 验证数据加载是否为瓶颈
+4. 如果内存允许，增加 `micro_batch_size`
+5. 使用带分桶的 Thunder FSDP
 
-## References
+## 参考资料
 
-- FSDP configuration: `litgpt/pretrain.py:setup()`
-- Thunder FSDP: `extensions/thunder/pretrain.py`
-- Memory optimization guide: `tutorials/oom.md`
-- Lightning Fabric docs: https://lightning.ai/docs/fabric/
+- FSDP 配置：`litgpt/pretrain.py:setup()`
+- Thunder FSDP：`extensions/thunder/pretrain.py`
+- 内存优化指南：`tutorials/oom.md`
+- Lightning Fabric 文档：https://lightning.ai/docs/fabric/

@@ -1,28 +1,28 @@
-# Server Deployment Guide
+# 服务器部署指南
 
-Production deployment of llama.cpp server with OpenAI-compatible API.
+llama.cpp 服务器的生产部署，提供 OpenAI 兼容 API。
 
-## Server Modes
+## 服务器模式
 
 ### llama-server
 
 ```bash
-# Basic server
+# 基本服务器
 ./llama-server \
     -m models/llama-2-7b-chat.Q4_K_M.gguf \
     --host 0.0.0.0 \
     --port 8080 \
-    -c 4096  # Context size
+    -c 4096  # 上下文大小
 
-# With GPU acceleration
+# 启用 GPU 加速
 ./llama-server \
     -m models/llama-2-70b.Q4_K_M.gguf \
-    -ngl 40  # Offload 40 layers to GPU
+    -ngl 40  # 卸载 40 层到 GPU
 ```
 
-## OpenAI-Compatible API
+## OpenAI 兼容 API
 
-### Chat completions
+### 聊天补全
 ```bash
 curl http://localhost:8080/v1/chat/completions \
   -H "Content-Type: application/json" \
@@ -37,7 +37,7 @@ curl http://localhost:8080/v1/chat/completions \
   }'
 ```
 
-### Streaming
+### 流式输出
 ```bash
 curl http://localhost:8080/v1/chat/completions \
   -H "Content-Type: application/json" \
@@ -48,9 +48,9 @@ curl http://localhost:8080/v1/chat/completions \
   }'
 ```
 
-## Docker Deployment
+## Docker 部署
 
-**Dockerfile**:
+**Dockerfile**：
 ```dockerfile
 FROM ubuntu:22.04
 RUN apt-get update && apt-get install -y git build-essential
@@ -62,31 +62,31 @@ EXPOSE 8080
 CMD ["./llama-server", "-m", "/models/model.gguf", "--host", "0.0.0.0", "--port", "8080"]
 ```
 
-**Run**:
+**运行**：
 ```bash
 docker run --gpus all -p 8080:8080 llama-cpp:latest
 ```
 
-## Monitoring
+## 监控
 
 ```bash
-# Server metrics endpoint
+# 服务器指标端点
 curl http://localhost:8080/metrics
 
-# Health check
+# 健康检查
 curl http://localhost:8080/health
 ```
 
-**Metrics**:
+**指标**：
 - requests_total
 - tokens_generated
 - prompt_tokens
 - completion_tokens
 - kv_cache_tokens
 
-## Load Balancing
+## 负载均衡
 
-**NGINX**:
+**NGINX**：
 ```nginx
 upstream llama_cpp {
     server llama1:8080;
@@ -101,25 +101,25 @@ server {
 }
 ```
 
-## Performance Tuning
+## 性能调优
 
-**Parallel requests**:
+**并行请求**：
 ```bash
 ./llama-server \
     -m model.gguf \
-    -np 4  # 4 parallel slots
+    -np 4  # 4 个并行槽位
 ```
 
-**Continuous batching**:
+**连续批处理**：
 ```bash
 ./llama-server \
     -m model.gguf \
-    --cont-batching  # Enable continuous batching
+    --cont-batching  # 启用连续批处理
 ```
 
-**Context caching**:
+**上下文缓存**：
 ```bash
 ./llama-server \
     -m model.gguf \
-    --cache-prompt  # Cache processed prompts
+    --cache-prompt  # 缓存已处理的提示词
 ```

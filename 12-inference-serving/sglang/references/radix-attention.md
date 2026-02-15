@@ -1,355 +1,355 @@
-# RadixAttention Deep Dive
+# RadixAttention 深入解析
 
-Complete guide to RadixAttention - SGLang's key innovation for automatic prefix caching.
+RadixAttention 完整指南 - SGLang 用于自动前缀缓存的关键创新。
 
-## What is RadixAttention?
+## 什么是 RadixAttention？
 
-**RadixAttention** is an algorithm that automatically caches and reuses KV cache for common prefixes across requests using a radix tree data structure.
+**RadixAttention** 是一种算法，使用基数树数据结构自动缓存和复用跨请求的公共前缀的 KV 缓存。
 
-**Key insight**: In real-world LLM serving:
-- System prompts are repeated across requests
-- Few-shot examples are shared
-- Multi-turn conversations build on previous context
-- Agent tools/functions are defined once
+**核心洞察**：在真实世界的大语言模型服务中：
+- 系统提示词在请求间重复
+- 少样本示例被共享
+- 多轮对话基于先前的上下文构建
+- 智能体工具/函数只定义一次
 
-**Problem with traditional serving**:
-- Every request recomputes the entire prompt
-- Wasteful for shared prefixes
-- 5-10× slower than necessary
+**传统服务的问题**：
+- 每个请求都重新计算整个提示词
+- 对共享前缀来说是浪费的
+- 比必要慢 5-10 倍
 
-**RadixAttention solution**:
-- Build radix tree of all processed tokens
-- Automatically detect shared prefixes
-- Reuse KV cache for matching tokens
-- Only compute new/different tokens
+**RadixAttention 解决方案**：
+- 构建所有已处理 token 的基数树
+- 自动检测共享前缀
+- 复用匹配 token 的 KV 缓存
+- 只计算新/不同的 token
 
-## How It Works
+## 工作原理
 
-### Radix Tree Structure
+### 基数树结构
 
 ```
-Example requests:
+示例请求：
 1. "System: You are helpful\nUser: What's AI?"
 2. "System: You are helpful\nUser: What's ML?"
 3. "System: You are helpful\nUser: What's DL?"
 
-Radix tree:
+基数树：
 Root
 └── "System: You are helpful\nUser: What's "
-    ├── "AI?" → [KV cache for request 1]
-    ├── "ML?" → [KV cache for request 2]
-    └── "DL?" → [KV cache for request 3]
+    ├── "AI?" → [请求 1 的 KV 缓存]
+    ├── "ML?" → [请求 2 的 KV 缓存]
+    └── "DL?" → [请求 3 的 KV 缓存]
 
-Shared prefix: "System: You are helpful\nUser: What's "
-→ Computed once, reused 3 times
-→ 5× speedup!
+共享前缀："System: You are helpful\nUser: What's "
+→ 计算一次，复用 3 次
+→ 5 倍加速！
 ```
 
-### Token-Level Matching
+### Token 级别匹配
 
-RadixAttention works at the token level:
+RadixAttention 在 token 级别工作：
 
 ```python
-# Request 1: "Hello world"
+# 请求 1："Hello world"
 Tokens: [15496, 1917]  # Hello=15496, world=1917
-→ KV cache computed and stored in tree
+→ KV 缓存被计算并存储在树中
 
-# Request 2: "Hello there"
+# 请求 2："Hello there"
 Tokens: [15496, 612]   # Hello=15496, there=612
-→ Reuses KV cache for token 15496
-→ Only computes token 612
-→ 2× faster
+→ 复用 token 15496 的 KV 缓存
+→ 只计算 token 612
+→ 2 倍加速
 ```
 
-### Automatic Eviction
+### 自动驱逐
 
-When memory is full:
-1. **LRU policy**: Evict least recently used prefixes
-2. **Leaf-first**: Remove leaf nodes before internal nodes
-3. **Preserves common prefixes**: Frequently used prefixes stay cached
+当内存满时：
+1. **LRU 策略**：驱逐最近最少使用的前缀
+2. **叶子优先**：在内部节点之前移除叶子节点
+3. **保留公共前缀**：频繁使用的前缀保持缓存
 
 ```
-Before eviction (memory full):
+驱逐前（内存满）：
 Root
-├── "System A" (used 5 min ago)
-│   ├── "Task 1" (used 1 min ago) ← Keep (recent)
-│   └── "Task 2" (used 30 min ago) ← Evict (old + leaf)
-└── "System B" (used 60 min ago) ← Evict (very old)
+├── "System A"（5 分钟前使用）
+│   ├── "Task 1"（1 分钟前使用）← 保留（最近）
+│   └── "Task 2"（30 分钟前使用）← 驱逐（旧 + 叶子）
+└── "System B"（60 分钟前使用）← 驱逐（很旧）
 
-After eviction:
+驱逐后：
 Root
 └── "System A"
     └── "Task 1"
 ```
 
-## Performance Analysis
+## 性能分析
 
-### Few-Shot Prompting
+### 少样本提示
 
-**Scenario**: 10 examples in prompt (2000 tokens), user query (50 tokens)
+**场景**：提示词中有 10 个示例（2000 token），用户查询（50 token）
 
-**Without RadixAttention** (vLLM):
-- Request 1: Compute 2050 tokens (2000 examples + 50 query)
-- Request 2: Compute 2050 tokens (recompute all examples)
-- Request 3: Compute 2050 tokens (recompute all examples)
-- Total: 6150 tokens computed
+**无 RadixAttention**（vLLM）：
+- 请求 1：计算 2050 token（2000 示例 + 50 查询）
+- 请求 2：计算 2050 token（重新计算所有示例）
+- 请求 3：计算 2050 token（重新计算所有示例）
+- 总计：6150 token 被计算
 
-**With RadixAttention** (SGLang):
-- Request 1: Compute 2050 tokens (initial)
-- Request 2: Reuse 2000 tokens, compute 50 (query only)
-- Request 3: Reuse 2000 tokens, compute 50 (query only)
-- Total: 2150 tokens computed
-- **Speedup: 2.86×** (6150 / 2150)
+**有 RadixAttention**（SGLang）：
+- 请求 1：计算 2050 token（初始）
+- 请求 2：复用 2000 token，计算 50（仅查询）
+- 请求 3：复用 2000 token，计算 50（仅查询）
+- 总计：2150 token 被计算
+- **加速：2.86 倍**（6150 / 2150）
 
-### Agent Workflows
+### 智能体工作流
 
-**Scenario**: System prompt (1000 tokens) + tools (500 tokens) + query (100 tokens)
+**场景**：系统提示词（1000 token）+ 工具（500 token）+ 查询（100 token）
 
-**Without RadixAttention**:
-- Request 1: 1600 tokens
-- Request 2: 1600 tokens
-- Request 3: 1600 tokens
-- Total: 4800 tokens
+**无 RadixAttention**：
+- 请求 1：1600 token
+- 请求 2：1600 token
+- 请求 3：1600 token
+- 总计：4800 token
 
-**With RadixAttention**:
-- Request 1: 1600 tokens (initial)
-- Request 2: Reuse 1500, compute 100
-- Request 3: Reuse 1500, compute 100
-- Total: 1800 tokens
-- **Speedup: 2.67×**
+**有 RadixAttention**：
+- 请求 1：1600 token（初始）
+- 请求 2：复用 1500，计算 100
+- 请求 3：复用 1500，计算 100
+- 总计：1800 token
+- **加速：2.67 倍**
 
-### Multi-Turn Conversations
+### 多轮对话
 
-**Scenario**: Conversation grows from 100 → 500 → 1000 tokens
+**场景**：对话从 100 → 500 → 1000 token 增长
 
-| Turn | Tokens | vLLM | SGLang (RadixAttention) |
+| 轮次 | Token | vLLM | SGLang（RadixAttention）|
 |------|--------|------|-------------------------|
-| 1 | 100 | 100 | 100 (initial) |
-| 2 | 500 | 500 | 400 (reuse 100) |
-| 3 | 1000 | 1000 | 500 (reuse 500) |
-| **Total** | | **1600** | **1000** |
-| **Speedup** | | | **1.6×** |
+| 1 | 100 | 100 | 100（初始）|
+| 2 | 500 | 500 | 400（复用 100）|
+| 3 | 1000 | 1000 | 500（复用 500）|
+| **总计** | | **1600** | **1000** |
+| **加速** | | | **1.6 倍** |
 
-As conversation grows, speedup increases!
+随着对话增长，加速效果增加！
 
-## Benchmarks
+## 基准测试
 
-### Throughput Comparison (Llama 3-8B, A100)
+### 吞吐量对比（Llama 3-8B，A100）
 
-| Workload | Prefix Length | vLLM | SGLang | Speedup |
+| 工作负载 | 前缀长度 | vLLM | SGLang | 加速 |
 |----------|---------------|------|--------|---------|
-| Simple generation | 0 | 2500 tok/s | 2800 tok/s | 1.12× |
-| Few-shot (5 ex) | 1000 | 800 tok/s | 3200 tok/s | 4× |
-| Few-shot (10 ex) | 2000 | 500 tok/s | 5000 tok/s | **10×** |
-| Agent (tools) | 1500 | 800 tok/s | 4000 tok/s | 5× |
-| Chat (history) | 500-2000 | 1200 tok/s | 3600 tok/s | 3× |
+| 简单生成 | 0 | 2500 tok/s | 2800 tok/s | 1.12 倍 |
+| 少样本（5 例）| 1000 | 800 tok/s | 3200 tok/s | 4 倍 |
+| 少样本（10 例）| 2000 | 500 tok/s | 5000 tok/s | **10 倍** |
+| 智能体（工具）| 1500 | 800 tok/s | 4000 tok/s | 5 倍 |
+| 聊天（历史）| 500-2000 | 1200 tok/s | 3600 tok/s | 3 倍 |
 
-**Key insight**: Longer shared prefixes = bigger speedups
+**核心洞察**：更长的共享前缀 = 更大的加速
 
-### Latency Reduction
+### 延迟降低
 
-**Agent workflow** (1000-token system prompt):
+**智能体工作流**（1000 token 系统提示词）：
 
-| Metric | vLLM | SGLang | Improvement |
+| 指标 | vLLM | SGLang | 改善 |
 |--------|------|--------|-------------|
-| First request | 1.8s | 1.8s | Same (no cache) |
-| Subsequent requests | 1.8s | **0.35s** | **5× faster** |
-| P50 latency (100 req) | 1.8s | 0.42s | 4.3× faster |
-| P99 latency | 2.1s | 0.58s | 3.6× faster |
+| 首次请求 | 1.8s | 1.8s | 相同（无缓存）|
+| 后续请求 | 1.8s | **0.35s** | **快 5 倍** |
+| P50 延迟（100 请求）| 1.8s | 0.42s | 快 4.3 倍 |
+| P99 延迟 | 2.1s | 0.58s | 快 3.6 倍 |
 
-### Memory Efficiency
+### 内存效率
 
-**Without RadixAttention**:
-- Each request stores its own KV cache
-- 100 requests with 2000-token prefix = 200K tokens cached
-- Memory: ~1.5 GB (Llama 3-8B, FP16)
+**无 RadixAttention**：
+- 每个请求存储自己的 KV 缓存
+- 100 个带有 2000 token 前缀的请求 = 200K token 被缓存
+- 内存：约 1.5 GB（Llama 3-8B，FP16）
 
-**With RadixAttention**:
-- Prefix stored once in radix tree
-- 100 requests share 2000-token prefix
-- Memory: ~15 MB for prefix + unique tokens
-- **Savings: 99%** for shared portions
+**有 RadixAttention**：
+- 前缀在基数树中存储一次
+- 100 个请求共享 2000 token 前缀
+- 内存：约 15 MB 用于前缀 + 唯一 token
+- **节省：99%** 用于共享部分
 
-## Configuration
+## 配置
 
-### Enable/Disable RadixAttention
+### 启用/禁用 RadixAttention
 
 ```bash
-# Enabled by default
+# 默认启用
 python -m sglang.launch_server \
     --model-path meta-llama/Meta-Llama-3-8B-Instruct
 
-# Disable (for comparison)
+# 禁用（用于对比）
 python -m sglang.launch_server \
     --model-path meta-llama/Meta-Llama-3-8B-Instruct \
     --disable-radix-cache
 ```
 
-### Cache Size Tuning
+### 缓存大小调优
 
 ```bash
-# Set max cache size (default: 90% of GPU memory)
+# 设置最大缓存大小（默认：90% GPU 内存）
 python -m sglang.launch_server \
     --model-path meta-llama/Meta-Llama-3-8B-Instruct \
-    --max-radix-cache-len 16384  # Max 16K tokens cached
+    --max-radix-cache-len 16384  # 最多缓存 16K token
 
-# Reserve memory for KV cache
---mem-fraction-static 0.85  # Use 85% GPU memory for cache
+# 为 KV 缓存预留内存
+--mem-fraction-static 0.85  # 使用 85% GPU 内存作为缓存
 ```
 
-### Eviction Policy
+### 驱逐策略
 
 ```bash
-# LRU eviction (default)
+# LRU 驱逐（默认）
 --eviction-policy lru
 
-# FIFO eviction
+# FIFO 驱逐
 --eviction-policy fifo
 ```
 
-## Best Practices
+## 最佳实践
 
-### Design prompts for prefix sharing
+### 为前缀共享设计提示词
 
-**Bad** (no prefix sharing):
+**差**（无前缀共享）：
 ```python
-# Each request has unique prefix
+# 每个请求有唯一前缀
 request_1 = "User Alice asks: What is AI?"
 request_2 = "User Bob asks: What is ML?"
 request_3 = "User Carol asks: What is DL?"
 
-# No common prefix → No speedup
+# 无公共前缀 → 无加速
 ```
 
-**Good** (maximize prefix sharing):
+**好**（最大化前缀共享）：
 ```python
-# Shared system prompt
+# 共享系统提示词
 system = "You are a helpful AI assistant.\n\n"
 
 request_1 = system + "User: What is AI?"
 request_2 = system + "User: What is ML?"
 request_3 = system + "User: What is DL?"
 
-# Shared prefix → 5× speedup!
+# 共享前缀 → 5 倍加速！
 ```
 
-### Structure agent prompts
+### 构建智能体提示词
 
 ```python
-# Template for maximum caching
+# 最大化缓存的模板
 @sgl.function
 def agent_template(s, user_query):
-    # Layer 1: System prompt (always cached)
+    # 第 1 层：系统提示词（始终缓存）
     s += "You are a helpful assistant.\n\n"
 
-    # Layer 2: Tools definition (always cached)
+    # 第 2 层：工具定义（始终缓存）
     s += "Available tools:\n"
     s += "- get_weather(location)\n"
     s += "- send_email(to, subject, body)\n\n"
 
-    # Layer 3: Examples (always cached)
+    # 第 3 层：示例（始终缓存）
     s += "Examples:\n"
     s += "User: What's the weather?\n"
     s += "Assistant: <tool>get_weather('NYC')</tool>\n\n"
 
-    # Layer 4: User query (unique per request)
+    # 第 4 层：用户查询（每个请求唯一）
     s += f"User: {user_query}\n"
     s += "Assistant: "
     s += sgl.gen("response", max_tokens=200)
 
-# Layers 1-3 cached, only Layer 4 computed
-# 5× faster for typical agent queries
+# 第 1-3 层缓存，只计算第 4 层
+# 典型智能体查询快 5 倍
 ```
 
-### Optimize few-shot prompting
+### 优化少样本提示
 
 ```python
-# BAD: Examples mixed with query
+# 差：示例与查询混合
 def bad_few_shot(s, query):
-    s += f"Query: {query}\n"  # Unique
-    s += "Example 1: ..."     # Can't be cached
+    s += f"Query: {query}\n"  # 唯一
+    s += "Example 1: ..."     # 无法缓存
     s += "Example 2: ..."
     s += sgl.gen("answer")
 
-# GOOD: Examples first, then query
+# 好：示例在前，查询在后
 def good_few_shot(s, query):
-    # Examples (shared prefix, always cached)
+    # 示例（共享前缀，始终缓存）
     s += "Example 1: ...\n"
     s += "Example 2: ...\n"
     s += "Example 3: ...\n\n"
 
-    # Query (unique suffix, computed)
+    # 查询（唯一后缀，被计算）
     s += f"Query: {query}\n"
     s += sgl.gen("answer")
 
-# 10× faster with RadixAttention
+# 使用 RadixAttention 快 10 倍
 ```
 
-## Monitoring
+## 监控
 
-### Cache hit rate
+### 缓存命中率
 
 ```python
-# Check cache statistics
+# 检查缓存统计
 import requests
 response = requests.get("http://localhost:30000/stats")
 stats = response.json()
 
-print(f"Cache hit rate: {stats['radix_cache_hit_rate']:.2%}")
-print(f"Tokens cached: {stats['radix_cache_tokens']}")
-print(f"Cache size: {stats['radix_cache_size_mb']} MB")
+print(f"缓存命中率：{stats['radix_cache_hit_rate']:.2%}")
+print(f"缓存的 token 数：{stats['radix_cache_tokens']}")
+print(f"缓存大小：{stats['radix_cache_size_mb']} MB")
 
-# Target: >80% hit rate for agent/few-shot workloads
+# 目标：智能体/少样本工作流 >80% 命中率
 ```
 
-### Optimization metrics
+### 优化指标
 
 ```bash
-# Monitor cache usage
+# 监控缓存使用
 curl http://localhost:30000/metrics | grep radix
 
-# Key metrics:
-# - radix_cache_hit_tokens: Tokens reused from cache
-# - radix_cache_miss_tokens: Tokens computed (not cached)
-# - radix_cache_evictions: Number of evictions (should be low)
+# 关键指标：
+# - radix_cache_hit_tokens：从缓存复用的 token
+# - radix_cache_miss_tokens：计算的 token（未缓存）
+# - radix_cache_evictions：驱逐次数（应该很低）
 ```
 
-## Advanced Patterns
+## 高级模式
 
-### Hierarchical caching
+### 分层缓存
 
 ```python
 @sgl.function
 def hierarchical_agent(s, domain, task, query):
-    # Level 1: Global system (cached across all requests)
+    # 第 1 层：全局系统（所有请求间缓存）
     s += "You are an AI assistant.\n\n"
 
-    # Level 2: Domain knowledge (cached per domain)
+    # 第 2 层：领域知识（每个领域缓存）
     s += f"Domain: {domain}\n"
     s += f"Knowledge: {get_domain_knowledge(domain)}\n\n"
 
-    # Level 3: Task context (cached per task)
+    # 第 3 层：任务上下文（每个任务缓存）
     s += f"Task: {task}\n"
     s += f"Instructions: {get_task_instructions(task)}\n\n"
 
-    # Level 4: User query (unique)
+    # 第 4 层：用户查询（唯一）
     s += f"Query: {query}\n"
     s += sgl.gen("response")
 
-# Example cache tree:
+# 示例缓存树：
 # Root
-# └── "You are an AI assistant\n\n" (L1)
-#     ├── "Domain: Finance\n..." (L2)
-#     │   ├── "Task: Analysis\n..." (L3)
-#     │   │   └── "Query: ..." (L4)
-#     │   └── "Task: Forecast\n..." (L3)
-#     └── "Domain: Legal\n..." (L2)
+# └── "You are an AI assistant\n\n"（L1）
+#     ├── "Domain: Finance\n..."（L2）
+#     │   ├── "Task: Analysis\n..."（L3）
+#     │   │   └── "Query: ..."（L4）
+#     │   └── "Task: Forecast\n..."（L3）
+#     └── "Domain: Legal\n..."（L2）
 ```
 
-### Batch requests with common prefix
+### 带公共前缀的批量请求
 
 ```python
-# All requests share system prompt
+# 所有请求共享系统提示词
 system_prompt = "You are a helpful assistant.\n\n"
 
 queries = [
@@ -358,56 +358,56 @@ queries = [
     "What is DL?",
 ]
 
-# Run in batch (RadixAttention automatically optimizes)
+# 批量运行（RadixAttention 自动优化）
 results = sgl.run_batch([
     agent.bind(prefix=system_prompt, query=q)
     for q in queries
 ])
 
-# System prompt computed once, shared across all 3 requests
-# 3× faster than sequential
+# 系统提示词只计算一次，在所有 3 个请求间共享
+# 比顺序执行快 3 倍
 ```
 
-## Troubleshooting
+## 故障排除
 
-### Low cache hit rate (<50%)
+### 缓存命中率低（<50%）
 
-**Causes**:
-1. Prompts have no common structure
-2. Dynamic content in prefix (timestamps, IDs)
-3. Cache size too small (evictions)
+**原因**：
+1. 提示词没有公共结构
+2. 前缀中有动态内容（时间戳、ID）
+3. 缓存大小太小（驱逐）
 
-**Solutions**:
-1. Restructure prompts (shared prefix first)
-2. Move dynamic content to suffix
-3. Increase `--max-radix-cache-len`
+**解决方案**：
+1. 重构提示词（共享前缀在前）
+2. 将动态内容移到后缀
+3. 增加 `--max-radix-cache-len`
 
-### High memory usage
+### 内存使用高
 
-**Cause**: Too many unique prefixes cached
+**原因**：缓存了太多唯一前缀
 
-**Solutions**:
+**解决方案**：
 ```bash
-# Reduce cache size
+# 减少缓存大小
 --max-radix-cache-len 8192
 
-# More aggressive eviction
+# 更激进的驱逐
 --mem-fraction-static 0.75
 ```
 
-### Performance worse than vLLM
+### 性能不如 vLLM
 
-**Cause**: No prefix sharing in workload
+**原因**：工作负载中没有前缀共享
 
-**Solution**: RadixAttention has small overhead if no sharing. Use vLLM for simple generation workloads without repeated prefixes.
+**解决方案**：如果没有共享，RadixAttention 有少量开销。对于没有重复前缀的简单生成工作负载，使用 vLLM。
 
-## Comparison with Other Systems
+## 与其他系统对比
 
-| System | Prefix Caching | Automatic | Performance |
+| 系统 | 前缀缓存 | 自动化 | 性能 |
 |--------|----------------|-----------|-------------|
-| **SGLang** | ✅ RadixAttention | ✅ Automatic | 5-10× for agents |
-| vLLM | ❌ No prefix caching | N/A | Baseline |
-| Text Generation Inference | ✅ Prefix caching | ❌ Manual | 2-3× (if configured) |
-| TensorRT-LLM | ✅ Static prefix | ❌ Manual | 2× (if configured) |
+| **SGLang** | ✅ RadixAttention | ✅ 自动 | 智能体 5-10 倍 |
+| vLLM | ❌ 无前缀缓存 | N/A | 基线 |
+| Text Generation Inference | ✅ 前缀缓存 | ❌ 手动 | 2-3 倍（如配置）|
+| TensorRT-LLM | ✅ 静态前缀 | ❌ 手动 | 2 倍（如配置）|
 
-**SGLang advantage**: Fully automatic - no configuration needed, works for any workload with prefix sharing.
+**SGLang 优势**：完全自动 - 无需配置，适用于任何有前缀共享的工作负载。

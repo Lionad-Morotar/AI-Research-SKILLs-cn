@@ -1,25 +1,25 @@
-# LangChain Agents Guide
+# LangChain 智能体指南
 
-Complete guide to building agents with ReAct, tool calling, and streaming.
+使用 ReAct、工具调用和流式传输构建智能体的完整指南。
 
-## What are agents?
+## 什么是智能体?
 
-Agents combine language models with tools to solve complex tasks through reasoning and action:
+智能体将语言模型与工具结合，通过推理和行动来解决复杂任务：
 
-1. **Reasoning**: LLM decides what to do
-2. **Acting**: Execute tools based on reasoning
-3. **Observation**: Receive tool results
-4. **Loop**: Repeat until task complete
+1. **推理**：大语言模型决定要做什么
+2. **行动**：根据推理执行工具
+3. **观察**：接收工具结果
+4. **循环**：重复直到任务完成
 
-This is the **ReAct pattern** (Reasoning + Acting).
+这就是 **ReAct 模式**（Reasoning + Acting，推理 + 行动）。
 
-## Basic agent creation
+## 基本智能体创建
 
 ```python
 from langchain.agents import create_agent
 from langchain_anthropic import ChatAnthropic
 
-# Define tools
+# 定义工具
 def calculator(expression: str) -> str:
     """Evaluate a math expression."""
     return str(eval(expression))
@@ -28,23 +28,23 @@ def search(query: str) -> str:
     """Search for information."""
     return f"Results for: {query}"
 
-# Create agent
+# 创建智能体
 agent = create_agent(
     model=ChatAnthropic(model="claude-sonnet-4-5-20250929"),
     tools=[calculator, search],
     system_prompt="You are a helpful assistant. Use tools when needed."
 )
 
-# Run agent
+# 运行智能体
 result = agent.invoke({
     "messages": [{"role": "user", "content": "What is 25 * 17?"}]
 })
 print(result["messages"][-1].content)
 ```
 
-## Agent components
+## 智能体组件
 
-### 1. Model - The reasoning engine
+### 1. 模型 - 推理引擎
 
 ```python
 from langchain_openai import ChatOpenAI
@@ -53,10 +53,10 @@ from langchain_anthropic import ChatAnthropic
 # OpenAI
 model = ChatOpenAI(model="gpt-4o", temperature=0)
 
-# Anthropic (better for complex reasoning)
+# Anthropic（更适合复杂推理）
 model = ChatAnthropic(model="claude-sonnet-4-5-20250929", temperature=0)
 
-# Dynamic model selection
+# 动态模型选择
 def select_model(task_complexity: str):
     if task_complexity == "high":
         return ChatAnthropic(model="claude-sonnet-4-5-20250929")
@@ -64,19 +64,19 @@ def select_model(task_complexity: str):
         return ChatOpenAI(model="gpt-4o-mini")
 ```
 
-### 2. Tools - Actions the agent can take
+### 2. 工具 - 智能体可以执行的操作
 
 ```python
 from langchain.tools import tool
 
-# Simple function tool
+# 简单函数工具
 @tool
 def get_current_time() -> str:
     """Get the current time."""
     from datetime import datetime
     return datetime.now().strftime("%H:%M:%S")
 
-# Tool with parameters
+# 带参数的工具
 @tool
 def fetch_weather(city: str, units: str = "fahrenheit") -> str:
     """Fetch weather for a city.
@@ -88,7 +88,7 @@ def fetch_weather(city: str, units: str = "fahrenheit") -> str:
     # Your weather API call here
     return f"Weather in {city}: 72°{units[0].upper()}"
 
-# Tool with error handling
+# 带错误处理的工具
 @tool
 def risky_api_call(endpoint: str) -> str:
     """Call an external API that might fail."""
@@ -99,20 +99,20 @@ def risky_api_call(endpoint: str) -> str:
         return f"Error calling API: {str(e)}"
 ```
 
-### 3. System prompt - Agent behavior
+### 3. 系统提示词 - 智能体行为
 
 ```python
-# General assistant
+# 通用助手
 system_prompt = "You are a helpful assistant. Use tools when needed."
 
-# Domain expert
+# 领域专家
 system_prompt = """You are a financial analyst assistant.
 - Use the calculator for precise calculations
 - Search for recent financial data
 - Provide data-driven recommendations
 - Always cite your sources"""
 
-# Constrained agent
+# 受约束的智能体
 system_prompt = """You are a customer support agent.
 - Only use search_kb tool to find answers
 - If answer not found, escalate to human
@@ -120,31 +120,31 @@ system_prompt = """You are a customer support agent.
 - Never make up information"""
 ```
 
-## Agent types
+## 智能体类型
 
-### 1. Tool-calling agent (recommended)
+### 1. 工具调用智能体（推荐）
 
-Uses native function calling for best performance:
+使用原生函数调用获得最佳性能：
 
 ```python
 from langchain.agents import create_tool_calling_agent, AgentExecutor
 from langchain.prompts import ChatPromptTemplate
 
-# Create prompt
+# 创建提示词
 prompt = ChatPromptTemplate.from_messages([
     ("system", "You are a helpful assistant"),
     ("human", "{input}"),
     ("placeholder", "{agent_scratchpad}"),
 ])
 
-# Create agent
+# 创建智能体
 agent = create_tool_calling_agent(
     llm=model,
     tools=[calculator, search],
     prompt=prompt
 )
 
-# Wrap in executor
+# 包装在执行器中
 agent_executor = AgentExecutor(
     agent=agent,
     tools=[calculator, search],
@@ -153,18 +153,18 @@ agent_executor = AgentExecutor(
     handle_parsing_errors=True
 )
 
-# Run
+# 运行
 result = agent_executor.invoke({"input": "What is the weather in Paris?"})
 ```
 
-### 2. ReAct agent (reasoning trace)
+### 2. ReAct 智能体（推理追踪）
 
-Shows step-by-step reasoning:
+展示逐步推理过程：
 
 ```python
 from langchain.agents import create_react_agent
 
-# ReAct prompt shows thought process
+# ReAct 提示词展示思考过程
 react_prompt = """Answer the following questions as best you can. You have access to the following tools:
 
 {tools}
@@ -191,25 +191,25 @@ agent = create_react_agent(
     prompt=ChatPromptTemplate.from_template(react_prompt)
 )
 
-# Run with visible reasoning
+# 运行并显示推理过程
 result = agent_executor.invoke({"input": "What is 25 * 17 + 142?"})
 ```
 
-### 3. Conversational agent (with memory)
+### 3. 对话式智能体（带记忆）
 
-Remembers conversation history:
+记住对话历史：
 
 ```python
 from langchain.agents import create_conversational_retrieval_agent
 from langchain.memory import ConversationBufferMemory
 
-# Add memory
+# 添加记忆
 memory = ConversationBufferMemory(
     memory_key="chat_history",
     return_messages=True
 )
 
-# Conversational agent
+# 对话式智能体
 agent_executor = AgentExecutor(
     agent=agent,
     tools=[calculator, search],
@@ -217,30 +217,30 @@ agent_executor = AgentExecutor(
     verbose=True
 )
 
-# Multi-turn conversation
+# 多轮对话
 agent_executor.invoke({"input": "My name is Alice"})
-agent_executor.invoke({"input": "What's my name?"})  # Remembers "Alice"
+agent_executor.invoke({"input": "What's my name?"})  # 记得 "Alice"
 agent_executor.invoke({"input": "What is 25 * 17?"})
 ```
 
-## Tool execution patterns
+## 工具执行模式
 
-### Parallel tool execution
+### 并行工具执行
 
 ```python
-# Agent automatically parallelizes independent calls
+# 智能体自动并行化独立调用
 agent = create_tool_calling_agent(llm=model, tools=[get_weather, search])
 
-# This calls get_weather("Paris") and get_weather("London") in parallel
+# 这会并行调用 get_weather("Paris") 和 get_weather("London")
 result = agent_executor.invoke({
     "input": "Compare weather in Paris and London"
 })
 ```
 
-### Sequential tool chaining
+### 顺序工具链
 
 ```python
-# Agent chains tools automatically
+# 智能体自动链接工具
 @tool
 def search_company(name: str) -> str:
     """Search for company information."""
@@ -251,33 +251,33 @@ def get_stock_price(company_id: str) -> str:
     """Get stock price for a company."""
     return f"${150.00}"
 
-# Agent will: search_company → get_stock_price
+# 智能体会：search_company → get_stock_price
 result = agent_executor.invoke({
     "input": "What is Apple's current stock price?"
 })
 ```
 
-### Conditional tool usage
+### 条件工具使用
 
 ```python
-# Agent decides when to use tools
+# 智能体决定何时使用工具
 @tool
 def expensive_tool(query: str) -> str:
     """Use only when necessary - costs $0.10 per call."""
     return perform_expensive_operation(query)
 
-# Agent uses tool only if needed
+# 智能体仅在需要时使用工具
 result = agent_executor.invoke({
-    "input": "What is 2+2?"  # Won't use expensive_tool
+    "input": "What is 2+2?"  # 不会使用 expensive_tool
 })
 ```
 
-## Streaming
+## 流式传输
 
-### Stream agent steps
+### 流式传输智能体步骤
 
 ```python
-# Stream intermediate steps
+# 流式传输中间步骤
 for step in agent_executor.stream({"input": "Research quantum computing"}):
     if "actions" in step:
         action = step["actions"][0]
@@ -288,12 +288,12 @@ for step in agent_executor.stream({"input": "Research quantum computing"}):
         print(f"Final: {step['output']}")
 ```
 
-### Stream LLM tokens
+### 流式传输大语言模型 Token
 
 ```python
 from langchain.callbacks import StreamingStdOutCallbackHandler
 
-# Stream model responses
+# 流式传输模型响应
 agent_executor = AgentExecutor(
     agent=agent,
     tools=[calculator],
@@ -304,9 +304,9 @@ agent_executor = AgentExecutor(
 result = agent_executor.invoke({"input": "Explain quantum computing"})
 ```
 
-## Error handling
+## 错误处理
 
-### Tool error handling
+### 工具错误处理
 
 ```python
 @tool
@@ -318,35 +318,35 @@ def fallible_tool(query: str) -> str:
     except Exception as e:
         return f"Error: {str(e)}. Please try a different approach."
 
-# Agent adapts to errors
+# 智能体适应错误
 agent_executor = AgentExecutor(
     agent=agent,
     tools=[fallible_tool],
-    handle_parsing_errors=True,  # Handle malformed tool calls
+    handle_parsing_errors=True,  # 处理格式错误的工具调用
     max_iterations=5
 )
 ```
 
-### Timeout handling
+### 超时处理
 
 ```python
 from langchain.callbacks import TimeoutCallback
 
-# Set timeout
+# 设置超时
 agent_executor = AgentExecutor(
     agent=agent,
     tools=[slow_tool],
-    callbacks=[TimeoutCallback(timeout=30)],  # 30 second timeout
+    callbacks=[TimeoutCallback(timeout=30)],  # 30 秒超时
     max_iterations=10
 )
 ```
 
-### Retry logic
+### 重试逻辑
 
 ```python
 from langchain.callbacks import RetryCallback
 
-# Retry on failure
+# 失败时重试
 agent_executor = AgentExecutor(
     agent=agent,
     tools=[unreliable_tool],
@@ -355,12 +355,12 @@ agent_executor = AgentExecutor(
 )
 ```
 
-## Advanced patterns
+## 高级模式
 
-### Dynamic tool selection
+### 动态工具选择
 
 ```python
-# Select tools based on context
+# 根据上下文选择工具
 def get_tools_for_user(user_role: str):
     if user_role == "admin":
         return [search, calculator, database_query, delete_data]
@@ -369,15 +369,15 @@ def get_tools_for_user(user_role: str):
     else:
         return [search, calculator]
 
-# Create agent with role-based tools
+# 创建带基于角色工具的智能体
 tools = get_tools_for_user(current_user.role)
 agent = create_agent(model=model, tools=tools)
 ```
 
-### Multi-step reasoning
+### 多步推理
 
 ```python
-# Agent plans multiple steps
+# 智能体规划多个步骤
 system_prompt = """Break down complex tasks into steps:
 1. Analyze the question
 2. Determine required information
@@ -396,7 +396,7 @@ result = agent.invoke({
 })
 ```
 
-### Structured output from agents
+### 智能体的结构化输出
 
 ```python
 from langchain_core.pydantic_v1 import BaseModel, Field
@@ -406,15 +406,15 @@ class ResearchReport(BaseModel):
     findings: list[str] = Field(description="Key findings")
     sources: list[str] = Field(description="Source URLs")
 
-# Agent returns structured output
+# 智能体返回结构化输出
 structured_agent = agent.with_structured_output(ResearchReport)
 report = structured_agent.invoke({"input": "Research AI safety"})
 print(report.summary, report.findings)
 ```
 
-## Middleware & customization
+## 中间件与自定义
 
-### Custom agent middleware
+### 自定义智能体中间件
 
 ```python
 from langchain.agents import AgentExecutor
@@ -432,68 +432,68 @@ def logging_middleware(agent_executor):
     agent_executor.invoke = wrapped_invoke
     return agent_executor
 
-# Apply middleware
+# 应用中间件
 agent_executor = logging_middleware(agent_executor)
 ```
 
-### Custom stopping conditions
+### 自定义停止条件
 
 ```python
 from langchain.agents import EarlyStoppingMethod
 
-# Stop early if confident
+# 如果有信心则提前停止
 agent_executor = AgentExecutor(
     agent=agent,
     tools=[search],
-    early_stopping_method=EarlyStoppingMethod.GENERATE,  # or FORCE
+    early_stopping_method=EarlyStoppingMethod.GENERATE,  # 或 FORCE
     max_iterations=10
 )
 ```
 
-## Best practices
+## 最佳实践
 
-1. **Use tool-calling agents** - Fastest and most reliable
-2. **Keep tool descriptions clear** - Agent needs to understand when to use each tool
-3. **Add error handling** - Tools will fail, handle gracefully
-4. **Set max_iterations** - Prevent infinite loops (default: 15)
-5. **Enable streaming** - Better UX for long tasks
-6. **Use verbose=True during dev** - See agent reasoning
-7. **Test tool combinations** - Ensure tools work together
-8. **Monitor with LangSmith** - Essential for production
-9. **Cache tool results** - Avoid redundant API calls
-10. **Version system prompts** - Track changes in behavior
+1. **使用工具调用智能体** - 最快最可靠
+2. **保持工具描述清晰** - 智能体需要了解何时使用每个工具
+3. **添加错误处理** - 工具会失败，要优雅处理
+4. **设置 max_iterations** - 防止无限循环（默认：15）
+5. **启用流式传输** - 长任务的更好用户体验
+6. **开发时使用 verbose=True** - 查看智能体推理
+7. **测试工具组合** - 确保工具协同工作
+8. **使用 LangSmith 监控** - 生产环境必备
+9. **缓存工具结果** - 避免冗余 API 调用
+10. **版本控制系统提示词** - 跟踪行为变化
 
-## Common pitfalls
+## 常见陷阱
 
-1. **Vague tool descriptions** - Agent won't know when to use tool
-2. **Too many tools** - Agent gets confused (limit to 5-10)
-3. **Tools without error handling** - One failure crashes agent
-4. **Circular tool dependencies** - Agent gets stuck in loops
-5. **Missing max_iterations** - Agent runs forever
-6. **Poor system prompts** - Agent doesn't follow instructions
+1. **工具描述模糊** - 智能体不知道何时使用工具
+2. **工具过多** - 智能体会困惑（限制在 5-10 个）
+3. **工具没有错误处理** - 一个失败会导致智能体崩溃
+4. **循环工具依赖** - 智能体会陷入循环
+5. **缺少 max_iterations** - 智能体会永远运行
+6. **系统提示词糟糕** - 智能体不遵循指令
 
-## Debugging agents
+## 调试智能体
 
 ```python
-# Enable verbose logging
+# 启用详细日志
 agent_executor = AgentExecutor(
     agent=agent,
     tools=[calculator],
-    verbose=True,  # See all steps
-    return_intermediate_steps=True  # Get full trace
+    verbose=True,  # 查看所有步骤
+    return_intermediate_steps=True  # 获取完整追踪
 )
 
 result = agent_executor.invoke({"input": "Calculate 25 * 17"})
 
-# Inspect intermediate steps
+# 检查中间步骤
 for step in result["intermediate_steps"]:
     print(f"Action: {step[0].tool}")
     print(f"Input: {step[0].tool_input}")
     print(f"Output: {step[1]}")
 ```
 
-## Resources
+## 资源
 
-- **ReAct Paper**: https://arxiv.org/abs/2210.03629
-- **LangChain Agents Docs**: https://docs.langchain.com/oss/python/langchain/agents
-- **LangSmith Debugging**: https://smith.langchain.com
+- **ReAct 论文**：https://arxiv.org/abs/2210.03629
+- **LangChain 智能体文档**：https://docs.langchain.com/oss/python/langchain/agents
+- **LangSmith 调试**：https://smith.langchain.com

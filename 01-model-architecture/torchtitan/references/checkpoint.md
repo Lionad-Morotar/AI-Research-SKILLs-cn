@@ -1,8 +1,8 @@
-# Checkpointing in TorchTitan
+# TorchTitan 中的检查点
 
-TorchTitan uses PyTorch Distributed Checkpoint (DCP) for fault-tolerant, interoperable checkpointing.
+TorchTitan 使用 PyTorch 分布式检查点 (DCP) 进行容错、可互操作的检查点操作。
 
-## Basic Configuration
+## 基础配置
 
 ```toml
 [checkpoint]
@@ -11,20 +11,20 @@ folder = "checkpoint"
 interval = 500
 ```
 
-## Save Model Only (Smaller Checkpoints)
+## 仅保存模型（更小的检查点）
 
-Exclude optimizer state and training metadata:
+排除优化器状态和训练元数据：
 
 ```toml
 [checkpoint]
 enable = true
 last_save_model_only = true
-export_dtype = "bfloat16"  # Optional: export in lower precision
+export_dtype = "bfloat16"  # 可选：以较低精度导出
 ```
 
-## Excluding Keys from Loading
+## 从加载中排除键
 
-Partial checkpoint loading for modified settings:
+针对修改设置的检查点部分加载：
 
 ```toml
 [checkpoint]
@@ -32,14 +32,14 @@ enable = true
 exclude_from_loading = ["data_loader", "lr_scheduler"]
 ```
 
-CLI equivalent:
+CLI 等效命令：
 ```bash
 --checkpoint.exclude_from_loading data_loader,lr_scheduler
 ```
 
-## Creating Seed Checkpoints
+## 创建种子检查点
 
-Required for Pipeline Parallelism to ensure consistent initialization:
+流水线并行所需，以确保一致的初始化：
 
 ```bash
 NGPU=1 CONFIG_FILE=<path_to_config> ./run_train.sh \
@@ -53,23 +53,23 @@ NGPU=1 CONFIG_FILE=<path_to_config> ./run_train.sh \
   --parallelism.expert_parallel_degree 1
 ```
 
-This initializes on single CPU for reproducible initialization across any GPU count.
+这在单个 CPU 上进行初始化，以便在任何 GPU 数量下实现可复现的初始化。
 
-## Async Checkpointing
+## 异步检查点
 
-Reduce checkpoint overhead with async writes:
+通过异步写入减少检查点开销：
 
 ```toml
 [checkpoint]
 enable = true
-async_mode = "async"  # Options: "disabled", "async", "async_with_pinned_mem"
+async_mode = "async"  # 选项: "disabled", "async", "async_with_pinned_mem"
 ```
 
-## HuggingFace Conversion
+## HuggingFace 转换
 
-### During Training
+### 训练期间
 
-Save directly in HuggingFace format:
+直接以 HuggingFace 格式保存：
 
 ```toml
 [checkpoint]
@@ -77,7 +77,7 @@ last_save_in_hf = true
 last_save_model_only = true
 ```
 
-Load from HuggingFace:
+从 HuggingFace 加载：
 
 ```toml
 [checkpoint]
@@ -87,9 +87,9 @@ initial_load_in_hf = true
 hf_assets_path = "./path/to/hf/checkpoint"
 ```
 
-### Offline Conversion
+### 离线转换
 
-Convert without running training:
+无需运行训练即可转换：
 
 ```bash
 # HuggingFace -> TorchTitan
@@ -106,7 +106,7 @@ python ./scripts/checkpoint_conversion/convert_to_hf.py \
   --model_flavor 8B
 ```
 
-### Example
+### 示例
 
 ```bash
 python ./scripts/convert_from_hf.py \
@@ -116,9 +116,9 @@ python ./scripts/convert_from_hf.py \
   --model_flavor 8B
 ```
 
-## Converting to Single .pt File
+## 转换为单个 .pt 文件
 
-Convert DCP sharded checkpoint to single PyTorch file:
+将 DCP 分片检查点转换为单个 PyTorch 文件：
 
 ```bash
 python -m torch.distributed.checkpoint.format_utils \
@@ -127,9 +127,9 @@ python -m torch.distributed.checkpoint.format_utils \
   checkpoint.pt
 ```
 
-## Checkpoint Structure
+## 检查点结构
 
-DCP saves sharded checkpoints that can be resharded for different parallelism configurations:
+DCP 保存分片检查点，可以针对不同的并行配置重新分片：
 
 ```
 checkpoint/
@@ -142,27 +142,27 @@ checkpoint/
     └── ...
 ```
 
-## Resume Training
+## 恢复训练
 
-Training auto-resumes from the latest checkpoint in the configured folder. To resume from a specific step:
+训练会自动从配置文件夹中的最新检查点恢复。要从特定步骤恢复：
 
 ```toml
 [checkpoint]
-load_step = 500  # Resume from step 500
+load_step = 500  # 从步骤 500 恢复
 ```
 
-## Interoperability with TorchTune
+## 与 TorchTune 的互操作性
 
-Checkpoints saved with `last_save_model_only = true` can be loaded directly into [torchtune](https://github.com/pytorch/torchtune) for fine-tuning.
+使用 `last_save_model_only = true` 保存的检查点可以直接加载到 [torchtune](https://github.com/pytorch/torchtune) 中进行微调。
 
-## Full Configuration Example
+## 完整配置示例
 
 ```toml
 [checkpoint]
 enable = true
 folder = "checkpoint"
 interval = 500
-load_step = -1  # -1 = latest, or specify step number
+load_step = -1  # -1 = 最新，或指定步骤号
 last_save_model_only = true
 export_dtype = "bfloat16"
 async_mode = "async"
@@ -172,10 +172,10 @@ initial_load_in_hf = false
 create_seed_checkpoint = false
 ```
 
-## Best Practices
+## 最佳实践
 
-1. **Large models**: Use `async_mode = "async"` to overlap checkpoint saves with training
-2. **Fine-tuning export**: Enable `last_save_model_only` and `export_dtype = "bfloat16"` for smaller files
-3. **Pipeline parallelism**: Always create seed checkpoint first
-4. **Debugging**: Save frequent checkpoints during development, reduce for production
-5. **HF interop**: Use conversion scripts for offline conversion, direct save/load for training workflows
+1. **大型模型**：使用 `async_mode = "async"` 将检查点保存与训练重叠进行
+2. **微调导出**：启用 `last_save_model_only` 和 `export_dtype = "bfloat16"` 以获得更小的文件
+3. **流水线并行**：始终先创建种子检查点
+4. **调试**：在开发期间频繁保存检查点，在生产中减少频率
+5. **HF 互操作**：使用转换脚本进行离线转换，直接保存/加载用于训练工作流

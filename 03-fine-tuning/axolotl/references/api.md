@@ -1,34 +1,34 @@
 # Axolotl - Api
 
-**Pages:** 150
+**页数：** 150
 
 ---
 
 ## cli.cloud.modal_
 
-**URL:** https://docs.axolotl.ai/docs/api/cli.cloud.modal_.html
+**链接：** https://docs.axolotl.ai/docs/api/cli.cloud.modal_.html
 
-**Contents:**
+**目录：**
 - cli.cloud.modal_
-- Classes
+- 类
   - ModalCloud
-- Functions
+- 函数
   - run_cmd
 
-Modal Cloud support from CLI
+来自 CLI 的 Modal Cloud 支持
 
-Modal Cloud implementation.
+Modal Cloud 实现。
 
-Run a command inside a folder, with Modal Volume reloading before and commit on success.
+在文件夹内运行命令，成功后重新加载 Modal Volume 并提交。
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 cli.cloud.modal_.ModalCloud(config, app=None)
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 cli.cloud.modal_.run_cmd(cmd, run_folder, volumes=None)
 ```
@@ -37,32 +37,32 @@ cli.cloud.modal_.run_cmd(cmd, run_folder, volumes=None)
 
 ## core.trainers.base
 
-**URL:** https://docs.axolotl.ai/docs/api/core.trainers.base.html
+**链接：** https://docs.axolotl.ai/docs/api/core.trainers.base.html
 
-**Contents:**
+**目录：**
 - core.trainers.base
-- Classes
+- 类
   - AxolotlTrainer
-    - Methods
+    - 方法
       - log
-        - Parameters
+        - 参数
       - push_to_hub
       - store_metrics
-        - Parameters
+        - 参数
 
-Module for customized trainers
+用于自定义训练器的模块
 
-Extend the base Trainer for axolotl helpers
+扩展基类 Trainer 以提供 axolotl 辅助功能
 
-Log logs on the various objects watching training, including stored metrics.
+记录各种监视训练的对象的日志，包括存储的指标。
 
-Overwrite the push_to_hub method in order to force-add the tags when pushing the model on the Hub. Please refer to ~transformers.Trainer.push_to_hub for more details.
+重写 push_to_hub 方法，以便在将模型推送到 Hub 时强制添加标签。更多详情请参阅 ~transformers.Trainer.push_to_hub。
 
-Store metrics with specified reduction type.
+存储指定归约类型的指标。
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 core.trainers.base.AxolotlTrainer(
     *_args,
@@ -73,17 +73,17 @@ core.trainers.base.AxolotlTrainer(
 )
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 core.trainers.base.AxolotlTrainer.log(logs, start_time=None)
 ```
 
-Example 3 (python):
+示例 3 (python):
 ```python
 core.trainers.base.AxolotlTrainer.push_to_hub(*args, **kwargs)
 ```
 
-Example 4 (python):
+示例 4 (python):
 ```python
 core.trainers.base.AxolotlTrainer.store_metrics(
     metrics,
@@ -96,30 +96,30 @@ core.trainers.base.AxolotlTrainer.store_metrics(
 
 ## prompt_strategies.input_output
 
-**URL:** https://docs.axolotl.ai/docs/api/prompt_strategies.input_output.html
+**链接：** https://docs.axolotl.ai/docs/api/prompt_strategies.input_output.html
 
-**Contents:**
+**目录：**
 - prompt_strategies.input_output
-- Classes
+- 类
   - RawInputOutputPrompter
   - RawInputOutputStrategy
 
 prompt_strategies.input_output
 
-Module for plain input/output prompt pairs
+模块，用于纯输入/输出提示对
 
-prompter for raw i/o data
+用于原始 I/O 数据的提示器
 
-Prompt Strategy class for input/output pairs
+用于输入/输出对的提示策略类
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 prompt_strategies.input_output.RawInputOutputPrompter()
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 prompt_strategies.input_output.RawInputOutputStrategy(
     *args,
@@ -132,25 +132,25 @@ prompt_strategies.input_output.RawInputOutputStrategy(
 
 ## prompt_strategies.completion
 
-**URL:** https://docs.axolotl.ai/docs/api/prompt_strategies.completion.html
+**链接：** https://docs.axolotl.ai/docs/api/prompt_strategies.completion.html
 
-**Contents:**
+**目录：**
 - prompt_strategies.completion
-- Classes
+- 类
   - CompletionPromptTokenizingStrategy
   - CompletionPrompter
 
 prompt_strategies.completion
 
-Basic completion text
+基础补全文本
 
-Tokenizing strategy for Completion prompts.
+Completion 提示的分词策略。
 
-Prompter for completion
+用于补全的提示器
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 prompt_strategies.completion.CompletionPromptTokenizingStrategy(
     *args,
@@ -159,7 +159,7 @@ prompt_strategies.completion.CompletionPromptTokenizingStrategy(
 )
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 prompt_strategies.completion.CompletionPrompter()
 ```
@@ -168,22 +168,22 @@ prompt_strategies.completion.CompletionPrompter()
 
 ## utils.collators.core
 
-**URL:** https://docs.axolotl.ai/docs/api/utils.collators.core.html
+**链接：** https://docs.axolotl.ai/docs/api/utils.collators.core.html
 
-**Contents:**
+**目录：**
 - utils.collators.core
 
-basic shared collator constants
+基础共享整理器常量
 
 ---
 
 ## monkeypatch.data.batch_dataset_fetcher
 
-**URL:** https://docs.axolotl.ai/docs/api/monkeypatch.data.batch_dataset_fetcher.html
+**链接：** https://docs.axolotl.ai/docs/api/monkeypatch.data.batch_dataset_fetcher.html
 
-**Contents:**
+**目录：**
 - monkeypatch.data.batch_dataset_fetcher
-- Functions
+- 函数
   - apply_multipack_dataloader_patch
   - patch_fetchers
   - patched_worker_loop
@@ -191,34 +191,34 @@ basic shared collator constants
 
 monkeypatch.data.batch_dataset_fetcher
 
-Monkey patches for the dataset fetcher to handle batches of packed indexes.
+用于数据集获取器处理打包索引批次的猴子补丁。
 
-This patch allows DataLoader to correctly process batches that contain multiple bins of packed sequences.
+此补丁允许 DataLoader 正确处理包含多个打包序列 bin 的批次。
 
 Apply patches to PyTorch’s DataLoader components.
 
-Worker loop that ensures patches are applied in worker processes.
+确保补丁在工作进程中应用的工作循环。
 
-Remove the monkeypatch and restore original PyTorch DataLoader behavior.
+移除猴子补丁并恢复原始 PyTorch DataLoader 行为。
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 monkeypatch.data.batch_dataset_fetcher.apply_multipack_dataloader_patch()
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 monkeypatch.data.batch_dataset_fetcher.patch_fetchers()
 ```
 
-Example 3 (python):
+示例 3 (python):
 ```python
 monkeypatch.data.batch_dataset_fetcher.patched_worker_loop(*args, **kwargs)
 ```
 
-Example 4 (python):
+示例 4 (python):
 ```python
 monkeypatch.data.batch_dataset_fetcher.remove_multipack_dataloader_patch()
 ```
@@ -227,18 +227,18 @@ monkeypatch.data.batch_dataset_fetcher.remove_multipack_dataloader_patch()
 
 ## core.datasets.chat
 
-**URL:** https://docs.axolotl.ai/docs/api/core.datasets.chat.html
+**链接：** https://docs.axolotl.ai/docs/api/core.datasets.chat.html
 
-**Contents:**
+**目录：**
 - core.datasets.chat
-- Classes
+- 类
   - TokenizedChatDataset
 
-Tokenized chat dataset
+已分词的聊天数据集
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 core.datasets.chat.TokenizedChatDataset(
     data,
@@ -256,46 +256,46 @@ core.datasets.chat.TokenizedChatDataset(
 
 ## utils.freeze
 
-**URL:** https://docs.axolotl.ai/docs/api/utils.freeze.html
+**链接：** https://docs.axolotl.ai/docs/api/utils.freeze.html
 
-**Contents:**
+**目录：**
 - utils.freeze
-- Classes
+- 类
   - LayerNamePattern
-    - Methods
+    - 方法
       - match
-- Functions
+- 函数
   - freeze_layers_except
 
-module to freeze/unfreeze parameters by name
+按名称冻结/解冻参数的模块
 
-Represents a regex pattern for layer names, potentially including a parameter index range.
+表示层名称的正则表达式模式，可能包含参数索引范围。
 
-Checks if the given layer name matches the regex pattern.
+检查给定的层名称是否与正则表达式模式匹配。
 
 Parameters: - name (str): The layer name to check.
 
 Returns: - bool: True if the layer name matches the pattern, False otherwise.
 
-Freezes all layers of the given model except for the layers that match given regex patterns. Periods in the patterns are treated as literal periods, not as wildcard characters.
+冻结给定模型的所有层，但与给定正则表达式模式匹配的层除外。模式中的句点被视为字面句点，而不是通配符。
 
 Parameters: - model (nn.Module): The PyTorch model to be modified. - regex_patterns (list of str): List of regex patterns to match layer names to keep unfrozen. Note that you cannot use a dot as a wildcard character in the patterns since it is reserved for separating layer names. Also, to match the entire layer name, the pattern should start with “^” and end with “\(", otherwise it will match any part of the layer name. The range pattern part is optional and it is not compiled as a regex pattern which means you must put "\)” before the range pattern if you want to match the entire layer name. E.g., [“^model.embed_tokens.weight\([:32000]", "layers.2[0-9]+.block_sparse_moe.gate.[a-z]+\)”]
 
 Returns: None; the model is modified in place.
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 utils.freeze.LayerNamePattern(pattern)
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 utils.freeze.LayerNamePattern.match(name)
 ```
 
-Example 3 (python):
+示例 3 (python):
 ```python
 utils.freeze.freeze_layers_except(model, regex_patterns)
 ```
@@ -304,71 +304,71 @@ utils.freeze.freeze_layers_except(model, regex_patterns)
 
 ## monkeypatch.unsloth_
 
-**URL:** https://docs.axolotl.ai/docs/api/monkeypatch.unsloth_.html
+**链接：** https://docs.axolotl.ai/docs/api/monkeypatch.unsloth_.html
 
-**Contents:**
+**目录：**
 - monkeypatch.unsloth_
 
-module for patching with unsloth optimizations
+用于应用 unsloth 优化的补丁模块
 
 ---
 
 ## utils.schemas.datasets
 
-**URL:** https://docs.axolotl.ai/docs/api/utils.schemas.datasets.html
+**链接：** https://docs.axolotl.ai/docs/api/utils.schemas.datasets.html
 
-**Contents:**
+**目录：**
 - utils.schemas.datasets
-- Classes
+- 类
   - DPODataset
   - KTODataset
   - PretrainingDataset
   - SFTDataset
-    - Methods
+    - 方法
       - handle_legacy_message_fields
   - StepwiseSupervisedDataset
   - UserDefinedDPOType
 
 utils.schemas.datasets
 
-Pydantic models for datasets-related configuration
+Pydantic 模型，用于 datasets-related configuration
 
-DPO configuration subset
+DPO 配置子集
 
-KTO configuration subset
+KTO 配置子集
 
-Pretraining dataset configuration subset
+Pretraining dataset 配置子集
 
-SFT configuration subset
+SFT 配置子集
 
-Handle backwards compatibility between legacy message field mapping and new property mapping system.
+处理旧版消息字段映射和新属性映射系统之间的向后兼容性。
 
-Stepwise supervised dataset configuration subset
+Stepwise supervised dataset 配置子集
 
 User defined typing for DPO
 
 User defined typing for KTO
 
-Structure for user defined prompt types
+用户定义提示类型的结构
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 utils.schemas.datasets.DPODataset()
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 utils.schemas.datasets.KTODataset()
 ```
 
-Example 3 (python):
+示例 3 (python):
 ```python
 utils.schemas.datasets.PretrainingDataset()
 ```
 
-Example 4 (python):
+示例 4 (python):
 ```python
 utils.schemas.datasets.SFTDataset()
 ```
@@ -377,36 +377,36 @@ utils.schemas.datasets.SFTDataset()
 
 ## core.chat.format.llama3x
 
-**URL:** https://docs.axolotl.ai/docs/api/core.chat.format.llama3x.html
+**链接：** https://docs.axolotl.ai/docs/api/core.chat.format.llama3x.html
 
-**Contents:**
+**目录：**
 - core.chat.format.llama3x
 
 core.chat.format.llama3x
 
-Llama 3.x chat formatting functions for MessageContents
+用于 MessageContents 的 Llama 3.x 聊天格式化函数
 
 ---
 
 ## datasets
 
-**URL:** https://docs.axolotl.ai/docs/api/datasets.html
+**链接：** https://docs.axolotl.ai/docs/api/datasets.html
 
-**Contents:**
+**目录：**
 - datasets
-- Classes
+- 类
   - TokenizedPromptDataset
-    - Parameters
+    - 参数
 
-Module containing dataset functionality.
+包含 dataset functionality. 的模块
 
 We want this to be a wrapper for an existing dataset that we have loaded. Lets use the concept of middlewares to wrap each dataset. We’ll use the collators later on to pad the datasets.
 
-Dataset that returns tokenized prompts from a stream of text files.
+从文本文件流返回已分词提示的数据集。
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 datasets.TokenizedPromptDataset(
     prompt_tokenizer,
@@ -421,22 +421,22 @@ datasets.TokenizedPromptDataset(
 
 ## prompt_strategies.bradley_terry.llama3
 
-**URL:** https://docs.axolotl.ai/docs/api/prompt_strategies.bradley_terry.llama3.html
+**链接：** https://docs.axolotl.ai/docs/api/prompt_strategies.bradley_terry.llama3.html
 
-**Contents:**
+**目录：**
 - prompt_strategies.bradley_terry.llama3
-- Functions
+- 函数
   - icr
 
 prompt_strategies.bradley_terry.llama3
 
-chatml transforms for datasets with system, input, chosen, rejected to match llama3 chat template
+带有 system、input、chosen、rejected 的数据集的 ChatML 转换 to match llama3 chat template
 
-chatml transforms for datasets with system, input, chosen, rejected ex. https://huggingface.co/datasets/argilla/distilabel-intel-orca-dpo-pairs
+带有 system、input、chosen、rejected 的数据集的 ChatML 转换，例如 https://huggingface.co/datasets/argilla/distilabel-intel-orca-dpo-pairs
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 prompt_strategies.bradley_terry.llama3.icr(cfg, **kwargs)
 ```
@@ -445,33 +445,33 @@ prompt_strategies.bradley_terry.llama3.icr(cfg, **kwargs)
 
 ## common.datasets
 
-**URL:** https://docs.axolotl.ai/docs/api/common.datasets.html
+**链接：** https://docs.axolotl.ai/docs/api/common.datasets.html
 
-**Contents:**
+**目录：**
 - common.datasets
-- Classes
+- 类
   - TrainDatasetMeta
-- Functions
+- 函数
   - load_datasets
-    - Parameters
-    - Returns
+    - 参数
+    - 返回
   - load_preference_datasets
-    - Parameters
-    - Returns
+    - 参数
+    - 返回
 
-Dataset loading utilities.
+数据集加载工具。
 
-Dataclass with fields for training and validation datasets and metadata.
+包含训练和验证数据集及元数据字段的数据类。
 
-Loads one or more training or evaluation datasets, calling axolotl.utils.data.prepare_datasets. Optionally, logs out debug information.
+加载一个或多个训练或评估数据集，调用 axolotl.utils.data.prepare_datasets。可选地记录调试信息。
 
-Loads one or more training or evaluation datasets for RL training using paired preference data, calling axolotl.utils.data.rl.prepare_preference_datasets. Optionally, logs out debug information.
+使用成对偏好数据加载一个或多个用于 RL 训练的训练或评估数据集，调用 axolotl.utils.data.rl.prepare_preference_datasets。可选地记录调试信息。
 
-Randomly sample num_samples samples with replacement from dataset.
+从数据集中有放回地随机采样 num_samples 个样本。
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 common.datasets.TrainDatasetMeta(
     train_dataset,
@@ -480,17 +480,17 @@ common.datasets.TrainDatasetMeta(
 )
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 common.datasets.load_datasets(cfg, cli_args=None, debug=False)
 ```
 
-Example 3 (python):
+示例 3 (python):
 ```python
 common.datasets.load_preference_datasets(cfg, cli_args=None)
 ```
 
-Example 4 (python):
+示例 4 (python):
 ```python
 common.datasets.sample_dataset(dataset, num_samples)
 ```
@@ -499,30 +499,30 @@ common.datasets.sample_dataset(dataset, num_samples)
 
 ## cli.train
 
-**URL:** https://docs.axolotl.ai/docs/api/cli.train.html
+**链接：** https://docs.axolotl.ai/docs/api/cli.train.html
 
-**Contents:**
+**目录：**
 - cli.train
-- Functions
+- 函数
   - do_cli
-    - Parameters
+    - 参数
   - do_train
-    - Parameters
+    - 参数
 
-CLI to run training on a model.
+命令行工具，用于 run training on a model.
 
-Parses axolotl config, CLI args, and calls do_train.
+解析 axolotl 配置、CLI 参数并调用 do_train。
 
 Trains a transformers model by first loading the dataset(s) specified in the axolotl config, and then calling axolotl.train.train. Also runs the plugin manager’s post_train_unload once training completes.
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 cli.train.do_cli(config=Path('examples/'), **kwargs)
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 cli.train.do_train(cfg, cli_args)
 ```
@@ -531,21 +531,21 @@ cli.train.do_train(cfg, cli_args)
 
 ## cli.utils.fetch
 
-**URL:** https://docs.axolotl.ai/docs/api/cli.utils.fetch.html
+**链接：** https://docs.axolotl.ai/docs/api/cli.utils.fetch.html
 
-**Contents:**
+**目录：**
 - cli.utils.fetch
-- Functions
+- 函数
   - fetch_from_github
-    - Parameters
+    - 参数
 
-Utilities for axolotl fetch CLI command.
+工具，用于 axolotl fetch CLI command.
 
 Sync files from a specific directory in the GitHub repository. Only downloads files that don’t exist locally or have changed.
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 cli.utils.fetch.fetch_from_github(dir_prefix, dest_dir=None, max_workers=5)
 ```
@@ -554,23 +554,23 @@ cli.utils.fetch.fetch_from_github(dir_prefix, dest_dir=None, max_workers=5)
 
 ## utils.tokenization
 
-**URL:** https://docs.axolotl.ai/docs/api/utils.tokenization.html
+**链接：** https://docs.axolotl.ai/docs/api/utils.tokenization.html
 
-**Contents:**
+**目录：**
 - utils.tokenization
-- Functions
+- 函数
   - color_token_for_rl_debug
   - process_tokens_for_rl_debug
 
-Module for tokenization utilities
+模块，用于 tokenization utilities
 
-Helper function to color tokens based on their type.
+辅助函数，用于 color tokens based on their type.
 
-Helper function to process and color tokens.
+辅助函数，用于 process and color tokens.
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 utils.tokenization.color_token_for_rl_debug(
     decoded_token,
@@ -580,7 +580,7 @@ utils.tokenization.color_token_for_rl_debug(
 )
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 utils.tokenization.process_tokens_for_rl_debug(
     tokens,
@@ -594,34 +594,34 @@ utils.tokenization.process_tokens_for_rl_debug(
 
 ## core.trainers.grpo.sampler
 
-**URL:** https://docs.axolotl.ai/docs/api/core.trainers.grpo.sampler.html
+**链接：** https://docs.axolotl.ai/docs/api/core.trainers.grpo.sampler.html
 
-**Contents:**
+**目录：**
 - core.trainers.grpo.sampler
-- Classes
+- 类
   - SequenceParallelRepeatRandomSampler
-    - Parameters
-    - Methods
+    - 参数
+    - 方法
       - set_epoch
-        - Parameters
+        - 参数
 
 core.trainers.grpo.sampler
 
-Repeat random sampler (similar to the one implemented in https://github.com/huggingface/trl/blob/main/trl/trainer/grpo_trainer.py) that adds sequence parallelism functionality; i.e., duplicating data across ranks in the same sequence parallel group.
+重复随机采样器（类似于 https://github.com/huggingface/trl/blob/main/trl/trainer/grpo_trainer.py 中实现的），增加了序列并行功能；即在同一序列并行组中的 rank 之间复制数据。
 
-Sampler for GRPO training with sequence parallelism.
+带有序列并行的 GRPO 训练采样器。
 
-This sampler ensures: - Ranks in the same sequence parallel (SP) group receive identical data. - Each index is repeated multiple times for sampling different completions. - Entire batches are repeated for reuse in multiple updates. - Data is properly distributed across SP groups.
+此采样器确保： - 同一序列并行 (SP) 组中的 rank 接收相同的数据。 - 每个索引重复多次以采样不同的补全。 - 整个批次重复用于多次更新。 - 数据在 SP 组之间正确分布。
 
-In the table below, the values represent dataset indices. Each SP group has context_parallel_size = 2 GPUs working together on the same data. There are 2 SP groups (SP0 and SP1), with world_size = 4 total GPUs.
+下表中，值表示数据集索引。每个 SP 组有 context_parallel_size = 2 个 GPU 共同处理相同的数据。有 2 个 SP 组（SP0 和 SP1），world_size = 4 个总 GPU。
 
 grad_accum=2 ▲ ▲ 0 0 [0 0 0 1 1 1] [2 2 2 3 3 3] <- SP groups get different data ▼ | 0 1 [0 0 0 1 1 1] [2 2 2 3 3 3] <- Same data for each SP group GPU | | 1 2 [0 0 0 1 1 1] [2 2 2 3 3 3] <- Repeat same indices for iterations num_iterations=2 ▼ 1 3 [0 0 0 1 1 1] [2 2 2 3 3 3] <- When using gradient accumulation
 
-Sets the epoch for this sampler.
+为此采样器设置 epoch。
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 core.trainers.grpo.sampler.SequenceParallelRepeatRandomSampler(
     dataset,
@@ -637,7 +637,7 @@ core.trainers.grpo.sampler.SequenceParallelRepeatRandomSampler(
 )
 ```
 
-Example 2 (unknown):
+示例 2 (unknown):
 ```unknown
 Sequence Parallel Groups
                                 |       SP0        |       SP1        |
@@ -646,14 +646,14 @@ Sequence Parallel Groups
                                     <----------> batch_size=2 per SP group
 ```
 
-Example 3 (unknown):
+示例 3 (unknown):
 ```unknown
 2       4         [4 4 4  5 5 5]     [6 6 6  7 7 7]   <- New batch of data indices
                  2       5         [4 4 4  5 5 5]     [6 6 6  7 7 7]
                                     ...
 ```
 
-Example 4 (python):
+示例 4 (python):
 ```python
 core.trainers.grpo.sampler.SequenceParallelRepeatRandomSampler.set_epoch(epoch)
 ```
@@ -662,32 +662,32 @@ core.trainers.grpo.sampler.SequenceParallelRepeatRandomSampler.set_epoch(epoch)
 
 ## evaluate
 
-**URL:** https://docs.axolotl.ai/docs/api/evaluate.html
+**链接：** https://docs.axolotl.ai/docs/api/evaluate.html
 
-**Contents:**
+**目录：**
 - evaluate
-- Functions
+- 函数
   - evaluate
-    - Parameters
-    - Returns
+    - 参数
+    - 返回
   - evaluate_dataset
-    - Parameters
-    - Returns
+    - 参数
+    - 返回
 
-Module for evaluating models.
+模块，用于 evaluating models.
 
-Evaluate a model on training and validation datasets.
+在训练和验证数据集上评估模型。
 
-Helper function to evaluate a single dataset.
+辅助函数，用于 evaluate a single dataset.
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 evaluate.evaluate(cfg, dataset_meta)
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 evaluate.evaluate_dataset(trainer, dataset, dataset_type, flash_optimum=False)
 ```
@@ -696,24 +696,24 @@ evaluate.evaluate_dataset(trainer, dataset, dataset_type, flash_optimum=False)
 
 ## utils.optimizers.adopt
 
-**URL:** https://docs.axolotl.ai/docs/api/utils.optimizers.adopt.html
+**链接：** https://docs.axolotl.ai/docs/api/utils.optimizers.adopt.html
 
-**Contents:**
+**目录：**
 - utils.optimizers.adopt
-- Functions
+- 函数
   - adopt
 
 utils.optimizers.adopt
 
-Copied from https://github.com/iShohei220/adopt
+复制自 https://github.com/iShohei220/adopt
 
 ADOPT: Modified Adam Can Converge with Any β2 with the Optimal Rate (2024) Taniguchi, Shohei and Harada, Keno and Minegishi, Gouki and Oshima, Yuta and Jeong, Seong Cheol and Nagahara, Go and Iiyama, Tomoshi and Suzuki, Masahiro and Iwasawa, Yusuke and Matsuo, Yutaka
 
-Functional API that performs ADOPT algorithm computation.
+执行 ADOPT 算法计算的函数式 API。
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 utils.optimizers.adopt.adopt(
     params,
@@ -744,11 +744,11 @@ utils.optimizers.adopt.adopt(
 
 ## prompt_tokenizers
 
-**URL:** https://docs.axolotl.ai/docs/api/prompt_tokenizers.html
+**链接：** https://docs.axolotl.ai/docs/api/prompt_tokenizers.html
 
-**Contents:**
+**目录：**
 - prompt_tokenizers
-- Classes
+- 类
   - AlpacaMultipleChoicePromptTokenizingStrategy
   - AlpacaPromptTokenizingStrategy
   - AlpacaReflectionPTStrategy
@@ -758,41 +758,41 @@ utils.optimizers.adopt.adopt(
   - InvalidDataException
   - JeopardyPromptTokenizingStrategy
 
-Module containing PromptTokenizingStrategy and Prompter classes
+包含 PromptTokenizingStrategy and Prompter classes 的模块
 
-Tokenizing strategy for Alpaca Multiple Choice prompts.
+Alpaca 多选题提示的分词策略。
 
-Tokenizing strategy for Alpaca prompts.
+Alpaca 提示的分词策略。
 
-Tokenizing strategy for Alpaca Reflection prompts.
+Alpaca Reflection 提示的分词策略。
 
-Abstract class for wrapping datasets for Chat Messages
+用于包装聊天消息数据集的抽象类
 
-Tokenizing strategy for GPTeacher prompts.
+GPTeacher 提示的分词策略。
 
-Tokenizing strategy for instruction-based prompts.
+基于指令的提示的分词策略。
 
-Exception raised when the data is invalid
+数据无效时抛出的异常
 
-Tokenizing strategy for Jeopardy prompts.
+Jeopardy 提示的分词策略。
 
-Tokenizing strategy for NomicGPT4All prompts.
+NomicGPT4All 提示的分词策略。
 
-Tokenizing strategy for OpenAssistant prompts.
+OpenAssistant 提示的分词策略。
 
-Abstract class for tokenizing strategies
+分词策略的抽象类
 
-Tokenizing strategy for Reflection prompts.
+Reflection 提示的分词策略。
 
-Tokenizing strategy for SummarizeTLDR prompts.
+SummarizeTLDR 提示的分词策略。
 
-Parses the tokenized prompt and append the tokenized input_ids, attention_mask and labels to the result
+解析已分词的提示并将分词后的 input_ids、attention_mask 和 labels 附加到结果中
 
-Returns the default values for the tokenize prompt function
+返回分词提示函数的默认值
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 prompt_tokenizers.AlpacaMultipleChoicePromptTokenizingStrategy(
     prompter,
@@ -802,7 +802,7 @@ prompt_tokenizers.AlpacaMultipleChoicePromptTokenizingStrategy(
 )
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 prompt_tokenizers.AlpacaPromptTokenizingStrategy(
     prompter,
@@ -812,7 +812,7 @@ prompt_tokenizers.AlpacaPromptTokenizingStrategy(
 )
 ```
 
-Example 3 (python):
+示例 3 (python):
 ```python
 prompt_tokenizers.AlpacaReflectionPTStrategy(
     prompter,
@@ -822,7 +822,7 @@ prompt_tokenizers.AlpacaReflectionPTStrategy(
 )
 ```
 
-Example 4 (python):
+示例 4 (python):
 ```python
 prompt_tokenizers.DatasetWrappingStrategy()
 ```
@@ -831,20 +831,20 @@ prompt_tokenizers.DatasetWrappingStrategy()
 
 ## cli.art
 
-**URL:** https://docs.axolotl.ai/docs/api/cli.art.html
+**链接：** https://docs.axolotl.ai/docs/api/cli.art.html
 
-**Contents:**
+**目录：**
 - cli.art
-- Functions
+- 函数
   - print_axolotl_text_art
 
-Axolotl ASCII logo utils.
+Axolotl ASCII 标志工具。
 
-Prints axolotl ASCII art.
+打印 axolotl ASCII 艺术。
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 cli.art.print_axolotl_text_art()
 ```
@@ -853,31 +853,31 @@ cli.art.print_axolotl_text_art()
 
 ## utils.callbacks.perplexity
 
-**URL:** https://docs.axolotl.ai/docs/api/utils.callbacks.perplexity.html
+**链接：** https://docs.axolotl.ai/docs/api/utils.callbacks.perplexity.html
 
-**Contents:**
+**目录：**
 - utils.callbacks.perplexity
-- Classes
+- 类
   - Perplexity
-    - Methods
+    - 方法
       - compute
 
 utils.callbacks.perplexity
 
-callback to calculate perplexity as an evaluation metric.
+作为评估指标计算困惑度的回调。
 
 Calculate perplexity as defined in https://huggingface.co/docs/transformers/en/perplexity. This is a custom variant that doesn’t re-tokenize the input or re-load the model.
 
-Compute perplexity in a fixed length sliding window across the sequence.
+在序列上的固定长度滑动窗口中计算困惑度。
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 utils.callbacks.perplexity.Perplexity(tokenizer, max_seq_len, stride=512)
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 utils.callbacks.perplexity.Perplexity.compute(model, references=None)
 ```
@@ -886,39 +886,39 @@ utils.callbacks.perplexity.Perplexity.compute(model, references=None)
 
 ## cli.utils.train
 
-**URL:** https://docs.axolotl.ai/docs/api/cli.utils.train.html
+**链接：** https://docs.axolotl.ai/docs/api/cli.utils.train.html
 
-**Contents:**
+**目录：**
 - cli.utils.train
-- Functions
+- 函数
   - build_command
-    - Parameters
-    - Returns
+    - 参数
+    - 返回
   - generate_config_files
-    - Parameters
+    - 参数
   - launch_training
 
-Utilities for axolotl train CLI command.
+工具，用于 axolotl train CLI command.
 
-Build command list from base command and options.
+从基础命令和选项构建命令列表。
 
-Generate list of configuration files to process. Yields a tuple of the configuration file name and a boolean indicating whether this is a group of configurations (i.e., a sweep).
+生成要处理的配置文件列表。返回配置文件名和布尔值的元组，布尔值指示这是否是一组配置（即扫描）。
 
-Execute training with the given configuration.
+使用给定配置执行训练。
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 cli.utils.train.build_command(base_cmd, options)
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 cli.utils.train.generate_config_files(config, sweep)
 ```
 
-Example 3 (python):
+示例 3 (python):
 ```python
 cli.utils.train.launch_training(
     cfg_file,
@@ -934,27 +934,27 @@ cli.utils.train.launch_training(
 
 ## cli.vllm_serve
 
-**URL:** https://docs.axolotl.ai/docs/api/cli.vllm_serve.html
+**链接：** https://docs.axolotl.ai/docs/api/cli.vllm_serve.html
 
-**Contents:**
+**目录：**
 - cli.vllm_serve
-- Classes
+- 类
   - AxolotlScriptArguments
-- Functions
+- 函数
   - do_vllm_serve
-    - Returns
+    - 返回
 
-CLI to start the vllm server for online RL
+命令行工具，用于 start the vllm server for online RL
 
-Additional arguments for the VLLM server
+的额外参数 the VLLM server
 
-Starts the VLLM server for serving LLM models used for online RL
+启动 VLLM 服务器，用于为在线 RL 服务的 LLM 模型
 
 Args :param cfg: Parsed doct of the YAML config :param cli_args: dict of additional command-line arguments of type VllmServeCliArgs
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 cli.vllm_serve.AxolotlScriptArguments(
     reasoning_parser='',
@@ -962,7 +962,7 @@ cli.vllm_serve.AxolotlScriptArguments(
 )
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 cli.vllm_serve.do_vllm_serve(config, cli_args)
 ```
@@ -971,11 +971,11 @@ cli.vllm_serve.do_vllm_serve(config, cli_args)
 
 ## convert
 
-**URL:** https://docs.axolotl.ai/docs/api/convert.html
+**链接：** https://docs.axolotl.ai/docs/api/convert.html
 
-**Contents:**
+**目录：**
 - convert
-- Classes
+- 类
   - FileReader
   - FileWriter
   - JsonParser
@@ -983,38 +983,38 @@ cli.vllm_serve.do_vllm_serve(config, cli_args)
   - JsonlSerializer
   - StdoutWriter
 
-Module containing File Reader, File Writer, Json Parser, and Jsonl Serializer classes
+包含 File Reader, File Writer, Json Parser, and Jsonl Serializer classes 的模块
 
-Reads a file and returns its contents as a string
+读取文件并以字符串形式返回其内容
 
-Writes a string to a file
+将字符串写入文件
 
-Parses a string as JSON and returns the result
+将字符串解析为 JSON 并返回结果
 
-Converts a JSON file to JSONL
+将 JSON 文件转换为 JSONL
 
-Serializes a list of JSON objects into a JSONL string
+将 JSON 对象列表序列化为 JSONL 字符串
 
-Writes a string to stdout
+将字符串写入标准输出
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 convert.FileReader()
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 convert.FileWriter(file_path)
 ```
 
-Example 3 (python):
+示例 3 (python):
 ```python
 convert.JsonParser()
 ```
 
-Example 4 (python):
+示例 4 (python):
 ```python
 convert.JsonToJsonlConverter(
     file_reader,
@@ -1028,36 +1028,36 @@ convert.JsonToJsonlConverter(
 
 ## monkeypatch.utils
 
-**URL:** https://docs.axolotl.ai/docs/api/monkeypatch.utils.html
+**链接：** https://docs.axolotl.ai/docs/api/monkeypatch.utils.html
 
-**Contents:**
+**目录：**
 - monkeypatch.utils
-- Functions
+- 函数
   - get_cu_seqlens
   - get_cu_seqlens_from_pos_ids
   - mask_2d_to_4d
 
-Shared utils for the monkeypatches
+猴子补丁的共享工具
 
-generate a cumulative sequence length mask for flash attention using attn mask
+使用注意力掩码为 flash attention 生成累积序列长度掩码
 
-generate a cumulative sequence length mask for flash attention using pos ids
+使用位置 ID 为 flash attention 生成累积序列长度掩码
 
-Expands attention_mask from [bsz, seq_len] to [bsz, 1, tgt_seq_len, src_seq_len]. This expansion handles packed sequences so that sequences share the same attention mask integer value when they attend to each other within that sequence. This expansion transforms the mask to lower triangular form to prevent future peeking.
+将 attention_mask 从 [bsz, seq_len] 扩展为 [bsz, 1, tgt_seq_len, src_seq_len]。此扩展处理打包序列，使得序列在同一序列内相互关注时共享相同的注意力掩码整数值。此扩展将掩码转换为下三角形式以防止未来偷看。
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 monkeypatch.utils.get_cu_seqlens(attn_mask)
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 monkeypatch.utils.get_cu_seqlens_from_pos_ids(position_ids)
 ```
 
-Example 3 (python):
+示例 3 (python):
 ```python
 monkeypatch.utils.mask_2d_to_4d(mask, dtype, tgt_len=None)
 ```
@@ -1066,25 +1066,25 @@ monkeypatch.utils.mask_2d_to_4d(mask, dtype, tgt_len=None)
 
 ## prompt_strategies.pygmalion
 
-**URL:** https://docs.axolotl.ai/docs/api/prompt_strategies.pygmalion.html
+**链接：** https://docs.axolotl.ai/docs/api/prompt_strategies.pygmalion.html
 
-**Contents:**
+**目录：**
 - prompt_strategies.pygmalion
-- Classes
+- 类
   - PygmalionPromptTokenizingStrategy
   - PygmalionPrompter
 
 prompt_strategies.pygmalion
 
-Module containing the PygmalionPromptTokenizingStrategy and PygmalionPrompter class
+包含 the PygmalionPromptTokenizingStrategy and PygmalionPrompter class 的模块
 
-Tokenizing strategy for Pygmalion.
+Pygmalion 的分词策略。
 
-Prompter for Pygmalion.
+Pygmalion 的提示器。
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 prompt_strategies.pygmalion.PygmalionPromptTokenizingStrategy(
     prompter,
@@ -1094,7 +1094,7 @@ prompt_strategies.pygmalion.PygmalionPromptTokenizingStrategy(
 )
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 prompt_strategies.pygmalion.PygmalionPrompter(*args, **kwargs)
 ```
@@ -1103,22 +1103,22 @@ prompt_strategies.pygmalion.PygmalionPrompter(*args, **kwargs)
 
 ## utils.callbacks.mlflow_
 
-**URL:** https://docs.axolotl.ai/docs/api/utils.callbacks.mlflow_.html
+**链接：** https://docs.axolotl.ai/docs/api/utils.callbacks.mlflow_.html
 
-**Contents:**
+**目录：**
 - utils.callbacks.mlflow_
-- Classes
+- 类
   - SaveAxolotlConfigtoMlflowCallback
 
 utils.callbacks.mlflow_
 
-MLFlow module for trainer callbacks
+用于训练器回调的 MLFlow 模块
 
-Callback to save axolotl config to mlflow
+回调，用于 save axolotl config to mlflow
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 utils.callbacks.mlflow_.SaveAxolotlConfigtoMlflowCallback(axolotl_config_path)
 ```
@@ -1127,28 +1127,28 @@ utils.callbacks.mlflow_.SaveAxolotlConfigtoMlflowCallback(axolotl_config_path)
 
 ## loaders.adapter
 
-**URL:** https://docs.axolotl.ai/docs/api/loaders.adapter.html
+**链接：** https://docs.axolotl.ai/docs/api/loaders.adapter.html
 
-**Contents:**
+**目录：**
 - loaders.adapter
-- Functions
+- 函数
   - setup_quantized_meta_for_peft
   - setup_quantized_peft_meta_for_training
 
-Adapter loading functionality, including LoRA / QLoRA and associated utils
+适配器加载功能，包括 LoRA / QLoRA 及相关工具
 
-Replaces quant_state.to with a dummy function to prevent PEFT from moving quant_state to meta device
+用虚拟函数替换 quant_state.to，防止 PEFT 将 quant_state 移动到 meta 设备
 
-Replaces dummy quant_state.to method with the original function to allow training to continue
+用原始函数替换虚拟 quant_state.to 方法，以允许训练继续
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 loaders.adapter.setup_quantized_meta_for_peft(model)
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 loaders.adapter.setup_quantized_peft_meta_for_training(model)
 ```
@@ -1157,20 +1157,20 @@ loaders.adapter.setup_quantized_peft_meta_for_training(model)
 
 ## cli.cloud.base
 
-**URL:** https://docs.axolotl.ai/docs/api/cli.cloud.base.html
+**链接：** https://docs.axolotl.ai/docs/api/cli.cloud.base.html
 
-**Contents:**
+**目录：**
 - cli.cloud.base
-- Classes
+- 类
   - Cloud
 
-base class for cloud platforms from cli
+CLI 云平台的基类
 
-Abstract base class for cloud platforms.
+抽象基类，用于 cloud platforms.
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 cli.cloud.base.Cloud()
 ```
@@ -1179,28 +1179,28 @@ cli.cloud.base.Cloud()
 
 ## monkeypatch.llama_attn_hijack_flash
 
-**URL:** https://docs.axolotl.ai/docs/api/monkeypatch.llama_attn_hijack_flash.html
+**链接：** https://docs.axolotl.ai/docs/api/monkeypatch.llama_attn_hijack_flash.html
 
-**Contents:**
+**目录：**
 - monkeypatch.llama_attn_hijack_flash
-- Functions
+- 函数
   - flashattn_forward_with_s2attn
 
 monkeypatch.llama_attn_hijack_flash
 
-Flash attention monkey patch for llama model
+Llama 模型的 Flash attention 猴子补丁
 
-Input shape: Batch x Time x Channel
+输入形状：Batch x Time x Channel
 
 From: https://github.com/dvlab-research/LongLoRA/blob/main/llama_attn_replace.py
 
 attention_mask: [bsz, q_len]
 
-cu_seqlens will be ignored if provided max_seqlen will be ignored if provided
+如果提供了 cu_seqlens 将被忽略 如果提供了 max_seqlen 将被忽略
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 monkeypatch.llama_attn_hijack_flash.flashattn_forward_with_s2attn(
     self,
@@ -1220,61 +1220,61 @@ monkeypatch.llama_attn_hijack_flash.flashattn_forward_with_s2attn(
 
 ## monkeypatch.llama_patch_multipack
 
-**URL:** https://docs.axolotl.ai/docs/api/monkeypatch.llama_patch_multipack.html
+**链接：** https://docs.axolotl.ai/docs/api/monkeypatch.llama_patch_multipack.html
 
-**Contents:**
+**目录：**
 - monkeypatch.llama_patch_multipack
 
 monkeypatch.llama_patch_multipack
 
-Patched LlamaAttention to use torch.nn.functional.scaled_dot_product_attention
+使用 torch.nn.functional.scaled_dot_product_attention 的补丁 LlamaAttention
 
 ---
 
 ## cli.inference
 
-**URL:** https://docs.axolotl.ai/docs/api/cli.inference.html
+**链接：** https://docs.axolotl.ai/docs/api/cli.inference.html
 
-**Contents:**
+**目录：**
 - cli.inference
-- Functions
+- 函数
   - do_cli
-    - Parameters
+    - 参数
   - do_inference
-    - Parameters
+    - 参数
   - do_inference_gradio
-    - Parameters
+    - 参数
   - get_multi_line_input
-    - Returns
+    - 返回
 
-CLI to run inference on a trained model.
+命令行工具，用于 run inference on a trained model.
 
-Parses axolotl config, CLI args, and calls do_inference or do_inference_gradio.
+解析 axolotl 配置、CLI 参数并调用 do_inference 或 do_inference_gradio。
 
-Runs inference on the command line in a loop. User input is accepted, a chat template is (optionally) applied, and the model specified in the axolotl config is used to generate completions according to a default generation config.
+在命令行上循环运行推理。接受用户输入，（可选）应用聊天模板，并使用 axolotl 配置中指定的模型根据默认生成配置生成补全。
 
-Runs inference in a Gradio interface. User input is accepted, a chat template is (optionally) applied, and the model specified in the axolotl config is used to generate completions according to a default generation config.
+在 Gradio 界面中运行推理。接受用户输入，（可选）应用聊天模板，并使用 axolotl 配置中指定的模型根据默认生成配置生成补全。
 
-Gets multi-line input from terminal.
+从终端获取多行输入。
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 cli.inference.do_cli(config=Path('examples/'), gradio=False, **kwargs)
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 cli.inference.do_inference(cfg, cli_args)
 ```
 
-Example 3 (python):
+示例 3 (python):
 ```python
 cli.inference.do_inference_gradio(cfg, cli_args)
 ```
 
-Example 4 (python):
+示例 4 (python):
 ```python
 cli.inference.get_multi_line_input()
 ```
@@ -1283,34 +1283,34 @@ cli.inference.get_multi_line_input()
 
 ## loaders.tokenizer
 
-**URL:** https://docs.axolotl.ai/docs/api/loaders.tokenizer.html
+**链接：** https://docs.axolotl.ai/docs/api/loaders.tokenizer.html
 
-**Contents:**
+**目录：**
 - loaders.tokenizer
-- Functions
+- 函数
   - load_tokenizer
   - modify_tokenizer_files
-    - Parameters
-    - Returns
+    - 参数
+    - 返回
 
-Tokenizer loading functionality and associated utils
+分词器加载功能及相关工具
 
-Load and configure the tokenizer based on the provided config.
+根据提供的配置加载并配置分词器。
 
-Modify tokenizer files to replace added_tokens strings, save to output directory, and return the path to the modified tokenizer.
+修改分词器文件以替换 added_tokens 字符串，保存到输出目录，并返回修改后的分词器路径。
 
-This only works with reserved tokens that were added to the tokenizer, not tokens already part of the vocab.
+这只适用于添加到分词器的保留令牌，不适用于已经是词汇表一部分的令牌。
 
 Ref: https://github.com/huggingface/transformers/issues/27974#issuecomment-1854188941
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 loaders.tokenizer.load_tokenizer(cfg)
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 loaders.tokenizer.modify_tokenizer_files(
     tokenizer_path,
@@ -1323,25 +1323,25 @@ loaders.tokenizer.modify_tokenizer_files(
 
 ## cli.utils.sweeps
 
-**URL:** https://docs.axolotl.ai/docs/api/cli.utils.sweeps.html
+**链接：** https://docs.axolotl.ai/docs/api/cli.utils.sweeps.html
 
-**Contents:**
+**目录：**
 - cli.utils.sweeps
-- Functions
+- 函数
   - generate_sweep_configs
-    - Parameters
-    - Returns
-    - Example
+    - 参数
+    - 返回
+    - 示例
 
-Utilities for handling sweeps over configs for axolotl train CLI command
+工具，用于 handling sweeps over configs for axolotl train CLI command
 
-Recursively generates all possible configurations by applying sweeps to the base config.
+通过对基础配置应用扫描来递归生成所有可能的配置。
 
 sweeps_config = { ‘learning_rate’: [0.1, 0.01], ’_’: [ {‘load_in_8bit’: True, ‘adapter’: ‘lora’}, {‘load_in_4bit’: True, ‘adapter’: ‘qlora’} ] }
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 cli.utils.sweeps.generate_sweep_configs(base_config, sweeps_config)
 ```
@@ -1350,11 +1350,11 @@ cli.utils.sweeps.generate_sweep_configs(base_config, sweeps_config)
 
 ## prompt_strategies.dpo.chatml
 
-**URL:** https://docs.axolotl.ai/docs/api/prompt_strategies.dpo.chatml.html
+**链接：** https://docs.axolotl.ai/docs/api/prompt_strategies.dpo.chatml.html
 
-**Contents:**
+**目录：**
 - prompt_strategies.dpo.chatml
-- Functions
+- 函数
   - argilla_chat
   - icr
   - intel
@@ -1362,34 +1362,34 @@ cli.utils.sweeps.generate_sweep_configs(base_config, sweeps_config)
 
 prompt_strategies.dpo.chatml
 
-DPO strategies for chatml
+ChatML 的 DPO 策略
 
-for argilla/dpo-mix-7k conversations
+用于 argilla/dpo-mix-7k 对话
 
-chatml transforms for datasets with system, input, chosen, rejected ex. https://huggingface.co/datasets/argilla/distilabel-intel-orca-dpo-pairs
+带有 system、input、chosen、rejected 的数据集的 ChatML 转换，例如 https://huggingface.co/datasets/argilla/distilabel-intel-orca-dpo-pairs
 
-For Intel Orca DPO Pairs
+用于 Intel Orca DPO 对
 
-for ultrafeedback binarized conversations
+用于 ultrafeedback 二值化对话
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 prompt_strategies.dpo.chatml.argilla_chat(cfg, **kwargs)
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 prompt_strategies.dpo.chatml.icr(cfg, **kwargs)
 ```
 
-Example 3 (python):
+示例 3 (python):
 ```python
 prompt_strategies.dpo.chatml.intel(cfg, **kwargs)
 ```
 
-Example 4 (python):
+示例 4 (python):
 ```python
 prompt_strategies.dpo.chatml.ultra(cfg, **kwargs)
 ```
@@ -1398,21 +1398,21 @@ prompt_strategies.dpo.chatml.ultra(cfg, **kwargs)
 
 ## cli.quantize
 
-**URL:** https://docs.axolotl.ai/docs/api/cli.quantize.html
+**链接：** https://docs.axolotl.ai/docs/api/cli.quantize.html
 
-**Contents:**
+**目录：**
 - cli.quantize
-- Functions
+- 函数
   - do_quantize
-    - Parameters
+    - 参数
 
-CLI to post-training quantize a model using torchao
+命令行工具，用于 post-training quantize a model using torchao
 
 Quantizes a model’s model’s weights
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 cli.quantize.do_quantize(config, cli_args)
 ```
@@ -1421,29 +1421,29 @@ cli.quantize.do_quantize(config, cli_args)
 
 ## utils.dict
 
-**URL:** https://docs.axolotl.ai/docs/api/utils.dict.html
+**链接：** https://docs.axolotl.ai/docs/api/utils.dict.html
 
-**Contents:**
+**目录：**
 - utils.dict
-- Classes
+- 类
   - DictDefault
-- Functions
+- 函数
   - remove_none_values
 
-Module containing the DictDefault class
+包含 the DictDefault class 的模块
 
-A Dict that returns None instead of returning empty Dict for missing keys.
+对于缺失的键返回 None 而不是返回空 Dict 的字典。
 
-Remove null from a dictionary-like obj or list. These can appear due to Dataset loading causing schema merge. See https://github.com/axolotl-ai-cloud/axolotl/pull/2909
+从类似字典的对象或列表中删除 null。这些可能是由于数据集加载导致模式合并而出现的。 See https://github.com/axolotl-ai-cloud/axolotl/pull/2909
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 utils.dict.DictDefault()
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 utils.dict.remove_none_values(obj)
 ```
@@ -1452,9 +1452,9 @@ utils.dict.remove_none_values(obj)
 
 ## API Reference
 
-**URL:** https://docs.axolotl.ai/docs/api/
+**链接：** https://docs.axolotl.ai/docs/api/
 
-**Contents:**
+**目录：**
 - API Reference
 - Core
 - CLI
@@ -1466,94 +1466,94 @@ utils.dict.remove_none_values(obj)
 - Kernels
 - Monkey Patches
 
-Core functionality for training
+核心训练功能
 
-Command-line interface
+命令行接口
 
-Training implementations
+训练实现
 
-Functionality for loading and patching models, tokenizers, etc.
+加载和修补模型、分词器等的功能
 
-Mixin classes for augmenting trainers
+用于增强训练器的 Mixin 类
 
-Context managers for altering trainer behaviors
+用于改变训练器行为的上下文管理器
 
-Prompt formatting strategies
+提示格式化策略
 
-Low-level performance optimizations
+底层性能优化
 
-Runtime patches for model optimizations
+模型优化的运行时补丁
 
-Pydantic data models for Axolotl config
+Pydantic 数据模型，用于 Axolotl config
 
-Third-party integrations and extensions
+第三方集成和扩展
 
-Common utilities and shared functionality
+公共工具和共享功能
 
-Custom model implementations
+自定义模型实现
 
-Data processing utilities
+数据处理工具
 
 ---
 
 ## monkeypatch.lora_kernels
 
-**URL:** https://docs.axolotl.ai/docs/api/monkeypatch.lora_kernels.html
+**链接：** https://docs.axolotl.ai/docs/api/monkeypatch.lora_kernels.html
 
-**Contents:**
+**目录：**
 - monkeypatch.lora_kernels
-- Classes
+- 类
   - FakeMLP
-- Functions
+- 函数
   - apply_lora_kernel_patches
-    - Parameters
-    - Returns
-    - Raises
-    - Note
+    - 参数
+    - 返回
+    - 异常
+    - 注意
   - get_attention_cls_from_config
 
 monkeypatch.lora_kernels
 
-Module for patching custom LoRA Triton kernels and torch.autograd functions.
+模块，用于修补自定义 LoRA Triton 内核和 torch.autograd 函数。
 
-placeholder MLP for triton patching
+用于 triton 修补的占位符 MLP
 
-Applies optimized Triton kernel patches to a PEFT model.
+将优化的 Triton 内核补丁应用到 PEFT 模型。
 
-Patches a PEFT model with optimized implementations for MLP and attention computations. The optimizations include custom Triton kernels for activation functions and specialized autograd functions for LoRA computations.
+用优化的 MLP 和注意力计算实现修补 PEFT 模型。优化包括用于激活函数的自定义 Triton 内核和用于 LoRA 计算的专用 autograd 函数。
 
 The optimizations require LoRA adapters with no dropout and no bias terms. The function will skip patching if these conditions aren’t met.
 
-Get the appropriate attention class by inspecting the model config. Uses dynamic import to support any model architecture that follows the standard transformers naming convention.
+通过检查模型配置获取适当的注意力类。使用动态导入支持任何遵循标准 transformers 命名约定的模型架构。
 
-Get the layers of the model. Handles text-only and multimodal models.
+获取模型的层。处理纯文本和多模态模型。
 
-Original implementation of output projection without optimizations.
+没有优化的输出投影的原始实现。
 
-Original implementation of QKV projection without optimizations.
+没有优化的 QKV 投影的原始实现。
 
-Given an axolotl config, this method patches the inferred attention class forward pass with optimized LoRA implementations.
+给定 axolotl 配置，此方法用优化的 LoRA 实现修补推断的注意力类前向传递。
 
-It modifies the attention class to use optimized QKV and output projections. The original implementation is preserved and can be restored if needed.
+它修改注意力类以使用优化的 QKV 和输出投影。原始实现被保留，如果需要可以恢复。
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 monkeypatch.lora_kernels.FakeMLP(gate_proj, up_proj, down_proj)
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 monkeypatch.lora_kernels.apply_lora_kernel_patches(model, cfg)
 ```
 
-Example 3 (python):
+示例 3 (python):
 ```python
 monkeypatch.lora_kernels.get_attention_cls_from_config(cfg)
 ```
 
-Example 4 (python):
+示例 4 (python):
 ```python
 monkeypatch.lora_kernels.get_layers(model)
 ```
@@ -1562,30 +1562,30 @@ monkeypatch.lora_kernels.get_layers(model)
 
 ## monkeypatch.stablelm_attn_hijack_flash
 
-**URL:** https://docs.axolotl.ai/docs/api/monkeypatch.stablelm_attn_hijack_flash.html
+**链接：** https://docs.axolotl.ai/docs/api/monkeypatch.stablelm_attn_hijack_flash.html
 
-**Contents:**
+**目录：**
 - monkeypatch.stablelm_attn_hijack_flash
-- Functions
+- 函数
   - repeat_kv
   - rotate_half
 
 monkeypatch.stablelm_attn_hijack_flash
 
-PyTorch StableLM Epoch model.
+PyTorch StableLM Epoch 模型。
 
-This is the equivalent of torch.repeat_interleave(x, dim=1, repeats=n_rep). The hidden states go from (batch, num_key_value_heads, seqlen, head_dim) to (batch, num_attention_heads, seqlen, head_dim)
+这相当于 torch.repeat_interleave(x, dim=1, repeats=n_rep)。隐藏状态从 (batch, num_key_value_heads, seqlen, head_dim) 变为 (batch, num_attention_heads, seqlen, head_dim)
 
-Rotates half the hidden dims of the input.
+旋转输入的隐藏维度的一半。
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 monkeypatch.stablelm_attn_hijack_flash.repeat_kv(hidden_states, n_rep)
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 monkeypatch.stablelm_attn_hijack_flash.rotate_half(x)
 ```
@@ -1594,26 +1594,26 @@ monkeypatch.stablelm_attn_hijack_flash.rotate_half(x)
 
 ## core.trainers.mixins.rng_state_loader
 
-**URL:** https://docs.axolotl.ai/docs/api/core.trainers.mixins.rng_state_loader.html
+**链接：** https://docs.axolotl.ai/docs/api/core.trainers.mixins.rng_state_loader.html
 
-**Contents:**
+**目录：**
 - core.trainers.mixins.rng_state_loader
-- Classes
+- 类
   - RngLoaderMixin
 
 core.trainers.mixins.rng_state_loader
 
-Temporary fix/override for bug in resume from checkpoint
+从检查点恢复中的错误的临时修复/覆盖
 
 See https://github.com/huggingface/transformers/pull/37162
 
 TODO: Remove when upstream added PR to release
 
-mixin for method override to load RNG states from a checkpoint
+用于从检查点加载 RNG 状态的方法覆盖的 mixin
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 core.trainers.mixins.rng_state_loader.RngLoaderMixin()
 ```
@@ -1622,22 +1622,22 @@ core.trainers.mixins.rng_state_loader.RngLoaderMixin()
 
 ## core.trainers.utils
 
-**URL:** https://docs.axolotl.ai/docs/api/core.trainers.utils.html
+**链接：** https://docs.axolotl.ai/docs/api/core.trainers.utils.html
 
-**Contents:**
+**目录：**
 - core.trainers.utils
 
-Utils for Axolotl trainers
+Axolotl 训练器的工具
 
 ---
 
 ## core.training_args
 
-**URL:** https://docs.axolotl.ai/docs/api/core.training_args.html
+**链接：** https://docs.axolotl.ai/docs/api/core.training_args.html
 
-**Contents:**
+**目录：**
 - core.training_args
-- Classes
+- 类
   - AxolotlCPOConfig
   - AxolotlKTOConfig
   - AxolotlORPOConfig
@@ -1645,40 +1645,40 @@ Utils for Axolotl trainers
   - AxolotlRewardConfig
   - AxolotlTrainingArguments
 
-extra axolotl specific training args
+额外的 axolotl 特定训练参数
 
-CPO config for CPO training
+CPO 训练的 CPO 配置
 
-KTO config for KTO training
+KTO 训练的 KTO 配置
 
-ORPO config for ORPO training
+ORPO 训练的 ORPO 配置
 
-PRM config for PRM training
+PRM 训练的 PRM 配置
 
-Reward config for Reward training
+Reward 训练的 Reward 配置
 
-Training arguments for Causal trainer
+Causal 训练器的训练参数
 
 This code is duplicated due to HF TrainingArguments not setting output_dir with a default value so it can’t be used as a mixin.
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 core.training_args.AxolotlCPOConfig(simpo_gamma=None)
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 core.training_args.AxolotlKTOConfig()
 ```
 
-Example 3 (python):
+示例 3 (python):
 ```python
 core.training_args.AxolotlORPOConfig()
 ```
 
-Example 4 (python):
+示例 4 (python):
 ```python
 core.training_args.AxolotlPRMConfig()
 ```
@@ -1687,62 +1687,62 @@ core.training_args.AxolotlPRMConfig()
 
 ## monkeypatch.btlm_attn_hijack_flash
 
-**URL:** https://docs.axolotl.ai/docs/api/monkeypatch.btlm_attn_hijack_flash.html
+**链接：** https://docs.axolotl.ai/docs/api/monkeypatch.btlm_attn_hijack_flash.html
 
-**Contents:**
+**目录：**
 - monkeypatch.btlm_attn_hijack_flash
 
 monkeypatch.btlm_attn_hijack_flash
 
-Flash attention monkey patch for cerebras btlm model
+Cerebras BTLM 模型的 Flash attention 猴子补丁
 
 ---
 
 ## prompt_strategies.dpo.passthrough
 
-**URL:** https://docs.axolotl.ai/docs/api/prompt_strategies.dpo.passthrough.html
+**链接：** https://docs.axolotl.ai/docs/api/prompt_strategies.dpo.passthrough.html
 
-**Contents:**
+**目录：**
 - prompt_strategies.dpo.passthrough
 
 prompt_strategies.dpo.passthrough
 
-DPO prompt strategies passthrough/zero-processing strategy
+DPO 提示策略直通/零处理策略
 
 ---
 
 ## kernels.swiglu
 
-**URL:** https://docs.axolotl.ai/docs/api/kernels.swiglu.html
+**链接：** https://docs.axolotl.ai/docs/api/kernels.swiglu.html
 
-**Contents:**
+**目录：**
 - kernels.swiglu
-- Functions
+- 函数
   - swiglu_backward
-    - Parameters
-    - Returns
+    - 参数
+    - 返回
   - swiglu_forward
-    - Parameters
-    - Returns
+    - 参数
+    - 返回
 
-Module for definition of SwiGLU Triton kernels.
+模块，用于 definition of SwiGLU Triton kernels.
 
 See “GLU Variants Improve Transformer” (https://arxiv.org/abs/2002.05202).
 
 Credit to unsloth (https://unsloth.ai/) for inspiration for this implementation.
 
-SwiGLU backward pass using in-place operations.
+使用原地操作的 SwiGLU 反向传递。
 
-SwiGLU forward pass. Computes SwiGLU activation: x * sigmoid(x) * up, where x is the gate tensor.
+SwiGLU 前向传递。计算 SwiGLU 激活：x * sigmoid(x) * up，其中 x 是门控张量。
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 kernels.swiglu.swiglu_backward(grad_output, gate, up)
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 kernels.swiglu.swiglu_forward(gate, up)
 ```
@@ -1751,29 +1751,29 @@ kernels.swiglu.swiglu_forward(gate, up)
 
 ## core.trainers.grpo.trainer
 
-**URL:** https://docs.axolotl.ai/docs/api/core.trainers.grpo.trainer.html
+**链接：** https://docs.axolotl.ai/docs/api/core.trainers.grpo.trainer.html
 
-**Contents:**
+**目录：**
 - core.trainers.grpo.trainer
-- Classes
+- 类
   - AxolotlGRPOSequenceParallelTrainer
-    - Methods
+    - 方法
       - get_train_dataloader
   - AxolotlGRPOTrainer
 
 core.trainers.grpo.trainer
 
-Axolotl GRPO trainers (with and without sequence parallelism handling)
+Axolotl GRPO 训练器（带和不带序列并行处理）
 
-Extend the base GRPOTrainer for sequence parallelism handling
+扩展基类 GRPOTrainer 以处理序列并行
 
-Get dataloader for training
+获取用于训练的数据加载器
 
-Extend the base GRPOTrainer for axolotl helpers
+扩展基类 GRPOTrainer 以提供 axolotl 辅助功能
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 core.trainers.grpo.trainer.AxolotlGRPOSequenceParallelTrainer(
     model,
@@ -1790,13 +1790,13 @@ core.trainers.grpo.trainer.AxolotlGRPOSequenceParallelTrainer(
 )
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 core.trainers.grpo.trainer.AxolotlGRPOSequenceParallelTrainer.get_train_dataloader(
 )
 ```
 
-Example 3 (python):
+示例 3 (python):
 ```python
 core.trainers.grpo.trainer.AxolotlGRPOTrainer(*args, **kwargs)
 ```
@@ -1805,25 +1805,25 @@ core.trainers.grpo.trainer.AxolotlGRPOTrainer(*args, **kwargs)
 
 ## prompt_strategies.user_defined
 
-**URL:** https://docs.axolotl.ai/docs/api/prompt_strategies.user_defined.html
+**链接：** https://docs.axolotl.ai/docs/api/prompt_strategies.user_defined.html
 
-**Contents:**
+**目录：**
 - prompt_strategies.user_defined
-- Classes
+- 类
   - UserDefinedDatasetConfig
   - UserDefinedPromptTokenizationStrategy
 
 prompt_strategies.user_defined
 
-User Defined prompts with configuration from the YML config
+使用 YML 配置的用户定义提示
 
-dataclass configuration representing a userdefined dataset type
+表示用户定义数据集类型的数据类配置
 
-Prompt Tokenization Strategy for user defined prompts
+用户定义提示的分词策略
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 prompt_strategies.user_defined.UserDefinedDatasetConfig(
     system_prompt='',
@@ -1837,7 +1837,7 @@ prompt_strategies.user_defined.UserDefinedDatasetConfig(
 )
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 prompt_strategies.user_defined.UserDefinedPromptTokenizationStrategy(
     prompter,
@@ -1851,38 +1851,38 @@ prompt_strategies.user_defined.UserDefinedPromptTokenizationStrategy(
 
 ## utils.schemas.training
 
-**URL:** https://docs.axolotl.ai/docs/api/utils.schemas.training.html
+**链接：** https://docs.axolotl.ai/docs/api/utils.schemas.training.html
 
-**Contents:**
+**目录：**
 - utils.schemas.training
-- Classes
+- 类
   - HyperparametersConfig
   - JaggedLRConfig
   - LrGroup
 
 utils.schemas.training
 
-Pydantic models for training hyperparameters
+Pydantic 模型，用于 training hyperparameters
 
-Training hyperparams configuration subset
+Training hyperparams 配置子集
 
-JaggedLR configuration subset, can be used w/ ReLoRA training
+JaggedLR 配置子集, can be used w/ ReLoRA training
 
-Custom learning rate group configuration
+自定义学习率组配置
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 utils.schemas.training.HyperparametersConfig()
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 utils.schemas.training.JaggedLRConfig()
 ```
 
-Example 3 (python):
+示例 3 (python):
 ```python
 utils.schemas.training.LrGroup()
 ```
@@ -1891,38 +1891,38 @@ utils.schemas.training.LrGroup()
 
 ## utils.quantization
 
-**URL:** https://docs.axolotl.ai/docs/api/utils.quantization.html
+**链接：** https://docs.axolotl.ai/docs/api/utils.quantization.html
 
-**Contents:**
+**目录：**
 - utils.quantization
-- Functions
+- 函数
   - convert_qat_model
   - get_quantization_config
-    - Parameters
-    - Returns
-    - Raises
+    - 参数
+    - 返回
+    - 异常
   - prepare_model_for_qat
-    - Parameters
-    - Raises
+    - 参数
+    - 异常
 
-Utilities for quantization including QAT and PTQ using torchao.
+工具，用于 quantization including QAT and PTQ using torchao.
 
-This function converts a QAT model which has fake quantized layers back to the original model.
+此函数将具有伪量化层的 QAT 模型转换回原始模型。
 
-This function is used to build a post-training quantization config.
+此函数用于构建训练后量化配置。
 
 This function is used to prepare a model for QAT by swapping the model’s linear layers with fake quantized linear layers, and optionally the embedding weights with fake quantized embedding weights.
 
-This function is used to quantize a model.
+此函数用于量化模型。
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 utils.quantization.convert_qat_model(model, quantize_embedding=False)
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 utils.quantization.get_quantization_config(
     weight_dtype,
@@ -1931,7 +1931,7 @@ utils.quantization.get_quantization_config(
 )
 ```
 
-Example 3 (python):
+示例 3 (python):
 ```python
 utils.quantization.prepare_model_for_qat(
     model,
@@ -1942,7 +1942,7 @@ utils.quantization.prepare_model_for_qat(
 )
 ```
 
-Example 4 (python):
+示例 4 (python):
 ```python
 utils.quantization.quantize_model(
     model,
@@ -1957,45 +1957,45 @@ utils.quantization.quantize_model(
 
 ## logging_config
 
-**URL:** https://docs.axolotl.ai/docs/api/logging_config.html
+**链接：** https://docs.axolotl.ai/docs/api/logging_config.html
 
-**Contents:**
+**目录：**
 - logging_config
-- Classes
+- 类
   - AxolotlLogger
   - AxolotlOrWarnErrorFilter
   - ColorfulFormatter
-- Functions
+- 函数
   - configure_logging
 
-Common logging module for axolotl.
+axolotl 的公共日志模块。
 
-Logger that applies filtering to non-axolotl loggers.
+对非 axolotl 日志器应用过滤的日志器。
 
-Allows ANY WARNING or higher (unless overridden by LOG_LEVEL). Allows axolotl.* at INFO or higher (unless overridden by AXOLOTL_LOG_LEVEL). Drops all other records (i.e. non-axolotl.INFO, DEBUG, etc. by default).
+允许任何 WARNING 或更高级别（除非被 LOG_LEVEL 覆盖）。允许 axolotl.* 的 INFO 或更高级别（除非被 AXOLOTL_LOG_LEVEL 覆盖）。丢弃所有其他记录（即默认情况下非 axolotl 的 INFO、DEBUG 等）。
 
-Formatter to add coloring to log messages by log type
+根据日志类型为日志消息添加颜色的格式化器
 
-Configure with default logging
+使用默认日志配置
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 logging_config.AxolotlLogger(name, level=logging.NOTSET)
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 logging_config.AxolotlOrWarnErrorFilter(**kwargs)
 ```
 
-Example 3 (python):
+示例 3 (python):
 ```python
 logging_config.ColorfulFormatter()
 ```
 
-Example 4 (python):
+示例 4 (python):
 ```python
 logging_config.configure_logging()
 ```
@@ -2004,22 +2004,22 @@ logging_config.configure_logging()
 
 ## prompt_strategies.stepwise_supervised
 
-**URL:** https://docs.axolotl.ai/docs/api/prompt_strategies.stepwise_supervised.html
+**链接：** https://docs.axolotl.ai/docs/api/prompt_strategies.stepwise_supervised.html
 
-**Contents:**
+**目录：**
 - prompt_strategies.stepwise_supervised
-- Classes
+- 类
   - StepwiseSupervisedPromptTokenizingStrategy
 
 prompt_strategies.stepwise_supervised
 
-Module for stepwise datasets, typically including a prompt and reasoning traces, and (optionally) per-step, or per-prompt-trace labels for reward modelling.
+模块，用于 stepwise datasets, typically including a prompt and reasoning traces, and (optionally) per-step, or per-prompt-trace labels for reward modelling.
 
-Tokenizing strategy for supervised stepwise datasets, typically used for COT-reasoning. These datasets should include the following columns: - prompt: the prompt text - completions: a list of n completion steps - labels: a list of n labels indicating the “correctness” of each step
+用于监督逐步数据集的分词策略，通常用于 COT 推理。这些数据集应包含以下列： - prompt: 提示文本 - completions：n 个补全步骤的列表 - labels: a list of n labels indicating the “correctness” of each step
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 prompt_strategies.stepwise_supervised.StepwiseSupervisedPromptTokenizingStrategy(
     tokenizer,
@@ -2034,36 +2034,36 @@ prompt_strategies.stepwise_supervised.StepwiseSupervisedPromptTokenizingStrategy
 
 ## utils.schemas.model
 
-**URL:** https://docs.axolotl.ai/docs/api/utils.schemas.model.html
+**链接：** https://docs.axolotl.ai/docs/api/utils.schemas.model.html
 
-**Contents:**
+**目录：**
 - utils.schemas.model
-- Classes
+- 类
   - ModelInputConfig
   - ModelOutputConfig
   - SpecialTokensConfig
 
-Pydantic models for model input / output, etc. configuration
+Pydantic 模型，用于 model input / output, etc. configuration
 
-Model configuration subset
+Model 配置子集
 
-model save configuration subset
+model save 配置子集
 
-Special tokens configuration subset
+Special tokens 配置子集
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 utils.schemas.model.ModelInputConfig()
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 utils.schemas.model.ModelOutputConfig()
 ```
 
-Example 3 (python):
+示例 3 (python):
 ```python
 utils.schemas.model.SpecialTokensConfig()
 ```
@@ -2072,44 +2072,44 @@ utils.schemas.model.SpecialTokensConfig()
 
 ## utils.schemas.enums
 
-**URL:** https://docs.axolotl.ai/docs/api/utils.schemas.enums.html
+**链接：** https://docs.axolotl.ai/docs/api/utils.schemas.enums.html
 
-**Contents:**
+**目录：**
 - utils.schemas.enums
-- Classes
+- 类
   - ChatTemplate
   - CustomSupportedOptimizers
   - RLType
   - RingAttnFunc
 
-Enums for Axolotl input config
+Axolotl 输入配置的枚举
 
-Chat templates configuration subset
+Chat templates 配置子集
 
-Custom supported optimizers
+自定义支持的优化器
 
-RL trainer type configuration subset
+RL trainer type 配置子集
 
-Enum class for supported ring-flash-attn implementations
+支持的 ring-flash-attn 实现的枚举类
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 utils.schemas.enums.ChatTemplate()
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 utils.schemas.enums.CustomSupportedOptimizers()
 ```
 
-Example 3 (python):
+示例 3 (python):
 ```python
 utils.schemas.enums.RLType()
 ```
 
-Example 4 (python):
+示例 4 (python):
 ```python
 utils.schemas.enums.RingAttnFunc()
 ```
@@ -2118,47 +2118,47 @@ utils.schemas.enums.RingAttnFunc()
 
 ## core.trainers.trl
 
-**URL:** https://docs.axolotl.ai/docs/api/core.trainers.trl.html
+**链接：** https://docs.axolotl.ai/docs/api/core.trainers.trl.html
 
-**Contents:**
+**目录：**
 - core.trainers.trl
-- Classes
+- 类
   - AxolotlCPOTrainer
   - AxolotlKTOTrainer
   - AxolotlORPOTrainer
   - AxolotlPRMTrainer
   - AxolotlRewardTrainer
 
-Module for TRL RL trainers
+模块，用于 TRL RL trainers
 
-Extend the base CPOTrainer for axolotl helpers
+扩展基类 CPOTrainer 以提供 axolotl 辅助功能
 
-Extend the base KTOTrainer for axolotl helpers
+扩展基类 KTOTrainer 以提供 axolotl 辅助功能
 
-Extend the base ORPOTrainer for axolotl helpers
+扩展基类 ORPOTrainer 以提供 axolotl 辅助功能
 
-Extend the base trl.PRMTrainer for axolotl helpers
+扩展基类 trl.PRMTrainer 以提供 axolotl 辅助功能
 
-Extend the base RewardTrainer for axolotl helpers
+扩展基类 RewardTrainer 以提供 axolotl 辅助功能
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 core.trainers.trl.AxolotlCPOTrainer(*args, **kwargs)
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 core.trainers.trl.AxolotlKTOTrainer(*args, **kwargs)
 ```
 
-Example 3 (python):
+示例 3 (python):
 ```python
 core.trainers.trl.AxolotlORPOTrainer(*args, **kwargs)
 ```
 
-Example 4 (python):
+示例 4 (python):
 ```python
 core.trainers.trl.AxolotlPRMTrainer(*args, **kwargs)
 ```
@@ -2167,39 +2167,39 @@ core.trainers.trl.AxolotlPRMTrainer(*args, **kwargs)
 
 ## utils.schedulers
 
-**URL:** https://docs.axolotl.ai/docs/api/utils.schedulers.html
+**链接：** https://docs.axolotl.ai/docs/api/utils.schedulers.html
 
-**Contents:**
+**目录：**
 - utils.schedulers
-- Classes
+- 类
   - InterpolatingLogScheduler
   - JaggedLRRestartScheduler
   - RexLR
-    - Parameters
-- Functions
+    - 参数
+- 函数
   - get_cosine_schedule_with_min_lr
     - Create a learning rate schedule which has
   - get_cosine_schedule_with_quadratic_warmup
 
-Module for custom LRScheduler class
+模块，用于 custom LRScheduler class
 
-A scheduler that interpolates learning rates in a logarithmic fashion
+以对数方式插值学习率的调度器
 
-Wraps another scheduler to apply per-lora-restart learning rate warmups.
+包装另一个调度器以应用每个 lora 重启的学习率预热。
 
-Reflected Exponential (REX) learning rate scheduler.
+反射指数 (REX) 学习率调度器。
 
-Create a schedule with a learning rate that decreases following the values of the cosine function between the initial lr set in the optimizer to 0, after a warmup period during which it increases linearly between 0 and the initial lr set in the optimizer.
-
-torch.optim.lr_scheduler.LambdaLR with the appropriate schedule.
-
-Implementation of Continual Pre-Training of Large Language Models: How to (re)warm your model? (https://arxiv.org/pdf/2308.04014.pdf) Create a schedule with a learning rate that decreases following the values of the cosine function between the initial lr set in the optimizer to min_lr_ratio until num_training_steps * constant_lr_ratio, after constant_rate returns constant value of min_rate , after a warmup period during which it increases linearly between 0 and the initial lr set in the optimizer.
+创建一个学习率调度，在预热期间从 0 到优化器中设置的初始 lr 线性增加后，按照余弦函数的值从优化器中设置的初始 lr 降到 0。
 
 torch.optim.lr_scheduler.LambdaLR with the appropriate schedule.
 
-**Examples:**
+大语言模型持续预训练的实现：如何（重新）预热你的模型？ (https://arxiv.org/pdf/2308.04014.pdf) Create a schedule with a learning rate that decreases following the values of the cosine function between the initial lr set in the optimizer to min_lr_ratio until num_training_steps * constant_lr_ratio, after constant_rate returns constant value of min_rate , after a warmup period during which it increases linearly between 0 and the initial lr set in the optimizer.
 
-Example 1 (python):
+torch.optim.lr_scheduler.LambdaLR with the appropriate schedule.
+
+**示例：**
+
+示例 1 (python):
 ```python
 utils.schedulers.InterpolatingLogScheduler(
     optimizer,
@@ -2210,7 +2210,7 @@ utils.schedulers.InterpolatingLogScheduler(
 )
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 utils.schedulers.JaggedLRRestartScheduler(
     optimizer,
@@ -2222,7 +2222,7 @@ utils.schedulers.JaggedLRRestartScheduler(
 )
 ```
 
-Example 3 (python):
+示例 3 (python):
 ```python
 utils.schedulers.RexLR(
     optimizer,
@@ -2234,7 +2234,7 @@ utils.schedulers.RexLR(
 )
 ```
 
-Example 4 (python):
+示例 4 (python):
 ```python
 utils.schedulers.get_cosine_schedule_with_min_lr(
     optimizer,
@@ -2248,31 +2248,31 @@ utils.schedulers.get_cosine_schedule_with_min_lr(
 
 ## cli.merge_lora
 
-**URL:** https://docs.axolotl.ai/docs/api/cli.merge_lora.html
+**链接：** https://docs.axolotl.ai/docs/api/cli.merge_lora.html
 
-**Contents:**
+**目录：**
 - cli.merge_lora
-- Functions
+- 函数
   - do_cli
-    - Parameters
-    - Raises
+    - 参数
+    - 异常
   - do_merge_lora
-    - Parameters
+    - 参数
 
-CLI to merge a trained LoRA into a base model.
+命令行工具，用于 merge a trained LoRA into a base model.
 
 Parses axolotl config, CLI args, and calls do_merge_lora. Note that various config values will be overwritten to allow the LoRA merge logic to work as expected (load_in_8bit=False, load_in4bit=False, flash_attention=False, etc.).
 
 Calls transformers’ merge_and_unload on the model given in the axolotl config along with the LoRA adapters to combine them into a single base model.
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 cli.merge_lora.do_cli(config=Path('examples/'), **kwargs)
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 cli.merge_lora.do_merge_lora(cfg)
 ```
@@ -2281,11 +2281,11 @@ cli.merge_lora.do_merge_lora(cfg)
 
 ## prompt_strategies.alpaca_w_system
 
-**URL:** https://docs.axolotl.ai/docs/api/prompt_strategies.alpaca_w_system.html
+**链接：** https://docs.axolotl.ai/docs/api/prompt_strategies.alpaca_w_system.html
 
-**Contents:**
+**目录：**
 - prompt_strategies.alpaca_w_system
-- Classes
+- 类
   - InstructionWSystemPromptTokenizingStrategy
   - OpenOrcaPromptTokenizingStrategy
   - OpenOrcaSystemDataPrompter
@@ -2293,19 +2293,19 @@ cli.merge_lora.do_merge_lora(cfg)
 
 prompt_strategies.alpaca_w_system
 
-Prompt strategies loader for alpaca instruction datasets with system prompts
+带有系统提示的 alpaca 指令数据集的提示策略加载器
 
-Tokenizing strategy for instruction-based prompts.
+基于指令的提示的分词策略。
 
-Tokenizing strategy for OpenOrca datasets
+OpenOrca 数据集的分词策略
 
-Alpaca Style Prompter that uses system prompts from the dataset, with OpenOrca prompts
+使用数据集中的系统提示的 Alpaca 风格提示器，带有 OpenOrca 提示
 
-Alpaca Style Prompter that uses system prompts from the dataset
+使用数据集中的系统提示的 Alpaca 风格提示器
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 prompt_strategies.alpaca_w_system.InstructionWSystemPromptTokenizingStrategy(
     prompter,
@@ -2315,7 +2315,7 @@ prompt_strategies.alpaca_w_system.InstructionWSystemPromptTokenizingStrategy(
 )
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 prompt_strategies.alpaca_w_system.OpenOrcaPromptTokenizingStrategy(
     prompter,
@@ -2325,14 +2325,14 @@ prompt_strategies.alpaca_w_system.OpenOrcaPromptTokenizingStrategy(
 )
 ```
 
-Example 3 (python):
+示例 3 (python):
 ```python
 prompt_strategies.alpaca_w_system.OpenOrcaSystemDataPrompter(
     prompt_style=PromptStyle.INSTRUCT.value,
 )
 ```
 
-Example 4 (python):
+示例 4 (python):
 ```python
 prompt_strategies.alpaca_w_system.SystemDataPrompter(
     prompt_style=PromptStyle.INSTRUCT.value,
@@ -2343,50 +2343,50 @@ prompt_strategies.alpaca_w_system.SystemDataPrompter(
 
 ## loaders.patch_manager
 
-**URL:** https://docs.axolotl.ai/docs/api/loaders.patch_manager.html
+**链接：** https://docs.axolotl.ai/docs/api/loaders.patch_manager.html
 
-**Contents:**
+**目录：**
 - loaders.patch_manager
-- Classes
+- 类
   - PatchManager
-    - Attributes
-    - Methods
+    - 属性
+    - 方法
       - apply_post_model_load_patches
       - apply_post_plugin_pre_model_load_patches
       - apply_pre_model_load_patches
 
 loaders.patch_manager
 
-Patch manager class implementation to complement axolotl.loaders.ModelLoader.
+补充 axolotl.loaders.ModelLoader 的补丁管理器类实现。
 
-Applies pre- and post-model load patches for various fixes and optimizations.
+应用预和后模型加载补丁以进行各种修复和优化。
 
-Manages the application of patches during the model loading process.
+管理模型加载过程中补丁的应用。
 
-Apply patches that require the model instance.
+应用需要模型实例的补丁。
 
-Apply post plugin-pre_model_load load patches based on config.
+根据配置应用后插件预模型加载补丁。
 
-Apply pre-model load patches based on config.
+根据配置应用预模型加载补丁。
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 loaders.patch_manager.PatchManager(cfg, model_config, inference=False)
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 loaders.patch_manager.PatchManager.apply_post_model_load_patches(model)
 ```
 
-Example 3 (python):
+示例 3 (python):
 ```python
 loaders.patch_manager.PatchManager.apply_post_plugin_pre_model_load_patches()
 ```
 
-Example 4 (python):
+示例 4 (python):
 ```python
 loaders.patch_manager.PatchManager.apply_pre_model_load_patches()
 ```
@@ -2395,44 +2395,44 @@ loaders.patch_manager.PatchManager.apply_pre_model_load_patches()
 
 ## utils.schemas.peft
 
-**URL:** https://docs.axolotl.ai/docs/api/utils.schemas.peft.html
+**链接：** https://docs.axolotl.ai/docs/api/utils.schemas.peft.html
 
-**Contents:**
+**目录：**
 - utils.schemas.peft
-- Classes
+- 类
   - LoftQConfig
   - LoraConfig
   - PeftConfig
   - ReLoRAConfig
 
-Pydantic models for PEFT-related configuration
+Pydantic 模型，用于 PEFT-related configuration
 
-LoftQ configuration subset
+LoftQ 配置子集
 
-Peft / LoRA configuration subset
+Peft / LoRA 配置子集
 
-peftq configuration subset
+peftq 配置子集
 
-ReLoRA configuration subset
+ReLoRA 配置子集
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 utils.schemas.peft.LoftQConfig()
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 utils.schemas.peft.LoraConfig()
 ```
 
-Example 3 (python):
+示例 3 (python):
 ```python
 utils.schemas.peft.PeftConfig()
 ```
 
-Example 4 (python):
+示例 4 (python):
 ```python
 utils.schemas.peft.ReLoRAConfig()
 ```
@@ -2441,9 +2441,9 @@ utils.schemas.peft.ReLoRAConfig()
 
 ## common.const
 
-**URL:** https://docs.axolotl.ai/docs/api/common.const.html
+**链接：** https://docs.axolotl.ai/docs/api/common.const.html
 
-**Contents:**
+**目录：**
 - common.const
 
 Various shared constants
@@ -2452,22 +2452,22 @@ Various shared constants
 
 ## prompt_strategies.kto.user_defined
 
-**URL:** https://docs.axolotl.ai/docs/api/prompt_strategies.kto.user_defined.html
+**链接：** https://docs.axolotl.ai/docs/api/prompt_strategies.kto.user_defined.html
 
-**Contents:**
+**目录：**
 - prompt_strategies.kto.user_defined
 
 prompt_strategies.kto.user_defined
 
-User-defined KTO strategies
+用户定义的 KTO 策略
 
 ---
 
 ## prompt_strategies.base
 
-**URL:** https://docs.axolotl.ai/docs/api/prompt_strategies.base.html
+**链接：** https://docs.axolotl.ai/docs/api/prompt_strategies.base.html
 
-**Contents:**
+**目录：**
 - prompt_strategies.base
 
 prompt_strategies.base
@@ -2478,23 +2478,23 @@ module for base dataset transform strategies
 
 ## cli.delinearize_llama4
 
-**URL:** https://docs.axolotl.ai/docs/api/cli.delinearize_llama4.html
+**链接：** https://docs.axolotl.ai/docs/api/cli.delinearize_llama4.html
 
-**Contents:**
+**目录：**
 - cli.delinearize_llama4
-- Functions
+- 函数
   - do_cli
-    - Parameters
+    - 参数
 
 cli.delinearize_llama4
 
-CLI tool to delinearize quantized/Linearized Llama-4 models.
+去线性化量化/线性化 Llama-4 模型的 CLI 工具。
 
-Convert a patched HF format Llama4 model (with separated projections) back to the original HF format (with fused projections).
+将修补的 HF 格式 Llama4 模型（带有分离的投影）转换回原始 HF 格式（带有融合的投影）。
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 cli.delinearize_llama4.do_cli(model, output)
 ```
@@ -2503,91 +2503,91 @@ cli.delinearize_llama4.do_cli(model, output)
 
 ## integrations.base
 
-**URL:** https://docs.axolotl.ai/docs/api/integrations.base.html
+**链接：** https://docs.axolotl.ai/docs/api/integrations.base.html
 
-**Contents:**
+**目录：**
 - integrations.base
-- Classes
+- 类
   - BaseOptimizerFactory
-    - Methods
+    - 方法
       - get_decay_parameter_names
   - BasePlugin
-    - Note
-    - Methods
+    - 注意
+    - 方法
       - add_callbacks_post_trainer
-        - Parameters
+        - 参数
 
-Base class for all plugins.
+基类，用于 all plugins.
 
-A plugin is a reusable, modular, and self-contained piece of code that extends the functionality of Axolotl. Plugins can be used to integrate third-party models, modify the training process, or add new features.
+插件是可重用、模块化和独立的代码片段，用于扩展 Axolotl 的功能。插件可用于集成第三方模型、修改训练过程或添加新功能。
 
-To create a new plugin, you need to inherit from the BasePlugin class and implement the required methods.
+要创建新插件，你需要继承 BasePlugin 类并实现所需的方法。
 
-Base class for factories to create custom optimizers
+基类，用于 factories to create custom optimizers
 
-Get all parameter names that weight decay will be applied to.
+获取将应用权重衰减的所有参数名称。
 
-This function filters out parameters in two ways: 1. By layer type (instances of layers specified in ALL_LAYERNORM_LAYERS) 2. By parameter name patterns (containing ‘bias’, or variation of ‘norm’)
+此函数以两种方式过滤参数： 1. 按层类型（ALL_LAYERNORM_LAYERS 中指定的层实例） 2. By parameter name patterns (containing ‘bias’, or variation of ‘norm’)
 
-Base class for all plugins. Defines the interface for plugin methods.
+基类，用于 all plugins. Defines the interface for plugin methods.
 
-A plugin is a reusable, modular, and self-contained piece of code that extends the functionality of Axolotl. Plugins can be used to integrate third-party models, modify the training process, or add new features.
+插件是可重用、模块化和独立的代码片段，用于扩展 Axolotl 的功能。插件可用于集成第三方模型、修改训练过程或添加新功能。
 
-To create a new plugin, you need to inherit from the BasePlugin class and implement the required methods.
+要创建新插件，你需要继承 BasePlugin 类并实现所需的方法。
 
-Plugin methods include: - register(cfg): Registers the plugin with the given configuration. - load_datasets(cfg): Loads and preprocesses the dataset for training. - pre_model_load(cfg): Performs actions before the model is loaded. - post_model_build(cfg, model): Performs actions after the model is loaded, but before LoRA adapters are applied. - pre_lora_load(cfg, model): Performs actions before LoRA weights are loaded. - post_lora_load(cfg, model): Performs actions after LoRA weights are loaded. - post_model_load(cfg, model): Performs actions after the model is loaded, inclusive of any adapters. - post_trainer_create(cfg, trainer): Performs actions after the trainer is created. - create_optimizer(cfg, trainer): Creates and returns an optimizer for training. - create_lr_scheduler(cfg, trainer, optimizer, num_training_steps): Creates and returns a learning rate scheduler. - add_callbacks_pre_trainer(cfg, model): Adds callbacks to the trainer before training. - add_callbacks_post_trainer(cfg, trainer): Adds callbacks to the trainer after training.
+插件方法包括： - register(cfg): 使用给定配置注册插件。 - load_datasets(cfg): 加载并预处理训练数据集。 - pre_model_load(cfg): 在加载模型之前执行操作。 - post_model_build(cfg, model): Performs actions after the model is loaded, but before LoRA adapters are applied. - pre_lora_load(cfg, model): 在加载 LoRA 权重之前执行操作。 - post_lora_load(cfg, model): 在加载 LoRA 权重之后执行操作。 - post_model_load(cfg, model): Performs actions after the model is loaded, inclusive of any adapters. - post_trainer_create(cfg, trainer): 在创建训练器之后执行操作。 - create_optimizer(cfg, trainer): 创建并返回用于训练的优化器。 - create_lr_scheduler(cfg, trainer, optimizer, num_training_steps): 创建并返回学习率调度器。 - add_callbacks_pre_trainer(cfg, model): 在训练之前向训练器添加回调。 - add_callbacks_post_trainer(cfg, trainer): Adds callbacks to the trainer after training.
 
-Adds callbacks to the trainer after creating the trainer. This is useful for callbacks that require access to the model or trainer.
+在创建训练器之后向训练器添加回调。这对于需要访问模型或训练器的回调很有用。
 
-Set up callbacks before creating the trainer.
+在创建训练器之前设置回调。
 
-Creates and returns a learning rate scheduler.
+创建并返回学习率调度器。
 
-Creates and returns an optimizer for training.
+创建并返回用于训练的优化器。
 
-Returns a custom class for the collator.
+返回整理器的自定义类。
 
 Returns a pydantic model for the plugin’s input arguments.
 
-Returns a custom class for the trainer.
+返回训练器的自定义类。
 
-Returns custom training arguments to set on TrainingArgs.
+返回要在 TrainingArgs 上设置的自定义训练参数。
 
 Returns a dataclass model for the plugin’s training arguments.
 
-Loads and preprocesses the dataset for training.
+加载并预处理训练数据集。
 
-Performs actions after LoRA weights are loaded.
+在加载 LoRA 权重之后执行操作。
 
-Performs actions after the model is built/loaded, but before any adapters are applied.
+在构建/加载模型之后、应用任何适配器之前执行操作。
 
-Performs actions after the model is loaded.
+在加载模型之后执行操作。
 
-Performs actions after training is complete.
+训练完成后执行操作。
 
-Performs actions after training is complete and the model is unloaded.
+训练完成且模型卸载后执行操作。
 
-Performs actions after the trainer is created.
+在创建训练器之后执行操作。
 
-Performs actions before LoRA weights are loaded.
+在加载 LoRA 权重之前执行操作。
 
-Performs actions before the model is loaded.
+在加载模型之前执行操作。
 
 Registers the plugin with the given configuration as an unparsed dict.
 
-The PluginManager class is responsible for loading and managing plugins. It should be a singleton so it can be accessed from anywhere in the codebase.
+PluginManager 类负责加载和管理插件。它应该是单例的，以便可以从代码库的任何地方访问它。
 
-Key methods include: - get_instance(): Static method to get the singleton instance of PluginManager. - register(plugin_name: str): Registers a new plugin by its name. - pre_model_load(cfg): Calls the pre_model_load method of all registered plugins.
+Key methods include: - get_instance(): 获取 PluginManager 单例实例的静态方法。 - register(plugin_name: str): 按名称注册新插件。 - pre_model_load(cfg): 调用所有已注册插件的 pre_model_load 方法。
 
-Calls the add_callbacks_post_trainer method of all registered plugins.
+调用所有已注册插件的 add_callbacks_post_trainer 方法。
 
-Calls the add_callbacks_pre_trainer method of all registered plugins.
+调用所有已注册插件的 add_callbacks_pre_trainer 方法。
 
-Calls the create_lr_scheduler method of all registered plugins and returns the first non-None scheduler.
+调用所有已注册插件的 create_lr_scheduler 方法并返回第一个非 None 的调度器。
 
-Calls the create_optimizer method of all registered plugins and returns the first non-None optimizer.
+调用所有已注册插件的 create_optimizer 方法并返回第一个非 None 的优化器。
 
-Calls the get_collator_cls_and_kwargs method of all registered plugins and returns the first non-None collator class.
+调用所有已注册插件的 get_collator_cls_and_kwargs 方法并返回第一个非 None 的整理器类。
 
 Parameters: cfg (dict): The configuration for the plugins. is_eval (bool): Whether this is an eval split.
 
@@ -2597,9 +2597,9 @@ Returns a list of Pydantic classes for all registered plugins’ input arguments
 
 Returns the singleton instance of PluginManager. If the instance doesn’t exist, it creates a new one.
 
-Calls the get_trainer_cls method of all registered plugins and returns the first non-None trainer class.
+调用所有已注册插件的 get_trainer_cls 方法并返回第一个非 None 的训练器类。
 
-Calls the get_training_args method of all registered plugins and returns the combined training arguments.
+调用所有已注册插件的 get_training_args 方法并返回组合的训练参数。
 
 Parameters: cfg (dict): The configuration for the plugins.
 
@@ -2609,48 +2609,48 @@ Returns a list of dataclasses for all registered plugins’ training args mixins
 
 Returns: list[str]: A list of dataclsses
 
-Calls the load_datasets method of each registered plugin.
+调用每个已注册插件的 load_datasets 方法。
 
-Calls the post_lora_load method of all registered plugins.
+调用所有已注册插件的 post_lora_load 方法。
 
-Calls the post_model_build method of all registered plugins after the model has been built / loaded, but before any adapters have been applied.
+在构建/加载模型之后、应用任何适配器之前，调用所有已注册插件的 post_model_build 方法。
 
-Calls the post_model_load method of all registered plugins after the model has been loaded inclusive of any adapters.
+在加载模型（包括任何适配器）之后，调用所有已注册插件的 post_model_load 方法。
 
-Calls the post_train method of all registered plugins.
+调用所有已注册插件的 post_train 方法。
 
-Calls the post_train_unload method of all registered plugins.
+调用所有已注册插件的 post_train_unload 方法。
 
-Calls the post_trainer_create method of all registered plugins.
+调用所有已注册插件的 post_trainer_create 方法。
 
-Calls the pre_lora_load method of all registered plugins.
+调用所有已注册插件的 pre_lora_load 方法。
 
-Calls the pre_model_load method of all registered plugins.
+调用所有已注册插件的 pre_model_load 方法。
 
-Registers a new plugin by its name.
+按名称注册新插件。
 
-Loads a plugin based on the given plugin name.
+根据给定的插件名称加载插件。
 
 The plugin name should be in the format “module_name.class_name”. This function splits the plugin name into module and class, imports the module, retrieves the class from the module, and creates an instance of the class.
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 integrations.base.BaseOptimizerFactory()
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 integrations.base.BaseOptimizerFactory.get_decay_parameter_names(model)
 ```
 
-Example 3 (python):
+示例 3 (python):
 ```python
 integrations.base.BasePlugin()
 ```
 
-Example 4 (python):
+示例 4 (python):
 ```python
 integrations.base.BasePlugin.add_callbacks_post_trainer(cfg, trainer)
 ```
@@ -2659,47 +2659,47 @@ integrations.base.BasePlugin.add_callbacks_post_trainer(cfg, trainer)
 
 ## prompt_strategies.chat_template
 
-**URL:** https://docs.axolotl.ai/docs/api/prompt_strategies.chat_template.html
+**链接：** https://docs.axolotl.ai/docs/api/prompt_strategies.chat_template.html
 
-**Contents:**
+**目录：**
 - prompt_strategies.chat_template
-- Classes
+- 类
   - ChatTemplatePrompter
-    - Methods
+    - 方法
       - build_prompt
-        - Parameters
+        - 参数
   - ChatTemplateStrategy
-    - Methods
+    - 方法
       - find_first_eot_token
       - find_turn
 
 prompt_strategies.chat_template
 
-HF Chat Templates prompt strategy
+HF 聊天模板提示策略
 
-Prompter for HF chat templates
+HF 聊天模板的提示器
 
-Build a prompt from a conversation.
+从对话构建提示。
 
-Tokenizing strategy for instruction-based prompts.
+基于指令的提示的分词策略。
 
-Find the first EOT token in the input_ids starting from start_idx.
+从 start_idx 开始在 input_ids 中查找第一个 EOT 令牌。
 
-Locate the starting and ending indices of the specified turn in a conversation.
+定位对话中指定轮次的起始和结束索引。
 
-Public method that can handle either a single prompt or a batch of prompts.
+可以处理单个提示或一批提示的公共方法。
 
-Mistral prompter for chat template.
+聊天模板的 Mistral 提示器。
 
-Mistral strategy for chat template.
+聊天模板的 Mistral 策略。
 
-Find the first EOT token in the input_ids starting from start_idx.
+从 start_idx 开始在 input_ids 中查找第一个 EOT 令牌。
 
-Load chat template strategy based on configuration.
+根据配置加载聊天模板策略。
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 prompt_strategies.chat_template.ChatTemplatePrompter(
     tokenizer,
@@ -2720,7 +2720,7 @@ prompt_strategies.chat_template.ChatTemplatePrompter(
 )
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 prompt_strategies.chat_template.ChatTemplatePrompter.build_prompt(
     conversation,
@@ -2730,7 +2730,7 @@ prompt_strategies.chat_template.ChatTemplatePrompter.build_prompt(
 )
 ```
 
-Example 3 (python):
+示例 3 (python):
 ```python
 prompt_strategies.chat_template.ChatTemplateStrategy(
     prompter,
@@ -2745,7 +2745,7 @@ prompt_strategies.chat_template.ChatTemplateStrategy(
 )
 ```
 
-Example 4 (python):
+示例 4 (python):
 ```python
 prompt_strategies.chat_template.ChatTemplateStrategy.find_first_eot_token(
     input_ids,
@@ -2757,28 +2757,28 @@ prompt_strategies.chat_template.ChatTemplateStrategy.find_first_eot_token(
 
 ## kernels.quantize
 
-**URL:** https://docs.axolotl.ai/docs/api/kernels.quantize.html
+**链接：** https://docs.axolotl.ai/docs/api/kernels.quantize.html
 
-**Contents:**
+**目录：**
 - kernels.quantize
-- Functions
+- 函数
   - dequantize
-    - Parameters
-    - Returns
-    - Raises
-    - Note
+    - 参数
+    - 返回
+    - 异常
+    - 注意
 
-Dequantization utilities for bitsandbytes integration.
+bitsandbytes 集成的反量化工具。
 
-Fast NF4 dequantization using bitsandbytes CUDA kernels.
+使用 bitsandbytes CUDA 内核的快速 NF4 反量化。
 
 Performs efficient dequantization of weights from NF4 format using bitsandbytes’ optimized CUDA implementations. Supports both legacy list and new QuantState formats.
 
-Uses CUDA streams for better performance when available in newer bitsandbytes versions (>0.43.3).
+在较新的 bitsandbytes 版本（>0.43.3）中可用时，使用 CUDA 流以获得更好的性能。
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 kernels.quantize.dequantize(W, quant_state=None, out=None)
 ```
@@ -2787,22 +2787,22 @@ kernels.quantize.dequantize(W, quant_state=None, out=None)
 
 ## integrations.spectrum.args
 
-**URL:** https://docs.axolotl.ai/docs/api/integrations.spectrum.args.html
+**链接：** https://docs.axolotl.ai/docs/api/integrations.spectrum.args.html
 
-**Contents:**
+**目录：**
 - integrations.spectrum.args
-- Classes
+- 类
   - SpectrumArgs
 
 integrations.spectrum.args
 
-Module for handling Spectrum input arguments.
+模块，用于 handling Spectrum input arguments.
 
-Input args for Spectrum.
+的输入参数 Spectrum.
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 integrations.spectrum.args.SpectrumArgs()
 ```
@@ -2811,11 +2811,11 @@ integrations.spectrum.args.SpectrumArgs()
 
 ## prompt_strategies.alpaca_chat
 
-**URL:** https://docs.axolotl.ai/docs/api/prompt_strategies.alpaca_chat.html
+**链接：** https://docs.axolotl.ai/docs/api/prompt_strategies.alpaca_chat.html
 
-**Contents:**
+**目录：**
 - prompt_strategies.alpaca_chat
-- Classes
+- 类
   - AlpacaChatPrompter
   - AlpacaConcisePrompter
   - AlpacaQAPromptTokenizingStrategy
@@ -2824,33 +2824,33 @@ integrations.spectrum.args.SpectrumArgs()
 
 prompt_strategies.alpaca_chat
 
-Module for Alpaca prompt strategy classes
+模块，用于 Alpaca prompt strategy classes
 
-Alpaca Chat Prompter extending the system prompt to for chat-instruct answers
+扩展系统提示以用于聊天指令回答的 Alpaca 聊天提示器
 
-Alpaca Prompter extending the system prompt to ask for concise chat-instruct answers
+扩展系统提示以请求简洁聊天指令回答的 Alpaca 提示器
 
-Tokenizing strategy for AlpacaQA
+AlpacaQA 的分词策略
 
-Tokenizing strategy for CamelAI datasets
+CamelAI 数据集的分词策略
 
-Null Prompter with no system prompts
+没有系统提示的空提示器
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 prompt_strategies.alpaca_chat.AlpacaChatPrompter()
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 prompt_strategies.alpaca_chat.AlpacaConcisePrompter(
     prompt_style=PromptStyle.INSTRUCT.value,
 )
 ```
 
-Example 3 (python):
+示例 3 (python):
 ```python
 prompt_strategies.alpaca_chat.AlpacaQAPromptTokenizingStrategy(
     prompter,
@@ -2860,7 +2860,7 @@ prompt_strategies.alpaca_chat.AlpacaQAPromptTokenizingStrategy(
 )
 ```
 
-Example 4 (python):
+示例 4 (python):
 ```python
 prompt_strategies.alpaca_chat.CamelAIPromptTokenizingStrategy(
     prompter,
@@ -2874,20 +2874,20 @@ prompt_strategies.alpaca_chat.CamelAIPromptTokenizingStrategy(
 
 ## utils.collators.mamba
 
-**URL:** https://docs.axolotl.ai/docs/api/utils.collators.mamba.html
+**链接：** https://docs.axolotl.ai/docs/api/utils.collators.mamba.html
 
-**Contents:**
+**目录：**
 - utils.collators.mamba
-- Classes
+- 类
   - MambaDataCollator
 
 utils.collators.mamba
 
-Collator for State Space Models (Mamba)
+状态空间模型 (Mamba) 的整理器
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 utils.collators.mamba.MambaDataCollator(tokenizer)
 ```
@@ -2896,22 +2896,22 @@ utils.collators.mamba.MambaDataCollator(tokenizer)
 
 ## prompt_strategies.messages.chat
 
-**URL:** https://docs.axolotl.ai/docs/api/prompt_strategies.messages.chat.html
+**链接：** https://docs.axolotl.ai/docs/api/prompt_strategies.messages.chat.html
 
-**Contents:**
+**目录：**
 - prompt_strategies.messages.chat
-- Classes
+- 类
   - ChatMessageDatasetWrappingStrategy
 
 prompt_strategies.messages.chat
 
-Chat dataset wrapping strategy for new internal messages representations
+用于新内部消息表示的聊天数据集包装策略
 
-Chat dataset wrapping strategy for new internal messages representations
+用于新内部消息表示的聊天数据集包装策略
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 prompt_strategies.messages.chat.ChatMessageDatasetWrappingStrategy(
     processor,
@@ -2925,57 +2925,57 @@ prompt_strategies.messages.chat.ChatMessageDatasetWrappingStrategy(
 
 ## train
 
-**URL:** https://docs.axolotl.ai/docs/api/train.html
+**链接：** https://docs.axolotl.ai/docs/api/train.html
 
-**Contents:**
+**目录：**
 - train
-- Functions
+- 函数
   - create_model_card
-    - Parameters
+    - 参数
   - execute_training
-    - Parameters
+    - 参数
   - handle_untrained_tokens_fix
-    - Parameters
+    - 参数
   - save_initial_configs
-    - Parameters
+    - 参数
 
-Prepare and train a model on a dataset. Can also infer from a model or merge lora
+在数据集上准备和训练模型。也可以从模型推理或合并 lora
 
-Create a model card for the trained model if needed.
+如果需要，为训练的模型创建模型卡。
 
-Execute the training process with appropriate SDP kernel configurations.
+使用适当的 SDP 内核配置执行训练过程。
 
-Apply fixes for untrained tokens if configured.
+如果配置，应用未训练令牌的修复。
 
-Save initial configurations before training.
+在训练前保存初始配置。
 
-Save the trained model according to configuration and training setup.
+根据配置和训练设置保存训练的模型。
 
-Load the tokenizer, processor (for multimodal models), and model based on configuration.
+根据配置加载分词器、处理器（用于多模态模型）和模型。
 
-Load model, tokenizer, trainer, etc. Helper function to encapsulate the full trainer setup.
+加载模型、分词器、训练器等。封装完整训练器设置的辅助函数。
 
-Set up the Axolotl badge and add the Axolotl config to the model card if available.
+设置 Axolotl 徽章，如果可用，将 Axolotl 配置添加到模型卡。
 
-Set up the reference model for RL training if needed.
+如果需要，为 RL 训练设置参考模型。
 
-Set up signal handler for graceful termination.
+设置信号处理程序以进行优雅终止。
 
-Train a model on the given dataset.
+在给定数据集上训练模型。
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 train.create_model_card(cfg, trainer)
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 train.execute_training(cfg, trainer, resume_from_checkpoint)
 ```
 
-Example 3 (python):
+示例 3 (python):
 ```python
 train.handle_untrained_tokens_fix(
     cfg,
@@ -2986,7 +2986,7 @@ train.handle_untrained_tokens_fix(
 )
 ```
 
-Example 4 (python):
+示例 4 (python):
 ```python
 train.save_initial_configs(cfg, tokenizer, model, peft_config, processor)
 ```
@@ -2995,22 +2995,22 @@ train.save_initial_configs(cfg, tokenizer, model, peft_config, processor)
 
 ## cli.utils.load
 
-**URL:** https://docs.axolotl.ai/docs/api/cli.utils.load.html
+**链接：** https://docs.axolotl.ai/docs/api/cli.utils.load.html
 
-**Contents:**
+**目录：**
 - cli.utils.load
-- Functions
+- 函数
   - load_model_and_tokenizer
-    - Parameters
-    - Returns
+    - 参数
+    - 返回
 
-Utilities for model, tokenizer, etc. loading.
+工具，用于 model, tokenizer, etc. loading.
 
-Helper function for loading a model, tokenizer, and processor specified in the given axolotl config.
+用于加载给定 axolotl 配置中指定的模型、分词器和处理器的辅助函数。
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 cli.utils.load.load_model_and_tokenizer(cfg, inference=False)
 ```
@@ -3019,29 +3019,29 @@ cli.utils.load.load_model_and_tokenizer(cfg, inference=False)
 
 ## loaders.model
 
-**URL:** https://docs.axolotl.ai/docs/api/loaders.model.html
+**链接：** https://docs.axolotl.ai/docs/api/loaders.model.html
 
-**Contents:**
+**目录：**
 - loaders.model
-- Classes
+- 类
   - ModelLoader
     - The loading process includes
-    - Attributes
-    - Methods
+    - 属性
+    - 方法
       - load
-        - Returns
+        - 返回
 
-Model loader class implementation for loading, configuring, and patching various models.
+用于加载、配置和修补各种模型的模型加载器类实现。
 
-Manages model configuration, initialization and application of patches during model loading.
+管理模型加载期间的模型配置、初始化和补丁应用。
 
-This class orchestrates the entire process of loading a model from configuration to final preparation. It handles device mapping, quantization, attention mechanisms, adapter integration, and various optimizations.
+此类协调从配置到最终准备加载模型的整个过程。它处理设备映射、量化、注意力机制、适配器集成和各种优化。
 
-Load and prepare the model with all configurations and patches.
+使用所有配置和补丁加载和准备模型。
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 loaders.model.ModelLoader(
     cfg,
@@ -3053,7 +3053,7 @@ loaders.model.ModelLoader(
 )
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 loaders.model.ModelLoader.load()
 ```
@@ -3062,11 +3062,11 @@ loaders.model.ModelLoader.load()
 
 ## utils.distributed
 
-**URL:** https://docs.axolotl.ai/docs/api/utils.distributed.html
+**链接：** https://docs.axolotl.ai/docs/api/utils.distributed.html
 
-**Contents:**
+**目录：**
 - utils.distributed
-- Functions
+- 函数
   - barrier
   - cleanup_distributed
   - compute_and_broadcast
@@ -3074,13 +3074,13 @@ loaders.model.ModelLoader.load()
   - gather_scalar_from_all_ranks
   - is_distributed
   - is_main_process
-    - Returns
+    - 返回
 
-Utilities for distributed functionality.
+工具，用于 distributed functionality.
 
-Acts as a barrier to wait for all processes. This ensures that all processes reach the barrier before proceeding further.
+作为屏障等待所有进程。这确保所有进程在继续之前都到达屏障。
 
-Destroy process group if torch distributed is initialized. Called in training early termination or when training successfully completes.
+如果 torch 分布式已初始化，则销毁进程组。在训练早期终止或训练成功完成时调用。
 
 Compute a value using the function ‘fn’ only on the specified rank (default is 0). The value is then broadcasted to all other ranks.
 
@@ -3100,11 +3100,11 @@ Args: - fn (callable): A function that computes the value. This should not have 
 
 Returns: - A list of computed values from all ranks if on the gathering rank, otherwise None.
 
-Check if distributed training is initialized.
+检查分布式训练是否已初始化。
 
-Check if the current process is the main process. If not in distributed mode, always return True.
+检查当前进程是否是主进程。如果不在分布式模式下，始终返回 True。
 
-We use a simpler logic when the distributed state is not initialized: we just log on the 0-th local rank.
+当分布式状态未初始化时，我们使用更简单的逻辑：我们只在第 0 个本地 rank 上记录。
 
 Run a callable ‘fn1’ on all ranks, gather the results, reduce them using ‘fn2’, and then broadcast the reduced result to all ranks.
 
@@ -3112,26 +3112,26 @@ Args: - fn1 (callable): A function that computes the value on each rank. - fn2 (
 
 Returns: - The reduced and broadcasted value.
 
-runs the wrapped context so that rank 0 runs first before other ranks
+运行包装的上下文，以便 rank 0 在其他 rank 之前首先运行
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 utils.distributed.barrier()
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 utils.distributed.cleanup_distributed()
 ```
 
-Example 3 (python):
+示例 3 (python):
 ```python
 utils.distributed.compute_and_broadcast(fn)
 ```
 
-Example 4 (python):
+示例 4 (python):
 ```python
 utils.distributed.gather_from_all_ranks(fn, world_size=1)
 ```
@@ -3140,48 +3140,48 @@ utils.distributed.gather_from_all_ranks(fn, world_size=1)
 
 ## cli.config
 
-**URL:** https://docs.axolotl.ai/docs/api/cli.config.html
+**链接：** https://docs.axolotl.ai/docs/api/cli.config.html
 
-**Contents:**
+**目录：**
 - cli.config
-- Functions
+- 函数
   - check_remote_config
-    - Parameters
-    - Returns
-    - Raises
+    - 参数
+    - 返回
+    - 异常
   - choose_config
-    - Parameters
-    - Returns
-    - Raises
+    - 参数
+    - 返回
+    - 异常
 
-Configuration loading and processing.
+配置加载和处理。
 
-First, determines if the passed config is a valid HTTPS URL. Then, attempts to query for it and parse its content, first as JSON, then as YAML (YAML is preferred). Finally, the parsed content is written to a local file and its path is returned.
+首先，确定传递的配置是否是有效的 HTTPS URL。然后，尝试查询并解析其内容，首先是 JSON，然后是 YAML（YAML 是首选）。最后，将解析的内容写入本地文件并返回其路径。
 
-Helper method for choosing a axolotl config YAML file (considering only files ending with .yml or .yaml). If more than one config file exists in the passed path, the user is prompted to choose one.
+辅助方法，用于 choosing a axolotl config YAML file (considering only files ending with .yml or .yaml). If more than one config file exists in the passed path, the user is prompted to choose one.
 
-Loads the axolotl configuration stored at config, validates it, and performs various setup.
+加载存储在 config 中的 axolotl 配置，验证它，并执行各种设置。
 
-Registers the plugins for the given configuration.
+为给定配置注册插件。
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 cli.config.check_remote_config(config)
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 cli.config.choose_config(path)
 ```
 
-Example 3 (python):
+示例 3 (python):
 ```python
 cli.config.load_cfg(config=Path('examples/'), **kwargs)
 ```
 
-Example 4 (python):
+示例 4 (python):
 ```python
 cli.config.prepare_plugins(cfg)
 ```
@@ -3190,30 +3190,30 @@ cli.config.prepare_plugins(cfg)
 
 ## cli.checks
 
-**URL:** https://docs.axolotl.ai/docs/api/cli.checks.html
+**链接：** https://docs.axolotl.ai/docs/api/cli.checks.html
 
-**Contents:**
+**目录：**
 - cli.checks
-- Functions
+- 函数
   - check_accelerate_default_config
   - check_user_token
-    - Returns
-    - Raises
+    - 返回
+    - 异常
 
-Various checks for Axolotl CLI.
+Axolotl CLI 的各种检查。
 
-Logs at warning level if no accelerate config file is found.
+如果未找到 accelerate 配置文件，则在警告级别记录。
 
-Checks for HF user info. Check is skipped if HF_HUB_OFFLINE=1.
+检查 HF 用户信息。如果 HF_HUB_OFFLINE=1 则跳过检查。
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 cli.checks.check_accelerate_default_config()
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 cli.checks.check_user_token()
 ```
@@ -3222,64 +3222,64 @@ cli.checks.check_user_token()
 
 ## prompt_strategies.llama2_chat
 
-**URL:** https://docs.axolotl.ai/docs/api/prompt_strategies.llama2_chat.html
+**链接：** https://docs.axolotl.ai/docs/api/prompt_strategies.llama2_chat.html
 
-**Contents:**
+**目录：**
 - prompt_strategies.llama2_chat
-- Classes
+- 类
   - LLama2ChatTokenizingStrategy
   - Llama2ChatConversation
-    - Methods
+    - 方法
       - append_message
       - get_prompt
   - Llama2ChatPrompter
 
 prompt_strategies.llama2_chat
 
-Prompt Strategy for finetuning Llama2 chat models see also https://github.com/facebookresearch/llama/blob/6c7fe276574e78057f917549435a2554000a876d/llama/generation.py#L213 for ma reference implementation.
+提示策略，用于 finetuning Llama2 chat models see also https://github.com/facebookresearch/llama/blob/6c7fe276574e78057f917549435a2554000a876d/llama/generation.py#L213 for ma reference implementation.
 
 This implementation is based on the Vicuna PR and the fastchat repo, see also: https://github.com/lm-sys/FastChat/blob/cdd7730686cb1bf9ae2b768ee171bdf7d1ff04f3/fastchat/conversation.py#L847
 
-Use dataset type: “llama2_chat” in conig.yml to use this prompt style.
+使用数据集类型： “llama2_chat” in conig.yml to use this prompt style.
 
-E.g. in the config.yml:
+例如在 config.yml 中：
 
-The dataset itself should look like this:
+数据集本身应该如下所示：
 
 in a jsonl file. The first message should be from the human, the second from gpt. For a custom system message, the first “from” can be “system” (followed by alternating “human” and “gpt” turns).
 
 Important: Don’t use “special_tokens:” in your config.yml if you are not sure what you are doing!
 
-Tokenizing strategy for Llama2 prompts. adapted from https://github.com/lm-sys/FastChat/blob/main/fastchat/train/train.py
+Llama2 提示的分词策略。改编自 https://github.com/lm-sys/FastChat/blob/main/fastchat/train/train.py
 
-A class that manages prompt templates and keeps all conversation history. copied from https://github.com/lm-sys/FastChat/blob/main/fastchat/conversation.py
+管理提示模板并保留所有对话历史的类。复制自 https://github.com/lm-sys/FastChat/blob/main/fastchat/conversation.py
 
-Append a new message.
+追加新消息。
 
-Get the prompt for generation.
+获取用于生成的提示。
 
-A prompter that generates prompts for Llama2 models.
+为 Llama2 模型生成提示的提示器。
 
-**Examples:**
+**示例：**
 
-Example 1 (unknown):
+示例 1 (unknown):
 ```unknown
 datasets:
   - path: llama_finetune_train.jsonl
     type: llama2_chat
 ```
 
-Example 2 (unknown):
+示例 2 (unknown):
 ```unknown
 {'conversations':[{"from": "human", "value": "Who are you?"}, {"from": "gpt", "value": "I am Vicuna"},...]}
 ```
 
-Example 3 (python):
+示例 3 (python):
 ```python
 prompt_strategies.llama2_chat.LLama2ChatTokenizingStrategy(*args, **kwargs)
 ```
 
-Example 4 (python):
+示例 4 (python):
 ```python
 prompt_strategies.llama2_chat.Llama2ChatConversation(
     name='llama2',
@@ -3294,52 +3294,52 @@ prompt_strategies.llama2_chat.Llama2ChatConversation(
 
 ## cli.utils
 
-**URL:** https://docs.axolotl.ai/docs/api/cli.utils.html
+**链接：** https://docs.axolotl.ai/docs/api/cli.utils.html
 
-**Contents:**
+**目录：**
 - cli.utils
 
-Init for axolotl.cli.utils module.
+axolotl.cli.utils 模块的初始化。
 
 ---
 
 ## cli.utils.args
 
-**URL:** https://docs.axolotl.ai/docs/api/cli.utils.args.html
+**链接：** https://docs.axolotl.ai/docs/api/cli.utils.args.html
 
-**Contents:**
+**目录：**
 - cli.utils.args
-- Functions
+- 函数
   - add_options_from_config
-    - Parameters
-    - Returns
+    - 参数
+    - 返回
   - add_options_from_dataclass
-    - Parameters
-    - Returns
+    - 参数
+    - 返回
   - filter_none_kwargs
-    - Parameters
+    - 参数
 
-Utilities for axolotl CLI args.
+工具，用于 axolotl CLI args.
 
-Create Click options from the fields of a Pydantic model.
+从 Pydantic 模型的字段创建 Click 选项。
 
-Create Click options from the fields of a dataclass.
+从数据类的字段创建 Click 选项。
 
-Wraps function to remove None-valued kwargs.
+包装函数以删除值为 None 的 kwargs。
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 cli.utils.args.add_options_from_config(config_class)
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 cli.utils.args.add_options_from_dataclass(config_class)
 ```
 
-Example 3 (python):
+示例 3 (python):
 ```python
 cli.utils.args.filter_none_kwargs(func)
 ```
@@ -3348,9 +3348,9 @@ cli.utils.args.filter_none_kwargs(func)
 
 ## integrations.grokfast.optimizer
 
-**URL:** https://docs.axolotl.ai/docs/api/integrations.grokfast.optimizer.html
+**链接：** https://docs.axolotl.ai/docs/api/integrations.grokfast.optimizer.html
 
-**Contents:**
+**目录：**
 - integrations.grokfast.optimizer
 
 integrations.grokfast.optimizer
@@ -3359,20 +3359,20 @@ integrations.grokfast.optimizer
 
 ## core.builders.causal
 
-**URL:** https://docs.axolotl.ai/docs/api/core.builders.causal.html
+**链接：** https://docs.axolotl.ai/docs/api/core.builders.causal.html
 
-**Contents:**
+**目录：**
 - core.builders.causal
-- Classes
+- 类
   - HFCausalTrainerBuilder
 
-Builder for causal trainers
+构建器，用于 causal trainers
 
-Build the HuggingFace training args/trainer for causal models and reward modeling using TRL.
+使用 TRL 为 causal 模型和奖励建模构建 HuggingFace 训练参数/训练器。
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 core.builders.causal.HFCausalTrainerBuilder(
     cfg,
@@ -3386,43 +3386,43 @@ core.builders.causal.HFCausalTrainerBuilder(
 
 ## prompt_strategies.dpo.user_defined
 
-**URL:** https://docs.axolotl.ai/docs/api/prompt_strategies.dpo.user_defined.html
+**链接：** https://docs.axolotl.ai/docs/api/prompt_strategies.dpo.user_defined.html
 
-**Contents:**
+**目录：**
 - prompt_strategies.dpo.user_defined
 
 prompt_strategies.dpo.user_defined
 
-User-defined DPO strategies
+用户定义的 DPO 策略
 
 ---
 
 ## cli.evaluate
 
-**URL:** https://docs.axolotl.ai/docs/api/cli.evaluate.html
+**链接：** https://docs.axolotl.ai/docs/api/cli.evaluate.html
 
-**Contents:**
+**目录：**
 - cli.evaluate
-- Functions
+- 函数
   - do_cli
-    - Parameters
+    - 参数
   - do_evaluate
-    - Parameters
+    - 参数
 
-CLI to run evaluation on a model.
+命令行工具，用于 run evaluation on a model.
 
 Parses axolotl config, CLI args, and calls do_evaluate.
 
 Evaluates a transformers model by first loading the dataset(s) specified in the axolotl config, and then calling axolotl.evaluate.evaluate, which computes evaluation metrics on the given dataset(s) and writes them to disk.
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 cli.evaluate.do_cli(config=Path('examples/'), **kwargs)
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 cli.evaluate.do_evaluate(cfg, cli_args)
 ```
@@ -3431,27 +3431,27 @@ cli.evaluate.do_evaluate(cfg, cli_args)
 
 ## utils.schemas.utils
 
-**URL:** https://docs.axolotl.ai/docs/api/utils.schemas.utils.html
+**链接：** https://docs.axolotl.ai/docs/api/utils.schemas.utils.html
 
-**Contents:**
+**目录：**
 - utils.schemas.utils
-- Functions
+- 函数
   - handle_legacy_message_fields_logic
-    - Parameters
-    - Returns
-    - Raises
+    - 参数
+    - 返回
+    - 异常
 
-Utilities for Axolotl Pydantic models
+工具，用于 Axolotl Pydantic models
 
-Handle backwards compatibility between legacy message field mapping and new property mapping system.
+处理旧版消息字段映射和新属性映射系统之间的向后兼容性。
 
-Previously, the config only supported mapping ‘role’ and ‘content’ fields via dedicated config options: - message_field_role: Mapped to the role field - message_field_content: Mapped to the content field
+Previously, the config only supported mapping ‘role’ and ‘content’ fields via dedicated config options: - message_field_role: 映射到 role 字段 - message_field_content: 映射到 content 字段
 
-The new system uses message_property_mappings to support arbitrary field mappings: message_property_mappings: role: source_role_field content: source_content_field additional_field: source_field
+新系统使用 message_property_mappings 支持任意字段映射： message_property_mappings: role: 源角色字段 content: 源内容字段 additional_field: 源字段
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 utils.schemas.utils.handle_legacy_message_fields_logic(data)
 ```
@@ -3460,33 +3460,33 @@ utils.schemas.utils.handle_legacy_message_fields_logic(data)
 
 ## prompt_strategies.alpaca_instruct
 
-**URL:** https://docs.axolotl.ai/docs/api/prompt_strategies.alpaca_instruct.html
+**链接：** https://docs.axolotl.ai/docs/api/prompt_strategies.alpaca_instruct.html
 
-**Contents:**
+**目录：**
 - prompt_strategies.alpaca_instruct
 
 prompt_strategies.alpaca_instruct
 
-Module loading the AlpacaInstructPromptTokenizingStrategy class
+加载 AlpacaInstructPromptTokenizingStrategy 类的模块
 
 ---
 
 ## utils.callbacks.lisa
 
-**URL:** https://docs.axolotl.ai/docs/api/utils.callbacks.lisa.html
+**链接：** https://docs.axolotl.ai/docs/api/utils.callbacks.lisa.html
 
-**Contents:**
+**目录：**
 - utils.callbacks.lisa
 
-Adapted from https://github.com/OptimalScale/LMFlow/pull/701 for HF transformers & Axolotl Arxiv: https://arxiv.org/abs/2403.17919 License: Apache 2.0
+改编自 https://github.com/OptimalScale/LMFlow/pull/701 for HF transformers & Axolotl Arxiv: https://arxiv.org/abs/2403.17919 License: Apache 2.0
 
 ---
 
 ## models.mamba.modeling_mamba
 
-**URL:** https://docs.axolotl.ai/docs/api/models.mamba.modeling_mamba.html
+**链接：** https://docs.axolotl.ai/docs/api/models.mamba.modeling_mamba.html
 
-**Contents:**
+**目录：**
 - models.mamba.modeling_mamba
 
 models.mamba.modeling_mamba
@@ -3495,25 +3495,25 @@ models.mamba.modeling_mamba
 
 ## prompt_strategies.metharme
 
-**URL:** https://docs.axolotl.ai/docs/api/prompt_strategies.metharme.html
+**链接：** https://docs.axolotl.ai/docs/api/prompt_strategies.metharme.html
 
-**Contents:**
+**目录：**
 - prompt_strategies.metharme
-- Classes
+- 类
   - MetharmePromptTokenizingStrategy
   - MetharmePrompter
 
 prompt_strategies.metharme
 
-Module containing the MetharmenPromptTokenizingStrategy and MetharmePrompter class
+包含 the MetharmenPromptTokenizingStrategy and MetharmePrompter class 的模块
 
 Tokenizing strategy for the Metharme models
 
 Prompter for the Metharme models.
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 prompt_strategies.metharme.MetharmePromptTokenizingStrategy(
     prompter,
@@ -3523,7 +3523,7 @@ prompt_strategies.metharme.MetharmePromptTokenizingStrategy(
 )
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 prompt_strategies.metharme.MetharmePrompter(*args, **kwargs)
 ```
@@ -3532,20 +3532,20 @@ prompt_strategies.metharme.MetharmePrompter(*args, **kwargs)
 
 ## core.trainers.mamba
 
-**URL:** https://docs.axolotl.ai/docs/api/core.trainers.mamba.html
+**链接：** https://docs.axolotl.ai/docs/api/core.trainers.mamba.html
 
-**Contents:**
+**目录：**
 - core.trainers.mamba
-- Classes
+- 类
   - AxolotlMambaTrainer
 
-Module for mamba trainer
+模块，用于 mamba trainer
 
-Mamba specific trainer to handle loss calculation
+处理损失计算的 Mamba 特定训练器
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 core.trainers.mamba.AxolotlMambaTrainer(
     *_args,
@@ -3560,48 +3560,48 @@ core.trainers.mamba.AxolotlMambaTrainer(
 
 ## utils.ctx_managers.sequence_parallel
 
-**URL:** https://docs.axolotl.ai/docs/api/utils.ctx_managers.sequence_parallel.html
+**链接：** https://docs.axolotl.ai/docs/api/utils.ctx_managers.sequence_parallel.html
 
-**Contents:**
+**目录：**
 - utils.ctx_managers.sequence_parallel
-- Classes
+- 类
   - AllGatherWithGrad
-    - Methods
+    - 方法
       - backward
-        - Parameters
-        - Returns
+        - 参数
+        - 返回
       - forward
-        - Parameters
-        - Returns
+        - 参数
+        - 返回
 
 utils.ctx_managers.sequence_parallel
 
-Module for Axolotl trainer sequence parallelism manager and utilities
+模块，用于 Axolotl trainer sequence parallelism manager and utilities
 
-Custom autograd function for all-gather to preserve gradients.
+用于 all-gather 以保留梯度的自定义 autograd 函数。
 
-Backward pass for all-gather operation.
+all-gather 操作的反向传递。
 
 Extracts the gradient slice corresponding to this rank’s original input from the full gradient tensor.
 
-Forward pass of all-gather of data with sequence dimension.
+带有序列维度的数据的 all-gather 前向传递。
 
-Context manager for sequence parallelism operations.
+序列并行操作的上下文管理器。
 
-This class provides a context that will automatically apply sequence parallelism during model forward passes using a pre-forward hook, and gather outputs from across the sequence parallelism group using a post-forward hook.
+此类提供一个上下文，它将使用前向钩子在模型前向传递期间自动应用序列并行，并使用后向钩子从序列并行组中收集输出。
 
-Apply sequence parallelism slicing to a batch.
+将序列并行切片应用于批次。
 
-Special handling is implemented for integer logits_to_keep, which indicates to only keep the last N tokens in the sequence during generation.
+对整数 logits_to_keep 实现了特殊处理，它指示在生成期间只保留序列中的最后 N 个令牌。
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 utils.ctx_managers.sequence_parallel.AllGatherWithGrad()
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 utils.ctx_managers.sequence_parallel.AllGatherWithGrad.backward(
     ctx,
@@ -3609,7 +3609,7 @@ utils.ctx_managers.sequence_parallel.AllGatherWithGrad.backward(
 )
 ```
 
-Example 3 (python):
+示例 3 (python):
 ```python
 utils.ctx_managers.sequence_parallel.AllGatherWithGrad.forward(
     ctx,
@@ -3618,7 +3618,7 @@ utils.ctx_managers.sequence_parallel.AllGatherWithGrad.forward(
 )
 ```
 
-Example 4 (python):
+示例 4 (python):
 ```python
 utils.ctx_managers.sequence_parallel.SequenceParallelContextManager(
     models,
@@ -3635,30 +3635,30 @@ utils.ctx_managers.sequence_parallel.SequenceParallelContextManager(
 
 ## utils.callbacks.qat
 
-**URL:** https://docs.axolotl.ai/docs/api/utils.callbacks.qat.html
+**链接：** https://docs.axolotl.ai/docs/api/utils.callbacks.qat.html
 
-**Contents:**
+**目录：**
 - utils.callbacks.qat
-- Classes
+- 类
   - QATCallback
-- Functions
+- 函数
   - toggle_fake_quant
-    - Parameters
+    - 参数
 
-QAT Callback for HF Causal Trainer
+HF Causal 训练器的 QAT 回调
 
-Callback to toggle fake quantization for the model.
+回调，用于 toggle fake quantization for the model.
 
-Toggle fake quantization for any fake quantized linear or embedding layers in the model.
+为模型中的任何伪量化线性或嵌入层切换伪量化。
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 utils.callbacks.qat.QATCallback(cfg)
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 utils.callbacks.qat.toggle_fake_quant(mod, enable)
 ```
@@ -3667,93 +3667,93 @@ utils.callbacks.qat.toggle_fake_quant(mod, enable)
 
 ## prompt_strategies.dpo.zephyr
 
-**URL:** https://docs.axolotl.ai/docs/api/prompt_strategies.dpo.zephyr.html
+**链接：** https://docs.axolotl.ai/docs/api/prompt_strategies.dpo.zephyr.html
 
-**Contents:**
+**目录：**
 - prompt_strategies.dpo.zephyr
 
 prompt_strategies.dpo.zephyr
 
-DPO strategies for zephyr
+Zephyr 的 DPO 策略
 
 ---
 
 ## kernels.utils
 
-**URL:** https://docs.axolotl.ai/docs/api/kernels.utils.html
+**链接：** https://docs.axolotl.ai/docs/api/kernels.utils.html
 
-**Contents:**
+**目录：**
 - kernels.utils
 
-Utilities for axolotl.kernels submodules.
+工具，用于 axolotl.kernels submodules.
 
 ---
 
 ## monkeypatch.multipack
 
-**URL:** https://docs.axolotl.ai/docs/api/monkeypatch.multipack.html
+**链接：** https://docs.axolotl.ai/docs/api/monkeypatch.multipack.html
 
-**Contents:**
+**目录：**
 - monkeypatch.multipack
 
 monkeypatch.multipack
 
-multipack patching for v2 of sample packing
+样本打包 v2 的 multipack 补丁
 
 ---
 
 ## cli.main
 
-**URL:** https://docs.axolotl.ai/docs/api/cli.main.html
+**链接：** https://docs.axolotl.ai/docs/api/cli.main.html
 
-**Contents:**
+**目录：**
 - cli.main
-- Functions
+- 函数
   - cli
   - evaluate
-    - Parameters
+    - 参数
   - fetch
-    - Parameters
+    - 参数
   - inference
-    - Parameters
+    - 参数
   - merge_lora
 
-Click CLI definitions for various axolotl commands.
+各种 axolotl 命令的 Click CLI 定义。
 
-Axolotl CLI - Train and fine-tune large language models
+Axolotl CLI - 训练和微调大语言模型
 
-Fetch example configs or other resources.
+获取示例配置或其他资源。
 
-Available directories: - examples: Example configuration files - deepspeed_configs: DeepSpeed configuration files
+可用目录： - examples: 示例配置文件 - deepspeed_configs: DeepSpeed 配置文件
 
-Run inference with a trained model.
+使用训练的模型运行推理。
 
-Merge trained LoRA adapters into a base model.
+将训练的 LoRA 适配器合并到基础模型中。
 
-Merge sharded FSDP model weights.
+合并分片 FSDP 模型权重。
 
-Preprocess datasets before training.
+在训练前预处理数据集。
 
-Train or fine-tune a model.
+训练或微调模型。
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 cli.main.cli()
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 cli.main.evaluate(ctx, config, launcher, **kwargs)
 ```
 
-Example 3 (python):
+示例 3 (python):
 ```python
 cli.main.fetch(directory, dest)
 ```
 
-Example 4 (python):
+示例 4 (python):
 ```python
 cli.main.inference(ctx, config, launcher, gradio, **kwargs)
 ```
@@ -3762,30 +3762,30 @@ cli.main.inference(ctx, config, launcher, gradio, **kwargs)
 
 ## core.trainers.mixins.optimizer
 
-**URL:** https://docs.axolotl.ai/docs/api/core.trainers.mixins.optimizer.html
+**链接：** https://docs.axolotl.ai/docs/api/core.trainers.mixins.optimizer.html
 
-**Contents:**
+**目录：**
 - core.trainers.mixins.optimizer
-- Classes
+- 类
   - OptimizerInitMixin
   - OptimizerMixin
 
 core.trainers.mixins.optimizer
 
-Module for Axolotl trainer optimizer mixin
+模块，用于 Axolotl trainer optimizer mixin
 
-Mixin to handle common optimizer initialization logic for Trainers (mostly TRL) that do not accept optimizer_cls_and_kwargs as kwarg in constructor.
+处理不接受 optimizer_cls_and_kwargs 作为构造函数中 kwarg 的训练器（主要是 TRL）的公共优化器初始化逻辑的 Mixin。
 
-Mixin class for shared handling of building custom optimizers
+用于共享处理构建自定义优化器的 Mixin 类
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 core.trainers.mixins.optimizer.OptimizerInitMixin(*args, **kwargs)
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 core.trainers.mixins.optimizer.OptimizerMixin()
 ```
@@ -3794,31 +3794,31 @@ core.trainers.mixins.optimizer.OptimizerMixin()
 
 ## integrations.kd.trainer
 
-**URL:** https://docs.axolotl.ai/docs/api/integrations.kd.trainer.html
+**链接：** https://docs.axolotl.ai/docs/api/integrations.kd.trainer.html
 
-**Contents:**
+**目录：**
 - integrations.kd.trainer
-- Classes
+- 类
   - AxolotlKDTrainer
-    - Methods
+    - 方法
       - compute_loss
 
 integrations.kd.trainer
 
-Custom trainer subclass for Knowledge Distillation (KD)
+自定义训练器子类，用于 Knowledge Distillation (KD)
 
-How the loss is computed by Trainer. By default, all models return the loss in the first element.
+训练器如何计算损失。默认情况下，所有模型在第一个元素中返回损失。
 
-Subclass and override for custom behavior.
+子类化并覆盖以实现自定义行为。
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 integrations.kd.trainer.AxolotlKDTrainer(*args, **kwargs)
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 integrations.kd.trainer.AxolotlKDTrainer.compute_loss(
     model,
@@ -3832,22 +3832,22 @@ integrations.kd.trainer.AxolotlKDTrainer.compute_loss(
 
 ## integrations.lm_eval.args
 
-**URL:** https://docs.axolotl.ai/docs/api/integrations.lm_eval.args.html
+**链接：** https://docs.axolotl.ai/docs/api/integrations.lm_eval.args.html
 
-**Contents:**
+**目录：**
 - integrations.lm_eval.args
-- Classes
+- 类
   - LMEvalArgs
 
 integrations.lm_eval.args
 
-Module for handling lm eval harness input arguments.
+模块，用于 handling lm eval harness input arguments.
 
-Input args for lm eval harness
+的输入参数 lm eval harness
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 integrations.lm_eval.args.LMEvalArgs()
 ```
@@ -3856,22 +3856,22 @@ integrations.lm_eval.args.LMEvalArgs()
 
 ## integrations.cut_cross_entropy.args
 
-**URL:** https://docs.axolotl.ai/docs/api/integrations.cut_cross_entropy.args.html
+**链接：** https://docs.axolotl.ai/docs/api/integrations.cut_cross_entropy.args.html
 
-**Contents:**
+**目录：**
 - integrations.cut_cross_entropy.args
-- Classes
+- 类
   - CutCrossEntropyArgs
 
 integrations.cut_cross_entropy.args
 
-Module for handling Cut Cross Entropy input arguments.
+模块，用于 handling Cut Cross Entropy input arguments.
 
-Input args for Cut Cross Entropy.
+的输入参数 Cut Cross Entropy.
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 integrations.cut_cross_entropy.args.CutCrossEntropyArgs()
 ```
@@ -3880,44 +3880,44 @@ integrations.cut_cross_entropy.args.CutCrossEntropyArgs()
 
 ## monkeypatch.mistral_attn_hijack_flash
 
-**URL:** https://docs.axolotl.ai/docs/api/monkeypatch.mistral_attn_hijack_flash.html
+**链接：** https://docs.axolotl.ai/docs/api/monkeypatch.mistral_attn_hijack_flash.html
 
-**Contents:**
+**目录：**
 - monkeypatch.mistral_attn_hijack_flash
 
 monkeypatch.mistral_attn_hijack_flash
 
-Flash attention monkey patch for mistral model
+Mistral 模型的 Flash attention 猴子补丁
 
 ---
 
 ## loaders.constants
 
-**URL:** https://docs.axolotl.ai/docs/api/loaders.constants.html
+**链接：** https://docs.axolotl.ai/docs/api/loaders.constants.html
 
-**Contents:**
+**目录：**
 - loaders.constants
 
-Shared constants for axolotl.loaders module
+axolotl.loaders 模块的共享常量
 
 ---
 
 ## utils.bench
 
-**URL:** https://docs.axolotl.ai/docs/api/utils.bench.html
+**链接：** https://docs.axolotl.ai/docs/api/utils.bench.html
 
-**Contents:**
+**目录：**
 - utils.bench
-- Functions
+- 函数
   - check_cuda_device
 
-Benchmarking and measurement utilities
+基准测试和测量工具
 
 wraps a function and returns the default value instead of running the wrapped function if cuda isn’t available or the device is auto :param default_value: :return:
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 utils.bench.check_cuda_device(default_value)
 ```
@@ -3926,33 +3926,33 @@ utils.bench.check_cuda_device(default_value)
 
 ## utils.trainer
 
-**URL:** https://docs.axolotl.ai/docs/api/utils.trainer.html
+**链接：** https://docs.axolotl.ai/docs/api/utils.trainer.html
 
-**Contents:**
+**目录：**
 - utils.trainer
-- Functions
+- 函数
   - add_pose_position_ids
   - add_position_ids
   - drop_long_seq
   - setup_trainer
-    - Parameters
-    - Returns
+    - 参数
+    - 返回
 
-Module containing the Trainer class and related functions
+包含 the Trainer class and related functions 的模块
 
 use the PoSE technique to extend the context length by randomly skipping positions in the context. We only want to skip right before tokens in the split_on_token_ids list. We should attempt to randomly distribute the skips, but we don’t need the final position_ids to be the full context_len. There may be multiple turns in the context, so we want to make sure we take into account the maximum possible number of skips remaining in each sample.
 
-Handle both single-example and batched data. - single example: sample[‘input_ids’] is a list[int] - batched data: sample[‘input_ids’] is a list[list[int]]
+处理单示例和批处理数据。 - single example: sample[‘input_ids’] is a list[int] - batched data: sample[‘input_ids’] is a list[list[int]]
 
-Drop samples whose sequence length is either too long (> sequence_len) or too short (< min_sequence_len).
+丢弃序列长度太长（> sequence_len）或太短（< min_sequence_len）的样本。
 
-Works for both single-example (list[int]) or batched (list[list[int]]).
+适用于单示例（list[int]）或批处理（list[list[int]]）。
 
-Helper method for instantiating and building a (causal or RLHF) trainer.
+辅助方法，用于 instantiating and building a (causal or RLHF) trainer.
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 utils.trainer.add_pose_position_ids(
     sample,
@@ -3962,17 +3962,17 @@ utils.trainer.add_pose_position_ids(
 )
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 utils.trainer.add_position_ids(sample)
 ```
 
-Example 3 (python):
+示例 3 (python):
 ```python
 utils.trainer.drop_long_seq(sample, sequence_len=2048, min_sequence_len=2)
 ```
 
-Example 4 (python):
+示例 4 (python):
 ```python
 utils.trainer.setup_trainer(
     cfg,
@@ -3991,28 +3991,28 @@ utils.trainer.setup_trainer(
 
 ## utils.schemas.config
 
-**URL:** https://docs.axolotl.ai/docs/api/utils.schemas.config.html
+**链接：** https://docs.axolotl.ai/docs/api/utils.schemas.config.html
 
-**Contents:**
+**目录：**
 - utils.schemas.config
-- Classes
+- 类
   - AxolotlConfigWCapabilities
   - AxolotlInputConfig
 
-Module with Pydantic models for configuration.
+Module with Pydantic 模型，用于 configuration.
 
-wrapper to valdiate GPU capabilities with the configured options
+用配置的选项验证 GPU 能力的包装器
 
-Wrapper of all config options.
+所有配置选项的包装器。
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 utils.schemas.config.AxolotlConfigWCapabilities()
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 utils.schemas.config.AxolotlInputConfig()
 ```
@@ -4021,11 +4021,11 @@ utils.schemas.config.AxolotlInputConfig()
 
 ## cli.args
 
-**URL:** https://docs.axolotl.ai/docs/api/cli.args.html
+**链接：** https://docs.axolotl.ai/docs/api/cli.args.html
 
-**Contents:**
+**目录：**
 - cli.args
-- Classes
+- 类
   - EvaluateCliArgs
   - InferenceCliArgs
   - PreprocessCliArgs
@@ -4033,23 +4033,23 @@ utils.schemas.config.AxolotlInputConfig()
   - TrainerCliArgs
   - VllmServeCliArgs
 
-Module for axolotl CLI command arguments.
+模块，用于 axolotl CLI command arguments.
 
-Dataclass with CLI arguments for axolotl evaluate command.
+axolotl evaluate 命令的 CLI 参数的数据类。
 
-Dataclass with CLI arguments for axolotl inference command.
+axolotl inference 命令的 CLI 参数的数据类。
 
-Dataclass with CLI arguments for axolotl preprocess command.
+axolotl preprocess 命令的 CLI 参数的数据类。
 
-Dataclass with CLI arguments for axolotl quantize command.
+axolotl quantize 命令的 CLI 参数的数据类。
 
-Dataclass with CLI arguments for axolotl train command.
+axolotl train 命令的 CLI 参数的数据类。
 
-Dataclass with CLI arguments for axolotl vllm-serve command.
+axolotl vllm-serve 命令的 CLI 参数的数据类。
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 cli.args.EvaluateCliArgs(
     debug=False,
@@ -4058,12 +4058,12 @@ cli.args.EvaluateCliArgs(
 )
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 cli.args.InferenceCliArgs(prompter=None)
 ```
 
-Example 3 (python):
+示例 3 (python):
 ```python
 cli.args.PreprocessCliArgs(
     debug=False,
@@ -4075,7 +4075,7 @@ cli.args.PreprocessCliArgs(
 )
 ```
 
-Example 4 (python):
+示例 4 (python):
 ```python
 cli.args.QuantizeCliArgs(
     base_model=None,
@@ -4092,55 +4092,55 @@ cli.args.QuantizeCliArgs(
 
 ## common.architectures
 
-**URL:** https://docs.axolotl.ai/docs/api/common.architectures.html
+**链接：** https://docs.axolotl.ai/docs/api/common.architectures.html
 
-**Contents:**
+**目录：**
 - common.architectures
 
-Common architecture specific constants
+特定于通用架构的常量
 
 ---
 
 ## cli.merge_sharded_fsdp_weights
 
-**URL:** https://docs.axolotl.ai/docs/api/cli.merge_sharded_fsdp_weights.html
+**链接：** https://docs.axolotl.ai/docs/api/cli.merge_sharded_fsdp_weights.html
 
-**Contents:**
+**目录：**
 - cli.merge_sharded_fsdp_weights
-- Classes
+- 类
   - BFloat16CastPlanner
-- Functions
+- 函数
   - do_cli
-    - Parameters
+    - 参数
   - merge_fsdp_weights
-    - Parameters
-    - Raises
+    - 参数
+    - 异常
 
 cli.merge_sharded_fsdp_weights
 
-CLI to merge sharded FSDP model checkpoints into a single combined checkpoint.
+命令行工具，用于 merge sharded FSDP model checkpoints into a single combined checkpoint.
 
-A custom planner to cast tensors to bfloat16 on the fly during loading.
+在加载期间动态将张量转换为 bfloat16 的自定义规划器。
 
 Parses axolotl config, CLI args, and calls merge_fsdp_weights.
 
-Merge the weights from sharded FSDP model checkpoints into a single combined checkpoint. Should be used if SHARDED_STATE_DICT was used for the model. Weights will be saved to {output_path}/model.safetensors if safe_serialization else pytorch_model.bin.
+将分片 FSDP 模型检查点的权重合并为单个组合检查点。如果模型使用了 SHARDED_STATE_DICT，则应使用此方法。权重将保存到 {output_path}/model.safetensors（如果 safe_serialization）否则保存到 pytorch_model.bin。
 
-Note: this is a CPU-bound process.
+注意：这是一个 CPU 密集型进程。
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 cli.merge_sharded_fsdp_weights.BFloat16CastPlanner()
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 cli.merge_sharded_fsdp_weights.do_cli(config=Path('examples/'), **kwargs)
 ```
 
-Example 3 (python):
+示例 3 (python):
 ```python
 cli.merge_sharded_fsdp_weights.merge_fsdp_weights(
     checkpoint_dir,
@@ -4154,62 +4154,62 @@ cli.merge_sharded_fsdp_weights.merge_fsdp_weights(
 
 ## utils.data.streaming
 
-**URL:** https://docs.axolotl.ai/docs/api/utils.data.streaming.html
+**链接：** https://docs.axolotl.ai/docs/api/utils.data.streaming.html
 
-**Contents:**
+**目录：**
 - utils.data.streaming
 
-Data handling specific to streaming datasets.
+流式数据集专用数据处理。
 
 ---
 
 ## core.chat.format.chatml
 
-**URL:** https://docs.axolotl.ai/docs/api/core.chat.format.chatml.html
+**链接：** https://docs.axolotl.ai/docs/api/core.chat.format.chatml.html
 
-**Contents:**
+**目录：**
 - core.chat.format.chatml
 
 core.chat.format.chatml
 
-ChatML transformation functions for MessageContents
+用于 MessageContents 的 ChatML 转换函数
 
 ---
 
 ## prompt_strategies.kto.chatml
 
-**URL:** https://docs.axolotl.ai/docs/api/prompt_strategies.kto.chatml.html
+**链接：** https://docs.axolotl.ai/docs/api/prompt_strategies.kto.chatml.html
 
-**Contents:**
+**目录：**
 - prompt_strategies.kto.chatml
-- Functions
+- 函数
   - argilla_chat
   - intel
   - ultra
 
 prompt_strategies.kto.chatml
 
-KTO strategies for chatml
+ChatML 的 KTO 策略
 
-for argilla/kto-mix-15k conversations
+用于 argilla/kto-mix-15k 对话
 
 For Intel Orca KTO ex: argilla/distilabel-intel-orca-kto
 
-for ultrafeedback binarized conversations ex: argilla/ultrafeedback-binarized-preferences-cleaned-kto
+用于 ultrafeedback 二值化对话 ex: argilla/ultrafeedback-binarized-preferences-cleaned-kto
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 prompt_strategies.kto.chatml.argilla_chat(cfg, **kwargs)
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 prompt_strategies.kto.chatml.intel(cfg, **kwargs)
 ```
 
-Example 3 (python):
+示例 3 (python):
 ```python
 prompt_strategies.kto.chatml.ultra(cfg, **kwargs)
 ```
@@ -4218,18 +4218,18 @@ prompt_strategies.kto.chatml.ultra(cfg, **kwargs)
 
 ## utils.schemas.trl
 
-**URL:** https://docs.axolotl.ai/docs/api/utils.schemas.trl.html
+**链接：** https://docs.axolotl.ai/docs/api/utils.schemas.trl.html
 
-**Contents:**
+**目录：**
 - utils.schemas.trl
-- Classes
+- 类
   - TRLConfig
 
-Pydantic models for TRL trainer configuration
+Pydantic 模型，用于 TRL trainer configuration
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 utils.schemas.trl.TRLConfig()
 ```
@@ -4238,50 +4238,50 @@ utils.schemas.trl.TRLConfig()
 
 ## monkeypatch.llama_attn_hijack_xformers
 
-**URL:** https://docs.axolotl.ai/docs/api/monkeypatch.llama_attn_hijack_xformers.html
+**链接：** https://docs.axolotl.ai/docs/api/monkeypatch.llama_attn_hijack_xformers.html
 
-**Contents:**
+**目录：**
 - monkeypatch.llama_attn_hijack_xformers
 
 monkeypatch.llama_attn_hijack_xformers
 
-Directly copied the code from https://raw.githubusercontent.com/oobabooga/text-generation-webui/main/modules/llama_attn_hijack.py and made some adjustments
+直接复制的代码来自 https://raw.githubusercontent.com/oobabooga/text-generation-webui/main/modules/llama_attn_hijack.py 并做了一些调整
 
 ---
 
 ## kernels.geglu
 
-**URL:** https://docs.axolotl.ai/docs/api/kernels.geglu.html
+**链接：** https://docs.axolotl.ai/docs/api/kernels.geglu.html
 
-**Contents:**
+**目录：**
 - kernels.geglu
-- Functions
+- 函数
   - geglu_backward
-    - Parameters
-    - Returns
-    - Note
+    - 参数
+    - 返回
+    - 注意
   - geglu_forward
-    - Parameters
-    - Returns
+    - 参数
+    - 返回
 
-Module for definition of GEGLU Triton kernels.
+模块，用于 definition of GEGLU Triton kernels.
 
 See “GLU Variants Improve Transformer” (https://arxiv.org/abs/2002.05202).
 
 Credit to unsloth (https://unsloth.ai/) for inspiration for this implementation.
 
-GEGLU backward pass using in-place operations.
+使用原地操作的 GEGLU 反向传递。
 
-This function modifies its input tensors in-place to store results.
+此函数就地修改其输入张量以存储结果。
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 kernels.geglu.geglu_backward(grad_output, gate, up)
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 kernels.geglu.geglu_forward(gate, up)
 ```
@@ -4290,22 +4290,22 @@ kernels.geglu.geglu_forward(gate, up)
 
 ## utils.callbacks.profiler
 
-**URL:** https://docs.axolotl.ai/docs/api/utils.callbacks.profiler.html
+**链接：** https://docs.axolotl.ai/docs/api/utils.callbacks.profiler.html
 
-**Contents:**
+**目录：**
 - utils.callbacks.profiler
-- Classes
+- 类
   - PytorchProfilerCallback
 
 utils.callbacks.profiler
 
-HF Trainer callback for creating pytorch profiling snapshots
+用于创建 pytorch 分析快照的 HF 训练器回调
 
-PyTorch Profiler callback to create snapshots of GPU memory usage at specified steps.
+在指定步骤创建 GPU 内存使用快照的 PyTorch 分析器回调。
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 utils.callbacks.profiler.PytorchProfilerCallback(
     steps_to_profile=5,
@@ -4317,71 +4317,71 @@ utils.callbacks.profiler.PytorchProfilerCallback(
 
 ## kernels.lora
 
-**URL:** https://docs.axolotl.ai/docs/api/kernels.lora.html
+**链接：** https://docs.axolotl.ai/docs/api/kernels.lora.html
 
-**Contents:**
+**目录：**
 - kernels.lora
-- Classes
+- 类
   - LoRA_MLP
-    - Methods
+    - 方法
       - backward
-        - Parameters
-        - Returns
+        - 参数
+        - 返回
       - forward
-        - Parameters
-        - Returns
+        - 参数
+        - 返回
 
-Module for definition of Low-Rank Adaptation (LoRA) Triton kernels.
+模块，用于 definition of Low-Rank Adaptation (LoRA) Triton kernels.
 
 See “LoRA: Low-Rank Adaptation of Large Language Models” (https://arxiv.org/abs/2106.09685).
 
 Credit to unsloth (https://unsloth.ai/) for inspiration for this implementation.
 
-Optimized LoRA MLP implementation.
+优化的 LoRA MLP 实现。
 
-Performs backward pass computation for LoRA MLP.
+执行 LoRA MLP 的反向传递计算。
 
-Forward pass for LoRA MLP.
+LoRA MLP 的前向传递。
 
-Optimized LoRA implementation for output projection.
+输出投影的优化 LoRA 实现。
 
-Backward pass computing gradients for LoRA output projection.
+计算 LoRA 输出投影梯度的反向传递。
 
-Forward pass for output projection with LoRA.
+带有 LoRA 的输出投影的前向传递。
 
-Optimized LoRA QKV implementation with quantization support.
+带有量化支持的优化 LoRA QKV 实现。
 
-Implements efficient computation of query, key, value projections with LoRA, supporting quantization and memory optimization.
+实现带有 LoRA 的 query、key、value 投影的高效计算，支持量化和内存优化。
 
-Backward pass computing gradients for LoRA QKV.
+计算 LoRA QKV 梯度的反向传递。
 
-Forward pass computing Q, K, V projections with LoRA.
+使用 LoRA 计算 Q、K、V 投影的前向传递。
 
-Applies LoRA to MLP layer with GEGLU activation.
+将 LoRA 应用于带有 GEGLU 激活的 MLP 层。
 
-Applies LoRA to MLP layer with SwiGLU activation.
+将 LoRA 应用于带有 SwiGLU 激活的 MLP 层。
 
-Applies LoRA to output projection layer.
+将 LoRA 应用于输出投影层。
 
-Applies LoRA to compute Query, Key, Value projections.
+将 LoRA 应用于计算 Query、Key、Value 投影。
 
-Gets LoRA parameters from a projection module.
+从投影模块获取 LoRA 参数。
 
-Efficient fused matmul + LoRA computation.
+高效的融合 matmul + LoRA 计算。
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 kernels.lora.LoRA_MLP()
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 kernels.lora.LoRA_MLP.backward(ctx, grad_output)
 ```
 
-Example 3 (python):
+示例 3 (python):
 ```python
 kernels.lora.LoRA_MLP.forward(
     ctx,
@@ -4410,7 +4410,7 @@ kernels.lora.LoRA_MLP.forward(
 )
 ```
 
-Example 4 (python):
+示例 4 (python):
 ```python
 kernels.lora.LoRA_O()
 ```
@@ -4419,22 +4419,22 @@ kernels.lora.LoRA_O()
 
 ## monkeypatch.trainer_fsdp_optim
 
-**URL:** https://docs.axolotl.ai/docs/api/monkeypatch.trainer_fsdp_optim.html
+**链接：** https://docs.axolotl.ai/docs/api/monkeypatch.trainer_fsdp_optim.html
 
-**Contents:**
+**目录：**
 - monkeypatch.trainer_fsdp_optim
-- Functions
+- 函数
   - patch_training_loop_for_fsdp
 
 monkeypatch.trainer_fsdp_optim
 
-fix for FSDP optimizer save in trainer w 4.47.0
+trainer w 4.47.0 中 FSDP 优化器保存的修复
 
-monkeypatch for fixing the training loop for fsdp with optimizer save
+用于修复带有优化器保存的 fsdp 训练循环的猴子补丁
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 monkeypatch.trainer_fsdp_optim.patch_training_loop_for_fsdp()
 ```
@@ -4443,31 +4443,31 @@ monkeypatch.trainer_fsdp_optim.patch_training_loop_for_fsdp()
 
 ## utils.schemas.multimodal
 
-**URL:** https://docs.axolotl.ai/docs/api/utils.schemas.multimodal.html
+**链接：** https://docs.axolotl.ai/docs/api/utils.schemas.multimodal.html
 
-**Contents:**
+**目录：**
 - utils.schemas.multimodal
-- Classes
+- 类
   - MultiModalConfig
-    - Methods
+    - 方法
       - convert_image_resize_algorithm
 
 utils.schemas.multimodal
 
-Pydantic models for multimodal-related configuration
+Pydantic 模型，用于 multimodal-related configuration
 
-Multi-modal configuration subset
+Multi-modal 配置子集
 
-Convert the image resize algorithm to a PIL.Image.Resampling enum.
+将图像调整大小算法转换为 PIL.Image.Resampling 枚举。
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 utils.schemas.multimodal.MultiModalConfig()
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 utils.schemas.multimodal.MultiModalConfig.convert_image_resize_algorithm(
     image_resize_algorithm,
@@ -4478,11 +4478,11 @@ utils.schemas.multimodal.MultiModalConfig.convert_image_resize_algorithm(
 
 ## prompt_strategies.dpo.llama3
 
-**URL:** https://docs.axolotl.ai/docs/api/prompt_strategies.dpo.llama3.html
+**链接：** https://docs.axolotl.ai/docs/api/prompt_strategies.dpo.llama3.html
 
-**Contents:**
+**目录：**
 - prompt_strategies.dpo.llama3
-- Functions
+- 函数
   - argilla_chat
   - icr
   - intel
@@ -4490,34 +4490,34 @@ utils.schemas.multimodal.MultiModalConfig.convert_image_resize_algorithm(
 
 prompt_strategies.dpo.llama3
 
-DPO strategies for llama-3 chat template
+Llama-3 聊天模板的 DPO 策略
 
-for argilla/dpo-mix-7k conversations
+用于 argilla/dpo-mix-7k 对话
 
-chatml transforms for datasets with system, input, chosen, rejected ex. https://huggingface.co/datasets/argilla/distilabel-intel-orca-dpo-pairs
+带有 system、input、chosen、rejected 的数据集的 ChatML 转换，例如 https://huggingface.co/datasets/argilla/distilabel-intel-orca-dpo-pairs
 
-For Intel Orca DPO Pairs
+用于 Intel Orca DPO 对
 
-for ultrafeedback binarized conversations
+用于 ultrafeedback 二值化对话
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 prompt_strategies.dpo.llama3.argilla_chat(cfg, **kwargs)
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 prompt_strategies.dpo.llama3.icr(cfg, **kwargs)
 ```
 
-Example 3 (python):
+示例 3 (python):
 ```python
 prompt_strategies.dpo.llama3.intel(cfg, **kwargs)
 ```
 
-Example 4 (python):
+示例 4 (python):
 ```python
 prompt_strategies.dpo.llama3.ultra(cfg, **kwargs)
 ```
@@ -4526,37 +4526,37 @@ prompt_strategies.dpo.llama3.ultra(cfg, **kwargs)
 
 ## core.chat.format.shared
 
-**URL:** https://docs.axolotl.ai/docs/api/core.chat.format.shared.html
+**链接：** https://docs.axolotl.ai/docs/api/core.chat.format.shared.html
 
-**Contents:**
+**目录：**
 - core.chat.format.shared
 
 core.chat.format.shared
 
-shared functions for format transforms
+格式转换的共享函数
 
 ---
 
 ## monkeypatch.llama_expand_mask
 
-**URL:** https://docs.axolotl.ai/docs/api/monkeypatch.llama_expand_mask.html
+**链接：** https://docs.axolotl.ai/docs/api/monkeypatch.llama_expand_mask.html
 
-**Contents:**
+**目录：**
 - monkeypatch.llama_expand_mask
 
 monkeypatch.llama_expand_mask
 
-expands the binary attention mask per 3.2.2 of https://arxiv.org/pdf/2107.02027.pdf
+按照 https://arxiv.org/pdf/2107.02027.pdf 的 3.2.2 扩展二进制注意力掩码
 
 ---
 
 ## core.chat.messages
 
-**URL:** https://docs.axolotl.ai/docs/api/core.chat.messages.html
+**链接：** https://docs.axolotl.ai/docs/api/core.chat.messages.html
 
-**Contents:**
+**目录：**
 - core.chat.messages
-- Classes
+- 类
   - ChatFormattedChats
   - Chats
   - MessageContentTypes
@@ -4566,50 +4566,50 @@ expands the binary attention mask per 3.2.2 of https://arxiv.org/pdf/2107.02027.
   - PreferenceChats
   - SpecialToken
 
-internal message representations of chat messages
+聊天消息的内部消息表示
 
-Chat formatted chats with formatter and optional train on inputs
+带有格式化器的聊天格式化聊天，可选在输入上训练
 
-top level data structure for chat conversations
+聊天对话的顶级数据结构
 
-Message content types for text, image, audio, tool calls, and tool responses
+文本、图像、音频、工具调用和工具响应的消息内容类型
 
-Message contents with type, value, metadata, weight, newline, and end of contents
+带有类型、值、元数据、权重、换行符和内容结尾的消息内容
 
-Message roles for the system, user, assistant, and tools
+系统、用户、助手和工具的消息角色
 
-Messages with role, content, metadata, weight, and chat formatting
+带有角色、内容、元数据、权重和聊天格式的消息
 
-representation for preference data for chat
+聊天偏好数据的表示
 
-Special tokens for beginning of string and end of string
+字符串开头和结尾的特殊令牌
 
-Tool with description, function, and parameters
+带有描述、函数和参数的工具
 
-Tool call contents with name, arguments, and optional id
+带有名称、参数和可选 id 的工具调用内容
 
-Tool call function with name and arguments
+带有名称和参数的工具调用函数
 
-Tool response contents with name, content, and optional id
+带有名称、内容和可选 id 的工具响应内容
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 core.chat.messages.ChatFormattedChats()
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 core.chat.messages.Chats()
 ```
 
-Example 3 (python):
+示例 3 (python):
 ```python
 core.chat.messages.MessageContentTypes()
 ```
 
-Example 4 (python):
+示例 4 (python):
 ```python
 core.chat.messages.MessageContents()
 ```
@@ -4618,24 +4618,24 @@ core.chat.messages.MessageContents()
 
 ## core.datasets.transforms.chat_builder
 
-**URL:** https://docs.axolotl.ai/docs/api/core.datasets.transforms.chat_builder.html
+**链接：** https://docs.axolotl.ai/docs/api/core.datasets.transforms.chat_builder.html
 
-**Contents:**
+**目录：**
 - core.datasets.transforms.chat_builder
-- Functions
+- 函数
   - chat_message_transform_builder
-    - Parameters
-    - Returns
+    - 参数
+    - 返回
 
 core.datasets.transforms.chat_builder
 
-This module contains a function that builds a transform that takes a row from the dataset and converts it to a Chat.
+此模块包含一个函数，该函数构建一个转换，从数据集中获取一行并将其转换为 Chat。
 
-Builds a transform that takes a row from the dataset and converts it to a Chat
+构建一个从数据集中获取一行并将其转换为 Chat 的转换
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 core.datasets.transforms.chat_builder.chat_message_transform_builder(
     train_on_inputs=False,
@@ -4650,42 +4650,42 @@ core.datasets.transforms.chat_builder.chat_message_transform_builder(
 
 ## utils.chat_templates
 
-**URL:** https://docs.axolotl.ai/docs/api/utils.chat_templates.html
+**链接：** https://docs.axolotl.ai/docs/api/utils.chat_templates.html
 
-**Contents:**
+**目录：**
 - utils.chat_templates
 
-This module provides functionality for selecting chat templates based on user choices. These templates are used for formatting messages in a conversation.
+此模块提供根据用户选择选择聊天模板的功能。这些模板用于格式化对话中的消息。
 
 ---
 
 ## core.trainers.dpo.trainer
 
-**URL:** https://docs.axolotl.ai/docs/api/core.trainers.dpo.trainer.html
+**链接：** https://docs.axolotl.ai/docs/api/core.trainers.dpo.trainer.html
 
-**Contents:**
+**目录：**
 - core.trainers.dpo.trainer
-- Classes
+- 类
   - AxolotlDPOTrainer
-    - Methods
+    - 方法
       - push_to_hub
 
 core.trainers.dpo.trainer
 
-DPO trainer for axolotl
+axolotl 的 DPO 训练器
 
-Extend the base DPOTrainer for axolotl helpers.
+扩展基类 DPOTrainer 以提供 axolotl 辅助功能。
 
-Overwrite the push_to_hub method in order to force-add the tags when pushing the model on the Hub. Please refer to ~transformers.Trainer.push_to_hub for more details.
+重写 push_to_hub 方法，以便在将模型推送到 Hub 时强制添加标签。更多详情请参阅 ~transformers.Trainer.push_to_hub。
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 core.trainers.dpo.trainer.AxolotlDPOTrainer(*args, dataset_tags=None, **kwargs)
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 core.trainers.dpo.trainer.AxolotlDPOTrainer.push_to_hub(*args, **kwargs)
 ```
@@ -4694,54 +4694,54 @@ core.trainers.dpo.trainer.AxolotlDPOTrainer.push_to_hub(*args, **kwargs)
 
 ## monkeypatch.gradient_checkpointing.offload_disk
 
-**URL:** https://docs.axolotl.ai/docs/api/monkeypatch.gradient_checkpointing.offload_disk.html
+**链接：** https://docs.axolotl.ai/docs/api/monkeypatch.gradient_checkpointing.offload_disk.html
 
-**Contents:**
+**目录：**
 - monkeypatch.gradient_checkpointing.offload_disk
-- Classes
+- 类
   - Disco
-    - Methods
+    - 方法
       - backward
       - forward
       - get_instance
   - DiskOffloadManager
-    - Methods
+    - 方法
       - cleanup
 
 monkeypatch.gradient_checkpointing.offload_disk
 
-DISCO - DIsk-based Storage and Checkpointing with Optimized prefetching
+DISCO - 具有优化预取的基于磁盘的存储和检查点
 
-Disco: DIsk-based Storage and Checkpointing with Optimized prefetching Advanced disk-based gradient checkpointer with prefetching.
+Disco：具有优化预取的基于磁盘的存储和检查点 高级基于磁盘的梯度检查点器，具有预取功能。
 
-Backward pass that loads activations from disk with prefetching
+从磁盘加载激活的反向传递，具有预取功能
 
-Forward pass that offloads activations to disk asynchronously
+将激活异步卸载到磁盘的前向传递
 
-Get or create the offload manager
+获取或创建卸载管理器
 
-Manages offloaded tensors and handles prefetching in a separate thread. Includes synchronization to prevent race conditions.
+在单独的线程中管理卸载的张量并处理预取。包括同步以防止竞争条件。
 
-Clean up all temp files and stop prefetch thread with proper synchronization
+清理所有临时文件并通过适当的同步停止预取线程
 
 Clean up a specific tensor file after it’s been used
 
-Load tensor from disk or prefetch cache with proper synchronization
+通过适当的同步从磁盘或预取缓存加载张量
 
-Save tensor to disk asynchronously and return file path with thread-safe operations
+异步将张量保存到磁盘并通过线程安全操作返回文件路径
 
-Trigger prefetching of the next N tensors with proper synchronization
+通过适当的同步触发下一个 N 个张量的预取
 
-Wait for a tensor to be saved to disk
+等待张量保存到磁盘
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 monkeypatch.gradient_checkpointing.offload_disk.Disco()
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 monkeypatch.gradient_checkpointing.offload_disk.Disco.backward(
     ctx,
@@ -4749,7 +4749,7 @@ monkeypatch.gradient_checkpointing.offload_disk.Disco.backward(
 )
 ```
 
-Example 3 (python):
+示例 3 (python):
 ```python
 monkeypatch.gradient_checkpointing.offload_disk.Disco.forward(
     ctx,
@@ -4762,7 +4762,7 @@ monkeypatch.gradient_checkpointing.offload_disk.Disco.forward(
 )
 ```
 
-Example 4 (python):
+示例 4 (python):
 ```python
 monkeypatch.gradient_checkpointing.offload_disk.Disco.get_instance(
     prefetch_size=1,
@@ -4775,55 +4775,55 @@ monkeypatch.gradient_checkpointing.offload_disk.Disco.get_instance(
 
 ## utils.samplers.multipack
 
-**URL:** https://docs.axolotl.ai/docs/api/utils.samplers.multipack.html
+**链接：** https://docs.axolotl.ai/docs/api/utils.samplers.multipack.html
 
-**Contents:**
+**目录：**
 - utils.samplers.multipack
-- Classes
+- 类
   - MultipackBatchSampler
-    - Methods
+    - 方法
       - efficiency
       - gather_efficiency
-        - Returns
+        - 返回
       - gather_len_batches
       - generate_batches
-        - Parameters
+        - 参数
 
 utils.samplers.multipack
 
-Multipack Batch Sampler - An efficient batch sampler for packing variable-length sequences into fixed-capacity batches to optimize memory usage and training throughput.
+Multipack 批次采样器 - 一种高效的批次采样器，用于将可变长度序列打包到固定容量批次中，以优化内存使用和训练吞吐量。
 
-Batch sampler class for efficient packing of variable-length sequences
+用于高效打包可变长度序列的批次采样器类
 
-This sampler packs sequences into fixed-capacity bins (batches) to maximize GPU memory utilization and training throughput by reducing padding.
+此采样器将序列打包到固定容量 bin（批次）中，通过减少填充来最大化 GPU 内存利用率和训练吞吐量。
 
-It supports both parallel packing (using FFD algorithm) and sequential packing (preserving original sequence order).
+它支持并行打包（使用 FFD 算法）和顺序打包（保留原始序列顺序）。
 
-Calculate the packing efficiency (ratio of tokens used to total token slots). Higher is better - 1.0 would mean perfect packing with no wasted space.
+计算打包效率（使用的令牌与总令牌槽的比率）。越高越好 - 1.0 意味着完美打包，没有浪费的空间。
 
-Gather and synchronize packing efficiency estimates across all distributed ranks.
+收集并同步所有分布式 rank 的打包效率估计。
 
-Gather and synchronize batch counts across all distributed ranks. Returns the minimum number of batches available on any rank.
+收集并同步所有分布式 rank 的批次计数。返回任何 rank 上可用的最小批次数。
 
-Generate packed batches for training.
+生成用于训练的打包批次。
 
-Set the epoch number, used for reproducible shuffling across epochs
+设置 epoch 编号，用于跨 epoch 的可重现洗牌
 
-Sequential allocator that preserves example order.
+保留示例顺序的顺序分配器。
 
-First-fit-decreasing bin packing algorithm check.
+首次适应递减 bin 打包算法检查。
 
-Checks if sequences with the given lengths could fit in the specified number of bins.
+检查具有给定长度的序列是否适合指定数量的 bin。
 
-Pack a group of sequences into bins using First-Fit Decreasing algorithm.
+使用首次适应递减算法将一组序列打包到 bin 中。
 
-Pack sequences into bins using parallel processing.
+使用并行处理将序列打包到 bin 中。
 
-Returns: List of bins, where each bin contains indices of sequences assigned to it.
+返回：bin 列表，其中每个 bin 包含分配给它的序列索引。
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 utils.samplers.multipack.MultipackBatchSampler(
     sampler,
@@ -4843,17 +4843,17 @@ utils.samplers.multipack.MultipackBatchSampler(
 )
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 utils.samplers.multipack.MultipackBatchSampler.efficiency()
 ```
 
-Example 3 (python):
+示例 3 (python):
 ```python
 utils.samplers.multipack.MultipackBatchSampler.gather_efficiency()
 ```
 
-Example 4 (python):
+示例 4 (python):
 ```python
 utils.samplers.multipack.MultipackBatchSampler.gather_len_batches(num)
 ```
@@ -4862,32 +4862,32 @@ utils.samplers.multipack.MultipackBatchSampler.gather_len_batches(num)
 
 ## core.trainers.mixins.scheduler
 
-**URL:** https://docs.axolotl.ai/docs/api/core.trainers.mixins.scheduler.html
+**链接：** https://docs.axolotl.ai/docs/api/core.trainers.mixins.scheduler.html
 
-**Contents:**
+**目录：**
 - core.trainers.mixins.scheduler
-- Classes
+- 类
   - SchedulerMixin
-    - Methods
+    - 方法
       - create_scheduler
-        - Parameters
+        - 参数
 
 core.trainers.mixins.scheduler
 
-Module for Axolotl trainer scheduler mixin
+模块，用于 Axolotl trainer scheduler mixin
 
-Mixin class for scheduler setup in CausalTrainer.
+CausalTrainer 中调度器设置的 Mixin 类。
 
-Set up the scheduler. The optimizer of the trainer must have been set up either before this method is called or passed as an argument.
+设置调度器。训练器的优化器必须在此方法调用之前设置或作为参数传递。
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 core.trainers.mixins.scheduler.SchedulerMixin()
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 core.trainers.mixins.scheduler.SchedulerMixin.create_scheduler(
     num_training_steps,
@@ -4899,32 +4899,32 @@ core.trainers.mixins.scheduler.SchedulerMixin.create_scheduler(
 
 ## utils.collators.batching
 
-**URL:** https://docs.axolotl.ai/docs/api/utils.collators.batching.html
+**链接：** https://docs.axolotl.ai/docs/api/utils.collators.batching.html
 
-**Contents:**
+**目录：**
 - utils.collators.batching
-- Classes
+- 类
   - BatchSamplerDataCollatorForSeq2Seq
   - DataCollatorForSeq2Seq
-    - Parameters
+    - 参数
   - PretrainingBatchSamplerDataCollatorForSeq2Seq
   - V2BatchSamplerDataCollatorForSeq2Seq
 
 utils.collators.batching
 
-Data collators for axolotl to pad labels and position_ids for packed sequences
+axolotl 的数据整理器，用于为打包序列填充 labels 和 position_ids
 
-Collator for multipack specific to the using the BatchSampler
+专门用于 BatchSampler 的 multipack 整理器
 
-Data collator that will dynamically pad the inputs received, as well as the labels and position_ids
+将动态填充接收到的输入以及 labels 和 position_ids 的数据整理器
 
-Collator for multipack specific to the using the BatchSampler
+专门用于 BatchSampler 的 multipack 整理器
 
-Collator for multipack specific to the using the BatchSampler
+专门用于 BatchSampler 的 multipack 整理器
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 utils.collators.batching.BatchSamplerDataCollatorForSeq2Seq(
     tokenizer,
@@ -4938,7 +4938,7 @@ utils.collators.batching.BatchSamplerDataCollatorForSeq2Seq(
 )
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 utils.collators.batching.DataCollatorForSeq2Seq(
     tokenizer,
@@ -4952,7 +4952,7 @@ utils.collators.batching.DataCollatorForSeq2Seq(
 )
 ```
 
-Example 3 (python):
+示例 3 (python):
 ```python
 utils.collators.batching.PretrainingBatchSamplerDataCollatorForSeq2Seq(
     *args,
@@ -4961,7 +4961,7 @@ utils.collators.batching.PretrainingBatchSamplerDataCollatorForSeq2Seq(
 )
 ```
 
-Example 4 (python):
+示例 4 (python):
 ```python
 utils.collators.batching.V2BatchSamplerDataCollatorForSeq2Seq(
     tokenizer,
@@ -4980,28 +4980,28 @@ utils.collators.batching.V2BatchSamplerDataCollatorForSeq2Seq(
 
 ## prompt_strategies.orcamini
 
-**URL:** https://docs.axolotl.ai/docs/api/prompt_strategies.orcamini.html
+**链接：** https://docs.axolotl.ai/docs/api/prompt_strategies.orcamini.html
 
-**Contents:**
+**目录：**
 - prompt_strategies.orcamini
-- Classes
+- 类
   - OrcaMiniPrompter
 
 prompt_strategies.orcamini
 
-Prompt Strategy for finetuning Orca Mini (v2) models see also https://huggingface.co/psmathur/orca_mini_v2_7b for more information
+提示策略，用于 finetuning Orca Mini (v2) models see also https://huggingface.co/psmathur/orca_mini_v2_7b for more information
 
-Use dataset type: orcamini in conig.yml to use this prompt style.
+使用数据集类型： orcamini in conig.yml to use this prompt style.
 
-Compared to the alpaca_w_system.open_orca dataset type, this one specifies the system prompt with “### System:”.
+与 the alpaca_w_system.open_orca dataset type, this one specifies the system prompt with “### System:”.
 
-Not suited/tested for multiple-turn conversations without further adjustments.
+不适用于/未测试 multiple-turn conversations without further adjustments.
 
-Adjusted Prompter for Orca Mini (v2) datasets
+调整后的提示器，用于 Orca Mini (v2) datasets
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 prompt_strategies.orcamini.OrcaMiniPrompter(
     prompt_style=PromptStyle.INSTRUCT.value,
@@ -5012,29 +5012,29 @@ prompt_strategies.orcamini.OrcaMiniPrompter(
 
 ## prompt_strategies.dpo.chat_template
 
-**URL:** https://docs.axolotl.ai/docs/api/prompt_strategies.dpo.chat_template.html
+**链接：** https://docs.axolotl.ai/docs/api/prompt_strategies.dpo.chat_template.html
 
-**Contents:**
+**目录：**
 - prompt_strategies.dpo.chat_template
-- Functions
+- 函数
   - argilla_chat
-    - Parameters
-    - Returns
-    - Dataset format
+    - 参数
+    - 返回
+    - 数据集格式
 
 prompt_strategies.dpo.chat_template
 
 DPO prompt strategies for using tokenizer chat templates.
 
-DPO chat template strategy for argilla-style datasets.
+Argilla 风格数据集的 DPO 聊天模板策略。
 
-For argilla-style datasets where chosen/rejected contain full conversations instead of single response messages. Extracts the conversation history from the chosen field and formats both chosen/rejected responses using the configured chat template.
+对于 chosen/rejected 包含完整对话而不是单个响应消息的 argilla 风格数据集。从 chosen 字段中提取对话历史，并使用配置的聊天模板格式化 chosen/rejected 响应。
 
 { “chosen”: [ {“role”: “user”, “content”: “…”}, {“role”: “assistant”, “content”: “…”} ], “rejected”: [ {“role”: “user”, “content”: “…”}, {“role”: “assistant”, “content”: “…”} ] }
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 prompt_strategies.dpo.chat_template.argilla_chat(cfg, dataset_idx=0, **kwargs)
 ```
@@ -5043,20 +5043,20 @@ prompt_strategies.dpo.chat_template.argilla_chat(cfg, dataset_idx=0, **kwargs)
 
 ## monkeypatch.relora
 
-**URL:** https://docs.axolotl.ai/docs/api/monkeypatch.relora.html
+**链接：** https://docs.axolotl.ai/docs/api/monkeypatch.relora.html
 
-**Contents:**
+**目录：**
 - monkeypatch.relora
-- Classes
+- 类
   - ReLoRACallback
 
-Implements the ReLoRA training procedure from https://arxiv.org/abs/2307.05695, minus the initial full fine-tune.
+实现 ReLoRA training procedure from https://arxiv.org/abs/2307.05695, minus the initial full fine-tune.
 
-Callback to merge LoRA weights into the base model and save full-weight checkpoints
+回调，用于 merge LoRA weights into the base model and save full-weight checkpoints
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 monkeypatch.relora.ReLoRACallback(cfg)
 ```
@@ -5065,23 +5065,23 @@ monkeypatch.relora.ReLoRACallback(cfg)
 
 ## monkeypatch.transformers_fa_utils
 
-**URL:** https://docs.axolotl.ai/docs/api/monkeypatch.transformers_fa_utils.html
+**链接：** https://docs.axolotl.ai/docs/api/monkeypatch.transformers_fa_utils.html
 
-**Contents:**
+**目录：**
 - monkeypatch.transformers_fa_utils
-- Functions
+- 函数
   - fixed_fa_peft_integration_check
-    - Parameters
+    - 参数
 
 monkeypatch.transformers_fa_utils
 
-see https://github.com/huggingface/transformers/pull/35834
+参见 https://github.com/huggingface/transformers/pull/35834
 
-PEFT usually casts the layer norms in float32 for training stability reasons therefore the input hidden states gets silently casted in float32. Hence, we need cast them back in float16 / bfloat16 just to be sure everything works as expected. This might slowdown training & inference so it is recommended to not cast the LayerNorms!
+PEFT 通常出于训练稳定性原因将层归一化转换为 float32，因此输入隐藏状态会被静默转换为 float32。因此，我们需要将它们转换回 float16 / bfloat16 以确保一切按预期工作。这可能会减慢训练和推理，因此建议不要转换 LayerNorm！
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 monkeypatch.transformers_fa_utils.fixed_fa_peft_integration_check(
     query,
@@ -5096,22 +5096,22 @@ monkeypatch.transformers_fa_utils.fixed_fa_peft_integration_check(
 
 ## utils.collators.mm_chat
 
-**URL:** https://docs.axolotl.ai/docs/api/utils.collators.mm_chat.html
+**链接：** https://docs.axolotl.ai/docs/api/utils.collators.mm_chat.html
 
-**Contents:**
+**目录：**
 - utils.collators.mm_chat
-- Classes
+- 类
   - MultiModalChatDataCollator
 
 utils.collators.mm_chat
 
-Collators for multi-modal chat messages and packing
+多模态聊天消息和打包的整理器
 
-Collator for multi-modal chat messages
+多模态聊天消息的整理器
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 utils.collators.mm_chat.MultiModalChatDataCollator(
     tokenizer,
@@ -5127,22 +5127,22 @@ utils.collators.mm_chat.MultiModalChatDataCollator(
 
 ## utils.lora
 
-**URL:** https://docs.axolotl.ai/docs/api/utils.lora.html
+**链接：** https://docs.axolotl.ai/docs/api/utils.lora.html
 
-**Contents:**
+**目录：**
 - utils.lora
-- Functions
+- 函数
   - get_lora_merged_state_dict
-    - Parameters
-    - Returns
+    - 参数
+    - 返回
 
-module to get the state dict of a merged lora model
+获取合并的 lora 模型状态字典的模块
 
 Create and return a state_dict that has the LoRA deltas merged into the base model’s weights, without modifying model in place.
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 utils.lora.get_lora_merged_state_dict(model)
 ```
@@ -5151,24 +5151,24 @@ utils.lora.get_lora_merged_state_dict(model)
 
 ## utils.model_shard_quant
 
-**URL:** https://docs.axolotl.ai/docs/api/utils.model_shard_quant.html
+**链接：** https://docs.axolotl.ai/docs/api/utils.model_shard_quant.html
 
-**Contents:**
+**目录：**
 - utils.model_shard_quant
-- Functions
+- 函数
   - load_and_quantize
 
 utils.model_shard_quant
 
-module to handle loading model on cpu/meta device for FSDP
+处理在 cpu/meta 设备上为 FSDP 加载模型的模块
 
-Loads value tensor into submodule of module, optionally skipping skip_names and converting to dtype.
+将值张量加载到模块的子模块中，可选地跳过 skip_names 并转换为 dtype。
 
 Quantizes Params4bit on device then places on “cpu” if to_cpu=True or “meta” if to_meta=True.
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 utils.model_shard_quant.load_and_quantize(
     module,
@@ -5188,22 +5188,22 @@ utils.model_shard_quant.load_and_quantize(
 
 ## monkeypatch.gradient_checkpointing.offload_cpu
 
-**URL:** https://docs.axolotl.ai/docs/api/monkeypatch.gradient_checkpointing.offload_cpu.html
+**链接：** https://docs.axolotl.ai/docs/api/monkeypatch.gradient_checkpointing.offload_cpu.html
 
-**Contents:**
+**目录：**
 - monkeypatch.gradient_checkpointing.offload_cpu
-- Classes
+- 类
   - CPU_Offloaded_Gradient_Checkpointer
 
 monkeypatch.gradient_checkpointing.offload_cpu
 
-CPU offloaded checkpointing
+CPU 卸载检查点
 
-Saves VRAM by smartly offloading to RAM. Tiny hit to performance, since we mask the movement via non blocking calls.
+通过智能卸载到 RAM 来节省 VRAM。对性能的影响很小，因为我们通过非阻塞调用来掩盖移动。
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 monkeypatch.gradient_checkpointing.offload_cpu.CPU_Offloaded_Gradient_Checkpointer(
 )
@@ -5213,29 +5213,29 @@ monkeypatch.gradient_checkpointing.offload_cpu.CPU_Offloaded_Gradient_Checkpoint
 
 ## core.builders.base
 
-**URL:** https://docs.axolotl.ai/docs/api/core.builders.base.html
+**链接：** https://docs.axolotl.ai/docs/api/core.builders.base.html
 
-**Contents:**
+**目录：**
 - core.builders.base
-- Classes
+- 类
   - TrainerBuilderBase
-    - Methods
+    - 方法
       - get_post_trainer_create_callbacks
 
-Base class for trainer builder
+基类，用于 trainer builder
 
-Base class for trainer builder.
+基类，用于 trainer builder.
 
-Callbacks added after the trainer is created, usually b/c these need access to the trainer
+在创建训练器之后添加的回调，通常是因为这些需要访问训练器
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 core.builders.base.TrainerBuilderBase(cfg, model, tokenizer, processor=None)
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 core.builders.base.TrainerBuilderBase.get_post_trainer_create_callbacks(trainer)
 ```
@@ -5244,20 +5244,20 @@ core.builders.base.TrainerBuilderBase.get_post_trainer_create_callbacks(trainer)
 
 ## core.builders.rl
 
-**URL:** https://docs.axolotl.ai/docs/api/core.builders.rl.html
+**链接：** https://docs.axolotl.ai/docs/api/core.builders.rl.html
 
-**Contents:**
+**目录：**
 - core.builders.rl
-- Classes
+- 类
   - HFRLTrainerBuilder
 
-Builder for RLHF trainers
+构建器，用于 RLHF trainers
 
-Trainer factory class for TRL-based RLHF trainers (e.g. DPO)
+基于 TRL 的 RLHF 训练器（例如 DPO）的训练器工厂类
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 core.builders.rl.HFRLTrainerBuilder(cfg, model, tokenizer, processor=None)
 ```
@@ -5266,11 +5266,11 @@ core.builders.rl.HFRLTrainerBuilder(cfg, model, tokenizer, processor=None)
 
 ## utils.schemas.integrations
 
-**URL:** https://docs.axolotl.ai/docs/api/utils.schemas.integrations.html
+**链接：** https://docs.axolotl.ai/docs/api/utils.schemas.integrations.html
 
-**Contents:**
+**目录：**
 - utils.schemas.integrations
-- Classes
+- 类
   - CometConfig
   - GradioConfig
   - LISAConfig
@@ -5281,40 +5281,40 @@ core.builders.rl.HFRLTrainerBuilder(cfg, model, tokenizer, processor=None)
 
 utils.schemas.integrations
 
-Pydantic models for Axolotl integrations
+Pydantic 模型，用于 Axolotl integrations
 
-Comet configuration subset
+Comet 配置子集
 
-Gradio configuration subset
+Gradio 配置子集
 
-LISA configuration subset
+LISA 配置子集
 
-MLFlow configuration subset
+MLFlow 配置子集
 
-OpenTelemetry configuration subset
+OpenTelemetry 配置子集
 
-Ray launcher configuration subset
+Ray launcher 配置子集
 
-Wandb configuration subset
+Wandb 配置子集
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 utils.schemas.integrations.CometConfig()
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 utils.schemas.integrations.GradioConfig()
 ```
 
-Example 3 (python):
+示例 3 (python):
 ```python
 utils.schemas.integrations.LISAConfig()
 ```
 
-Example 4 (python):
+示例 4 (python):
 ```python
 utils.schemas.integrations.MLFlowConfig()
 ```
@@ -5323,22 +5323,22 @@ utils.schemas.integrations.MLFlowConfig()
 
 ## utils.data.sft
 
-**URL:** https://docs.axolotl.ai/docs/api/utils.data.sft.html
+**链接：** https://docs.axolotl.ai/docs/api/utils.data.sft.html
 
-**Contents:**
+**目录：**
 - utils.data.sft
-- Functions
+- 函数
   - prepare_datasets
-    - Parameters
-    - Returns
+    - 参数
+    - 返回
 
-Data handling specific to SFT.
+SFT 专用数据处理。
 
-Prepare training and evaluation datasets based on configuration.
+根据配置准备训练和评估数据集。
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 utils.data.sft.prepare_datasets(cfg, tokenizer, processor=None)
 ```
@@ -5347,22 +5347,22 @@ utils.data.sft.prepare_datasets(cfg, tokenizer, processor=None)
 
 ## integrations.liger.args
 
-**URL:** https://docs.axolotl.ai/docs/api/integrations.liger.args.html
+**链接：** https://docs.axolotl.ai/docs/api/integrations.liger.args.html
 
-**Contents:**
+**目录：**
 - integrations.liger.args
-- Classes
+- 类
   - LigerArgs
 
 integrations.liger.args
 
-Module for handling LIGER input arguments.
+模块，用于 handling LIGER input arguments.
 
-Input args for LIGER.
+的输入参数 LIGER.
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 integrations.liger.args.LigerArgs()
 ```
@@ -5371,41 +5371,41 @@ integrations.liger.args.LigerArgs()
 
 ## monkeypatch.mixtral
 
-**URL:** https://docs.axolotl.ai/docs/api/monkeypatch.mixtral.html
+**链接：** https://docs.axolotl.ai/docs/api/monkeypatch.mixtral.html
 
-**Contents:**
+**目录：**
 - monkeypatch.mixtral
 
-Patches to support multipack for mixtral
+支持 Mixtral multipack 的补丁
 
 ---
 
 ## cli.preprocess
 
-**URL:** https://docs.axolotl.ai/docs/api/cli.preprocess.html
+**链接：** https://docs.axolotl.ai/docs/api/cli.preprocess.html
 
-**Contents:**
+**目录：**
 - cli.preprocess
-- Functions
+- 函数
   - do_cli
-    - Parameters
+    - 参数
   - do_preprocess
-    - Parameters
+    - 参数
 
-CLI to run preprocessing of a dataset.
+命令行工具，用于 run preprocessing of a dataset.
 
 Parses axolotl config, CLI args, and calls do_preprocess.
 
-Preprocesses dataset specified in axolotl config.
+预处理 axolotl 配置中指定的数据集。
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 cli.preprocess.do_cli(config=Path('examples/'), **kwargs)
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 cli.preprocess.do_preprocess(cfg, cli_args)
 ```
@@ -5414,38 +5414,38 @@ cli.preprocess.do_preprocess(cfg, cli_args)
 
 ## prompt_strategies.kto.llama3
 
-**URL:** https://docs.axolotl.ai/docs/api/prompt_strategies.kto.llama3.html
+**链接：** https://docs.axolotl.ai/docs/api/prompt_strategies.kto.llama3.html
 
-**Contents:**
+**目录：**
 - prompt_strategies.kto.llama3
-- Functions
+- 函数
   - argilla_chat
   - intel
   - ultra
 
 prompt_strategies.kto.llama3
 
-KTO strategies for llama-3 chat template
+Llama-3 聊天模板的 KTO 策略
 
-for argilla/kto-mix-15k conversations
+用于 argilla/kto-mix-15k 对话
 
 For Intel Orca KTO ex: argilla/distilabel-intel-orca-kto
 
-for ultrafeedback binarized conversations ex: argilla/ultrafeedback-binarized-preferences-cleaned-kto
+用于 ultrafeedback 二值化对话 ex: argilla/ultrafeedback-binarized-preferences-cleaned-kto
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 prompt_strategies.kto.llama3.argilla_chat(cfg, **kwargs)
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 prompt_strategies.kto.llama3.intel(cfg, **kwargs)
 ```
 
-Example 3 (python):
+示例 3 (python):
 ```python
 prompt_strategies.kto.llama3.ultra(cfg, **kwargs)
 ```
@@ -5454,15 +5454,15 @@ prompt_strategies.kto.llama3.ultra(cfg, **kwargs)
 
 ## prompt_strategies.orpo.chat_template
 
-**URL:** https://docs.axolotl.ai/docs/api/prompt_strategies.orpo.chat_template.html
+**链接：** https://docs.axolotl.ai/docs/api/prompt_strategies.orpo.chat_template.html
 
-**Contents:**
+**目录：**
 - prompt_strategies.orpo.chat_template
-- Classes
+- 类
   - Message
   - MessageList
   - ORPODatasetParsingStrategy
-    - Methods
+    - 方法
       - get_chosen_conversation_thread
       - get_prompt
       - get_rejected_conversation_thread
@@ -5470,40 +5470,40 @@ prompt_strategies.kto.llama3.ultra(cfg, **kwargs)
 
 prompt_strategies.orpo.chat_template
 
-chatml prompt tokenization strategy for ORPO
+ORPO 的 ChatML 提示分词策略
 
-Strategy to parse chosen rejected dataset into messagelist
-
-Dataset structure mappings
-
-Map the data to extract everything up to the last turn
+策略，用于 parse chosen rejected dataset into messagelist
 
 Dataset structure mappings
 
-Single Turn prompter for ORPO
+映射数据以提取到最后一轮的所有内容
+
+Dataset structure mappings
+
+ORPO 的单轮提示器
 
 rejected_input_ids input_ids rejected_attention_mask attention_mask rejected_labels labels
 
-chatml transforms for datasets with system, input, chosen, rejected
+带有 system、input、chosen、rejected 的数据集的 ChatML 转换
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 prompt_strategies.orpo.chat_template.Message()
 ```
 
-Example 2 (python):
+示例 2 (python):
 ```python
 prompt_strategies.orpo.chat_template.MessageList()
 ```
 
-Example 3 (python):
+示例 3 (python):
 ```python
 prompt_strategies.orpo.chat_template.ORPODatasetParsingStrategy()
 ```
 
-Example 4 (python):
+示例 4 (python):
 ```python
 prompt_strategies.orpo.chat_template.ORPODatasetParsingStrategy.get_chosen_conversation_thread(
     prompt,
@@ -5514,33 +5514,33 @@ prompt_strategies.orpo.chat_template.ORPODatasetParsingStrategy.get_chosen_conve
 
 ## loaders.processor
 
-**URL:** https://docs.axolotl.ai/docs/api/loaders.processor.html
+**链接：** https://docs.axolotl.ai/docs/api/loaders.processor.html
 
-**Contents:**
+**目录：**
 - loaders.processor
 
-Processor loading functionality for multi-modal models
+多模态模型的处理器加载功能
 
 ---
 
 ## utils.callbacks.comet_
 
-**URL:** https://docs.axolotl.ai/docs/api/utils.callbacks.comet_.html
+**链接：** https://docs.axolotl.ai/docs/api/utils.callbacks.comet_.html
 
-**Contents:**
+**目录：**
 - utils.callbacks.comet_
-- Classes
+- 类
   - SaveAxolotlConfigtoCometCallback
 
 utils.callbacks.comet_
 
-Comet module for trainer callbacks
+用于训练器回调的 Comet 模块
 
-Callback to save axolotl config to comet
+回调，用于 save axolotl config to comet
 
-**Examples:**
+**示例：**
 
-Example 1 (python):
+示例 1 (python):
 ```python
 utils.callbacks.comet_.SaveAxolotlConfigtoCometCallback(axolotl_config_path)
 ```

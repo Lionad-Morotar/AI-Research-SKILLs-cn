@@ -1,25 +1,25 @@
 ---
 name: serving-llms-vllm
-description: Serves LLMs with high throughput using vLLM's PagedAttention and continuous batching. Use when deploying production LLM APIs, optimizing inference latency/throughput, or serving models with limited GPU memory. Supports OpenAI-compatible endpoints, quantization (GPTQ/AWQ/FP8), and tensor parallelism.
+description: 使用 vLLM 的 PagedAttention 和连续批处理以高吞吐量服务大语言模型。适用于部署生产级大语言模型 API、优化推理延迟/吞吐量，或在 GPU 显存有限时服务模型。支持 OpenAI 兼容端点、量化（GPTQ/AWQ/FP8）和张量并行。
 version: 1.0.0
 author: Orchestra Research
 license: MIT
-tags: [vLLM, Inference Serving, PagedAttention, Continuous Batching, High Throughput, Production, OpenAI API, Quantization, Tensor Parallelism]
+tags: [vLLM, 推理服务, PagedAttention, 连续批处理, 高吞吐量, 生产环境, OpenAI API, 量化, 张量并行]
 dependencies: [vllm, torch, transformers]
 ---
 
-# vLLM - High-Performance LLM Serving
+# vLLM - 高性能大语言模型服务
 
-## Quick start
+## 快速开始
 
-vLLM achieves 24x higher throughput than standard transformers through PagedAttention (block-based KV cache) and continuous batching (mixing prefill/decode requests).
+vLLM 通过 PagedAttention（基于块的 KV 缓存）和连续批处理（混合 prefill/decode 请求）实现了比标准 transformers 高 24 倍的吞吐量。
 
-**Installation**:
+**安装**:
 ```bash
 pip install vllm
 ```
 
-**Basic offline inference**:
+**基本离线推理**:
 ```python
 from vllm import LLM, SamplingParams
 
@@ -30,11 +30,11 @@ outputs = llm.generate(["Explain quantum computing"], sampling)
 print(outputs[0].outputs[0].text)
 ```
 
-**OpenAI-compatible server**:
+**OpenAI 兼容服务器**:
 ```bash
 vllm serve meta-llama/Llama-3-8B-Instruct
 
-# Query with OpenAI SDK
+# 使用 OpenAI SDK 查询
 python -c "
 from openai import OpenAI
 client = OpenAI(base_url='http://localhost:8000/v1', api_key='EMPTY')
@@ -45,40 +45,40 @@ print(client.chat.completions.create(
 "
 ```
 
-## Common workflows
+## 常用工作流
 
-### Workflow 1: Production API deployment
+### 工作流 1: 生产环境 API 部署
 
-Copy this checklist and track progress:
+复制此清单并跟踪进度:
 
 ```
-Deployment Progress:
-- [ ] Step 1: Configure server settings
-- [ ] Step 2: Test with limited traffic
-- [ ] Step 3: Enable monitoring
-- [ ] Step 4: Deploy to production
-- [ ] Step 5: Verify performance metrics
+部署进度:
+- [ ] 步骤 1: 配置服务器设置
+- [ ] 步骤 2: 使用有限流量进行测试
+- [ ] 步骤 3: 启用监控
+- [ ] 步骤 4: 部署到生产环境
+- [ ] 步骤 5: 验证性能指标
 ```
 
-**Step 1: Configure server settings**
+**步骤 1: 配置服务器设置**
 
-Choose configuration based on your model size:
+根据模型大小选择配置:
 
 ```bash
-# For 7B-13B models on single GPU
+# 单 GPU 上的 7B-13B 模型
 vllm serve meta-llama/Llama-3-8B-Instruct \
   --gpu-memory-utilization 0.9 \
   --max-model-len 8192 \
   --port 8000
 
-# For 30B-70B models with tensor parallelism
+# 使用张量并行的 30B-70B 模型
 vllm serve meta-llama/Llama-2-70b-hf \
   --tensor-parallel-size 4 \
   --gpu-memory-utilization 0.9 \
   --quantization awq \
   --port 8000
 
-# For production with caching and metrics
+# 带缓存和指标的生产环境配置
 vllm serve meta-llama/Llama-3-8B-Instruct \
   --gpu-memory-utilization 0.9 \
   --enable-prefix-caching \
@@ -88,39 +88,39 @@ vllm serve meta-llama/Llama-3-8B-Instruct \
   --host 0.0.0.0
 ```
 
-**Step 2: Test with limited traffic**
+**步骤 2: 使用有限流量进行测试**
 
-Run load test before production:
+在生产环境之前运行负载测试:
 
 ```bash
-# Install load testing tool
+# 安装负载测试工具
 pip install locust
 
-# Create test_load.py with sample requests
-# Run: locust -f test_load.py --host http://localhost:8000
+# 创建包含示例请求的 test_load.py
+# 运行: locust -f test_load.py --host http://localhost:8000
 ```
 
-Verify TTFT (time to first token) < 500ms and throughput > 100 req/sec.
+验证 TTFT（首token时间）< 500ms 且吞吐量 > 100 req/sec。
 
-**Step 3: Enable monitoring**
+**步骤 3: 启用监控**
 
-vLLM exposes Prometheus metrics on port 9090:
+vLLM 在端口 9090 上暴露 Prometheus 指标:
 
 ```bash
 curl http://localhost:9090/metrics | grep vllm
 ```
 
-Key metrics to monitor:
-- `vllm:time_to_first_token_seconds` - Latency
-- `vllm:num_requests_running` - Active requests
-- `vllm:gpu_cache_usage_perc` - KV cache utilization
+需要监控的关键指标:
+- `vllm:time_to_first_token_seconds` - 延迟
+- `vllm:num_requests_running` - 活跃请求数
+- `vllm:gpu_cache_usage_perc` - KV 缓存利用率
 
-**Step 4: Deploy to production**
+**步骤 4: 部署到生产环境**
 
-Use Docker for consistent deployment:
+使用 Docker 进行一致的部署:
 
 ```bash
-# Run vLLM in Docker
+# 在 Docker 中运行 vLLM
 docker run --gpus all -p 8000:8000 \
   vllm/vllm-openai:latest \
   --model meta-llama/Llama-3-8B-Instruct \
@@ -128,32 +128,32 @@ docker run --gpus all -p 8000:8000 \
   --enable-prefix-caching
 ```
 
-**Step 5: Verify performance metrics**
+**步骤 5: 验证性能指标**
 
-Check that deployment meets targets:
-- TTFT < 500ms (for short prompts)
-- Throughput > target req/sec
-- GPU utilization > 80%
-- No OOM errors in logs
+检查部署是否达到目标:
+- TTFT < 500ms（对于短提示）
+- 吞吐量 > 目标 req/sec
+- GPU 利用率 > 80%
+- 日志中无 OOM 错误
 
-### Workflow 2: Offline batch inference
+### 工作流 2: 离线批量推理
 
-For processing large datasets without server overhead.
+用于处理大型数据集而无需服务器开销。
 
-Copy this checklist:
+复制此清单:
 
 ```
-Batch Processing:
-- [ ] Step 1: Prepare input data
-- [ ] Step 2: Configure LLM engine
-- [ ] Step 3: Run batch inference
-- [ ] Step 4: Process results
+批量处理:
+- [ ] 步骤 1: 准备输入数据
+- [ ] 步骤 2: 配置大语言模型引擎
+- [ ] 步骤 3: 运行批量推理
+- [ ] 步骤 4: 处理结果
 ```
 
-**Step 1: Prepare input data**
+**步骤 1: 准备输入数据**
 
 ```python
-# Load prompts from file
+# 从文件加载提示词
 prompts = []
 with open("prompts.txt") as f:
     prompts = [line.strip() for line in f]
@@ -161,14 +161,14 @@ with open("prompts.txt") as f:
 print(f"Loaded {len(prompts)} prompts")
 ```
 
-**Step 2: Configure LLM engine**
+**步骤 2: 配置大语言模型引擎**
 
 ```python
 from vllm import LLM, SamplingParams
 
 llm = LLM(
     model="meta-llama/Llama-3-8B-Instruct",
-    tensor_parallel_size=2,  # Use 2 GPUs
+    tensor_parallel_size=2,  # 使用 2 个 GPU
     gpu_memory_utilization=0.9,
     max_model_len=4096
 )
@@ -181,22 +181,22 @@ sampling = SamplingParams(
 )
 ```
 
-**Step 3: Run batch inference**
+**步骤 3: 运行批量推理**
 
-vLLM automatically batches requests for efficiency:
+vLLM 自动对请求进行批处理以提高效率:
 
 ```python
-# Process all prompts in one call
+# 在一次调用中处理所有提示词
 outputs = llm.generate(prompts, sampling)
 
-# vLLM handles batching internally
-# No need to manually chunk prompts
+# vLLM 内部处理批处理
+# 无需手动分块提示词
 ```
 
-**Step 4: Process results**
+**步骤 4: 处理结果**
 
 ```python
-# Extract generated text
+# 提取生成的文本
 results = []
 for output in outputs:
     prompt = output.prompt
@@ -207,7 +207,7 @@ for output in outputs:
         "tokens": len(output.outputs[0].token_ids)
     })
 
-# Save to file
+# 保存到文件
 import json
 with open("results.jsonl", "w") as f:
     for result in results:
@@ -216,149 +216,148 @@ with open("results.jsonl", "w") as f:
 print(f"Processed {len(results)} prompts")
 ```
 
-### Workflow 3: Quantized model serving
+### 工作流 3: 量化模型服务
 
-Fit large models in limited GPU memory.
+在有限的 GPU 显存中运行大型模型。
 
 ```
-Quantization Setup:
-- [ ] Step 1: Choose quantization method
-- [ ] Step 2: Find or create quantized model
-- [ ] Step 3: Launch with quantization flag
-- [ ] Step 4: Verify accuracy
+量化设置:
+- [ ] 步骤 1: 选择量化方法
+- [ ] 步骤 2: 查找或创建量化模型
+- [ ] 步骤 3: 使用量化标志启动
+- [ ] 步骤 4: 验证精度
 ```
 
-**Step 1: Choose quantization method**
+**步骤 1: 选择量化方法**
 
-- **AWQ**: Best for 70B models, minimal accuracy loss
-- **GPTQ**: Wide model support, good compression
-- **FP8**: Fastest on H100 GPUs
+- **AWQ**: 最适合 70B 模型，精度损失最小
+- **GPTQ**: 广泛的模型支持，良好的压缩效果
+- **FP8**: 在 H100 GPU 上速度最快
 
-**Step 2: Find or create quantized model**
+**步骤 2: 查找或创建量化模型**
 
-Use pre-quantized models from HuggingFace:
+使用 HuggingFace 上的预量化模型:
 
 ```bash
-# Search for AWQ models
-# Example: TheBloke/Llama-2-70B-AWQ
+# 搜索 AWQ 模型
+# 示例: TheBloke/Llama-2-70B-AWQ
 ```
 
-**Step 3: Launch with quantization flag**
+**步骤 3: 使用量化标志启动**
 
 ```bash
-# Using pre-quantized model
+# 使用预量化模型
 vllm serve TheBloke/Llama-2-70B-AWQ \
   --quantization awq \
   --tensor-parallel-size 1 \
   --gpu-memory-utilization 0.95
 
-# Results: 70B model in ~40GB VRAM
+# 结果: 70B 模型仅需约 40GB 显存
 ```
 
-**Step 4: Verify accuracy**
+**步骤 4: 验证精度**
 
-Test outputs match expected quality:
+测试输出是否符合预期质量:
 
 ```python
-# Compare quantized vs non-quantized responses
-# Verify task-specific performance unchanged
+# 比较量化与非量化模型的响应
+# 验证特定任务的性能是否保持不变
 ```
 
-## When to use vs alternatives
+## 何时使用及替代方案
 
-**Use vLLM when:**
-- Deploying production LLM APIs (100+ req/sec)
-- Serving OpenAI-compatible endpoints
-- Limited GPU memory but need large models
-- Multi-user applications (chatbots, assistants)
-- Need low latency with high throughput
+**使用 vLLM 的场景:**
+- 部署生产环境大语言模型 API（100+ req/sec）
+- 提供 OpenAI 兼容端点
+- GPU 显存有限但需要大型模型
+- 多用户应用（聊天机器人、助手）
+- 需要低延迟和高吞吐量
 
-**Use alternatives instead:**
-- **llama.cpp**: CPU/edge inference, single-user
-- **HuggingFace transformers**: Research, prototyping, one-off generation
-- **TensorRT-LLM**: NVIDIA-only, need absolute maximum performance
-- **Text-Generation-Inference**: Already in HuggingFace ecosystem
+**使用替代方案的场景:**
+- **llama.cpp**: CPU/边缘推理，单用户
+- **HuggingFace transformers**: 研究、原型开发、一次性生成
+- **TensorRT-LLM**: 仅限 NVIDIA，需要绝对最大性能
+- **Text-Generation-Inference**: 已在 HuggingFace 生态系统中
 
-## Common issues
+## 常见问题
 
-**Issue: Out of memory during model loading**
+**问题: 模型加载时内存不足**
 
-Reduce memory usage:
+减少内存使用:
 ```bash
 vllm serve MODEL \
   --gpu-memory-utilization 0.7 \
   --max-model-len 4096
 ```
 
-Or use quantization:
+或使用量化:
 ```bash
 vllm serve MODEL --quantization awq
 ```
 
-**Issue: Slow first token (TTFT > 1 second)**
+**问题: 首token速度慢（TTFT > 1 秒）**
 
-Enable prefix caching for repeated prompts:
+为重复提示启用前缀缓存:
 ```bash
 vllm serve MODEL --enable-prefix-caching
 ```
 
-For long prompts, enable chunked prefill:
+对于长提示，启用分块 prefill:
 ```bash
 vllm serve MODEL --enable-chunked-prefill
 ```
 
-**Issue: Model not found error**
+**问题: 找不到模型错误**
 
-Use `--trust-remote-code` for custom models:
+对于自定义模型使用 `--trust-remote-code`:
 ```bash
 vllm serve MODEL --trust-remote-code
 ```
 
-**Issue: Low throughput (<50 req/sec)**
+**问题: 吞吐量低（<50 req/sec）**
 
-Increase concurrent sequences:
+增加并发序列数:
 ```bash
 vllm serve MODEL --max-num-seqs 512
 ```
 
-Check GPU utilization with `nvidia-smi` - should be >80%.
+使用 `nvidia-smi` 检查 GPU 利用率 - 应该 >80%。
 
-**Issue: Inference slower than expected**
+**问题: 推理速度低于预期**
 
-Verify tensor parallelism uses power of 2 GPUs:
+验证张量并行使用 2 的幂次个 GPU:
 ```bash
-vllm serve MODEL --tensor-parallel-size 4  # Not 3
+vllm serve MODEL --tensor-parallel-size 4  # 不是 3
 ```
 
-Enable speculative decoding for faster generation:
+启用投机解码以加速生成:
 ```bash
 vllm serve MODEL --speculative-model DRAFT_MODEL
 ```
 
-## Advanced topics
+## 高级主题
 
-**Server deployment patterns**: See [references/server-deployment.md](references/server-deployment.md) for Docker, Kubernetes, and load balancing configurations.
+**服务器部署模式**: 参见 [references/server-deployment.md](references/server-deployment.md) 了解 Docker、Kubernetes 和负载均衡配置。
 
-**Performance optimization**: See [references/optimization.md](references/optimization.md) for PagedAttention tuning, continuous batching details, and benchmark results.
+**性能优化**: 参见 [references/optimization.md](references/optimization.md) 了解 PagedAttention 调优、连续批处理详细信息和基准测试结果。
 
-**Quantization guide**: See [references/quantization.md](references/quantization.md) for AWQ/GPTQ/FP8 setup, model preparation, and accuracy comparisons.
+**量化指南**: 参见 [references/quantization.md](references/quantization.md) 了解 AWQ/GPTQ/FP8 设置、模型准备和精度比较。
 
-**Troubleshooting**: See [references/troubleshooting.md](references/troubleshooting.md) for detailed error messages, debugging steps, and performance diagnostics.
+**故障排除**: 参见 [references/troubleshooting.md](references/troubleshooting.md) 了解详细错误消息、调试步骤和性能诊断。
 
-## Hardware requirements
+## 硬件要求
 
-- **Small models (7B-13B)**: 1x A10 (24GB) or A100 (40GB)
-- **Medium models (30B-40B)**: 2x A100 (40GB) with tensor parallelism
-- **Large models (70B+)**: 4x A100 (40GB) or 2x A100 (80GB), use AWQ/GPTQ
+- **小型模型（7B-13B）**: 1x A10 (24GB) 或 A100 (40GB)
+- **中型模型（30B-40B）**: 2x A100 (40GB) 配合张量并行
+- **大型模型（70B+）**: 4x A100 (40GB) 或 2x A100 (80GB)，使用 AWQ/GPTQ
 
-Supported platforms: NVIDIA (primary), AMD ROCm, Intel GPUs, TPUs
+支持平台: NVIDIA（主要）、AMD ROCm、Intel GPU、TPU
 
-## Resources
+## 资源
 
-- Official docs: https://docs.vllm.ai
+- 官方文档: https://docs.vllm.ai
 - GitHub: https://github.com/vllm-project/vllm
-- Paper: "Efficient Memory Management for Large Language Model Serving with PagedAttention" (SOSP 2023)
-- Community: https://discuss.vllm.ai
-
+- 论文: "Efficient Memory Management for Large Language Model Serving with PagedAttention" (SOSP 2023)
+- 社区: https://discuss.vllm.ai
 
 

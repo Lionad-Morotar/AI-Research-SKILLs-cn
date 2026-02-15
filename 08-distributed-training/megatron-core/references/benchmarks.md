@@ -1,201 +1,201 @@
-# Performance Benchmarks
+# 性能基准测试
 
-Performance metrics and benchmarks for Megatron-Core across different model sizes and hardware configurations.
+Megatron-Core 在不同模型大小和硬件配置下的性能指标和基准测试。
 
-## Model FLOP Utilization (MFU)
+## 模型 FLOP 利用率（MFU）
 
-**H100 Clusters**: Up to 47% MFU achieved
+**H100 集群**：达到高达 47% MFU
 
-MFU increases with larger model sizes due to higher arithmetic intensity in larger matrix multiplications (GEMMs).
+MFU 随着模型大小的增加而增加，这是因为更大的矩阵乘法（GEMM）具有更高的算术强度。
 
-## Throughput Metrics by Model Size
+## 按模型大小的吞吐量指标
 
 ### GPT-3 175B
-- **Hardware**: H100
-- **Configuration**: TP=4, PP=8
-- **GPUs**: 128-512
-- **MFU**: 47% on H100
-- **Throughput**: 390 TFlops/GPU on H100
+- **硬件**：H100
+- **配置**：TP=4, PP=8
+- **GPU 数量**：128-512
+- **MFU**：H100 上 47%
+- **吞吐量**：H100 上 390 TFlops/GPU
 
-### LLaMA Configurations
+### LLaMA 配置
 
-| Model | Size | GPUs | TP | PP | CP | Seq Length | Hardware | Notes |
+| 模型 | 大小 | GPU 数量 | TP | PP | CP | 序列长度 | 硬件 | 备注 |
 |-------|------|------|----|----|----| -----------|----------|-------|
-| LLaMA-3 | 8B | 8 | 1 | 1 | 2 | 8K | H100 | CP for long sequences |
-| LLaMA-3 | 70B | 64 | 4 | 4 | 2 | 4K | H100 | TP+PP parallelism |
-| LLaMA-3.1 | 405B | 1024 | 8 | 8 | 2 | 4K | H100 | 3D parallelism |
+| LLaMA-3 | 8B | 8 | 1 | 1 | 2 | 8K | H100 | CP 用于长序列 |
+| LLaMA-3 | 70B | 64 | 4 | 4 | 2 | 4K | H100 | TP+PP 并行 |
+| LLaMA-3.1 | 405B | 1024 | 8 | 8 | 2 | 4K | H100 | 3D 并行 |
 
-**LLaMA-3 405B Details**:
-- 16K H100 GPUs (two 24K GPU clusters)
+**LLaMA-3 405B 详情**：
+- 16K H100 GPU（两个 24K GPU 集群）
 - TP=8, PP=8, CP=2
-- 400 TFlops/GPU average
-- 95%+ uptime
-- 3× efficiency improvement vs LLaMA 2
+- 平均 400 TFlops/GPU
+- 95%+ 正常运行时间
+- 相比 LLaMA 2 效率提升 3 倍
 
-### Mixtral (Mixture of Experts)
+### Mixtral（混合专家）
 
-| Model | Active Params | Total Params | GPUs | TP | PP | EP | Experts | Hardware |
+| 模型 | 激活参数 | 总参数 | GPU 数量 | TP | PP | EP | 专家数 | 硬件 |
 |-------|---------------|--------------|------|----|----|----|---------| ---------|
-| Mixtral | 7B (active) | 8×7B (56B) | 64 | 1 | 4 | 8 | 8 | H100 |
-| Mixtral | 22B (active) | 8×22B (176B) | 256 | 4 | 4 | 8 | 8 | H100 |
+| Mixtral | 7B（激活） | 8×7B（56B） | 64 | 1 | 4 | 8 | 8 | H100 |
+| Mixtral | 22B（激活） | 8×22B（176B） | 256 | 4 | 4 | 8 | 8 | H100 |
 
 ### DeepSeek-V3
 
-- **Active Parameters**: 37B per token
-- **Total Parameters**: 671B
-- **GPUs**: 1024 H100
-- **Configuration**: TP=2, PP=16, EP=64
-- **Parallelism**: 4D with Expert Parallel
+- **激活参数**：每 token 37B
+- **总参数**：671B
+- **GPU 数量**：1024 H100
+- **配置**：TP=2, PP=16, EP=64
+- **并行策略**：带专家并行的 4D 并行
 
-### GPT-462B (Largest Benchmark)
+### GPT-462B（最大基准测试）
 
-- **Parameters**: 462B
-- **GPUs**: 6144 H100
-- **MFU**: 47-48%
-- **Throughput**: ~390 TFlops/GPU
+- **参数量**：462B
+- **GPU 数量**：6144 H100
+- **MFU**：47-48%
+- **吞吐量**：约 390 TFlops/GPU
 
-## Hardware Performance Characteristics
+## 硬件性能特征
 
-### NVIDIA H100 (Hopper)
-- **Peak Performance**:
-  - FP16: 1979 TFlops
-  - BF16: 1979 TFlops
-  - FP8: 3958 TFlops
-- **Memory**: 80GB HBM3
-- **Memory Bandwidth**: 3.35 TB/s
-- **NVLink**: 900 GB/s per GPU
+### NVIDIA H100（Hopper）
+- **峰值性能**：
+  - FP16：1979 TFlops
+  - BF16：1979 TFlops
+  - FP8：3958 TFlops
+- **内存**：80GB HBM3
+- **内存带宽**：3.35 TB/s
+- **NVLink**：每个 GPU 900 GB/s
 
-**Achieved MFU**: 40-47% (typical range)
+**达到的 MFU**：40-47%（典型范围）
 
-### NVIDIA A100 (Ampere)
-- **Peak Performance**:
-  - FP16: 312 TFlops (with sparsity)
-  - BF16: 312 TFlops
-- **Memory**: 40GB or 80GB HBM2e
-- **Memory Bandwidth**: 2 TB/s
-- **NVLink**: 600 GB/s per GPU
+### NVIDIA A100（Ampere）
+- **峰值性能**：
+  - FP16：312 TFlops（带稀疏性）
+  - BF16：312 TFlops
+- **内存**：40GB 或 80GB HBM2e
+- **内存带宽**：2 TB/s
+- **NVLink**：每个 GPU 600 GB/s
 
-**Typical MFU**: 35-42%
+**典型 MFU**：35-42%
 
-## Weak Scaling (Fixed Per-GPU Workload)
+## 弱扩展（固定每 GPU 工作负载）
 
-As you add more GPUs while keeping per-GPU workload constant:
+随着增加 GPU 数量同时保持每 GPU 工作负载不变：
 
-| GPUs | Model Size | MFU | Efficiency |
+| GPU 数量 | 模型大小 | MFU | 效率 |
 |------|------------|-----|------------|
-| 8 | 7B | 42% | 100% (baseline) |
+| 8 | 7B | 42% | 100%（基准） |
 | 64 | 70B | 44% | 95% |
 | 512 | 175B | 45% | 93% |
 | 1024 | 405B | 46% | 90% |
 | 6144 | 462B | 47% | 88% |
 
-## Strong Scaling (Fixed Total Workload)
+## 强扩展（固定总工作负载）
 
-Distributing a fixed model across more GPUs:
+将固定模型分布到更多 GPU 上：
 
-| Model | GPUs | Time per Iteration | Speedup | Efficiency |
+| 模型 | GPU 数量 | 每次迭代时间 | 加速比 | 效率 |
 |-------|------|-------------------|---------|------------|
-| 70B | 64 | 1.0× (baseline) | 1.0× | 100% |
+| 70B | 64 | 1.0×（基准） | 1.0× | 100% |
 | 70B | 128 | 0.52× | 1.92× | 96% |
 | 70B | 256 | 0.27× | 3.70× | 93% |
 
-## Throughput Calculations
+## 吞吐量计算
 
-**Formula**:
+**公式**：
 ```
-Throughput (TFlops/GPU) = Total FLOPs / (Time × Number of GPUs × 10^12)
+吞吐量（TFlops/GPU）= 总 FLOPs /（时间 × GPU 数量 × 10^12）
 ```
 
-**Example (GPT-3 175B)**:
-- Forward + Backward pass: 3 × (model FLOPs)
-- Per-token FLOPs: ~350 billion for 175B model
-- Batch size: 1536 (global)
-- Sequence length: 2048
-- Time per iteration: ~5 seconds on 512 H100s
-- Throughput: ~390 TFlops/GPU
+**示例（GPT-3 175B）**：
+- 前向 + 反向传播：3 ×（模型 FLOPs）
+- 每 token FLOPs：175B 模型约 3500 亿
+- 批量大小：1536（全局）
+- 序列长度：2048
+- 每次迭代时间：512 个 H100 上约 5 秒
+- 吞吐量：约 390 TFlops/GPU
 
-## Memory Usage vs Model Size
+## 内存使用与模型大小
 
-| Model Size | Parameters | Memory (FP16) | Memory (BF16) | Memory (FP8) |
+| 模型大小 | 参数量 | FP16 内存 | BF16 内存 | FP8 内存 |
 |------------|------------|---------------|---------------|--------------|
-| 7B | 7 billion | 14 GB | 14 GB | 7 GB |
-| 13B | 13 billion | 26 GB | 26 GB | 13 GB |
-| 70B | 70 billion | 140 GB | 140 GB | 70 GB |
-| 175B | 175 billion | 350 GB | 350 GB | 175 GB |
-| 405B | 405 billion | 810 GB | 810 GB | 405 GB |
+| 7B | 70 亿 | 14 GB | 14 GB | 7 GB |
+| 13B | 130 亿 | 26 GB | 26 GB | 13 GB |
+| 70B | 700 亿 | 140 GB | 140 GB | 70 GB |
+| 175B | 1750 亿 | 350 GB | 350 GB | 175 GB |
+| 405B | 4050 亿 | 810 GB | 810 GB | 405 GB |
 
-**Note**: These are model weights only. Add ~2× for gradients and optimizer states during training.
+**注意**：这些仅是模型权重。训练期间梯度和优化器状态还需增加约 2 倍。
 
-## Communication Overhead
+## 通信开销
 
-### Tensor Parallelism (TP)
-- **Bandwidth Required**: ~20 GB/GPU for LLaMA 70B with TP=4
-- **Frequency**: Every layer (80+ layers)
-- **Best Practice**: Use NVLink, keep TP ≤8 within single node
+### 张量并行（TP）
+- **所需带宽**：LLaMA 70B 使用 TP=4 时约 20 GB/GPU
+- **频率**：每层（80+ 层）
+- **最佳实践**：使用 NVLink，保持 TP≤8 在单节点内
 
-### Pipeline Parallelism (PP)
-- **Bandwidth Required**: Activation size only (~100s of MB)
-- **Frequency**: Between pipeline stages
-- **Best Practice**: Use for cross-node scaling
+### 流水线并行（PP）
+- **所需带宽**：仅激活大小（约 100 MB 级别）
+- **频率**：流水线阶段之间
+- **最佳实践**：用于跨节点扩展
 
-### Data Parallelism (DP)
-- **Bandwidth Required**: Full gradient size
-- **Frequency**: Once per iteration
-- **Best Practice**: Use for remaining parallelism after TP/PP
+### 数据并行（DP）
+- **所需带宽**：完整梯度大小
+- **频率**：每次迭代一次
+- **最佳实践**：用于 TP/PP 后剩余的并行
 
-## Optimization Impact
+## 优化影响
 
 ### Flash Attention
-- **Speedup**: 2-4× on attention layers
-- **Memory**: 10-20× reduction
-- **Overall Impact**: ~30% faster training
+- **加速**：注意力层上 2-4×
+- **内存**：减少 10-20×
+- **整体影响**：训练快约 30%
 
-### Sequence Parallelism
-- **Memory Savings**: Activation memory / TP degree
-- **Example**: With TP=4, saves 75% of activation memory
-- **No Performance Cost**: Communication already happening
+### 序列并行
+- **内存节省**：激活内存 / TP 程度
+- **示例**：使用 TP=4，节省 75% 的激活内存
+- **无性能成本**：通信已经在发生
 
-### Context Parallelism
-- **Use Case**: Sequences >8K tokens
-- **Memory Savings**: KV cache / CP degree
-- **Communication**: Ring all-to-all pattern
+### 上下文并行
+- **使用场景**：序列 > 8K tokens
+- **内存节省**：KV 缓存 / CP 程度
+- **通信**：Ring all-to-all 模式
 
-### FP8 Training (H100 Only)
-- **Speedup**: 1.5-2× vs BF16
-- **Memory**: 50% reduction vs BF16
-- **Quality**: Minimal degradation with proper scaling
+### FP8 训练（仅 H100）
+- **加速**：相比 BF16 提升 1.5-2×
+- **内存**：相比 BF16 减少 50%
+- **质量**：使用适当的缩放几乎无降级
 
-## Production Deployments
+## 生产部署
 
-### Meta LLaMA 3 Training
-- **Models**: 8B, 70B, 405B
-- **Cluster**: Two 24K H100 clusters
-- **Efficiency**: 400 TFlops/GPU sustained
-- **Uptime**: 95%+
-- **Total Tokens**: 15 trillion for 405B model
+### Meta LLaMA 3 训练
+- **模型**：8B, 70B, 405B
+- **集群**：两个 24K H100 集群
+- **效率**：持续 400 TFlops/GPU
+- **正常运行时间**：95%+
+- **总 token 数**：405B 模型使用 15 万亿
 
 ### Microsoft Megatron-Turing NLG 530B
-- **GPUs**: 560 NVIDIA A100 (80GB)
-- **Parallelism**: DeepSpeed ZeRO-3 + Megatron TP/PP
-- **Duration**: Several months
-- **Year**: 2021
+- **GPU 数量**：560 个 NVIDIA A100（80GB）
+- **并行策略**：DeepSpeed ZeRO-3 + Megatron TP/PP
+- **持续时间**：数月
+- **年份**：2021
 
 ### NVIDIA Nemotron-4 340B
-- **Architecture**: Mixture of Experts
-- **Framework**: NeMo (built on Megatron-Core)
-- **Production**: Commercial deployment
+- **架构**：混合专家
+- **框架**：NeMo（基于 Megatron-Core）
+- **生产**：商业部署
 
-## Benchmarking Best Practices
+## 基准测试最佳实践
 
-1. **Measure Sustained Performance**: Not peak, measure over 100+ iterations
-2. **Include All Operations**: Forward, backward, optimizer step, communication
-3. **Report MFU**: Use theoretical peak FLOPs of hardware
-4. **Specify Configuration**: TP, PP, CP, EP degrees, batch sizes, sequence length
-5. **Note Optimizations**: Flash Attention, FP8, sequence parallel, etc.
+1. **测量持续性能**：不是峰值，测量 100+ 次迭代
+2. **包括所有操作**：前向、反向、优化器步骤、通信
+3. **报告 MFU**：使用硬件的理论峰值 FLOPs
+4. **指定配置**：TP、PP、CP、EP 程度，批量大小，序列长度
+5. **注明优化**：Flash Attention、FP8、序列并行等
 
-## How to Measure Your Own Performance
+## 如何测量自己的性能
 
-**Enable profiling**:
+**启用分析**：
 ```bash
 torchrun pretrain_gpt.py \
   --profile \
@@ -203,47 +203,47 @@ torchrun pretrain_gpt.py \
   --profile-step-end 20
 ```
 
-**Calculate MFU**:
+**计算 MFU**：
 ```python
-# Megatron logs this automatically
-# Check logs for:
-# - elapsed time per iteration (seconds)
-# - samples per second
-# - TFLOPs/s per GPU
-# - MFU percentage
+# Megatron 自动记录此信息
+# 检查日志中的：
+# - 每次迭代耗时（秒）
+# - 每秒样本数
+# - 每 GPU TFLOPs/s
+# - MFU 百分比
 ```
 
-**Key Metrics to Track**:
-- Elapsed time per iteration
-- Throughput (TFlops/GPU)
-- MFU (%)
-- Memory usage (GB)
-- Communication time (% of total)
+**需要跟踪的关键指标**：
+- 每次迭代耗时
+- 吞吐量（TFlops/GPU）
+- MFU（%）
+- 内存使用（GB）
+- 通信时间（占总时间的 %）
 
-## Troubleshooting Low Performance
+## 低性能故障排除
 
-**If MFU < 30%**:
-1. Check micro-batch size (increase if possible)
-2. Enable all optimizations (Flash Attention, sequence parallel, etc.)
-3. Verify communication backend (NCCL properly configured)
-4. Check for data loading bottlenecks
-5. Ensure proper CPU-GPU pipeline
+**如果 MFU < 30%**：
+1. 检查微批量大小（如可能则增加）
+2. 启用所有优化（Flash Attention、序列并行等）
+3. 验证通信后端（NCCL 正确配置）
+4. 检查数据加载瓶颈
+5. 确保正确的 CPU-GPU 流水线
 
-**If Communication Heavy** (>30% of time):
-1. Reduce TP degree (especially across nodes)
-2. Use interleaved pipeline schedule
-3. Enable communication overlap flags
-4. Check network topology (InfiniBand vs Ethernet)
+**如果通信繁重**（>30% 时间）：
+1. 减少 TP 程度（特别是跨节点）
+2. 使用交错流水线调度
+3. 启用通信重叠标志
+4. 检查网络拓扑（InfiniBand vs 以太网）
 
-**If Memory Bound**:
-1. Enable gradient checkpointing
-2. Use lower precision (BF16 or FP8)
-3. Increase parallelism degrees
-4. Reduce micro-batch size
+**如果内存受限**：
+1. 启用梯度检查点
+2. 使用更低精度（BF16 或 FP8）
+3. 增加并行程度
+4. 减少微批量大小
 
-## References
+## 参考资料
 
-- NVIDIA Megatron-LM GitHub: https://github.com/NVIDIA/Megatron-LM
-- Performance Docs: https://docs.nvidia.com/megatron-core/
-- LLaMA 3 Paper: Meta AI
-- DeepSeek-V3 Technical Report
+- NVIDIA Megatron-LM GitHub：https://github.com/NVIDIA/Megatron-LM
+- 性能文档：https://docs.nvidia.com/megatron-core/
+- LLaMA 3 论文：Meta AI
+- DeepSeek-V3 技术报告

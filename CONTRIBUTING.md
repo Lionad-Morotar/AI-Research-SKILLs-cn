@@ -1,130 +1,130 @@
-# Contributing to Claude AI Research Skills
+# 贡献 Claude AI Research Skills
 
-Thank you for your interest in contributing! This guide will help you add new skills to the library.
-
----
-
-## 🎯 What We're Building
-
-**Vision**: The most comprehensive open-source library of AI research skills for Claude Code.
-
-**Target**: 70 comprehensive skills covering the entire AI research lifecycle—from model architecture to production deployment.
-
-**Current Progress**: 7/70 skills (10%)
-
-**Philosophy**: Quality > Quantity. We deleted 9 low-quality skills to maintain high standards.
+感谢你对本项目的贡献兴趣！本指南将帮助你向库中添加新的 skill。
 
 ---
 
-## 🤝 How to Contribute
+## 我们正在构建什么
 
-### Ways to Contribute
+**愿景**：为 Claude Code 构建最全面的开源 AI 研究 skill 库。
 
-1. **Add a new skill** - Most valuable contribution
-2. **Improve existing skills** - Update docs, add examples, fix errors
-3. **Report issues** - Outdated information, broken links, missing content
-4. **Share feedback** - What skills do you need? What's missing?
+**目标**：70 个覆盖 AI 研究全生命周期的综合 skill——从模型架构到生产部署。
+
+**当前进度**：7/70 个 skill (10%)
+
+**理念**：质量 > 数量。我们删除了 9 个低质量 skill 以保持高标准。
 
 ---
 
-## 📝 Adding a New Skill
+## 如何贡献
 
-### Step 1: Choose a Skill 
-### Step 2: Fork and Clone
+### 贡献方式
+
+1. **添加新 skill** - 最有价值的贡献
+2. **改进现有 skill** - 更新文档、添加示例、修复错误
+3. **报告问题** - 过时信息、损坏链接、缺失内容
+4. **分享反馈** - 你需要什么 skill？还缺少什么？
+
+---
+
+## 添加新 Skill
+
+### 第一步：选择 Skill
+### 第二步：Fork 并克隆
 
 ```bash
-# Fork the repository on GitHub first
+# 首先在 GitHub 上 Fork 仓库
 git clone https://github.com/YOUR_USERNAME/AI-research-SKILLs.git
 cd claude-ai-research-skills
 
-# Create a feature branch
+# 创建功能分支
 git checkout -b add-vllm-skill
 ```
 
-### Step 3: Use Skill Seeker MCP
+### 第三步：使用 Skill Seeker MCP
 
-**Option A: Documentation Scraping**
+**选项 A：文档抓取**
 ```bash
-# Create config file
+# 创建配置文件
 python3 cli/doc_scraper.py --interactive
-# Or copy and modify an existing config
+# 或复制并修改现有配置
 cp configs/react.json configs/vllm.json
 
-# Scrape and build
+# 抓取并构建
 python3 cli/doc_scraper.py --config configs/vllm.json
 ```
 
-**Option B: GitHub Scraping**
+**选项 B：GitHub 抓取**
 ```bash
-# Scrape from GitHub repository
+# 从 GitHub 仓库抓取
 export GITHUB_TOKEN=$(gh auth token)
 python3 cli/github_scraper.py --repo vllm-project/vllm --name vllm --description "High-performance LLM inference with PagedAttention"
 ```
 
-**Option C: Unified Scraping** (recommended for comprehensive skills)
+**选项 C：统一抓取**（推荐用于综合 skill）
 ```bash
-# Combine documentation + GitHub + PDF
+# 结合文档 + GitHub + PDF
 python3 cli/unified_scraper.py --config configs/vllm_unified.json
 ```
 
-### Step 4: Move to Correct Directory
+### 第四步：移动到正确目录
 
 ```bash
-# Determine the category (see directory structure below)
+# 确定分类（见下方目录结构）
 mv output/vllm/ 12-inference-serving/vllm/
 
-# Move metadata
+# 移动元数据
 mv output/vllm_data/ .metadata/vllm_data/
 ```
 
-### Step 5: Validate Quality
+### 第五步：质量验证
 
-**Based on [Anthropic Official Best Practices](anthropic_official_docs/best_practices.md)**
+**基于 [Anthropic 官方最佳实践](anthropic_official_docs/best_practices.md)**
 
-**Core Requirements** (or skill will be rejected):
-- ✅ YAML frontmatter with `name` (gerund form, e.g., "serving-llms") and `description` (third person, includes what AND when)
-- ✅ SKILL.md body: **200-300 lines** (under 500 lines maximum)
-- ✅ Progressive disclosure: SKILL.md as overview, details in separate reference files
-- ✅ Workflows with copy-paste checklists for complex tasks
-- ✅ When to use vs alternatives guidance
-- ✅ Common issues section with solutions
-- ✅ Concise content: assume Claude is smart, no over-explaining basics
-- ✅ Code examples with language detection (```python, ```bash, etc.)
+**核心要求**（否则 skill 将被拒绝）：
+- YAML frontmatter 包含 `name`（动名词形式，如 "serving-llms"）和 `description`（第三人称，包含做什么以及何时使用）
+- SKILL.md 正文：**200-300 行**（最多不超过 500 行）
+- 渐进式披露：SKILL.md 作为概述，详细信息放在单独的参考文件中
+- 复杂任务需提供可复制粘贴检查清单的工作流
+- 何时使用 vs 替代方案指导
+- 常见问题及解决方案部分
+- 简洁内容：假设 Claude 是聪明的，不要过度解释基础内容
+- 代码示例需有语言标识（```python, ```bash 等）
 
-**Gold Standard** (aim for this):
-- ✅ SKILL.md: 200-300 lines of focused, actionable guidance
-- ✅ 2-3 complete workflows with step-by-step checklists
-- ✅ Reference files for advanced topics (one level deep from SKILL.md)
-- ✅ Feedback loops (validate → fix → repeat) for quality-critical operations
-- ✅ Consistent terminology throughout
-- ✅ Concrete examples (input/output pairs where helpful)
-- ✅ Clear, concise troubleshooting guide
+**黄金标准**（以此为目标）：
+- SKILL.md：200-300 行聚焦、可操作的指导
+- 2-3 个带有分步检查清单的完整工作流
+- 针对高级主题的参考文件（从 SKILL.md 往下一层）
+- 质量关键操作需有反馈循环（验证 → 修复 → 重复）
+- 全文术语一致
+- 具体示例（有用的输入/输出对）
+- 清晰、简洁的故障排除指南
 
-**NOT Acceptable**:
-- ❌ SKILL.md over 500 lines (split into reference files instead)
-- ❌ Over-explaining basics that Claude already knows
-- ❌ First-person descriptions ("I can help you...")
-- ❌ Vague skill names ("helper", "utils", "tools")
-- ❌ Nested references (SKILL.md → ref1.md → ref2.md)
-- ❌ Generic templates that just link to README/CHANGELOG
-- ❌ Missing workflows with checklists for complex tasks
-- ❌ Time-sensitive information (use "old patterns" section instead)
+**不接受**：
+- SKILL.md 超过 500 行（应拆分到参考文件）
+- 过度解释 Claude 已知的基础内容
+- 第一人称描述（"我可以帮助你..."）
+- 模糊的 skill 名称（"helper"、"utils"、"tools"）
+- 嵌套引用（SKILL.md → ref1.md → ref2.md）
+- 只链接到 README/CHANGELOG 的通用模板
+- 复杂任务缺少带检查清单的工作流
+- 时效性信息（应使用"旧模式"部分代替）
 
-**Quick Quality Check**:
+**快速质量检查**：
 ```bash
-# Check SKILL.md has real code examples
+# 检查 SKILL.md 是否有真实代码示例
 cat 12-inference-serving/vllm/SKILL.md
 
-# Check reference files exist
+# 检查参考文件是否存在
 ls -lh 12-inference-serving/vllm/references/
 
-# Verify total documentation size (should be 300KB+)
+# 验证文档总大小（应为 300KB+）
 du -sh 12-inference-serving/vllm/references/
 ```
 
-### YAML Frontmatter Format Standards
+### YAML Frontmatter 格式标准
 
-All SKILL.md files **must** include properly formatted YAML frontmatter with the following fields:
+所有 SKILL.md 文件**必须**包含格式正确的 YAML frontmatter，包含以下字段：
 
 ```yaml
 ---
@@ -138,42 +138,42 @@ dependencies: [package1>=1.0.0, package2>=2.0.0]
 ---
 ```
 
-**Field Requirements:**
+**字段要求：**
 
-| Field | Required | Format | Notes |
+| 字段 | 必需 | 格式 | 备注 |
 |-------|----------|--------|-------|
-| `name` | ✅ Yes | kebab-case | No quotes, lowercase with hyphens |
-| `description` | ✅ Yes | Plain text | No quotes, concise explanation |
-| `version` | ✅ Yes | Semantic version | Format: `MAJOR.MINOR.PATCH` |
-| `author` | ✅ Yes | Plain text | Use "Orchestra Research" |
-| `license` | ✅ Yes | License identifier | Typically `MIT` |
-| `tags` | ✅ Yes | Array | Capitalized words, no quotes |
-| `dependencies` | ⚠️ Optional | Array | Include version constraints |
+| `name` | 是 | kebab-case | 无引号，小写加连字符 |
+| `description` | 是 | 纯文本 | 无引号，简洁说明 |
+| `version` | 是 | 语义版本 | 格式：`MAJOR.MINOR.PATCH` |
+| `author` | 是 | 纯文本 | 使用 "Orchestra Research" |
+| `license` | 是 | 许可证标识符 | 通常为 `MIT` |
+| `tags` | 是 | 数组 | 首字母大写，无引号 |
+| `dependencies` | 可选 | 数组 | 包含版本约束 |
 
-**Tag Guidelines:**
-- Use **Title Case** for all tags (capitalize first letter of each word)
-- Keep acronyms **UPPERCASE** (e.g., `GRPO`, `TRL`, `RLHF`, `DPO`)
-- Use descriptive, searchable terms
-- Include 5-10 relevant tags
-- No quotes around tags
+**标签指南：**
+- 所有标签使用**标题大小写**（每个单词首字母大写）
+- 缩略词保持**大写**（如 `GRPO`、`TRL`、`RLHF`、`DPO`）
+- 使用描述性、可搜索的术语
+- 包含 5-10 个相关标签
+- 标签不加引号
 
-**Example Tags:**
+**标签示例：**
 ```yaml
 tags: [Reinforcement Learning, GRPO, TRL, Post-Training, RLHF, Reward Modeling]
 ```
 
-**Dependencies Guidelines:**
-- Only include **direct dependencies** needed to use the skill
-- Include **minimum version constraints** using `>=`
-- No quotes around package names
-- List core packages first, optional packages last
+**依赖指南：**
+- 只包含使用该 skill 所需的**直接依赖**
+- 使用 `>=` 包含**最低版本约束**
+- 包名不加引号
+- 核心包在前，可选包在后
 
-**Example Dependencies:**
+**依赖示例：**
 ```yaml
 dependencies: [transformers>=4.47.0, trl>=0.14.0, datasets>=3.2.0, peft>=0.14.0, torch]
 ```
 
-**Complete Example:**
+**完整示例：**
 ```yaml
 ---
 name: grpo-rl-training
@@ -186,19 +186,19 @@ dependencies: [transformers>=4.47.0, trl>=0.14.0, datasets>=3.2.0, peft>=0.14.0,
 ---
 ```
 
-**Validation Checklist:**
-- [ ] YAML frontmatter is present at the very beginning of SKILL.md
-- [ ] All required fields are included
-- [ ] No quotes around field values (except in arrays)
-- [ ] Tags use Title Case (capitalized words)
-- [ ] Dependencies include version constraints where appropriate
-- [ ] YAML is valid (test with: `python -c "import yaml; yaml.safe_load(open('SKILL.md').read().split('---')[1])"`)
+**验证清单：**
+- [ ] YAML frontmatter 位于 SKILL.md 最开头
+- [ ] 所有必需字段已包含
+- [ ] 字段值无引号（数组除外）
+- [ ] 标签使用标题大小写（单词首字母大写）
+- [ ] 依赖包含适当的版本约束
+- [ ] YAML 有效（使用以下命令测试：`python -c "import yaml; yaml.safe_load(open('SKILL.md').read().split('---')[1])"`）
 
-### Step 6: Update Marketplace
+### 第六步：更新市场
 
-Add your skill to `.claude-plugin/marketplace.json` so it appears in the Claude Code plugin marketplace.
+将你的 skill 添加到 `.claude-plugin/marketplace.json`，使其出现在 Claude Code 插件市场中。
 
-**Add a new entry to the `plugins` array:**
+**在 `plugins` 数组中添加新条目：**
 ```json
 {
   "name": "your-skill-name",
@@ -207,7 +207,7 @@ Add your skill to `.claude-plugin/marketplace.json` so it appears in the Claude 
 }
 ```
 
-**Example:**
+**示例：**
 ```json
 {
   "name": "serving-llms-vllm",
@@ -216,23 +216,23 @@ Add your skill to `.claude-plugin/marketplace.json` so it appears in the Claude 
 }
 ```
 
-**Validation:**
+**验证：**
 ```bash
-# Verify JSON is valid after editing
+# 编辑后验证 JSON 有效
 python3 -c "import json; json.load(open('.claude-plugin/marketplace.json'))"
 ```
 
-**Important**: Place your entry in the correct position (skills are ordered by category number).
+**重要**：将你的条目放在正确位置（skill 按分类编号排序）。
 
-### Step 7: Submit Pull Request
+### 第七步：提交 Pull Request
 
 ```bash
-# Add your changes
+# 添加你的更改
 git add 12-inference-serving/vllm/
 git add .metadata/vllm_data/
 git add .claude-plugin/marketplace.json
 
-# Commit with descriptive message
+# 使用描述性消息提交
 git commit -m "Add vLLM inference serving skill
 
 - 215 pages of documentation
@@ -240,83 +240,83 @@ git commit -m "Add vLLM inference serving skill
 - API reference and examples
 - Performance benchmarks included"
 
-# Push to your fork
+# 推送到你的 fork
 git push origin add-vllm-skill
 ```
 
-Then create a Pull Request on GitHub with:
-- **Title**: "Add [Skill Name] skill"
-- **Description**:
-  - What the skill covers
-  - Source (docs, GitHub, or both)
-  - Documentation size
-  - Key features/examples included
+然后在 GitHub 上创建 Pull Request，包含：
+- **标题**："Add [Skill Name] skill"
+- **描述**：
+  - skill 涵盖的内容
+  - 来源（文档、GitHub 或两者）
+  - 文档大小
+  - 包含的关键功能/示例
 
 ---
 
-## 📂 Directory Structure
+## 目录结构
 
-Place skills in the correct category:
+将 skill 放入正确的分类：
 
 ```
 claude-ai-research-skills/
-├── 01-model-architecture/      # Model architectures (GPT, LLaMA, etc.)
-├── 02-tokenization/            # Tokenizers (HuggingFace, SentencePiece)
-├── 03-fine-tuning/             # Fine-tuning frameworks (Axolotl, TRL)
-├── 04-peft/                    # Parameter-efficient methods (LoRA, QLoRA)
-├── 05-data-processing/         # Data curation and processing
-├── 06-post-training/           # RLHF, DPO, PPO
-├── 07-safety-alignment/        # Guardrails, safety, content moderation
-├── 08-distributed-training/    # DeepSpeed, FSDP, distributed systems
-├── 09-infrastructure/          # PyTorch Lightning, Ray, Composer
-├── 10-optimization/            # Flash Attention, bitsandbytes, kernels
-├── 11-evaluation/              # Benchmarks, evaluation frameworks
-├── 12-inference-serving/       # vLLM, TensorRT-LLM, llama.cpp
-├── 13-mlops/                   # Weights & Biases, MLflow, TensorBoard
-├── 14-agents/                  # LangChain, LlamaIndex, CrewAI
-├── 15-rag/                     # RAG pipelines, vector databases
-├── 16-prompt-engineering/      # DSPy, Instructor, structured output
-├── 17-observability/           # LangSmith, Phoenix, monitoring
-├── 18-multimodal/              # LLaVA, Whisper, Stable Diffusion
-└── 19-emerging-techniques/     # MoE, model merging, long context
+├── 01-model-architecture/      # 模型架构（GPT、LLaMA 等）
+├── 02-tokenization/            # 分词器（HuggingFace、SentencePiece）
+├── 03-fine-tuning/             # 微调框架（Axolotl、TRL）
+├── 04-peft/                    # 参数高效方法（LoRA、QLoRA）
+├── 05-data-processing/         # 数据整理和处理
+├── 06-post-training/           # RLHF、DPO、PPO
+├── 07-safety-alignment/        # 防护栏、安全、内容审核
+├── 08-distributed-training/    # DeepSpeed、FSDP、分布式系统
+├── 09-infrastructure/          # PyTorch Lightning、Ray、Composer
+├── 10-optimization/            # Flash Attention、bitsandbytes、内核
+├── 11-evaluation/              # 基准测试、评估框架
+├── 12-inference-serving/       # vLLM、TensorRT-LLM、llama.cpp
+├── 13-mlops/                   # Weights & Biases、MLflow、TensorBoard
+├── 14-agents/                  # LangChain、LlamaIndex、CrewAI
+├── 15-rag/                     # RAG 流水线、向量数据库
+├── 16-prompt-engineering/      # DSPy、Instructor、结构化输出
+├── 17-observability/           # LangSmith、Phoenix、监控
+├── 18-multimodal/              # LLaVA、Whisper、Stable Diffusion
+└── 19-emerging-techniques/     # MoE、模型合并、长上下文
 ```
 
 ---
 
-## 📋 Skill Structure Template
+## Skill 结构模板
 
-Use [SKILL_TEMPLATE.md](docs/SKILL_TEMPLATE.md) as a starting point. Each skill should contain:
+使用 [SKILL_TEMPLATE.md](docs/SKILL_TEMPLATE.md) 作为起点。每个 skill 应包含：
 
 ```
 skill-name/
-├── SKILL.md                    # Quick reference (50-150 lines)
-│   ├── Metadata (name, description, version)
-│   ├── When to use this skill
-│   ├── Quick start examples
-│   ├── Common patterns
-│   └── Links to references
+├── SKILL.md                    # 快速参考（50-150 行）
+│   ├── 元数据（name、description、version）
+│   ├── 何时使用此 skill
+│   ├── 快速入门示例
+│   ├── 常见模式
+│   └── 参考链接
 │
-├── references/                 # Deep documentation (300KB+)
-│   ├── README.md              # From GitHub/official docs
-│   ├── api.md                 # API reference
-│   ├── tutorials.md           # Step-by-step guides
-│   ├── issues.md              # Real GitHub issues (if applicable)
-│   ├── releases.md            # Version history (if applicable)
-│   └── file_structure.md      # Codebase navigation (if applicable)
+├── references/                 # 深度文档（300KB+）
+│   ├── README.md              # 来自 GitHub/官方文档
+│   ├── api.md                 # API 参考
+│   ├── tutorials.md           # 分步指南
+│   ├── issues.md              # 真实 GitHub 问题（如适用）
+│   ├── releases.md            # 版本历史（如适用）
+│   └── file_structure.md      # 代码库导航（如适用）
 │
-├── scripts/                    # Helper scripts (optional)
-└── assets/                     # Templates & examples (optional)
+├── scripts/                    # 辅助脚本（可选）
+└── assets/                     # 模板和示例（可选）
 ```
 
 ---
 
-## 🔍 Quality Standards
+## 质量标准
 
-### Code Examples
+### 代码示例
 
-All code examples MUST have language detection:
+所有代码示例必须有语言标识：
 
-✅ **Good**:
+正确：
 ````markdown
 ```python
 from transformers import AutoModel
@@ -324,7 +324,7 @@ model = AutoModel.from_pretrained("gpt2")
 ```
 ````
 
-❌ **Bad**:
+错误：
 ````markdown
 ```
 from transformers import AutoModel
@@ -332,139 +332,139 @@ model = AutoModel.from_pretrained("gpt2")
 ```
 ````
 
-### Documentation Size
+### 文档大小
 
-- **Minimum**: 100KB total in references/
-- **Target**: 300KB+ total
-- **Gold Standard**: 500KB+ with issues, releases, examples
+- **最低**：references/ 中总计 100KB
+- **目标**：总计 300KB+
+- **黄金标准**：500KB+ 包含问题、发布、示例
 
-### Real-World Content
+### 真实内容
 
-Prefer skills with:
-- ✅ Real GitHub issues and solutions
-- ✅ Release notes and breaking changes
-- ✅ Community discussions
-- ✅ Performance benchmarks
-- ✅ Troubleshooting guides
+优先包含以下内容的 skill：
+- 真实 GitHub 问题和解决方案
+- 发布说明和破坏性变更
+- 社区讨论
+- 性能基准测试
+- 故障排除指南
 
-### Links and Citations
+### 链接和引用
 
-Always include:
-- ✅ Official documentation link
-- ✅ GitHub repository link
-- ✅ License information
-- ✅ Version/release information
+始终包含：
+- 官方文档链接
+- GitHub 仓库链接
+- 许可证信息
+- 版本/发布信息
 
 ---
 
-## 🧪 Testing
+## 测试
 
-Before submitting, verify:
+提交前，请验证：
 
 ```bash
-# 1. SKILL.md is well-formatted
+# 1. SKILL.md 格式良好
 cat your-skill/SKILL.md
 
-# 2. All reference files exist
+# 2. 所有参考文件存在
 ls -R your-skill/references/
 
-# 3. Documentation size is adequate (300KB+ target)
+# 3. 文档大小充足（目标 300KB+）
 du -sh your-skill/references/
 
-# 4. Code blocks have language tags
+# 4. 代码块有语言标签
 grep -A 1 '```' your-skill/SKILL.md | head -20
 
-# 5. No broken links (manual check)
-# Open SKILL.md and verify all [links](urls) work
+# 5. 无损坏链接（手动检查）
+# 打开 SKILL.md 并验证所有 [links](urls) 可用
 
-# 6. Marketplace entry added and valid
+# 6. 市场条目已添加且有效
 python3 -c "import json; json.load(open('.claude-plugin/marketplace.json'))"
 ```
 
 ---
 
-## 🎓 Examples of High-Quality Skills
+## 高质量 Skill 示例
 
-**Gold Standard** (emulate this):
-1. **06-post-training/grpo-rl-training/** (569 lines) ⭐⭐⭐⭐⭐
-   - Complete implementation workflow
-   - 10+ code examples with explanations
-   - Troubleshooting guide
-   - Common pitfalls and solutions
-   - Performance tips
-   - **This is the quality bar**
+**黄金标准**（以此为榜样）：
+1. **06-post-training/grpo-rl-training/** (569 行)
+   - 完整实现工作流
+   - 10+ 代码示例及解释
+   - 故障排除指南
+   - 常见陷阱和解决方案
+   - 性能技巧
+   - **这是质量标杆**
 
-**Good Examples**:
-2. **03-fine-tuning/axolotl/** (151 lines)
-   - Real configuration examples
-   - When to use guidance
-   - Comprehensive but could add more workflows
+**良好示例**：
+2. **03-fine-tuning/axolotl/** (151 行)
+   - 真实配置示例
+   - 何时使用指导
+   - 全面但可添加更多工作流
 
-3. **08-distributed-training/deepspeed/** (132 lines)
-   - ZeRO optimization patterns
-   - Configuration examples
-   - Good foundation, needs more troubleshooting
-
----
-
-## 🚫 What NOT to Contribute
-
-- ❌ Proprietary/closed-source tools
-- ❌ Deprecated libraries (unless historically important)
-- ❌ Duplicate skills (check existing skills first)
-- ❌ Incomplete skills (<50 lines SKILL.md, <100KB refs)
-- ❌ Skills without code examples
+3. **08-distributed-training/deepspeed/** (132 行)
+   - ZeRO 优化模式
+   - 配置示例
+   - 良好基础，需要更多故障排除内容
 
 ---
 
-## 🎖️ Recognition
+## 不要贡献什么
 
-All contributors will be:
-- ✅ Listed in [CONTRIBUTORS.md](CONTRIBUTORS.md)
-- ✅ Mentioned in release notes
-- ✅ Featured on project homepage (when launched)
-- ✅ Attributed in SKILL.md metadata
-
-**Top contributors** (5+ skills) receive special recognition and maintainer status.
+- 专有/闭源工具
+- 已废弃的库（除非具有历史重要性）
+- 重复的 skill（请先检查现有 skill）
+- 不完整的 skill（SKILL.md <50 行，refs <100KB）
+- 没有代码示例的 skill
 
 ---
 
-## 📞 Getting Help
+## 认可
 
-- **Issues**: [GitHub Issues](https://github.com/YOUR_USERNAME/claude-ai-research-skills/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/YOUR_USERNAME/claude-ai-research-skills/discussions)
-- **Questions**: Open a discussion with "Question:" prefix
+所有贡献者将：
+- 列入 [CONTRIBUTORS.md](CONTRIBUTORS.md)
+- 在发布说明中提及
+- 在项目主页展示（上线后）
+- 在 SKILL.md 元数据中署名
 
----
-
-## 📅 Review Process
-
-1. **Automated Checks** (when implemented):
-   - File structure validation
-   - Code block language detection
-   - Documentation size check
-   - Marketplace.json validation
-
-2. **Manual Review** (by maintainers):
-   - Content quality and accuracy
-   - Code example validity
-   - Proper categorization
-   - License compliance
-
-3. **Feedback Loop**:
-   - Reviews within 48-72 hours
-   - Constructive feedback provided
-   - Iterate until approved
-
-4. **Merge**:
-   - Merged to main branch
-   - Added to release notes
-   - Contributor recognized
+**顶级贡献者**（5+ skill）将获得特别认可和维护者身份。
 
 ---
 
-## 🙏 Thank You!
+## 获取帮助
 
-Your contributions help the entire AI research community. Every skill added makes Claude Code more powerful for researchers, engineers, and students worldwide.
+- **问题**：[GitHub Issues](https://github.com/YOUR_USERNAME/claude-ai-research-skills/issues)
+- **讨论**：[GitHub Discussions](https://github.com/YOUR_USERNAME/claude-ai-research-skills/discussions)
+- **提问**：以 "Question:" 前缀开启讨论
 
-**Let's build something amazing together!** 🚀
+---
+
+## 审核流程
+
+1. **自动检查**（实现后）：
+   - 文件结构验证
+   - 代码块语言检测
+   - 文档大小检查
+   - Marketplace.json 验证
+
+2. **人工审核**（由维护者进行）：
+   - 内容质量和准确性
+   - 代码示例有效性
+   - 正确分类
+   - 许可证合规
+
+3. **反馈循环**：
+   - 48-72 小时内审核
+   - 提供建设性反馈
+   - 迭代直至批准
+
+4. **合并**：
+   - 合并到主分支
+   - 添加到发布说明
+   - 认可贡献者
+
+---
+
+## 感谢！
+
+你的贡献帮助整个 AI 研究社区。每添加一个 skill 都让 Claude Code 对全球研究人员、工程师和学生更强大。
+
+**让我们一起构建了不起的东西！**

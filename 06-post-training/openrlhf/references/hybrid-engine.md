@@ -1,161 +1,161 @@
-# Hybrid Engine Architecture
+# 混合引擎架构
 
-Complete guide to OpenRLHF's GPU resource sharing system for maximizing utilization during RLHF training.
+OpenRLHF GPU 资源共享系统的完整指南，用于在 RLHF 训练期间最大化资源利用率。
 
-## Overview
+## 概述
 
-The Hybrid Engine allows Actor, Critic, Reward, Reference models and vLLM engines to share GPU resources, minimizing idle time and maximizing GPU utilization through dynamic sleep/wake cycles.
+混合引擎允许 Actor、Critic、Reward、Reference 模型和 vLLM 引擎共享 GPU 资源，通过动态睡眠/唤醒周期最小化空闲时间并最大化 GPU 利用率。
 
-## Architecture
+## 架构
 
-### Core Components
+### 核心组件
 
-**Enable Hybrid Engine**:
+**启用混合引擎**：
 ```bash
---colocate_all_models  # Enable GPU sharing across all models
+--colocate_all_models  # 启用所有模型间的 GPU 共享
 ```
 
-**Components that share GPUs**:
-1. **Actor Model** - Policy being trained
-2. **Critic Model** - Value function for PPO
-3. **Reward Model** - Scores completions
-4. **Reference Model** - KL penalty baseline
-5. **vLLM Engines** - Fast inference generation
+**共享 GPU 的组件**：
+1. **Actor 模型** - 正在训练的策略
+2. **Critic 模型** - PPO 的价值函数
+3. **Reward 模型** - 对完成结果进行评分
+4. **Reference 模型** - KL 惩罚基准
+5. **vLLM 引擎** - 快速推理生成
 
-### GPU Allocation Strategy
+### GPU 分配策略
 
-**Optimal ratio** (vLLM : Actor : Critic = 1:1:1):
+**最优比例**（vLLM : Actor : Critic = 1:1:1）：
 ```bash
-# 70B model on 48× A100 GPUs
---vllm_num_engines 4          # 16 GPUs total
---vllm_tensor_parallel_size 4  # 4 GPUs per engine
---actor_num_nodes 1            # 16 GPUs
+# 在 48× A100 GPU 上运行 70B 模型
+--vllm_num_engines 4          # 共 16 个 GPU
+--vllm_tensor_parallel_size 4  # 每个引擎 4 个 GPU
+--actor_num_nodes 1            # 16 个 GPU
 --actor_num_gpus_per_node 16
---critic_num_nodes 1           # 16 GPUs
+--critic_num_nodes 1           # 16 个 GPU
 --critic_num_gpus_per_node 16
 ```
 
-**Constraint**: `actor_num_nodes * actor_num_gpus_per_node == vllm_num_engines * vllm_tensor_parallel_size`
+**约束条件**：`actor_num_nodes * actor_num_gpus_per_node == vllm_num_engines * vllm_tensor_parallel_size`
 
-## vLLM Sleep Mode
+## vLLM 睡眠模式
 
-### How It Works
+### 工作原理
 
-**Enable vLLM sleep**:
+**启用 vLLM 睡眠**：
 ```bash
 --vllm_enable_sleep
 ```
 
-**Sleep/wake cycle**:
-1. **Wake up** before generation: Load vLLM engines to GPU
-2. **Generate** samples: vLLM performs inference
-3. **Sleep** after generation: Offload vLLM engines to CPU
+**睡眠/唤醒周期**：
+1. **唤醒** - 生成前：将 vLLM 引擎加载到 GPU
+2. **生成** - 采样：vLLM 执行推理
+3. **睡眠** - 生成后：将 vLLM 引擎卸载到 CPU
 
-**Implementation**:
+**实现方式**：
 ```python
-# In SamplesGenerator.generate_samples()
+# 在 SamplesGenerator.generate_samples() 中
 batch_vllm_engine_call(self.vllm_engines, "wake_up")  # GPU ← CPU
-# ... generate samples ...
+# ... 生成采样 ...
 batch_vllm_engine_call(self.vllm_engines, "sleep")    # CPU ← GPU
 ```
 
-**When used**:
-- Sample generation during PPO rollout
-- Initial weight sync from actor to vLLM
-- Evaluation phase
+**使用场景**：
+- PPO rollout 期间的样本生成
+- 从 actor 到 vLLM 的初始权重同步
+- 评估阶段
 
-### Memory Management
+### 内存管理
 
-**Control GPU memory**:
+**控制 GPU 内存**：
 ```bash
---vllm_gpu_memory_utilization 0.5  # Use 50% of GPU for vLLM
+--vllm_gpu_memory_utilization 0.5  # 为 vLLM 使用 50% 的 GPU
 ```
 
-**Example**:
-- A100 80GB × 0.5 = 40GB for vLLM
-- Remaining 40GB for other models when colocated
+**示例**：
+- A100 80GB × 0.5 = 40GB 用于 vLLM
+- 剩余 40GB 用于其他模型（当共存时）
 
-## DeepSpeed Sleep Mode
+## DeepSpeed 睡眠模式
 
-### How It Works
+### 工作原理
 
-**Enable DeepSpeed sleep**:
+**启用 DeepSpeed 睡眠**：
 ```bash
 --deepspeed_enable_sleep
 ```
 
-**Sleep/wake cycle**:
-1. **Reload states** before training: Move model CPU → GPU
-2. **Train** model: DeepSpeed performs optimization
-3. **Offload states** after training: Move model GPU → CPU
+**睡眠/唤醒周期**：
+1. **重新加载状态** - 训练前：将模型从 CPU → GPU
+2. **训练** - 模型：DeepSpeed 执行优化
+3. **卸载状态** - 训练后：将模型从 GPU → CPU
 
-**Implementation**:
+**实现方式**：
 ```python
-# In PPOTrainer.ppo_train()
-# For actor model
+# 在 PPOTrainer.ppo_train() 中
+# 对于 actor 模型
 self.actor.reload_states()      # GPU ← CPU
-# ... training loop ...
+# ... 训练循环 ...
 self.actor.offload_states()     # CPU ← GPU
 
-# For critic model
+# 对于 critic 模型
 self.critic.reload_states()     # GPU ← CPU
-# ... training loop ...
+# ... 训练循环 ...
 self.critic.offload_states()    # CPU ← GPU
 ```
 
-**Synchronization**:
-- Ray barriers ensure models don't reload simultaneously
-- Prevents OOM from concurrent GPU memory usage
+**同步机制**：
+- Ray 屏障确保模型不会同时重新加载
+- 防止并发 GPU 内存使用导致 OOM
 
-### Initial Offload
+### 初始卸载
 
-**Actor offload** (after initialization):
+**Actor 卸载**（初始化后）：
 ```python
 if args.deepspeed_enable_sleep:
-    self.actor.offload_states()  # Start in CPU
+    self.actor.offload_states()  # 在 CPU 中启动
 ```
 
-## OOM Prevention Strategies
+## OOM 预防策略
 
-### 1. Memory Utilization Control
+### 1. 内存利用率控制
 
-**Limit vLLM memory**:
+**限制 vLLM 内存**：
 ```bash
---vllm_gpu_memory_utilization 0.5  # Conservative
---vllm_gpu_memory_utilization 0.7  # Aggressive
+--vllm_gpu_memory_utilization 0.5  # 保守
+--vllm_gpu_memory_utilization 0.7  # 激进
 ```
 
-### 2. Ray Barriers for Synchronization
+### 2. Ray 屏障同步
 
-**Prevent simultaneous loading**:
-- vLLM wakes → generates → sleeps
-- Then DeepSpeed reloads → trains → offloads
-- Never both in GPU memory simultaneously
+**防止同时加载**：
+- vLLM 唤醒 → 生成 → 睡眠
+- 然后 DeepSpeed 重新加载 → 训练 → 卸载
+- 永远不会同时处于 GPU 内存中
 
-### 3. Disable Colocation for Large Models
+### 3. 对大模型禁用共存
 
-**If OOM occurs**:
+**如果发生 OOM**：
 ```bash
-# Remove --colocate_all_models
-# Allocate separate GPUs for each model
+# 移除 --colocate_all_models
+# 为每个模型分配独立的 GPU
 --actor_num_nodes 1 --actor_num_gpus_per_node 16
 --critic_num_nodes 1 --critic_num_gpus_per_node 16
 --reward_num_nodes 1 --reward_num_gpus_per_node 16
 --ref_num_nodes 1 --ref_num_gpus_per_node 16
 ```
 
-### 4. ZeRO-3 Sharding
+### 4. ZeRO-3 分片
 
-**Memory efficiency**:
+**内存效率**：
 ```bash
---zero_stage 3  # Shard parameters, gradients, optimizer states
+--zero_stage 3  # 分片参数、梯度和优化器状态
 ```
 
-Combined with Hybrid Engine for maximum efficiency.
+与混合引擎结合使用以获得最大效率。
 
-## Complete Example (70B Model)
+## 完整示例（70B 模型）
 
-### With Hybrid Engine (48 GPUs)
+### 使用混合引擎（48 个 GPU）
 
 ```bash
 ray job submit --address="http://127.0.0.1:8265" \
@@ -175,15 +175,15 @@ ray job submit --address="http://127.0.0.1:8265" \
   --zero_stage 3 --bf16
 ```
 
-**GPU allocation**:
-- vLLM: 4 engines × 4 GPUs = 16 GPUs
-- Actor: 16 GPUs (shares with vLLM via sleep)
-- Critic: 16 GPUs
-- Reward: 8 GPUs
-- Reference: 8 GPUs
-- **Total**: 48 GPUs (16 shared efficiently)
+**GPU 分配**：
+- vLLM：4 个引擎 × 4 个 GPU = 16 个 GPU
+- Actor：16 个 GPU（通过睡眠与 vLLM 共享）
+- Critic：16 个 GPU
+- Reward：8 个 GPU
+- Reference：8 个 GPU
+- **总计**：48 个 GPU（16 个高效共享）
 
-### Without Hybrid Engine (64 GPUs)
+### 不使用混合引擎（64 个 GPU）
 
 ```bash
 ray job submit --address="http://127.0.0.1:8265" \
@@ -198,88 +198,88 @@ ray job submit --address="http://127.0.0.1:8265" \
   --zero_stage 3 --bf16
 ```
 
-**GPU allocation**:
-- vLLM: 16 GPUs (dedicated)
-- Actor: 16 GPUs (dedicated)
-- Critic: 16 GPUs (dedicated)
-- Reward: 16 GPUs (dedicated)
-- **Total**: 64 GPUs (no sharing)
+**GPU 分配**：
+- vLLM：16 个 GPU（专用）
+- Actor：16 个 GPU（专用）
+- Critic：16 个 GPU（专用）
+- Reward：16 个 GPU（专用）
+- **总计**：64 个 GPU（无共享）
 
-**Savings**: Hybrid Engine saves 25% GPUs (48 vs 64)
+**节省**：混合引擎节省 25% 的 GPU（48 vs 64）
 
-## Ray Placement Groups
+## Ray 放置组
 
-### Automatic Creation
+### 自动创建
 
-**When `--colocate_all_models` is enabled**:
+**当启用 `--colocate_all_models` 时**：
 ```python
-# Placement group created for GPU sharing
+# 为 GPU 共享创建放置组
 placement_group = {
-    "bundle": [{"GPU": actor_num_gpus_per_node}],  # Shared GPUs
-    "strategy": "PACK"  # Colocate on same nodes
+    "bundle": [{"GPU": actor_num_gpus_per_node}],  # 共享的 GPU
+    "strategy": "PACK"  # 在相同节点上共存
 }
 ```
 
-**Resource constraints**:
-- vLLM engines scheduled on actor node GPUs
-- DeepSpeed models scheduled on same GPUs
-- Ray ensures proper scheduling
+**资源约束**：
+- vLLM 引擎调度在 actor 节点 GPU 上
+- DeepSpeed 模型调度在相同 GPU 上
+- Ray 确保正确的调度
 
-## Performance Benefits
+## 性能优势
 
-**GPU utilization**:
-- **Without Hybrid**: ~60-70% (idle during generation or training)
-- **With Hybrid**: ~90-95% (constant utilization)
+**GPU 利用率**：
+- **不使用混合引擎**：~60-70%（在生成或训练期间空闲）
+- **使用混合引擎**：~90-95%（持续利用）
 
-**Cost savings**:
-- 25-33% fewer GPUs needed
-- Same throughput with Hybrid Engine
+**成本节省**：
+- 减少 25-33% 的 GPU 需求
+- 使用混合引擎实现相同的吞吐量
 
-**Stability**:
-- More stable than async training
-- Ray barriers prevent race conditions
+**稳定性**：
+- 比异步训练更稳定
+- Ray 屏障防止竞争条件
 
-## Troubleshooting
+## 故障排除
 
-### OOM During Sleep/Wake
+### 睡眠/唤醒期间 OOM
 
-**Symptom**: OOM when model wakes up
+**症状**：模型唤醒时发生 OOM
 
-**Solution 1** - Lower vLLM memory:
+**解决方案 1** - 降低 vLLM 内存：
 ```bash
---vllm_gpu_memory_utilization 0.4  # Reduce from 0.5
+--vllm_gpu_memory_utilization 0.4  # 从 0.5 降低
 ```
 
-**Solution 2** - Disable colocation:
+**解决方案 2** - 禁用共存：
 ```bash
-# Remove --colocate_all_models
+# 移除 --colocate_all_models
 ```
 
-### DeepSpeed GPU Index Error
+### DeepSpeed GPU 索引错误
 
-**Symptom**: `RuntimeError: Index out of range`
+**症状**：`RuntimeError: Index out of range`
 
-**Solution**:
+**解决方案**：
 ```bash
 export RAY_EXPERIMENTAL_NOSET_CUDA_VISIBLE_DEVICES=1
 ```
 
-### vLLM Engines Don't Share GPUs
+### vLLM 引擎不共享 GPU
 
-**Symptom**: vLLM uses separate GPUs despite `--colocate_all_models`
+**症状**：尽管使用了 `--colocate_all_models`，vLLM 仍使用独立的 GPU
 
-**Check constraint**:
+**检查约束条件**：
 ```bash
-# This must be true:
+# 以下条件必须为真：
 actor_num_nodes * actor_num_gpus_per_node == vllm_num_engines * vllm_tensor_parallel_size
 
-# Example (valid):
-# Actor: 1 node × 16 GPUs = 16
-# vLLM: 4 engines × 4 TP = 16
-# ✓ Equal
+# 示例（有效）：
+# Actor：1 节点 × 16 GPU = 16
+# vLLM：4 引擎 × 4 TP = 16
+# ✓ 相等
 ```
 
-## References
+## 参考资料
 
 - OpenRLHF: https://github.com/OpenRLHF/OpenRLHF
 - Ray: https://docs.ray.io/en/latest/ray-core/scheduling/placement-group.html

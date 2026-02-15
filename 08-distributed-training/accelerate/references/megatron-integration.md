@@ -1,39 +1,39 @@
-# Megatron Integration with Accelerate
+# Accelerate 与 Megatron 集成
 
-## Overview
+## 概述
 
-Accelerate supports Megatron-LM for massive model training with tensor parallelism and pipeline parallelism.
+Accelerate 支持 Megatron-LM，用于具有张量并行和流水线并行的大规模模型训练。
 
-**Megatron capabilities**:
-- **Tensor Parallelism (TP)**: Split layers across GPUs
-- **Pipeline Parallelism (PP)**: Split model depth across GPUs
-- **Data Parallelism (DP)**: Replicate model across GPU groups
-- **Sequence Parallelism**: Split sequences for long contexts
+**Megatron 能力**：
+- **张量并行（TP）**：将层拆分到多个 GPU
+- **流水线并行（PP）**：将模型深度拆分到多个 GPU
+- **数据并行（DP）**：跨 GPU 组复制模型
+- **序列并行**：拆分长序列以处理长上下文
 
-## Setup
+## 设置
 
-### Install Megatron-LM
+### 安装 Megatron-LM
 
 ```bash
-# Clone Megatron-LM repository
+# 克隆 Megatron-LM 仓库
 git clone https://github.com/NVIDIA/Megatron-LM.git
 cd Megatron-LM
 pip install -e .
 
-# Install Apex (NVIDIA optimizations)
+# 安装 Apex（NVIDIA 优化）
 git clone https://github.com/NVIDIA/apex
 cd apex
 pip install -v --disable-pip-version-check --no-cache-dir --no-build-isolation \
   --config-settings "--build-option=--cpp_ext" --config-settings "--build-option=--cuda_ext" ./
 ```
 
-### Accelerate Configuration
+### Accelerate 配置
 
 ```bash
 accelerate config
 ```
 
-**Questions**:
+**问题**：
 ```
 In which compute environment are you running?
 > This machine
@@ -69,7 +69,7 @@ Where to perform activation partitioning? ['SEQUENTIAL', 'UNIFORM']
 > SEQUENTIAL
 ```
 
-**Generated config** (`~/.cache/huggingface/accelerate/default_config.yaml`):
+**生成的配置**（`~/.cache/huggingface/accelerate/default_config.yaml`）：
 ```yaml
 compute_environment: LOCAL_MACHINE
 distributed_type: MEGATRON_LM
@@ -95,129 +95,129 @@ tpu_use_sudo: false
 use_cpu: false
 ```
 
-## Parallelism Strategies
+## 并行策略
 
-### Tensor Parallelism (TP)
+### 张量并行（TP）
 
-**Splits each transformer layer across GPUs**:
-
-```python
-# Layer split across 2 GPUs
-# GPU 0: First half of attention heads
-# GPU 1: Second half of attention heads
-
-# Each GPU computes partial outputs
-# All-reduce combines results
-```
-
-**TP degree recommendations**:
-- **TP=1**: No tensor parallelism (single GPU per layer)
-- **TP=2**: 2 GPUs per layer (good for 7-13B models)
-- **TP=4**: 4 GPUs per layer (good for 20-40B models)
-- **TP=8**: 8 GPUs per layer (good for 70B+ models)
-
-**Benefits**:
-- Reduces memory per GPU
-- All-reduce communication (fast)
-
-**Drawbacks**:
-- Requires fast inter-GPU bandwidth (NVLink)
-- Communication overhead per layer
-
-### Pipeline Parallelism (PP)
-
-**Splits model depth across GPUs**:
+**将每个 transformer 层拆分到多个 GPU**：
 
 ```python
-# 12-layer model, PP=4
-# GPU 0: Layers 0-2
-# GPU 1: Layers 3-5
-# GPU 2: Layers 6-8
-# GPU 3: Layers 9-11
+# 层拆分到 2 个 GPU
+# GPU 0：前半部分注意力头
+# GPU 1：后半部分注意力头
+
+# 每个 GPU 计算部分输出
+# All-reduce 合并结果
 ```
 
-**PP degree recommendations**:
-- **PP=1**: No pipeline parallelism
-- **PP=2**: 2 pipeline stages (good for 20-40B models)
-- **PP=4**: 4 pipeline stages (good for 70B+ models)
-- **PP=8**: 8 pipeline stages (good for 175B+ models)
+**TP 程度建议**：
+- **TP=1**：无张量并行（每层单 GPU）
+- **TP=2**：每层 2 个 GPU（适合 7-13B 模型）
+- **TP=4**：每层 4 个 GPU（适合 20-40B 模型）
+- **TP=8**：每层 8 个 GPU（适合 70B+ 模型）
 
-**Benefits**:
-- Linear memory reduction (4× PP = 4× less memory)
-- Works across nodes (slower interconnect OK)
+**优点**：
+- 减少每 GPU 内存
+- All-reduce 通信（快速）
 
-**Drawbacks**:
-- Pipeline bubbles (idle time)
-- Requires micro-batching
+**缺点**：
+- 需要快速的 GPU 间带宽（NVLink）
+- 每层都有通信开销
 
-### Data Parallelism (DP)
+### 流水线并行（PP）
 
-**Replicates model across GPU groups**:
+**将模型深度拆分到多个 GPU**：
 
 ```python
-# 8 GPUs, TP=2, PP=2, DP=2
-# Group 0 (GPUs 0-3): Full model replica
-# Group 1 (GPUs 4-7): Full model replica
+# 12 层模型，PP=4
+# GPU 0：第 0-2 层
+# GPU 1：第 3-5 层
+# GPU 2：第 6-8 层
+# GPU 3：第 9-11 层
 ```
 
-**DP degree**:
-- `DP = total_gpus / (TP × PP)`
-- Example: 8 GPUs, TP=2, PP=2 → DP=2
+**PP 程度建议**：
+- **PP=1**：无流水线并行
+- **PP=2**：2 个流水线阶段（适合 20-40B 模型）
+- **PP=4**：4 个流水线阶段（适合 70B+ 模型）
+- **PP=8**：8 个流水线阶段（适合 175B+ 模型）
 
-**Benefits**:
-- Increases throughput
-- Scales batch size
+**优点**：
+- 线性内存减少（4x PP = 4 倍内存减少）
+- 可跨节点工作（较慢互连也可）
 
-### Sequence Parallelism
+**缺点**：
+- 流水线气泡（空闲时间）
+- 需要微批次
 
-**Splits long sequences across GPUs** (extends TP):
+### 数据并行（DP）
+
+**跨 GPU 组复制模型**：
 
 ```python
-# 8K sequence, TP=2, Sequence Parallel=True
-# GPU 0: Tokens 0-4095
-# GPU 1: Tokens 4096-8191
+# 8 个 GPU，TP=2，PP=2，DP=2
+# 组 0（GPU 0-3）：完整模型副本
+# 组 1（GPU 4-7）：完整模型副本
 ```
 
-**Benefits**:
-- Enables very long sequences (100K+ tokens)
-- Reduces activation memory
+**DP 程度**：
+- `DP = 总 GPU 数 / (TP × PP)`
+- 示例：8 个 GPU，TP=2，PP=2 → DP=2
 
-**Requirements**:
-- Must use with TP > 1
-- RoPE/ALiBi position encodings work best
+**优点**：
+- 增加吞吐量
+- 扩展批次大小
 
-## Accelerate Code Example
+### 序列并行
 
-### Basic Setup
+**将长序列拆分到多个 GPU**（扩展 TP）：
+
+```python
+# 8K 序列，TP=2，序列并行=True
+# GPU 0：Token 0-4095
+# GPU 1：Token 4096-8191
+```
+
+**优点**：
+- 支持极长序列（100K+ token）
+- 减少激活内存
+
+**要求**：
+- 必须与 TP > 1 一起使用
+- RoPE/ALiBi 位置编码效果最佳
+
+## Accelerate 代码示例
+
+### 基础设置
 
 ```python
 from accelerate import Accelerator
 from accelerate.utils import MegatronLMPlugin
 
-# Configure Megatron
+# 配置 Megatron
 megatron_plugin = MegatronLMPlugin(
-    tp_degree=2,              # Tensor parallelism degree
-    pp_degree=2,              # Pipeline parallelism degree
-    num_micro_batches=4,      # Micro-batches for pipeline
-    gradient_clipping=1.0,    # Gradient clipping value
-    sequence_parallelism=False,  # Enable sequence parallelism
-    recompute_activations=True,  # Activation checkpointing
-    use_distributed_optimizer=True,  # Distributed optimizer
-    custom_prepare_model_function=None,  # Custom model prep
+    tp_degree=2,              # 张量并行程度
+    pp_degree=2,              # 流水线并行程度
+    num_micro_batches=4,      # 流水线微批次
+    gradient_clipping=1.0,    # 梯度裁剪值
+    sequence_parallelism=False,  # 启用序列并行
+    recompute_activations=True,  # 激活检查点
+    use_distributed_optimizer=True,  # 分布式优化器
+    custom_prepare_model_function=None,  # 自定义模型准备
 )
 
-# Initialize accelerator
+# 初始化 accelerator
 accelerator = Accelerator(
     mixed_precision='bf16',
     megatron_lm_plugin=megatron_plugin
 )
 
-# Prepare model and optimizer
+# 准备模型和优化器
 model, optimizer, train_dataloader = accelerator.prepare(
     model, optimizer, train_dataloader
 )
 
-# Training loop (same as DDP!)
+# 训练循环（与 DDP 相同！）
 for batch in train_dataloader:
     optimizer.zero_grad()
     outputs = model(**batch)
@@ -226,7 +226,7 @@ for batch in train_dataloader:
     optimizer.step()
 ```
 
-### Full Training Script
+### 完整训练脚本
 
 ```python
 import torch
@@ -235,7 +235,7 @@ from accelerate.utils import MegatronLMPlugin
 from transformers import GPT2Config, GPT2LMHeadModel
 
 def main():
-    # Megatron configuration
+    # Megatron 配置
     megatron_plugin = MegatronLMPlugin(
         tp_degree=2,
         pp_degree=2,
@@ -249,7 +249,7 @@ def main():
         megatron_lm_plugin=megatron_plugin
     )
 
-    # Model
+    # 模型
     config = GPT2Config(
         n_layer=24,
         n_head=16,
@@ -257,15 +257,15 @@ def main():
     )
     model = GPT2LMHeadModel(config)
 
-    # Optimizer
+    # 优化器
     optimizer = torch.optim.AdamW(model.parameters(), lr=6e-4)
 
-    # Prepare
+    # 准备
     model, optimizer, train_loader = accelerator.prepare(
         model, optimizer, train_loader
     )
 
-    # Training loop
+    # 训练循环
     for epoch in range(num_epochs):
         for batch in train_loader:
             with accelerator.accumulate(model):
@@ -275,7 +275,7 @@ def main():
                 optimizer.step()
                 optimizer.zero_grad()
 
-        # Save checkpoint
+        # 保存检查点
         accelerator.wait_for_everyone()
         accelerator.save_state(f'checkpoint-epoch-{epoch}')
 
@@ -283,21 +283,21 @@ if __name__ == '__main__':
     main()
 ```
 
-### Launch Command
+### 启动命令
 
 ```bash
-# 8 GPUs, TP=2, PP=2, DP=2
+# 8 个 GPU，TP=2，PP=2，DP=2
 accelerate launch --multi_gpu --num_processes 8 train.py
 
-# Multi-node (2 nodes, 8 GPUs each)
-# Node 0
+# 多节点（2 个节点，每个 8 GPU）
+# 节点 0
 accelerate launch --multi_gpu --num_processes 16 \
   --num_machines 2 --machine_rank 0 \
   --main_process_ip $MASTER_ADDR \
   --main_process_port 29500 \
   train.py
 
-# Node 1
+# 节点 1
 accelerate launch --multi_gpu --num_processes 16 \
   --num_machines 2 --machine_rank 1 \
   --main_process_ip $MASTER_ADDR \
@@ -305,100 +305,100 @@ accelerate launch --multi_gpu --num_processes 16 \
   train.py
 ```
 
-## Activation Checkpointing
+## 激活检查点
 
-**Reduces memory by recomputing activations**:
-
-```python
-megatron_plugin = MegatronLMPlugin(
-    recompute_activations=True,      # Enable checkpointing
-    checkpoint_num_layers=1,         # Checkpoint every N layers
-    distribute_checkpointed_activations=True,  # Distribute across TP
-    partition_activations=True,      # Partition in PP
-    check_for_nan_in_loss_and_grad=True,  # Stability check
-)
-```
-
-**Strategies**:
-- `SELECTIVE`: Checkpoint transformer blocks only
-- `FULL`: Checkpoint all layers
-- `NONE`: No checkpointing
-
-**Memory savings**: 30-50% with 10-15% slowdown
-
-## Distributed Optimizer
-
-**Shards optimizer state across DP ranks**:
+**通过重计算激活来减少内存**：
 
 ```python
 megatron_plugin = MegatronLMPlugin(
-    use_distributed_optimizer=True,  # Enable sharded optimizer
+    recompute_activations=True,      # 启用检查点
+    checkpoint_num_layers=1,         # 每 N 层检查点
+    distribute_checkpointed_activations=True,  # 跨 TP 分布
+    partition_activations=True,      # 在 PP 中分区
+    check_for_nan_in_loss_and_grad=True,  # 稳定性检查
 )
 ```
 
-**Benefits**:
-- Reduces optimizer memory by DP degree
-- Example: DP=4 → 4× less optimizer memory per GPU
+**策略**：
+- `SELECTIVE`：仅检查点 transformer 块
+- `FULL`：检查点所有层
+- `NONE`：无检查点
 
-**Compatible with**:
-- AdamW, Adam, SGD
-- Mixed precision training
+**内存节省**：30-50%，速度下降 10-15%
 
-## Performance Tuning
+## 分布式优化器
 
-### Micro-Batch Size
+**将优化器状态分片到 DP rank**：
 
 ```python
-# Pipeline parallelism requires micro-batching
+megatron_plugin = MegatronLMPlugin(
+    use_distributed_optimizer=True,  # 启用分片优化器
+)
+```
+
+**优点**：
+- 按 DP 程度减少优化器内存
+- 示例：DP=4 → 每 GPU 优化器内存减少 4 倍
+
+**兼容**：
+- AdamW、Adam、SGD
+- 混合精度训练
+
+## 性能调优
+
+### 微批次大小
+
+```python
+# 流水线并行需要微批次
 megatron_plugin = MegatronLMPlugin(
     pp_degree=4,
-    num_micro_batches=16,  # 16 micro-batches per pipeline
+    num_micro_batches=16,  # 每个流水线 16 个微批次
 )
 
-# Effective batch = num_micro_batches × micro_batch_size × DP
-# Example: 16 × 2 × 4 = 128
+# 有效批次 = 微批次数 × 微批次大小 × DP
+# 示例：16 × 2 × 4 = 128
 ```
 
-**Recommendations**:
-- More micro-batches → less pipeline bubble
-- Typical: 4-16 micro-batches
+**建议**：
+- 更多微批次 → 更少流水线气泡
+- 典型值：4-16 个微批次
 
-### Sequence Length
+### 序列长度
 
 ```python
-# For long sequences, enable sequence parallelism
+# 对于长序列，启用序列并行
 megatron_plugin = MegatronLMPlugin(
     tp_degree=4,
-    sequence_parallelism=True,  # Required: TP > 1
+    sequence_parallelism=True,  # 要求：TP > 1
 )
 
-# Enables sequences up to TP × normal limit
-# Example: TP=4, 8K normal → 32K with sequence parallel
+# 支持最多 TP × 正常限制的序列长度
+# 示例：TP=4，正常 8K → 序列并行 32K
 ```
 
-### GPU Topology
+### GPU 拓扑
 
-**NVLink required for TP**:
+**TP 需要 NVLink**：
 ```bash
-# Check NVLink topology
+# 检查 NVLink 拓扑
 nvidia-smi topo -m
 
-# Good topology (NVLink between all GPUs)
-# GPU0 - GPU1: NV12 (fast)
-# GPU0 - GPU2: NV12 (fast)
+# 良好拓扑（所有 GPU 之间有 NVLink）
+# GPU0 - GPU1: NV12（快速）
+# GPU0 - GPU2: NV12（快速）
 
-# Bad topology (PCIe only)
-# GPU0 - GPU4: PHB (slow, avoid TP across these)
+# 不良拓扑（仅 PCIe）
+# GPU0 - GPU4: PHB（慢，避免跨这些使用 TP）
 ```
 
-**Recommendations**:
-- **TP**: Within same node (NVLink)
-- **PP**: Across nodes (slower interconnect OK)
-- **DP**: Any topology
+**建议**：
+- **TP**：同一节点内（NVLink）
+- **PP**：跨节点（较慢互连也可）
+- **DP**：任何拓扑
 
-## Model Size Guidelines
+## 模型大小指南
 
-| Model Size | GPUs | TP | PP | DP | Micro-Batches |
+| 模型大小 | GPU | TP | PP | DP | 微批次 |
 |------------|------|----|----|----|--------------|
 | 7B | 8 | 1 | 1 | 8 | 1 |
 | 13B | 8 | 2 | 1 | 4 | 1 |
@@ -407,17 +407,17 @@ nvidia-smi topo -m
 | 70B | 64 | 8 | 2 | 4 | 8 |
 | 175B | 128 | 8 | 4 | 4 | 16 |
 
-**Assumptions**: BF16, 2K sequence length, A100 80GB
+**假设**：BF16，2K 序列长度，A100 80GB
 
-## Checkpointing
+## 检查点
 
-### Save Checkpoint
+### 保存检查点
 
 ```python
-# Save full model state
+# 保存完整模型状态
 accelerator.save_state('checkpoint-1000')
 
-# Megatron saves separate files per rank
+# Megatron 每个 rank 保存单独的文件
 # checkpoint-1000/
 #   pytorch_model_tp_0_pp_0.bin
 #   pytorch_model_tp_0_pp_1.bin
@@ -427,63 +427,63 @@ accelerator.save_state('checkpoint-1000')
 #   ...
 ```
 
-### Load Checkpoint
+### 加载检查点
 
 ```python
-# Resume training
+# 恢复训练
 accelerator.load_state('checkpoint-1000')
 
-# Automatically loads correct shard per rank
+# 自动加载每个 rank 正确的分片
 ```
 
-### Convert to Standard PyTorch
+### 转换为标准 PyTorch
 
 ```bash
-# Merge Megatron checkpoint to single file
+# 合并 Megatron 检查点到单个文件
 python merge_megatron_checkpoint.py \
   --checkpoint-dir checkpoint-1000 \
   --output pytorch_model.bin
 ```
 
-## Common Issues
+## 常见问题
 
-### Issue: OOM with Pipeline Parallelism
+### 问题：流水线并行时 OOM
 
-**Solution**: Increase micro-batches
+**解决方案**：增加微批次
 ```python
 megatron_plugin = MegatronLMPlugin(
     pp_degree=4,
-    num_micro_batches=16,  # Increase from 4
+    num_micro_batches=16,  # 从 4 增加
 )
 ```
 
-### Issue: Slow Training
+### 问题：训练慢
 
-**Check 1**: Pipeline bubbles (PP too high)
+**检查 1**：流水线气泡（PP 太高）
 ```python
-# Reduce PP, increase TP
-tp_degree=4  # Increase
-pp_degree=2  # Decrease
+# 减少 PP，增加 TP
+tp_degree=4  # 增加
+pp_degree=2  # 减少
 ```
 
-**Check 2**: Micro-batch size too small
+**检查 2**：微批次大小太小
 ```python
-num_micro_batches=8  # Increase
+num_micro_batches=8  # 增加
 ```
 
-### Issue: NVLink Not Detected
+### 问题：未检测到 NVLink
 
 ```bash
-# Verify NVLink
+# 验证 NVLink
 nvidia-smi nvlink -s
 
-# If no NVLink, avoid TP > 1
-# Use PP or DP instead
+# 如果没有 NVLink，避免 TP > 1
+# 改用 PP 或 DP
 ```
 
-## Resources
+## 资源
 
-- Megatron-LM: https://github.com/NVIDIA/Megatron-LM
-- Accelerate Megatron docs: https://huggingface.co/docs/accelerate/usage_guides/megatron_lm
-- Paper: "Megatron-LM: Training Multi-Billion Parameter Language Models Using Model Parallelism"
-- NVIDIA Apex: https://github.com/NVIDIA/apex
+- Megatron-LM：https://github.com/NVIDIA/Megatron-LM
+- Accelerate Megatron 文档：https://huggingface.co/docs/accelerate/usage_guides/megatron_lm
+- 论文："Megatron-LM: Training Multi-Billion Parameter Language Models Using Model Parallelism"
+- NVIDIA Apex：https://github.com/NVIDIA/apex

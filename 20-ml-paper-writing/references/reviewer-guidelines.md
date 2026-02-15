@@ -1,367 +1,367 @@
-# Reviewer Guidelines & Evaluation Criteria
+# 审稿人指南与评估标准
 
-This reference documents how reviewers evaluate papers at major ML/AI conferences, helping authors anticipate and address reviewer concerns.
-
----
-
-## Contents
-
-- [Universal Evaluation Dimensions](#universal-evaluation-dimensions)
-- [NeurIPS Reviewer Guidelines](#neurips-reviewer-guidelines)
-- [ICML Reviewer Guidelines](#icml-reviewer-guidelines)
-- [ICLR Reviewer Guidelines](#iclr-reviewer-guidelines)
-- [ACL Reviewer Guidelines](#acl-reviewer-guidelines)
-- [What Makes Reviews Strong](#what-makes-reviews-strong)
-- [Common Reviewer Concerns](#common-reviewer-concerns)
-- [How to Address Reviewer Feedback](#how-to-address-reviewer-feedback)
+本文档记录了主要 ML/AI 会议的审稿人如何评估论文，帮助作者预判并应对审稿人的关注点。
 
 ---
 
-## Universal Evaluation Dimensions
+## 目录
 
-All major ML conferences assess papers across four core dimensions:
-
-### 1. Quality (Technical Soundness)
-
-**What reviewers ask:**
-- Are claims well-supported by theoretical analysis or experimental results?
-- Are the proofs correct? Are the experiments properly controlled?
-- Are baselines appropriate and fairly compared?
-- Is the methodology sound?
-
-**How to ensure high quality:**
-- Include complete proofs (main paper or appendix with sketches)
-- Use appropriate baselines (not strawmen)
-- Report variance/error bars with methodology
-- Document hyperparameter selection process
-
-### 2. Clarity (Writing & Organization)
-
-**What reviewers ask:**
-- Is the paper clearly written and well organized?
-- Can an expert in the field reproduce the results?
-- Is notation consistent? Are terms defined?
-- Is the paper self-contained?
-
-**How to ensure clarity:**
-- Use consistent terminology throughout
-- Define all notation at first use
-- Include reproducibility details (appendix acceptable)
-- Have non-authors read before submission
-
-### 3. Significance (Impact & Importance)
-
-**What reviewers ask:**
-- Are the results impactful for the community?
-- Will others build upon this work?
-- Does it address an important problem?
-- What is the potential for real-world impact?
-
-**How to demonstrate significance:**
-- Clearly articulate the problem's importance
-- Connect to broader research themes
-- Discuss potential applications
-- Compare to existing approaches meaningfully
-
-### 4. Originality (Novelty & Contribution)
-
-**What reviewers ask:**
-- Does this provide new insights?
-- How does it differ from prior work?
-- Is the contribution non-trivial?
-
-**Key insight from NeurIPS guidelines:**
-> "Originality does not necessarily require introducing an entirely new method. Papers that provide novel insights from evaluating existing approaches or shed light on why methods succeed can also be highly original."
+- [通用评估维度](#通用评估维度)
+- [NeurIPS 审稿人指南](#neurips-审稿人指南)
+- [ICML 审稿人指南](#icml-审稿人指南)
+- [ICLR 审稿人指南](#iclr-审稿人指南)
+- [ACL 审稿人指南](#acl-审稿人指南)
+- [如何撰写高质量评审](#如何撰写高质量评审)
+- [常见审稿人关注点](#常见审稿人关注点)
+- [如何回应审稿人反馈](#如何回应审稿人反馈)
 
 ---
 
-## NeurIPS Reviewer Guidelines
+## 通用评估维度
 
-### Scoring System (1-6 Scale)
+所有主要 ML 会议从四个核心维度评估论文：
 
-| Score | Label | Description |
-|-------|-------|-------------|
-| **6** | Strong Accept | Groundbreaking, flawless work; top 2-3% of submissions |
-| **5** | Accept | Technically solid, high impact; would benefit the community |
-| **4** | Borderline Accept | Solid work with limited evaluation; leans accept |
-| **3** | Borderline Reject | Solid but weaknesses outweigh strengths; leans reject |
-| **2** | Reject | Technical flaws or weak evaluation |
-| **1** | Strong Reject | Well-known results or unaddressed ethics concerns |
+### 1. 质量（技术可靠性）
 
-### Reviewer Instructions
+**审稿人会问：**
+- 声明是否有理论分析或实验结果的良好支持？
+- 证明是否正确？实验是否有适当的控制？
+- 基线是否适当且比较公平？
+- 方法论是否可靠？
 
-Reviewers are explicitly instructed to:
+**如何确保高质量：**
+- 包含完整证明（正文或附录中包含证明思路）
+- 使用适当的基线（而非稻草人）
+- 报告方差/误差棒及其方法论
+- 记录超参数选择过程
 
-1. **Evaluate the paper as written** - not what it could be with revisions
-2. **Provide constructive feedback** - 3-5 actionable points
-3. **Not penalize honest limitations** - acknowledging weaknesses is encouraged
-4. **Assess reproducibility** - can the work be verified?
-5. **Consider ethical implications** - potential misuse or harm
+### 2. 清晰度（写作与组织）
 
-### What Reviewers Should Avoid
+**审稿人会问：**
+- 论文是否写得清楚、组织良好？
+- 领域专家能否复现结果？
+- 符号是否一致？术语是否有定义？
+- 论文是否自成一体？
 
-- Superficial, uninformed reviews
-- Demanding unreasonable additional experiments
-- Penalizing authors for honest limitation acknowledgment
-- Rejecting for missing citations to reviewer's own work
+**如何确保清晰度：**
+- 全文使用一致的术语
+- 首次使用时定义所有符号
+- 包含可复现性细节（附录亦可）
+- 投稿前请非作者阅读
 
-### Timeline (NeurIPS 2025)
+### 3. 重要性（影响力与意义）
 
-- Bidding: May 17-21
-- Reviewing period: May 29 - July 2
-- Author rebuttals: July 24-30
-- Discussion period: July 31 - August 13
-- Final notifications: September 18
+**审稿人会问：**
+- 结果对社区是否有影响力？
+- 其他人会在此基础上继续研究吗？
+- 是否解决了重要问题？
+- 现实世界影响的潜力如何？
 
----
+**如何展示重要性：**
+- 清晰阐述问题的重要性
+- 与更广泛的研究主题建立联系
+- 讨论潜在应用
+- 与现有方法进行有意义的比较
 
-## ICML Reviewer Guidelines
+### 4. 原创性（新颖性与贡献）
 
-### Review Structure
+**审稿人会问：**
+- 这是否提供了新见解？
+- 与先前工作有何不同？
+- 贡献是否非平凡？
 
-ICML reviewers provide:
-
-1. **Summary** - Brief description of contributions
-2. **Strengths** - Positive aspects
-3. **Weaknesses** - Areas for improvement
-4. **Questions** - Clarifications for authors
-5. **Limitations** - Assessment of stated limitations
-6. **Ethics** - Any concerns
-7. **Overall Score** - Recommendation
-
-### Scoring Guidelines
-
-ICML uses a similar 1-6 scale with calibration:
-- Top 25% of accepted papers: Score 5-6
-- Typical accepted paper: Score 4-5
-- Borderline: Score 3-4
-- Clear reject: Score 1-2
-
-### Key Evaluation Points
-
-1. **Reproducibility** - Are there enough details?
-2. **Experimental rigor** - Multiple seeds, proper baselines?
-3. **Writing quality** - Clear, organized, well-structured?
-4. **Novelty** - Non-trivial contribution?
+**NeurIPS 指南的关键洞见：**
+> "原创性不一定需要引入全新的方法。通过评估现有方法提供新见解，或阐明方法成功原因的论文也可能具有高度原创性。"
 
 ---
 
-## ICLR Reviewer Guidelines
+## NeurIPS 审稿人指南
 
-### OpenReview Process
+### 评分系统（1-6 分制）
 
-ICLR uses OpenReview with:
-- Public reviews (after acceptance decisions)
-- Author responses visible to reviewers
-- Discussion between reviewers and ACs
+| 分数 | 标签 | 描述 |
+|------|------|------|
+| **6** | 强接收 | 突破性、无瑕疵的工作；前 2-3% 的投稿 |
+| **5** | 接收 | 技术可靠、高影响力；对社区有益 |
+| **4** | 边缘接收 | 可靠但评估有限；倾向于接收 |
+| **3** | 边缘拒绝 | 可靠但缺点超过优点；倾向于拒绝 |
+| **2** | 拒绝 | 技术缺陷或评估薄弱 |
+| **1** | 强拒绝 | 众所周知的结果或未解决的伦理问题 |
 
-### Scoring
+### 审稿人指令
 
-ICLR reviews include:
-- **Soundness**: 1-4 scale
-- **Presentation**: 1-4 scale
-- **Contribution**: 1-4 scale
-- **Overall**: 1-10 scale
-- **Confidence**: 1-5 scale
+审稿人被明确指示：
 
-### Unique ICLR Considerations
+1. **评估论文的现有状态**——而非修订后可能的样子
+2. **提供有建设性的反馈**——3-5 个可操作的建议
+3. **不因诚实的局限性说明而惩罚**——鼓励承认弱点
+4. **评估可复现性**——工作能否被验证？
+5. **考虑伦理影响**——潜在的滥用或危害
 
-1. **LLM Disclosure** - Reviewers assess whether LLM use is properly disclosed
-2. **Reproducibility** - Emphasis on code availability
-3. **Reciprocal Reviewing** - Authors must also serve as reviewers
+### 审稿人应避免的行为
 
----
+- 肤浅、不专业的评审
+- 要求不合理的大量额外实验
+- 因作者诚实承认局限性而惩罚
+- 因未引用审稿人自己的工作而拒绝
 
-## ACL Reviewer Guidelines
+### 时间线（NeurIPS 2025）
 
-### ACL-Specific Criteria
-
-ACL adds NLP-specific evaluation:
-
-1. **Linguistic soundness** - Are linguistic claims accurate?
-2. **Resource documentation** - Are datasets/models properly documented?
-3. **Multilingual consideration** - If applicable, is language diversity addressed?
-
-### Limitations Section
-
-ACL specifically requires a Limitations section. Reviewers check:
-- Are limitations honest and comprehensive?
-- Do limitations undermine core claims?
-- Are potential negative impacts addressed?
-
-### Ethics Review
-
-ACL has a dedicated ethics review process for:
-- Dual-use concerns
-- Data privacy issues
-- Bias and fairness implications
+- 竞标：5 月 17-21 日
+- 评审期：5 月 29 日 - 7 月 2 日
+- 作者反驳：7 月 24-30 日
+- 讨论期：7 月 31 日 - 8 月 13 日
+- 最终通知：9 月 18 日
 
 ---
 
-## What Makes Reviews Strong
+## ICML 审稿人指南
 
-### Following Daniel Dennett's Rules
+### 评审结构
 
-Good reviewers follow these principles:
+ICML 审稿人提供：
 
-1. **Re-express the position fairly** - Show you understand the paper
-2. **List agreements** - Acknowledge what works well
-3. **List what you learned** - Credit the contribution
-4. **Only then critique** - After establishing understanding
+1. **摘要**——贡献的简要描述
+2. **优点**——积极方面
+3. **缺点**——需要改进的地方
+4. **问题**——向作者澄清的问题
+5. **局限性**——对所述局限性的评估
+6. **伦理**——任何关注点
+7. **总体评分**——建议
 
-### Review Structure Best Practices
+### 评分指南
 
-**Strong Review Structure:**
+ICML 使用类似的 1-6 分制及校准：
+- 前 25% 的接收论文：分数 5-6
+- 典型的接收论文：分数 4-5
+- 边缘：分数 3-4
+- 明确拒绝：分数 1-2
+
+### 关键评估点
+
+1. **可复现性**——是否有足够的细节？
+2. **实验严谨性**——多个随机种子、适当的基线？
+3. **写作质量**——清晰、有组织、结构良好？
+4. **新颖性**——非平凡的贡献？
+
+---
+
+## ICLR 审稿人指南
+
+### OpenReview 流程
+
+ICLR 使用 OpenReview，具有以下特点：
+- 公开评审（在接受决定后）
+- 作者回复对审稿人可见
+- 审稿人与 AC 之间的讨论
+
+### 评分
+
+ICLR 评审包括：
+- **可靠性**：1-4 分制
+- **呈现**：1-4 分制
+- **贡献**：1-4 分制
+- **总体**：1-10 分制
+- **置信度**：1-5 分制
+
+### ICLR 特有考量
+
+1. **大语言模型披露**——审稿人评估大语言模型使用是否被适当披露
+2. **可复现性**——强调代码可用性
+3. **互惠评审**——作者也必须担任审稿人
+
+---
+
+## ACL 审稿人指南
+
+### ACL 特定标准
+
+ACL 增加 NLP 特定的评估：
+
+1. **语言学可靠性**——语言学声明是否准确？
+2. **资源文档**——数据集/模型是否被适当记录？
+3. **多语言考量**——如适用，是否讨论了语言多样性？
+
+### 局限性章节
+
+ACL 特别要求局限性章节。审稿人检查：
+- 局限性是否诚实且全面？
+- 局限性是否削弱核心声明？
+- 是否讨论了潜在的负面影响？
+
+### 伦理评审
+
+ACL 有专门的伦理评审流程，针对：
+- 双重用途问题
+- 数据隐私问题
+- 偏见和公平性影响
+
+---
+
+## 如何撰写高质量评审
+
+### 遵循 Daniel Dennett 的规则
+
+好的审稿人遵循以下原则：
+
+1. **公正地重述立场**——表明你理解了论文
+2. **列出同意之处**——承认哪些地方做得好
+3. **列出学到的内容**——认可贡献
+4. **然后再批评**——在建立理解之后
+
+### 评审结构最佳实践
+
+**高质量评审结构：**
 ```
-Summary (1 paragraph):
-- What the paper does
-- Main contribution claimed
+摘要（1 段）：
+- 论文做了什么
+- 声称的主要贡献
 
-Strengths (3-5 bullets):
-- Specific positive aspects
-- Why these matter
+优点（3-5 点）：
+- 具体的积极方面
+- 为什么这些很重要
 
-Weaknesses (3-5 bullets):
-- Specific concerns
-- Why these matter
-- Suggestions for addressing
+缺点（3-5 点）：
+- 具体的关注点
+- 为什么这些很重要
+- 解决建议
 
-Questions (2-4 items):
-- Clarifications needed
-- Things that would change assessment
+问题（2-4 项）：
+- 需要澄清的内容
+- 可能改变评估的事项
 
-Minor Issues (optional):
-- Typos, unclear sentences
-- Formatting issues
+次要问题（可选）：
+- 拼写错误、不清楚的句子
+- 格式问题
 
-Overall Assessment:
-- Clear recommendation with reasoning
+总体评估：
+- 带理由的明确建议
 ```
 
 ---
 
-## Common Reviewer Concerns
+## 常见审稿人关注点
 
-### Technical Concerns
+### 技术关注点
 
-| Concern | How to Pre-empt |
-|---------|-----------------|
-| "Baselines too weak" | Use state-of-the-art baselines, cite recent work |
-| "Missing ablations" | Include systematic ablation study |
-| "No error bars" | Report std dev/error, multiple runs |
-| "Hyperparameters not tuned" | Document tuning process, search ranges |
-| "Claims not supported" | Ensure every claim has evidence |
+| 关注点 | 如何预先应对 |
+|--------|-------------|
+| "基线太弱" | 使用最先进的基线，引用最新工作 |
+| "缺少消融实验" | 包含系统的消融研究 |
+| "没有误差棒" | 报告标准差/误差、多次运行 |
+| "超参数未调优" | 记录调优过程、搜索范围 |
+| "声明没有证据支持" | 确保每个声明都有证据 |
 
-### Novelty Concerns
+### 新颖性关注点
 
-| Concern | How to Pre-empt |
-|---------|-----------------|
-| "Incremental contribution" | Clearly articulate what's new vs prior work |
-| "Similar to [paper X]" | Explicitly compare to X in Related Work |
-| "Straightforward extension" | Highlight non-obvious aspects |
+| 关注点 | 如何预先应对 |
+|--------|-------------|
+| "增量贡献" | 清晰阐述与先前工作相比有什么新内容 |
+| "与 [论文 X] 类似" | 在相关工作部分明确与 X 比较 |
+| "简单的扩展" | 强调非显而易见的方面 |
 
-### Clarity Concerns
+### 清晰度关注点
 
-| Concern | How to Pre-empt |
-|---------|-----------------|
-| "Hard to follow" | Use clear structure, signposting |
-| "Notation inconsistent" | Review all notation, create notation table |
-| "Missing details" | Include reproducibility appendix |
-| "Figures unclear" | Self-contained captions, proper sizing |
+| 关注点 | 如何预先应对 |
+|--------|-------------|
+| "难以理解" | 使用清晰的结构、路标 |
+| "符号不一致" | 检查所有符号，创建符号表 |
+| "缺少细节" | 包含可复现性附录 |
+| "图表不清楚" | 自成一体标题、适当大小 |
 
-### Significance Concerns
+### 重要性关注点
 
-| Concern | How to Pre-empt |
-|---------|-----------------|
-| "Limited impact" | Discuss broader implications |
-| "Narrow evaluation" | Evaluate on multiple benchmarks |
-| "Only works in restricted setting" | Acknowledge scope, explain why still valuable |
+| 关注点 | 如何预先应对 |
+|--------|-------------|
+| "影响有限" | 讨论更广泛的影响 |
+| "评估范围窄" | 在多个基准上评估 |
+| "只在受限环境下有效" | 承认范围，解释为何仍有价值 |
 
 ---
 
-## How to Address Reviewer Feedback
+## 如何回应审稿人反馈
 
-### Rebuttal Best Practices
+### 反驳最佳实践
 
-**Do:**
-- Thank reviewers for their time
-- Address each concern specifically
-- Provide evidence (new experiments if possible)
-- Be concise—reviewers are busy
-- Acknowledge valid criticisms
+**应该做：**
+- 感谢审稿人的时间
+- 具体回应每个关注点
+- 提供证据（如可能，提供新实验）
+- 简洁——审稿人很忙
+- 承认有效的批评
 
-**Don't:**
-- Be defensive or dismissive
-- Make promises you can't keep
-- Ignore difficult criticisms
-- Write excessively long rebuttals
-- Argue about subjective assessments
+**不应该做：**
+- 防御性或轻视
+- 做出无法兑现的承诺
+- 忽略困难的批评
+- 写过长的反驳
+- 争论主观评估
 
-### Rebuttal Template
+### 反驳模板
 
 ```markdown
-We thank the reviewers for their thoughtful feedback.
+我们感谢审稿人的深思熟虑的反馈。
 
-## Reviewer 1
+## 审稿人 1
 
-**R1-Q1: [Quoted concern]**
-[Direct response with evidence]
+**R1-Q1：[引用的关注点]**
+[带证据的直接回应]
 
-**R1-Q2: [Quoted concern]**
-[Direct response with evidence]
+**R1-Q2：[引用的关注点]**
+[带证据的直接回应]
 
-## Reviewer 2
+## 审稿人 2
 
 ...
 
-## Summary of Changes
-If accepted, we will:
-1. [Specific change]
-2. [Specific change]
-3. [Specific change]
+## 变更摘要
+如果被接收，我们将：
+1. [具体变更]
+2. [具体变更]
+3. [具体变更]
 ```
 
-### When to Accept Criticism
+### 何时接受批评
 
-Some reviewer feedback should simply be accepted:
-- Valid technical errors
-- Missing important related work
-- Unclear explanations
-- Missing experimental details
+某些审稿人反馈应该直接接受：
+- 有效的技术错误
+- 缺少重要的相关工作
+- 不清楚的解释
+- 缺少实验细节
 
-Acknowledge these gracefully: "The reviewer is correct that... We will revise to..."
+优雅地承认这些："审稿人正确地指出...我们将修订以..."
 
-### When to Push Back
+### 何时可以反驳
 
-You can respectfully disagree when:
-- Reviewer misunderstood the paper
-- Requested experiments are out of scope
-- Criticism is factually incorrect
+你可以在以下情况下礼貌地表示不同意见：
+- 审稿人误解了论文
+- 要求的实验超出范围
+- 批评在事实上不正确
 
-Frame disagreements constructively: "We appreciate this perspective. However, [explanation]..."
+以建设性的方式表达不同意见："我们感谢这个观点。然而，[解释]..."
 
 ---
 
-## Pre-Submission Reviewer Simulation
+## 提交前审稿人模拟
 
-Before submitting, ask yourself:
+提交前，问自己：
 
-**Quality:**
-- [ ] Would I trust these results if I saw them?
-- [ ] Are all claims supported by evidence?
-- [ ] Are baselines fair and recent?
+**质量：**
+- [ ] 如果我看到这些结果，我会信任吗？
+- [ ] 所有声明都有证据支持吗？
+- [ ] 基线是否公平且是最新的？
 
-**Clarity:**
-- [ ] Can someone reproduce this from the paper?
-- [ ] Is the writing clear to non-experts in this subfield?
-- [ ] Are all terms and notation defined?
+**清晰度：**
+- [ ] 有人能从论文复现这个吗？
+- [ ] 对这个子领域的非专家来说写作清晰吗？
+- [ ] 所有术语和符号都有定义吗？
 
-**Significance:**
-- [ ] Why should the community care about this?
-- [ ] What can people do with this work?
-- [ ] Is the problem important?
+**重要性：**
+- [ ] 为什么社区应该关心这个？
+- [ ] 人们可以用这个工作做什么？
+- [ ] 这个问题重要吗？
 
-**Originality:**
-- [ ] What specifically is new here?
-- [ ] How does this differ from closest related work?
-- [ ] Is the contribution non-trivial?
+**原创性：**
+- [ ] 这里具体有什么新内容？
+- [ ] 这与最接近的相关工作有何不同？
+- [ ] 贡献是非平凡的吗？

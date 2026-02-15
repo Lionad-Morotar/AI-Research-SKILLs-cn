@@ -1,29 +1,29 @@
-# Deduplication Guide
+# 去重指南
 
-Complete guide to exact, fuzzy, and semantic deduplication.
+精确、模糊和语义去重的完整指南。
 
-## Exact deduplication
+## 精确去重
 
-Remove documents with identical content.
+移除内容完全相同的文档。
 
 ```python
 from nemo_curator.modules import ExactDuplicates
 
-# Exact deduplication
+# 精确去重
 exact_dedup = ExactDuplicates(
     id_field="id",
     text_field="text",
-    hash_method="md5"  # or "sha256"
+    hash_method="md5"  # 或 "sha256"
 )
 
 deduped = exact_dedup(dataset)
 ```
 
-**Performance**: ~16× faster on GPU vs CPU
+**性能**：GPU 比 CPU 快约 16 倍
 
-## Fuzzy deduplication
+## 模糊去重
 
-Remove near-duplicate documents using MinHash + LSH.
+使用 MinHash + LSH 移除近似重复的文档。
 
 ```python
 from nemo_curator.modules import FuzzyDuplicates
@@ -31,25 +31,25 @@ from nemo_curator.modules import FuzzyDuplicates
 fuzzy_dedup = FuzzyDuplicates(
     id_field="id",
     text_field="text",
-    num_hashes=260,        # MinHash permutations (more = accurate)
-    num_buckets=20,        # LSH buckets (more = faster, less recall)
+    num_hashes=260,        # MinHash 排列数（越多越准确）
+    num_buckets=20,        # LSH 桶数（越多越快，但召回率降低）
     hash_method="md5",
-    jaccard_threshold=0.8  # Similarity threshold
+    jaccard_threshold=0.8  # 相似度阈值
 )
 
 deduped = fuzzy_dedup(dataset)
 ```
 
-**Parameters**:
-- `num_hashes`: 128-512 (default 260)
-- `num_buckets`: 10-50 (default 20)
-- `jaccard_threshold`: 0.7-0.9 (default 0.8)
+**参数**：
+- `num_hashes`：128-512（默认 260）
+- `num_buckets`：10-50（默认 20）
+- `jaccard_threshold`：0.7-0.9（默认 0.8）
 
-**Performance**: 16× faster on 8TB dataset (120h → 7.5h)
+**性能**：在 8TB 数据集上快 16 倍（120h → 7.5h）
 
-## Semantic deduplication
+## 语义去重
 
-Remove semantically similar documents using embeddings.
+使用嵌入向量移除语义相似的文档。
 
 ```python
 from nemo_curator.modules import SemanticDuplicates
@@ -59,29 +59,29 @@ semantic_dedup = SemanticDuplicates(
     text_field="text",
     embedding_model="sentence-transformers/all-MiniLM-L6-v2",
     embedding_batch_size=256,
-    threshold=0.85,  # Cosine similarity threshold
+    threshold=0.85,  # 余弦相似度阈值
     device="cuda"
 )
 
 deduped = semantic_dedup(dataset)
 ```
 
-**Models**:
-- `all-MiniLM-L6-v2`: Fast, 384 dims
-- `all-mpnet-base-v2`: Better quality, 768 dims
-- Custom models supported
+**模型**：
+- `all-MiniLM-L6-v2`：快速，384 维
+- `all-mpnet-base-v2`：质量更好，768 维
+- 支持自定义模型
 
-## Comparison
+## 对比
 
-| Method | Speed | Recall | Use Case |
+| 方法 | 速度 | 召回率 | 使用场景 |
 |--------|-------|--------|----------|
-| Exact | Fastest | 100% | Exact matches only |
-| Fuzzy | Fast | ~95% | Near-duplicates (recommended) |
-| Semantic | Slow | ~90% | Paraphrases, rewrites |
+| 精确 | 最快 | 100% | 仅完全匹配 |
+| 模糊 | 快 | ~95% | 近似重复（推荐） |
+| 语义 | 慢 | ~90% | 改写、重写 |
 
-## Best practices
+## 最佳实践
 
-1. **Start with exact dedup** - Remove obvious duplicates
-2. **Use fuzzy for large datasets** - Best speed/quality trade-off
-3. **Semantic for high-value data** - Expensive but thorough
-4. **GPU acceleration required** - 10-16× speedup
+1. **先用精确去重** - 移除明显的重复项
+2. **大规模数据集用模糊去重** - 速度与质量的最佳平衡
+3. **高价值数据用语义去重** - 成本高但更彻底
+4. **需要 GPU 加速** - 10-16 倍提速

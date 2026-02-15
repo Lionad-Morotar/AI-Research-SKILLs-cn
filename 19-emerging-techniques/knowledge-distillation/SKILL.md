@@ -8,22 +8,22 @@ tags: [Emerging Techniques, Knowledge Distillation, Model Compression, Teacher-S
 dependencies: [transformers, torch, datasets]
 ---
 
-# Knowledge Distillation: Compressing LLMs
+# 知识蒸馏：压缩大语言模型
 
-## When to Use This Skill
+## 何时使用此 Skill
 
-Use Knowledge Distillation when you need to:
-- **Compress models** from 70B → 7B while retaining 90%+ performance
-- **Transfer capabilities** from proprietary models (GPT-4) to open-source (LLaMA, Mistral)
-- **Reduce inference costs** by deploying smaller student models
-- **Create specialized models** by distilling domain-specific knowledge
-- **Improve small models** using synthetic data from large teachers
+在以下情况下使用知识蒸馏：
+- **压缩模型** 从 70B → 7B，同时保留 90%+ 的性能
+- **迁移能力** 从专有模型（GPT-4）到开源模型（LLaMA、Mistral）
+- **降低推理成本** 通过部署更小的学生模型
+- **创建专业模型** 通过蒸馏领域特定知识
+- **改进小模型** 使用来自大教师模型的合成数据
 
-**Key Techniques**: Temperature scaling, soft targets, reverse KLD (MiniLLM), logit distillation, response distillation
+**核心技术**：温度缩放、软目标、反向 KLD（MiniLLM）、logit 蒸馏、响应蒸馏
 
-**Papers**: Hinton et al. 2015 (arXiv 1503.02531), MiniLLM (arXiv 2306.08543), KD Survey (arXiv 2402.13116)
+**论文**：Hinton et al. 2015 (arXiv 1503.02531)、MiniLLM (arXiv 2306.08543)、KD Survey (arXiv 2402.13116)
 
-## Installation
+## 安装
 
 ```bash
 # Standard transformers
@@ -38,9 +38,9 @@ cd LMOps/minillm
 pip install -e .
 ```
 
-## Quick Start
+## 快速开始
 
-### Basic Knowledge Distillation
+### 基础知识蒸馏
 
 ```python
 import torch
@@ -108,11 +108,11 @@ for batch in dataloader:
     optimizer.zero_grad()
 ```
 
-### MiniLLM (Reverse KLD)
+### MiniLLM（反向 KLD）
 
-**Source**: arXiv 2306.08543 (2024)
+**来源**：arXiv 2306.08543 (2024)
 
-**Innovation**: Use reverse KLD instead of forward KLD for better generative model distillation.
+**创新点**：使用反向 KLD 替代前向 KLD，以实现更好的生成模型蒸馏。
 
 ```python
 def reverse_kl_loss(student_logits, teacher_logits, temperature=1.0):
@@ -145,12 +145,12 @@ for batch in dataloader:
     optimizer.step()
 ```
 
-**Why reverse KL?**
-- **Forward KL** (standard): Student learns to match teacher's *mean*
-- **Reverse KL** (MiniLLM): Student learns to *cover* all teacher's modes
-- Better for diverse text generation
+**为什么使用反向 KL？**
+- **前向 KL**（标准）：学生学习匹配教师的*均值*
+- **反向 KL**（MiniLLM）：学生学习*覆盖*教师的所有模式
+- 更适合多样化的文本生成
 
-### Response Distillation
+### 响应蒸馏
 
 ```python
 # Generate synthetic data from teacher, train student to imitate
@@ -180,11 +180,11 @@ trainer = Trainer(
 trainer.train()
 ```
 
-## Core Concepts
+## 核心概念
 
-### 1. Temperature Scaling
+### 1. 温度缩放
 
-**Purpose**: Soften probability distributions to expose teacher's uncertainty.
+**目的**：软化概率分布以揭示教师的不确定性。
 
 ```python
 # Low temperature (T=1): Sharp distribution
@@ -197,9 +197,9 @@ probs_T4 = softmax(logits / 4.0)  # [0.42, 0.34, 0.24]
 # Higher T reveals more information about relative rankings
 ```
 
-**Rule**: Use T=2-5 for distillation (2 is common default).
+**规则**：蒸馏时使用 T=2-5（2 是常用的默认值）。
 
-### 2. Loss Function Components
+### 2. 损失函数组成
 
 ```python
 # Total loss = alpha * soft_loss + (1 - alpha) * hard_loss
@@ -216,7 +216,7 @@ alpha = 0.7  # More emphasis on teacher
 alpha = 0.3  # More emphasis on labels
 ```
 
-### 3. Forward vs Reverse KLD
+### 3. 前向 KLD vs 反向 KLD
 
 ```python
 # Forward KL: KL(Student || Teacher)
@@ -230,9 +230,9 @@ alpha = 0.3  # More emphasis on labels
 # - Good for generation (MiniLLM)
 ```
 
-## Training Strategies
+## 训练策略
 
-### Strategy 1: Logit Distillation
+### 策略 1：Logit 蒸馏
 
 ```python
 # Train student to match teacher's logits directly
@@ -265,7 +265,7 @@ def logit_distillation_trainer(student, teacher, dataloader, temperature=2.0):
     return student
 ```
 
-### Strategy 2: Two-Stage Distillation
+### 策略 2：两阶段蒸馏
 
 ```python
 # Stage 1: Distill from teacher
@@ -277,7 +277,7 @@ student = fine_tune(student, task_data, epochs=3)
 # Results in better task performance than single-stage
 ```
 
-### Strategy 3: Multi-Teacher Distillation
+### 策略 3：多教师蒸馏
 
 ```python
 # Learn from multiple expert teachers
@@ -306,9 +306,9 @@ def multi_teacher_distillation(student, teachers, batch):
     return loss
 ```
 
-## Production Deployment
+## 生产部署
 
-### Complete Training Script
+### 完整训练脚本
 
 ```python
 from transformers import Trainer, TrainingArguments, DataCollatorForLanguageModeling
@@ -385,9 +385,9 @@ train_distilled_model(
 )
 ```
 
-## Best Practices
+## 最佳实践
 
-### 1. Hyperparameter Selection
+### 1. 超参数选择
 
 ```python
 # Temperature
@@ -403,7 +403,7 @@ alpha = 0.9  # Strong distillation
 # Rule: Higher T + higher alpha = stronger distillation
 ```
 
-### 2. Model Size Ratio
+### 2. 模型大小比例
 
 ```python
 # Good ratios (teacher/student)
@@ -415,7 +415,7 @@ alpha = 0.9  # Strong distillation
 70B / 1B = 70×    # Too large, ineffective
 ```
 
-### 3. Data Quality
+### 3. 数据质量
 
 ```python
 # Best: Use teacher-generated data + real data
@@ -427,7 +427,7 @@ train_data = {
 # Avoid: Only real data (doesn't utilize teacher fully)
 ```
 
-## Evaluation
+## 评估
 
 ```python
 from transformers import pipeline
@@ -448,7 +448,7 @@ for prompt in prompts:
     print(f"Match quality: {calculate_similarity(teacher_out, student_out):.2f}")
 ```
 
-## Resources
+## 资源
 
 - **Hinton et al. 2015 (Foundational)**: https://arxiv.org/abs/1503.02531
 - **MiniLLM (Reverse KLD)**: https://arxiv.org/abs/2306.08543

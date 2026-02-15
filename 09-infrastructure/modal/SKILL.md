@@ -1,6 +1,6 @@
 ---
 name: modal-serverless-gpu
-description: Serverless GPU cloud platform for running ML workloads. Use when you need on-demand GPU access without infrastructure management, deploying ML models as APIs, or running batch jobs with automatic scaling.
+description: 用于运行 ML 工作负载的无服务器 GPU 云平台。当你需要按需访问 GPU 而无需管理基础设施、将 ML 模型部署为 API，或运行具有自动扩展能力的批处理作业时使用。
 version: 1.0.0
 author: Orchestra Research
 license: MIT
@@ -8,44 +8,44 @@ tags: [Infrastructure, Serverless, GPU, Cloud, Deployment, Modal]
 dependencies: [modal>=0.64.0]
 ---
 
-# Modal Serverless GPU
+# Modal 无服务器 GPU
 
-Comprehensive guide to running ML workloads on Modal's serverless GPU cloud platform.
+在 Modal 无服务器 GPU 云平台上运行 ML 工作负载的全面指南。
 
-## When to use Modal
+## 何时使用 Modal
 
-**Use Modal when:**
-- Running GPU-intensive ML workloads without managing infrastructure
-- Deploying ML models as auto-scaling APIs
-- Running batch processing jobs (training, inference, data processing)
-- Need pay-per-second GPU pricing without idle costs
-- Prototyping ML applications quickly
-- Running scheduled jobs (cron-like workloads)
+**在以下情况使用 Modal：**
+- 运行 GPU 密集型 ML 工作负载而无需管理基础设施
+- 将 ML 模型部署为自动扩展的 API
+- 运行批处理作业（训练、推理、数据处理）
+- 需要按秒计费的 GPU 定价，无闲置成本
+- 快速原型开发 ML 应用
+- 运行定时任务（类似 cron 的工作负载）
 
-**Key features:**
-- **Serverless GPUs**: T4, L4, A10G, L40S, A100, H100, H200, B200 on-demand
-- **Python-native**: Define infrastructure in Python code, no YAML
-- **Auto-scaling**: Scale to zero, scale to 100+ GPUs instantly
-- **Sub-second cold starts**: Rust-based infrastructure for fast container launches
-- **Container caching**: Image layers cached for rapid iteration
-- **Web endpoints**: Deploy functions as REST APIs with zero-downtime updates
+**核心特性：**
+- **无服务器 GPU**：按需提供 T4、L4、A10G、L40S、A100、H100、H200、B200
+- **Python 原生**：用 Python 代码定义基础设施，无需 YAML
+- **自动扩展**：可缩容至零，也可瞬间扩展至 100+ GPU
+- **亚秒级冷启动**：基于 Rust 的基础设施实现快速容器启动
+- **容器缓存**：镜像层缓存支持快速迭代
+- **Web 端点**：将函数部署为 REST API，支持零停机更新
 
-**Use alternatives instead:**
-- **RunPod**: For longer-running pods with persistent state
-- **Lambda Labs**: For reserved GPU instances
-- **SkyPilot**: For multi-cloud orchestration and cost optimization
-- **Kubernetes**: For complex multi-service architectures
+**替代方案：**
+- **RunPod**：适合需要持久状态的长时间运行 Pod
+- **Lambda Labs**：适合预留 GPU 实例
+- **SkyPilot**：适合多云编排和成本优化
+- **Kubernetes**：适合复杂的多服务架构
 
-## Quick start
+## 快速入门
 
-### Installation
+### 安装
 
 ```bash
 pip install modal
-modal setup  # Opens browser for authentication
+modal setup  # 打开浏览器进行身份认证
 ```
 
-### Hello World with GPU
+### GPU Hello World
 
 ```python
 import modal
@@ -62,9 +62,9 @@ def main():
     print(gpu_info.remote())
 ```
 
-Run: `modal run hello_gpu.py`
+运行：`modal run hello_gpu.py`
 
-### Basic inference endpoint
+### 基础推理端点
 
 ```python
 import modal
@@ -88,81 +88,81 @@ def main():
     print(TextGenerator().generate.remote("Hello, world"))
 ```
 
-## Core concepts
+## 核心概念
 
-### Key components
+### 关键组件
 
-| Component | Purpose |
+| 组件 | 用途 |
 |-----------|---------|
-| `App` | Container for functions and resources |
-| `Function` | Serverless function with compute specs |
-| `Cls` | Class-based functions with lifecycle hooks |
-| `Image` | Container image definition |
-| `Volume` | Persistent storage for models/data |
-| `Secret` | Secure credential storage |
+| `App` | 函数和资源的容器 |
+| `Function` | 带有计算规格的无服务器函数 |
+| `Cls` | 带有生命周期钩子的基于类的函数 |
+| `Image` | 容器镜像定义 |
+| `Volume` | 模型/数据的持久存储 |
+| `Secret` | 安全的凭证存储 |
 
-### Execution modes
+### 执行模式
 
-| Command | Description |
+| 命令 | 描述 |
 |---------|-------------|
-| `modal run script.py` | Execute and exit |
-| `modal serve script.py` | Development with live reload |
-| `modal deploy script.py` | Persistent cloud deployment |
+| `modal run script.py` | 执行并退出 |
+| `modal serve script.py` | 开发模式，支持热重载 |
+| `modal deploy script.py` | 持久化云端部署 |
 
-## GPU configuration
+## GPU 配置
 
-### Available GPUs
+### 可用 GPU
 
-| GPU | VRAM | Best For |
+| GPU | 显存 | 最佳用途 |
 |-----|------|----------|
-| `T4` | 16GB | Budget inference, small models |
-| `L4` | 24GB | Inference, Ada Lovelace arch |
-| `A10G` | 24GB | Training/inference, 3.3x faster than T4 |
-| `L40S` | 48GB | Recommended for inference (best cost/perf) |
-| `A100-40GB` | 40GB | Large model training |
-| `A100-80GB` | 80GB | Very large models |
-| `H100` | 80GB | Fastest, FP8 + Transformer Engine |
-| `H200` | 141GB | Auto-upgrade from H100, 4.8TB/s bandwidth |
-| `B200` | Latest | Blackwell architecture |
+| `T4` | 16GB | 经济型推理，小型模型 |
+| `L4` | 24GB | 推理，Ada Lovelace 架构 |
+| `A10G` | 24GB | 训练/推理，比 T4 快 3.3 倍 |
+| `L40S` | 48GB | 推荐用于推理（最佳性价比） |
+| `A100-40GB` | 40GB | 大型模型训练 |
+| `A100-80GB` | 80GB | 超大型模型 |
+| `H100` | 80GB | 最快，支持 FP8 + Transformer Engine |
+| `H200` | 141GB | 从 H100 自动升级，4.8TB/s 带宽 |
+| `B200` | 最新 | Blackwell 架构 |
 
-### GPU specification patterns
+### GPU 规格模式
 
 ```python
-# Single GPU
+# 单个 GPU
 @app.function(gpu="A100")
 
-# Specific memory variant
+# 指定显存变体
 @app.function(gpu="A100-80GB")
 
-# Multiple GPUs (up to 8)
+# 多个 GPU（最多 8 个）
 @app.function(gpu="H100:4")
 
-# GPU with fallbacks
+# 带回退的 GPU
 @app.function(gpu=["H100", "A100", "L40S"])
 
-# Any available GPU
+# 任意可用 GPU
 @app.function(gpu="any")
 ```
 
-## Container images
+## 容器镜像
 
 ```python
-# Basic image with pip
+# 使用 pip 的基础镜像
 image = modal.Image.debian_slim(python_version="3.11").pip_install(
     "torch==2.1.0", "transformers==4.36.0", "accelerate"
 )
 
-# From CUDA base
+# 基于 CUDA 镜像
 image = modal.Image.from_registry(
     "nvidia/cuda:12.1.0-cudnn8-devel-ubuntu22.04",
     add_python="3.11"
 ).pip_install("torch", "transformers")
 
-# With system packages
+# 安装系统包
 image = modal.Image.debian_slim().apt_install("git", "ffmpeg").pip_install("whisper")
 ```
 
-## Persistent storage
+## 持久存储
 
 ```python
 volume = modal.Volume.from_name("model-cache", create_if_missing=True)
@@ -174,13 +174,13 @@ def load_model():
     if not os.path.exists(model_path):
         model = download_model()
         model.save_pretrained(model_path)
-        volume.commit()  # Persist changes
+        volume.commit()  # 持久化更改
     return load_from_path(model_path)
 ```
 
-## Web endpoints
+## Web 端点
 
-### FastAPI endpoint decorator
+### FastAPI 端点装饰器
 
 ```python
 @app.function()
@@ -189,7 +189,7 @@ def predict(text: str) -> dict:
     return {"result": model.predict(text)}
 ```
 
-### Full ASGI app
+### 完整 ASGI 应用
 
 ```python
 from fastapi import FastAPI
@@ -205,29 +205,29 @@ def fastapi_app():
     return web_app
 ```
 
-### Web endpoint types
+### Web 端点类型
 
-| Decorator | Use Case |
+| 装饰器 | 用例 |
 |-----------|----------|
-| `@modal.fastapi_endpoint()` | Simple function → API |
-| `@modal.asgi_app()` | Full FastAPI/Starlette apps |
-| `@modal.wsgi_app()` | Django/Flask apps |
-| `@modal.web_server(port)` | Arbitrary HTTP servers |
+| `@modal.fastapi_endpoint()` | 简单函数 → API |
+| `@modal.asgi_app()` | 完整 FastAPI/Starlette 应用 |
+| `@modal.wsgi_app()` | Django/Flask 应用 |
+| `@modal.web_server(port)` | 任意 HTTP 服务器 |
 
-## Dynamic batching
+## 动态批处理
 
 ```python
 @app.function()
 @modal.batched(max_batch_size=32, wait_ms=100)
 async def batch_predict(inputs: list[str]) -> list[dict]:
-    # Inputs automatically batched
+    # 输入自动批处理
     return model.batch_predict(inputs)
 ```
 
-## Secrets management
+## 密钥管理
 
 ```bash
-# Create secret
+# 创建密钥
 modal secret create huggingface HF_TOKEN=hf_xxx
 ```
 
@@ -238,10 +238,10 @@ def download_model():
     token = os.environ["HF_TOKEN"]
 ```
 
-## Scheduling
+## 定时任务
 
 ```python
-@app.function(schedule=modal.Cron("0 0 * * *"))  # Daily midnight
+@app.function(schedule=modal.Cron("0 0 * * *"))  # 每天午夜
 def daily_job():
     pass
 
@@ -250,34 +250,34 @@ def hourly_job():
     pass
 ```
 
-## Performance optimization
+## 性能优化
 
-### Cold start mitigation
+### 冷启动缓解
 
 ```python
 @app.function(
-    container_idle_timeout=300,  # Keep warm 5 min
-    allow_concurrent_inputs=10,  # Handle concurrent requests
+    container_idle_timeout=300,  # 保持预热 5 分钟
+    allow_concurrent_inputs=10,  # 处理并发请求
 )
 def inference():
     pass
 ```
 
-### Model loading best practices
+### 模型加载最佳实践
 
 ```python
 @app.cls(gpu="A100")
 class Model:
-    @modal.enter()  # Run once at container start
+    @modal.enter()  # 容器启动时运行一次
     def load(self):
-        self.model = load_model()  # Load during warm-up
+        self.model = load_model()  # 预热时加载
 
     @modal.method()
     def predict(self, x):
         return self.model(x)
 ```
 
-## Parallel processing
+## 并行处理
 
 ```python
 @app.function()
@@ -287,55 +287,55 @@ def process_item(item):
 @app.function()
 def run_parallel():
     items = list(range(1000))
-    # Fan out to parallel containers
+    # 扩展到并行容器
     results = list(process_item.map(items))
     return results
 ```
 
-## Common configuration
+## 常用配置
 
 ```python
 @app.function(
     gpu="A100",
     memory=32768,              # 32GB RAM
-    cpu=4,                     # 4 CPU cores
-    timeout=3600,              # 1 hour max
-    container_idle_timeout=120,# Keep warm 2 min
-    retries=3,                 # Retry on failure
-    concurrency_limit=10,      # Max concurrent containers
+    cpu=4,                     # 4 CPU 核心
+    timeout=3600,              # 最大 1 小时
+    container_idle_timeout=120,# 保持预热 2 分钟
+    retries=3,                 # 失败时重试
+    concurrency_limit=10,      # 最大并发容器数
 )
 def my_function():
     pass
 ```
 
-## Debugging
+## 调试
 
 ```python
-# Test locally
+# 本地测试
 if __name__ == "__main__":
     result = my_function.local()
 
-# View logs
+# 查看日志
 # modal app logs my-app
 ```
 
-## Common issues
+## 常见问题
 
-| Issue | Solution |
+| 问题 | 解决方案 |
 |-------|----------|
-| Cold start latency | Increase `container_idle_timeout`, use `@modal.enter()` |
-| GPU OOM | Use larger GPU (`A100-80GB`), enable gradient checkpointing |
-| Image build fails | Pin dependency versions, check CUDA compatibility |
-| Timeout errors | Increase `timeout`, add checkpointing |
+| 冷启动延迟 | 增加 `container_idle_timeout`，使用 `@modal.enter()` |
+| GPU 显存溢出 | 使用更大 GPU（`A100-80GB`），启用梯度检查点 |
+| 镜像构建失败 | 固定依赖版本，检查 CUDA 兼容性 |
+| 超时错误 | 增加 `timeout`，添加检查点 |
 
-## References
+## 参考资料
 
-- **[Advanced Usage](references/advanced-usage.md)** - Multi-GPU, distributed training, cost optimization
-- **[Troubleshooting](references/troubleshooting.md)** - Common issues and solutions
+- **[高级用法](references/advanced-usage.md)** - 多 GPU、分布式训练、成本优化
+- **[故障排除](references/troubleshooting.md)** - 常见问题及解决方案
 
-## Resources
+## 资源
 
-- **Documentation**: https://modal.com/docs
-- **Examples**: https://github.com/modal-labs/modal-examples
-- **Pricing**: https://modal.com/pricing
+- **文档**: https://modal.com/docs
+- **示例**: https://github.com/modal-labs/modal-examples
+- **定价**: https://modal.com/pricing
 - **Discord**: https://discord.gg/modal

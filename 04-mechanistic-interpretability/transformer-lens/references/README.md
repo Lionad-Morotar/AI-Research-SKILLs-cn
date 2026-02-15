@@ -1,54 +1,54 @@
-# TransformerLens Reference Documentation
+# TransformerLens 参考文档
 
-This directory contains comprehensive reference materials for TransformerLens.
+本目录包含 TransformerLens 的综合参考材料。
 
-## Contents
+## 目录
 
-- [api.md](api.md) - Complete API reference for HookedTransformer, ActivationCache, and HookPoints
-- [tutorials.md](tutorials.md) - Step-by-step tutorials for common interpretability workflows
-- [papers.md](papers.md) - Key research papers and foundational concepts
+- [api.md](api.md) - HookedTransformer、ActivationCache 和 HookPoints 的完整 API 参考
+- [tutorials.md](tutorials.md) - 常见可解释性工作流的分步教程
+- [papers.md](papers.md) - 关键研究论文和基础概念
 
-## Quick Links
+## 快速链接
 
-- **Official Documentation**: https://transformerlensorg.github.io/TransformerLens/
-- **GitHub Repository**: https://github.com/TransformerLensOrg/TransformerLens
-- **Model Properties Table**: https://transformerlensorg.github.io/TransformerLens/generated/model_properties_table.html
+- **官方文档**: https://transformerlensorg.github.io/TransformerLens/
+- **GitHub 仓库**: https://github.com/TransformerLensOrg/TransformerLens
+- **模型属性表**: https://transformerlensorg.github.io/TransformerLens/generated/model_properties_table.html
 
-## Installation
+## 安装
 
 ```bash
 pip install transformer-lens
 ```
 
-## Basic Usage
+## 基本用法
 
 ```python
 from transformer_lens import HookedTransformer
 
-# Load model
+# 加载模型
 model = HookedTransformer.from_pretrained("gpt2-small")
 
-# Run with activation caching
+# 运行并缓存激活
 tokens = model.to_tokens("Hello world")
 logits, cache = model.run_with_cache(tokens)
 
-# Access activations
-residual = cache["resid_post", 5]  # Layer 5 residual stream
-attention = cache["pattern", 3]    # Layer 3 attention patterns
+# 访问激活
+residual = cache["resid_post", 5]  # 第5层残差流
+attention = cache["pattern", 3]    # 第3层注意力模式
 ```
 
-## Key Concepts
+## 核心概念
 
 ### HookPoints
-Every activation in the transformer has a HookPoint wrapper, enabling:
-- Reading activations via `run_with_cache()`
-- Modifying activations via `run_with_hooks()`
+Transformer 中的每个激活都有 HookPoint 包装器，支持：
+- 通过 `run_with_cache()` 读取激活
+- 通过 `run_with_hooks()` 修改激活
 
-### Activation Cache
-The `ActivationCache` stores all intermediate activations with helper methods for:
-- Residual stream decomposition
-- Logit attribution
-- Layer-wise analysis
+### 激活缓存
+`ActivationCache` 存储所有中间激活，提供辅助方法用于：
+- 残差流分解
+- Logit 归因
+- 逐层分析
 
-### Supported Models (50+)
-GPT-2, LLaMA, Mistral, Pythia, GPT-Neo, OPT, Gemma, Phi, and more.
+### 支持的模型（50+）
+GPT-2、LLaMA、Mistral、Pythia、GPT-Neo、OPT、Gemma、Phi 等。

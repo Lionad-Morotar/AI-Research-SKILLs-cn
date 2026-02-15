@@ -1,32 +1,32 @@
-# Reward Modeling
+# 奖励建模
 
-Guide to training reward models with TRL for RLHF pipelines.
+使用 TRL 训练奖励模型的指南，用于 RLHF 流水线。
 
-## Overview
+## 概述
 
-Reward models score completions based on human preferences. Used in:
-- PPO training (RL feedback)
-- GRPO online RL
-- Completion ranking
+奖励模型根据人类偏好对补全进行评分。用于：
+- PPO 训练（RL 反馈）
+- GRPO 在线 RL
+- 补全排序
 
-## Basic Training
+## 基本训练
 
 ```python
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 from trl import RewardTrainer, RewardConfig
 from datasets import load_dataset
 
-# Load model (num_labels=1 for single reward score)
+# 加载模型（num_labels=1 用于单一奖励分数）
 model = AutoModelForSequenceClassification.from_pretrained(
     "Qwen/Qwen2.5-0.5B-Instruct",
     num_labels=1
 )
 tokenizer = AutoTokenizer.from_pretrained("Qwen/Qwen2.5-0.5B-Instruct")
 
-# Load preference dataset (chosen/rejected pairs)
+# 加载偏好数据集（chosen/rejected 对）
 dataset = load_dataset("trl-lib/ultrafeedback_binarized", split="train")
 
-# Configure
+# 配置
 config = RewardConfig(
     output_dir="Qwen2.5-Reward",
     per_device_train_batch_size=2,
@@ -34,7 +34,7 @@ config = RewardConfig(
     learning_rate=1e-5
 )
 
-# Train
+# 训练
 trainer = RewardTrainer(
     model=model,
     args=config,
@@ -44,79 +44,79 @@ trainer = RewardTrainer(
 trainer.train()
 ```
 
-## Dataset Format
+## 数据集格式
 
-Required fields:
+必填字段：
 ```json
 {
-  "prompt": "Question or instruction",
-  "chosen": "Better response",
-  "rejected": "Worse response"
+  "prompt": "问题或指令",
+  "chosen": "更好的回答",
+  "rejected": "较差的回答"
 }
 ```
 
-## Bradley-Terry Loss
+## Bradley-Terry 损失
 
-Default loss function:
+默认损失函数：
 ```
 loss = -log(sigmoid(reward_chosen - reward_rejected))
 ```
 
-Learns to score chosen > rejected.
+学习使 chosen 分数 > rejected 分数。
 
-## Using Reward Models
+## 使用奖励模型
 
-### Inference
+### 推理
 
 ```python
 from transformers import pipeline
 
-# Load trained reward model
+# 加载训练好的奖励模型
 reward_pipe = pipeline("text-classification", model="Qwen2.5-Reward")
 
-# Score completions
-texts = ["Good answer", "Bad answer"]
+# 对补全评分
+texts = ["好的回答", "差的回答"]
 scores = reward_pipe(texts)
-print(scores)  # Higher score = better
+print(scores)  # 分数越高 = 越好
 ```
 
-### In PPO
+### 在 PPO 中使用
 
 ```python
 from trl import PPOTrainer, PPOConfig
 
 config = PPOConfig(
-    reward_model_path="Qwen2.5-Reward"  # Use trained reward model
+    reward_model_path="Qwen2.5-Reward"  # 使用训练好的奖励模型
 )
 
 trainer = PPOTrainer(
     model=policy_model,
     config=config,
-    # Reward model loaded automatically
+    # 奖励模型自动加载
 )
 ```
 
-## Hyperparameters
+## 超参数
 
-| Model Size | Learning Rate | Batch Size | Epochs |
-|------------|---------------|------------|--------|
+| 模型大小 | 学习率 | 批大小 | 轮数 |
+|----------|--------|--------|------|
 | <1B | 2e-5 | 4-8 | 1-2 |
 | 1-7B | 1e-5 | 2-4 | 1 |
 | 7-13B | 5e-6 | 1-2 | 1 |
 
-## Evaluation
+## 评估
 
-Check reward separation:
+检查奖励分离度：
 ```python
-# Chosen should score higher than rejected
+# chosen 的分数应该高于 rejected
 chosen_rewards = model(**chosen_inputs).logits
 rejected_rewards = model(**rejected_inputs).logits
 
 accuracy = (chosen_rewards > rejected_rewards).float().mean()
-print(f"Accuracy: {accuracy:.2%}")  # Target: >80%
+print(f"准确率: {accuracy:.2%}")  # 目标: >80%
 ```
 
-## References
+## 参考资料
 
-- InstructGPT paper: https://arxiv.org/abs/2203.02155
-- TRL docs: https://huggingface.co/docs/trl/reward_trainer
+- InstructGPT 论文: https://arxiv.org/abs/2203.02155
+- TRL 文档: https://huggingface.co/docs/trl/reward_trainer

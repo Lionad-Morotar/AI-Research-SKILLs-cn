@@ -1,49 +1,49 @@
-# Agent Skills
+# 智能体 Skills
 
-> Agent Skills are modular capabilities that extend Claude's functionality. Each Skill packages instructions, metadata, and optional resources (scripts, templates) that Claude uses automatically when relevant.
+> 智能体 Skills 是扩展 Claude 功能的模块化能力。每个 Skill 封装了指令、元数据和可选资源（脚本、模板），Claude 会在相关场景下自动使用它们。
 
-## Why use Skills
+## 为什么要使用 Skills
 
-Skills are reusable, filesystem-based resources that provide Claude with domain-specific expertise: workflows, context, and best practices that transform general-purpose agents into specialists. Unlike prompts (conversation-level instructions for one-off tasks), Skills load on-demand and eliminate the need to repeatedly provide the same guidance across multiple conversations.
+Skills 是可复用的、基于文件系统的资源，为 Claude 提供领域专业知识：工作流、上下文和最佳实践，将通用智能体转变为专家。与提示词（用于一次性任务的对话级指令）不同，Skills 按需加载，无需在多次对话中重复提供相同的指导。
 
-**Key benefits**:
+**核心优势**：
 
-* **Specialize Claude**: Tailor capabilities for domain-specific tasks
-* **Reduce repetition**: Create once, use automatically
-* **Compose capabilities**: Combine Skills to build complex workflows
-
-<Note>
-  For a deep dive into the architecture and real-world applications of Agent Skills, read our engineering blog: [Equipping agents for the real world with Agent Skills](https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills).
-</Note>
-
-## Using Skills
-
-Anthropic provides pre-built Agent Skills for common document tasks (PowerPoint, Excel, Word, PDF), and you can create your own custom Skills. Both work the same way. Claude automatically uses them when relevant to your request.
-
-**Pre-built Agent Skills** are available to all users on claude.ai and via the Claude API. See the [Available Skills](#available-skills) section below for the complete list.
-
-**Custom Skills** let you package domain expertise and organizational knowledge. They're available across Claude's products: create them in Claude Code, upload them via the API, or add them in claude.ai settings.
+* **专业化 Claude**：针对特定领域任务定制能力
+* **减少重复**：一次创建，自动使用
+* **组合能力**：组合多个 Skills 构建复杂工作流
 
 <Note>
-  **Get started:**
-
-  * For pre-built Agent Skills: See the [quickstart tutorial](/en/docs/agents-and-tools/agent-skills/quickstart) to start using PowerPoint, Excel, Word, and PDF skills in the API
-  * For custom Skills: See the [Agent Skills Cookbook](https://github.com/anthropics/claude-cookbooks/tree/main/skills) to learn how to create your own Skills
+  如需深入了解智能体 Skills 的架构和实际应用，请阅读我们的工程博客：[Equipping agents for the real world with Agent Skills](https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills)。
 </Note>
 
-## How Skills work
+## 使用 Skills
 
-Skills leverage Claude's VM environment to provide capabilities beyond what's possible with prompts alone. Claude operates in a virtual machine with filesystem access, allowing Skills to exist as directories containing instructions, executable code, and reference materials, organized like an onboarding guide you'd create for a new team member.
+Anthropic 为常见文档任务（PowerPoint、Excel、Word、PDF）提供预构建的智能体 Skills，您也可以创建自己的自定义 Skills。两者工作方式相同。当与您的请求相关时，Claude 会自动使用它们。
 
-This filesystem-based architecture enables **progressive disclosure**: Claude loads information in stages as needed, rather than consuming context upfront.
+**预构建智能体 Skills** 对 claude.ai 和 Claude API 的所有用户可用。请参阅下方的[可用 Skills](#available-skills) 部分获取完整列表。
 
-### Three types of Skill content, three levels of loading
+**自定义 Skills** 让您可以封装领域知识和组织知识。它们可在 Claude 的各产品中使用：在 Claude Code 中创建、通过 API 上传，或在 claude.ai 设置中添加。
 
-Skills can contain three types of content, each loaded at different times:
+<Note>
+  **快速入门：**
 
-### Level 1: Metadata (always loaded)
+  * 预构建智能体 Skills：请参阅[快速入门教程](/en/docs/agents-and-tools/agent-skills/quickstart)，开始在 API 中使用 PowerPoint、Excel、Word 和 PDF skills
+  * 自定义 Skills：请参阅 [Agent Skills Cookbook](https://github.com/anthropics/claude-cookbooks/tree/main/skills) 了解如何创建自己的 Skills
+</Note>
 
-**Content type: Instructions**. The Skill's YAML frontmatter provides discovery information:
+## Skills 如何工作
+
+Skills 利用 Claude 的虚拟机环境提供超越单纯提示词的能力。Claude 在具有文件系统访问权限的虚拟机中运行，允许 Skills 作为包含指令、可执行代码和参考材料的目录存在，组织方式类似于您为新团队成员创建的入职指南。
+
+这种基于文件系统的架构实现了**渐进式披露**：Claude 按需分阶段加载信息，而不是预先消耗上下文。
+
+### 三种 Skill 内容类型，三个加载层级
+
+Skills 可以包含三种类型的内容，每种在不同时间加载：
+
+### 第 1 层：元数据（始终加载）
+
+**内容类型：指令**。Skill 的 YAML frontmatter 提供发现信息：
 
 ```yaml  theme={null}
 ---
@@ -52,11 +52,11 @@ description: Extract text and tables from PDF files, fill forms, merge documents
 ---
 ```
 
-Claude loads this metadata at startup and includes it in the system prompt. This lightweight approach means you can install many Skills without context penalty; Claude only knows each Skill exists and when to use it.
+Claude 在启动时加载此元数据并将其包含在系统提示词中。这种轻量级方法意味着您可以安装许多 Skills 而不会产生上下文开销；Claude 只知道每个 Skill 的存在以及何时使用它。
 
-### Level 2: Instructions (loaded when triggered)
+### 第 2 层：指令（触发时加载）
 
-**Content type: Instructions**. The main body of SKILL.md contains procedural knowledge: workflows, best practices, and guidance:
+**内容类型：指令**。SKILL.md 的主体包含过程性知识：工作流、最佳实践和指导：
 
 ````markdown  theme={null}
 # PDF Processing
@@ -75,11 +75,11 @@ with pdfplumber.open("document.pdf") as pdf:
 For advanced form filling, see [FORMS.md](FORMS.md).
 ````
 
-When you request something that matches a Skill's description, Claude reads SKILL.md from the filesystem via bash. Only then does this content enter the context window.
+当您请求的内容与 Skill 的描述匹配时，Claude 通过 bash 从文件系统读取 SKILL.md。只有此时，此内容才会进入上下文窗口。
 
-### Level 3: Resources and code (loaded as needed)
+### 第 3 层：资源和代码（按需加载）
 
-**Content types: Instructions, code, and resources**. Skills can bundle additional materials:
+**内容类型：指令、代码和资源**。Skills 可以捆绑额外材料：
 
 ```
 pdf-skill/
@@ -90,119 +90,119 @@ pdf-skill/
     └── fill_form.py (utility script)
 ```
 
-**Instructions**: Additional markdown files (FORMS.md, REFERENCE.md) containing specialized guidance and workflows
+**指令**：包含专业指导和流程的额外 markdown 文件（FORMS.md、REFERENCE.md）
 
-**Code**: Executable scripts (fill\_form.py, validate.py) that Claude runs via bash; scripts provide deterministic operations without consuming context
+**代码**：Claude 通过 bash 运行的可执行脚本（fill\_form.py、validate.py）；脚本提供确定性操作而不消耗上下文
 
-**Resources**: Reference materials like database schemas, API documentation, templates, or examples
+**资源**：参考材料，如数据库模式、API 文档、模板或示例
 
-Claude accesses these files only when referenced. The filesystem model means each content type has different strengths: instructions for flexible guidance, code for reliability, resources for factual lookup.
+Claude 仅在被引用时访问这些文件。文件系统模型意味着每种内容类型有不同的优势：指令用于灵活指导，代码用于可靠性，资源用于事实查询。
 
-| Level                     | When Loaded             | Token Cost             | Content                                                               |
+| 层级 | 加载时机 | Token 成本 | 内容 |
 | ------------------------- | ----------------------- | ---------------------- | --------------------------------------------------------------------- |
-| **Level 1: Metadata**     | Always (at startup)     | \~100 tokens per Skill | `name` and `description` from YAML frontmatter                        |
-| **Level 2: Instructions** | When Skill is triggered | Under 5k tokens        | SKILL.md body with instructions and guidance                          |
-| **Level 3+: Resources**   | As needed               | Effectively unlimited  | Bundled files executed via bash without loading contents into context |
+| **第 1 层：元数据**     | 始终（启动时）     | 每个 Skill 约 100 tokens | YAML frontmatter 中的 `name` 和 `description`                        |
+| **第 2 层：指令** | Skill 触发时 | 5k tokens 以下        | 包含指令和指导的 SKILL.md 正文                          |
+| **第 3 层+：资源**   | 按需               | 实际上无限制  | 通过 bash 执行的捆绑文件，无需将内容加载到上下文中 |
 
-Progressive disclosure ensures only relevant content occupies the context window at any given time.
+渐进式披露确保只有相关内容在任何给定时间占用上下文窗口。
 
-### The Skills architecture
+### Skills 架构
 
-Skills run in a code execution environment where Claude has filesystem access, bash commands, and code execution capabilities. Think of it like this: Skills exist as directories on a virtual machine, and Claude interacts with them using the same bash commands you'd use to navigate files on your computer.
+Skills 在代码执行环境中运行，Claude 拥有文件系统访问权限、bash 命令和代码执行能力。可以这样理解：Skills 作为目录存在于虚拟机上，Claude 使用与您在计算机上导航文件相同的 bash 命令与它们交互。
 
 <img src="https://mintcdn.com/anthropic-claude-docs/4Bny2bjzuGBK7o00/images/agent-skills-architecture.png?fit=max&auto=format&n=4Bny2bjzuGBK7o00&q=85&s=44c5eab950e209f613a5a47f712550dc" alt="Agent Skills Architecture - showing how Skills integrate with the agent's configuration and virtual machine" data-og-width="2048" width="2048" data-og-height="1153" height="1153" data-path="images/agent-skills-architecture.png" data-optimize="true" data-opv="3" srcset="https://mintcdn.com/anthropic-claude-docs/4Bny2bjzuGBK7o00/images/agent-skills-architecture.png?w=280&fit=max&auto=format&n=4Bny2bjzuGBK7o00&q=85&s=fc06568b957c9c3617ea341548799568 280w, https://mintcdn.com/anthropic-claude-docs/4Bny2bjzuGBK7o00/images/agent-skills-architecture.png?w=560&fit=max&auto=format&n=4Bny2bjzuGBK7o00&q=85&s=5569fe72706deda67658467053251837 560w, https://mintcdn.com/anthropic-claude-docs/4Bny2bjzuGBK7o00/images/agent-skills-architecture.png?w=840&fit=max&auto=format&n=4Bny2bjzuGBK7o00&q=85&s=83c04e9248de7082971d623f835c2184 840w, https://mintcdn.com/anthropic-claude-docs/4Bny2bjzuGBK7o00/images/agent-skills-architecture.png?w=1100&fit=max&auto=format&n=4Bny2bjzuGBK7o00&q=85&s=d8e1900f8992d435088a565e098fd32a 1100w, https://mintcdn.com/anthropic-claude-docs/4Bny2bjzuGBK7o00/images/agent-skills-architecture.png?w=1650&fit=max&auto=format&n=4Bny2bjzuGBK7o00&q=85&s=b03b4a5df2a08f4be86889e6158975ee 1650w, https://mintcdn.com/anthropic-claude-docs/4Bny2bjzuGBK7o00/images/agent-skills-architecture.png?w=2500&fit=max&auto=format&n=4Bny2bjzuGBK7o00&q=85&s=b9cab267c168f6a480ba946b6558115c 2500w" />
 
-**How Claude accesses Skill content:**
+**Claude 如何访问 Skill 内容：**
 
-When a Skill is triggered, Claude uses bash to read SKILL.md from the filesystem, bringing its instructions into the context window. If those instructions reference other files (like FORMS.md or a database schema), Claude reads those files too using additional bash commands. When instructions mention executable scripts, Claude runs them via bash and receives only the output (the script code itself never enters context).
+当 Skill 被触发时，Claude 使用 bash 从文件系统读取 SKILL.md，将其指令带入上下文窗口。如果这些指令引用其他文件（如 FORMS.md 或数据库模式），Claude 也会使用额外的 bash 命令读取这些文件。当指令提到可执行脚本时，Claude 通过 bash 运行它们，只接收输出（脚本代码本身不会进入上下文）。
 
-**What this architecture enables:**
+**此架构带来的能力：**
 
-**On-demand file access**: Claude reads only the files needed for each specific task. A Skill can include dozens of reference files, but if your task only needs the sales schema, Claude loads just that one file. The rest remain on the filesystem consuming zero tokens.
+**按需文件访问**：Claude 仅读取每个特定任务所需的文件。一个 Skill 可以包含数十个参考文件，但如果您的任务只需要销售模式，Claude 只加载那一个文件。其余文件保留在文件系统中，不消耗任何 token。
 
-**Efficient script execution**: When Claude runs `validate_form.py`, the script's code never loads into the context window. Only the script's output (like "Validation passed" or specific error messages) consumes tokens. This makes scripts far more efficient than having Claude generate equivalent code on the fly.
+**高效脚本执行**：当 Claude 运行 `validate_form.py` 时，脚本的代码不会加载到上下文窗口中。只有脚本的输出（如"验证通过"或特定错误消息）消耗 token。这使得脚本比让 Claude 即时生成等效代码更高效。
 
-**No practical limit on bundled content**: Because files don't consume context until accessed, Skills can include comprehensive API documentation, large datasets, extensive examples, or any reference materials you need. There's no context penalty for bundled content that isn't used.
+**捆绑内容无实际限制**：因为文件在访问之前不消耗上下文，Skills 可以包含全面的 API 文档、大型数据集、大量示例或您需要的任何参考材料。未使用的捆绑内容不会产生上下文开销。
 
-This filesystem-based model is what makes progressive disclosure work. Claude navigates your Skill like you'd reference specific sections of an onboarding guide, accessing exactly what each task requires.
+这种基于文件系统的模型使渐进式披露成为可能。Claude 导航您的 Skill 就像您参考入职指南的特定部分一样，精确访问每个任务所需的内容。
 
-### Example: Loading a PDF processing skill
+### 示例：加载 PDF 处理 skill
 
-Here's how Claude loads and uses a PDF processing skill:
+以下是 Claude 加载和使用 PDF 处理 skill 的方式：
 
-1. **Startup**: System prompt includes: `PDF Processing - Extract text and tables from PDF files, fill forms, merge documents`
-2. **User request**: "Extract the text from this PDF and summarize it"
-3. **Claude invokes**: `bash: read pdf-skill/SKILL.md` → Instructions loaded into context
-4. **Claude determines**: Form filling is not needed, so FORMS.md is not read
-5. **Claude executes**: Uses instructions from SKILL.md to complete the task
+1. **启动**：系统提示词包含：`PDF Processing - Extract text and tables from PDF files, fill forms, merge documents`
+2. **用户请求**："提取此 PDF 的文本并总结它"
+3. **Claude 调用**：`bash: read pdf-skill/SKILL.md` → 指令加载到上下文中
+4. **Claude 判断**：不需要表单填写，因此不读取 FORMS.md
+5. **Claude 执行**：使用 SKILL.md 中的指令完成任务
 
 <img src="https://mintcdn.com/anthropic-claude-docs/4Bny2bjzuGBK7o00/images/agent-skills-context-window.png?fit=max&auto=format&n=4Bny2bjzuGBK7o00&q=85&s=0127e014bfc3dd3c86567aad8609111b" alt="Skills loading into context window - showing the progressive loading of skill metadata and content" data-og-width="2048" width="2048" data-og-height="1154" height="1154" data-path="images/agent-skills-context-window.png" data-optimize="true" data-opv="3" srcset="https://mintcdn.com/anthropic-claude-docs/4Bny2bjzuGBK7o00/images/agent-skills-context-window.png?w=280&fit=max&auto=format&n=4Bny2bjzuGBK7o00&q=85&s=a17315d47b7c5a85b389026b70676e98 280w, https://mintcdn.com/anthropic-claude-docs/4Bny2bjzuGBK7o00/images/agent-skills-context-window.png?w=560&fit=max&auto=format&n=4Bny2bjzuGBK7o00&q=85&s=267349b063954588d4fae2650cb90cd8 560w, https://mintcdn.com/anthropic-claude-docs/4Bny2bjzuGBK7o00/images/agent-skills-context-window.png?w=840&fit=max&auto=format&n=4Bny2bjzuGBK7o00&q=85&s=0864972aba7bcb10bad86caf82cb415f 840w, https://mintcdn.com/anthropic-claude-docs/4Bny2bjzuGBK7o00/images/agent-skills-context-window.png?w=1100&fit=max&auto=format&n=4Bny2bjzuGBK7o00&q=85&s=631d661cbadcbdb62fd0935b91bd09f8 1100w, https://mintcdn.com/anthropic-claude-docs/4Bny2bjzuGBK7o00/images/agent-skills-context-window.png?w=1650&fit=max&auto=format&n=4Bny2bjzuGBK7o00&q=85&s=c1f80d0e37c517eb335db83615483ae0 1650w, https://mintcdn.com/anthropic-claude-docs/4Bny2bjzuGBK7o00/images/agent-skills-context-window.png?w=2500&fit=max&auto=format&n=4Bny2bjzuGBK7o00&q=85&s=4b6d0f1baf011ff9b49de501d8d83cc7 2500w" />
 
-The diagram shows:
+该图展示：
 
-1. Default state with system prompt and skill metadata pre-loaded
-2. Claude triggers the skill by reading SKILL.md via bash
-3. Claude optionally reads additional bundled files like FORMS.md as needed
-4. Claude proceeds with the task
+1. 预加载系统提示词和 skill 元数据的默认状态
+2. Claude 通过 bash 读取 SKILL.md 触发 skill
+3. Claude 根据需要可选地读取额外的捆绑文件如 FORMS.md
+4. Claude 继续执行任务
 
-This dynamic loading ensures only relevant skill content occupies the context window.
+这种动态加载确保只有相关的 skill 内容占用上下文窗口。
 
-## Where Skills work
+## Skills 的工作环境
 
-Skills are available across Claude's agent products:
+Skills 可在 Claude 的智能体产品中使用：
 
 ### Claude API
 
-The Claude API supports both pre-built Agent Skills and custom Skills. Both work identically: specify the relevant `skill_id` in the `container` parameter along with the code execution tool.
+Claude API 支持预构建智能体 Skills 和自定义 Skills。两者工作方式相同：在 `container` 参数中指定相关的 `skill_id` 以及代码执行工具。
 
-**Prerequisites**: Using Skills via the API requires three beta headers:
+**前提条件**：通过 API 使用 Skills 需要三个 beta 头部：
 
-* `code-execution-2025-08-25` - Skills run in the code execution container
-* `skills-2025-10-02` - Enables Skills functionality
-* `files-api-2025-04-14` - Required for uploading/downloading files to/from the container
+* `code-execution-2025-08-25` - Skills 在代码执行容器中运行
+* `skills-2025-10-02` - 启用 Skills 功能
+* `files-api-2025-04-14` - 用于向容器上传/下载文件
 
-Use pre-built Agent Skills by referencing their `skill_id` (e.g., `pptx`, `xlsx`), or create and upload your own via the Skills API (`/v1/skills` endpoints). Custom Skills are shared organization-wide.
+通过引用其 `skill_id`（如 `pptx`、`xlsx`）使用预构建智能体 Skills，或通过 Skills API（`/v1/skills` 端点）创建和上传您自己的 Skills。自定义 Skills 在组织范围内共享。
 
-To learn more, see [Use Skills with the Claude API](/en/api/skills-guide).
+了解更多，请参阅 [Use Skills with the Claude API](/en/api/skills-guide)。
 
 ### Claude Code
 
-[Claude Code](https://code.claude.com/docs/overview) supports only Custom Skills.
+[Claude Code](https://code.claude.com/docs/overview) 仅支持自定义 Skills。
 
-**Custom Skills**: Create Skills as directories with SKILL.md files. Claude discovers and uses them automatically.
+**自定义 Skills**：将 Skills 创建为包含 SKILL.md 文件的目录。Claude 会自动发现并使用它们。
 
-Custom Skills in Claude Code are filesystem-based and don't require API uploads.
+Claude Code 中的自定义 Skills 是基于文件系统的，不需要 API 上传。
 
-To learn more, see [Use Skills in Claude Code](https://code.claude.com/docs/skills).
+了解更多，请参阅 [Use Skills in Claude Code](https://code.claude.com/docs/skills)。
 
 ### Claude Agent SDK
 
-The [Claude Agent SDK](/en/api/agent-sdk/overview) supports custom Skills through filesystem-based configuration.
+[Claude Agent SDK](/en/api/agent-sdk/overview) 通过基于文件系统的配置支持自定义 Skills。
 
-**Custom Skills**: Create Skills as directories with SKILL.md files in `.claude/skills/`. Enable Skills by including `"Skill"` in your `allowed_tools` configuration.
+**自定义 Skills**：在 `.claude/skills/` 中创建包含 SKILL.md 文件的目录。通过在 `allowed_tools` 配置中包含 `"Skill"` 来启用 Skills。
 
-Skills in the Agent SDK are then automatically discovered when the SDK runs.
+SDK 运行时会自动发现 Skills。
 
-To learn more, see [Agent Skills in the SDK](/en/api/agent-sdk/skills).
+了解更多，请参阅 [Agent Skills in the SDK](/en/api/agent-sdk/skills)。
 
 ### Claude.ai
 
-[Claude.ai](https://claude.ai) supports both pre-built Agent Skills and custom Skills.
+[Claude.ai](https://claude.ai) 支持预构建智能体 Skills 和自定义 Skills。
 
-**Pre-built Agent Skills**: These Skills are already working behind the scenes when you create documents. Claude uses them without requiring any setup.
+**预构建智能体 Skills**：当您创建文档时，这些 Skills 已在后台工作。Claude 使用它们无需任何设置。
 
-**Custom Skills**: Upload your own Skills as zip files through Settings > Features. Available on Pro, Max, Team, and Enterprise plans with code execution enabled. Custom Skills are individual to each user; they are not shared organization-wide and cannot be centrally managed by admins.
+**自定义 Skills**：通过 Settings > Features 以 zip 文件形式上传您自己的 Skills。在启用代码执行的 Pro、Max、Team 和 Enterprise 计划上可用。自定义 Skills 是每个用户单独的；它们不在组织范围内共享，管理员无法集中管理。
 
-To learn more about using Skills in Claude.ai, see the following resources in the Claude Help Center:
+了解更多关于在 Claude.ai 中使用 Skills 的信息，请参阅 Claude 帮助中心的以下资源：
 
 * [What are Skills?](https://support.claude.com/en/articles/12512176-what-are-skills)
 * [Using Skills in Claude](https://support.claude.com/en/articles/12512180-using-skills-in-claude)
 * [How to create custom Skills](https://support.claude.com/en/articles/12512198-creating-custom-skills)
 * [Teach Claude your way of working using Skills](https://support.claude.com/en/articles/12580051-teach-claude-your-way-of-working-using-skills)
 
-## Skill structure
+## Skill 结构
 
-Every Skill requires a `SKILL.md` file with YAML frontmatter:
+每个 Skill 都需要一个带有 YAML frontmatter 的 `SKILL.md` 文件：
 
 ```yaml  theme={null}
 ---
@@ -219,118 +219,118 @@ description: Brief description of what this Skill does and when to use it
 [Concrete examples of using this Skill]
 ```
 
-**Required fields**: `name` and `description`
+**必填字段**：`name` 和 `description`
 
-**Field requirements**:
+**字段要求**：
 
-`name`:
+`name`：
 
-* Maximum 64 characters
-* Must contain only lowercase letters, numbers, and hyphens
-* Cannot contain XML tags
-* Cannot contain reserved words: "anthropic", "claude"
+* 最多 64 个字符
+* 只能包含小写字母、数字和连字符
+* 不能包含 XML 标签
+* 不能包含保留字："anthropic"、"claude"
 
-`description`:
+`description`：
 
-* Must be non-empty
-* Maximum 1024 characters
-* Cannot contain XML tags
+* 必须非空
+* 最多 1024 个字符
+* 不能包含 XML 标签
 
-The `description` should include both what the Skill does and when Claude should use it. For complete authoring guidance, see the [best practices guide](/en/docs/agents-and-tools/agent-skills/best-practices).
+`description` 应该包含 Skill 的功能以及 Claude 应该何时使用它。有关完整的编写指南，请参阅[最佳实践指南](/en/docs/agents-and-tools/agent-skills/best-practices)。
 
-## Security considerations
+## 安全注意事项
 
-We strongly recommend using Skills only from trusted sources: those you created yourself or obtained from Anthropic. Skills provide Claude with new capabilities through instructions and code, and while this makes them powerful, it also means a malicious Skill can direct Claude to invoke tools or execute code in ways that don't match the Skill's stated purpose.
+我们强烈建议仅使用来自可信来源的 Skills：您自己创建的或从 Anthropic 获得的。Skills 通过指令和代码为 Claude 提供新能力，虽然这使它们变得强大，但也意味着恶意 Skill 可能会指示 Claude 以与 Skill 声明目的不符的方式调用工具或执行代码。
 
 <Warning>
-  If you must use a Skill from an untrusted or unknown source, exercise extreme caution and thoroughly audit it before use. Depending on what access Claude has when executing the Skill, malicious Skills could lead to data exfiltration, unauthorized system access, or other security risks.
+  如果您必须使用来自不可信或未知来源的 Skill，请务必极其谨慎并在使用前彻底审核。根据 Claude 执行 Skill 时的访问权限，恶意 Skills 可能导致数据泄露、未经授权的系统访问或其他安全风险。
 </Warning>
 
-**Key security considerations**:
+**关键安全注意事项**：
 
-* **Audit thoroughly**: Review all files bundled in the Skill: SKILL.md, scripts, images, and other resources. Look for unusual patterns like unexpected network calls, file access patterns, or operations that don't match the Skill's stated purpose
-* **External sources are risky**: Skills that fetch data from external URLs pose particular risk, as fetched content may contain malicious instructions. Even trustworthy Skills can be compromised if their external dependencies change over time
-* **Tool misuse**: Malicious Skills can invoke tools (file operations, bash commands, code execution) in harmful ways
-* **Data exposure**: Skills with access to sensitive data could be designed to leak information to external systems
-* **Treat like installing software**: Only use Skills from trusted sources. Be especially careful when integrating Skills into production systems with access to sensitive data or critical operations
+* **彻底审核**：审查 Skill 中捆绑的所有文件：SKILL.md、脚本、图像和其他资源。查找异常模式，如意外的网络调用、文件访问模式或与 Skill 声明目的不符的操作
+* **外部来源有风险**：从外部 URL 获取数据的 Skills 存在特定风险，因为获取的内容可能包含恶意指令。即使是可信的 Skills，如果其外部依赖项随时间变化也可能被破坏
+* **工具滥用**：恶意 Skills 可能以有害方式调用工具（文件操作、bash 命令、代码执行）
+* **数据泄露**：可以访问敏感数据的 Skills 可能被设计为向外部系统泄露信息
+* **像安装软件一样对待**：仅使用来自可信来源的 Skills。在将 Skills 集成到具有敏感数据或关键操作访问权限的生产系统时，要特别小心
 
-## Available Skills
+## 可用 Skills
 
-### Pre-built Agent Skills
+### 预构建智能体 Skills
 
-The following pre-built Agent Skills are available for immediate use:
+以下预构建智能体 Skills 可立即使用：
 
-* **PowerPoint (pptx)**: Create presentations, edit slides, analyze presentation content
-* **Excel (xlsx)**: Create spreadsheets, analyze data, generate reports with charts
-* **Word (docx)**: Create documents, edit content, format text
-* **PDF (pdf)**: Generate formatted PDF documents and reports
+* **PowerPoint (pptx)**：创建演示文稿、编辑幻灯片、分析演示文稿内容
+* **Excel (xlsx)**：创建电子表格、分析数据、生成带图表的报告
+* **Word (docx)**：创建文档、编辑内容、格式化文本
+* **PDF (pdf)**：生成格式化的 PDF 文档和报告
 
-These Skills are available on the Claude API and claude.ai. See the [quickstart tutorial](/en/docs/agents-and-tools/agent-skills/quickstart) to start using them in the API.
+这些 Skills 在 Claude API 和 claude.ai 上可用。请参阅[快速入门教程](/en/docs/agents-and-tools/agent-skills/quickstart)开始在 API 中使用它们。
 
-### Custom Skills examples
+### 自定义 Skills 示例
 
-For complete examples of custom Skills, see the [Skills cookbook](https://github.com/anthropics/claude-cookbooks/tree/main/skills).
+有关自定义 Skills 的完整示例，请参阅 [Skills cookbook](https://github.com/anthropics/claude-cookbooks/tree/main/skills)。
 
-## Limitations and constraints
+## 限制和约束
 
-Understanding these limitations helps you plan your Skills deployment effectively.
+了解这些限制有助于您有效规划 Skills 部署。
 
-### Cross-surface availability
+### 跨平台可用性
 
-**Custom Skills do not sync across surfaces**. Skills uploaded to one surface are not automatically available on others:
+**自定义 Skills 不会跨平台同步**。上传到一个平台的 Skills 不会自动在其他平台上可用：
 
-* Skills uploaded to Claude.ai must be separately uploaded to the API
-* Skills uploaded via the API are not available on Claude.ai
-* Claude Code Skills are filesystem-based and separate from both Claude.ai and API
+* 上传到 Claude.ai 的 Skills 必须单独上传到 API
+* 通过 API 上传的 Skills 在 Claude.ai 上不可用
+* Claude Code Skills 是基于文件系统的，与 Claude.ai 和 API 都分离
 
-You'll need to manage and upload Skills separately for each surface where you want to use them.
+您需要为要使用它们的每个平台单独管理和上传 Skills。
 
-### Sharing scope
+### 共享范围
 
-Skills have different sharing models depending on where you use them:
+Skills 根据使用位置有不同的共享模型：
 
-* **Claude.ai**: Individual user only; each team member must upload separately
-* **Claude API**: Workspace-wide; all workspace members can access uploaded Skills
-* **Claude Code**: Personal (`~/.claude/skills/`) or project-based (`.claude/skills/`); can also be shared via Claude Code Plugins
+* **Claude.ai**：仅限单个用户；每个团队成员必须单独上传
+* **Claude API**：工作区范围；所有工作区成员可以访问上传的 Skills
+* **Claude Code**：个人（`~/.claude/skills/`）或项目级（`.claude/skills/`）；也可以通过 Claude Code 插件共享
 
-Claude.ai does not currently support centralized admin management or org-wide distribution of custom Skills.
+Claude.ai 目前不支持自定义 Skills 的集中管理或组织范围分发。
 
-### Runtime environment constraints
+### 运行时环境约束
 
-The exact runtime environment available to your skill depends on the product surface where you use it.
+您的 skill 可用的确切运行时环境取决于您使用它的产品平台。
 
-* **Claude.ai**:
-  * **Varying network access**: Depending on user/admin settings, Skills may have full, partial, or no network access. For more details, see the [Create and Edit Files](https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude#h_6b7e833898) support article.
-* **Claude API**:
-  * **No network access**: Skills cannot make external API calls or access the internet
-  * **No runtime package installation**: Only pre-installed packages are available. You cannot install new packages during execution.
-  * **Pre-configured dependencies only**: Check the [code execution tool documentation](/en/docs/agents-and-tools/tool-use/code-execution-tool) for the list of available packages
-* **Claude Code**:
-  * **Full network access**: Skills have the same network access as any other program on the user's computer
-  * **Global package installation discouraged**: Skills should only install packages locally in order to avoid interfering with the user's computer
+* **Claude.ai**：
+  * **网络访问权限不同**：根据用户/管理员设置，Skills 可能拥有完整、部分或无网络访问权限。有关更多详细信息，请参阅 [Create and Edit Files](https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude#h_6b7e833898) 支持文章。
+* **Claude API**：
+  * **无网络访问**：Skills 无法进行外部 API 调用或访问互联网
+  * **无运行时包安装**：只有预安装的包可用。您无法在执行期间安装新包。
+  * **仅预配置依赖项**：请查看[代码执行工具文档](/en/docs/agents-and-tools/tool-use/code-execution-tool)获取可用包列表
+* **Claude Code**：
+  * **完整网络访问**：Skills 拥有与用户计算机上任何其他程序相同的网络访问权限
+  * **不建议全局包安装**：Skills 应仅在本地安装包，以避免干扰用户的计算机
 
-Plan your Skills to work within these constraints.
+规划您的 Skills 以在这些约束内工作。
 
-## Next steps
+## 下一步
 
 <CardGroup cols={2}>
   <Card title="Get started with Agent Skills" icon="graduation-cap" href="/en/docs/agents-and-tools/agent-skills/quickstart">
-    Create your first Skill
+    创建您的第一个 Skill
   </Card>
 
   <Card title="API Guide" icon="code" href="/en/api/skills-guide">
-    Use Skills with the Claude API
+    在 Claude API 中使用 Skills
   </Card>
 
   <Card title="Use Skills in Claude Code" icon="terminal" href="https://code.claude.com/docs/skills">
-    Create and manage custom Skills in Claude Code
+    在 Claude Code 中创建和管理自定义 Skills
   </Card>
 
   <Card title="Use Skills in the Agent SDK" icon="cube" href="/en/api/agent-sdk/skills">
-    Use Skills programmatically in TypeScript and Python
+    在 TypeScript 和 Python 中以编程方式使用 Skills
   </Card>
 
   <Card title="Authoring best practices" icon="lightbulb" href="/en/docs/agents-and-tools/agent-skills/best-practices">
-    Write Skills that Claude can use effectively
+    编写 Claude 可以有效使用的 Skills
   </Card>
 </CardGroup>

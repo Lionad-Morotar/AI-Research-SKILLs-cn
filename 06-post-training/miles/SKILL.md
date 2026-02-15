@@ -8,58 +8,58 @@ tags: [Reinforcement Learning, MoE, FP8, INT4, Enterprise, SGLang, Megatron-LM]
 dependencies: [sglang-router>=0.2.3, ray, torch>=2.0.0, transformers>=4.40.0]
 ---
 
-# miles: Enterprise-Grade RL for Large-Scale Model Training
+# miles: 面向大规模模型训练的企业级 RL 框架
 
-miles is a high-performance, enterprise-ready RL framework optimized for large-scale model post-training. Built as a production fork of slime, it addresses critical challenges in MoE training stability, low-precision training, and train-inference alignment.
+miles 是一个高性能、企业级的强化学习（RL）框架，专为大规模模型后训练优化而设计。作为 slime 的生产级分支，它解决了 MoE 训练稳定性、低精度训练以及训练-推理对齐等关键挑战。
 
-## When to Use miles
+## 何时使用 miles
 
-**Choose miles when you need:**
-- Training 1TB+ MoE models (DeepSeek V3, Qwen3-MoE)
-- FP8 or INT4 quantization-aware training
-- Bit-wise identical train-inference alignment
-- Speculative RL for maximum throughput
-- Production stability with enterprise support
+**在以下场景选择 miles:**
+- 训练 1TB+ MoE 模型（DeepSeek V3、Qwen3-MoE）
+- FP8 或 INT4 量化感知训练
+- 逐位一致的训练-推理对齐
+- 推测式 RL 以获得最大吞吐量
+- 需要企业支持的生产稳定性
 
-**Consider alternatives when:**
-- You want the research-grade original → use **slime**
-- You need flexible backend swapping → use **verl**
-- You want PyTorch-native abstractions → use **torchforge**
+**在以下场景考虑替代方案:**
+- 你需要研究级的原始版本 → 使用 **slime**
+- 你需要灵活的后端切换 → 使用 **verl**
+- 你想要 PyTorch 原生抽象 → 使用 **torchforge**
 
-## Key Features
+## 核心特性
 
-### Low-Precision Training
-- **Unified FP8**: End-to-end FP8 for both inference and training
-- **INT4 QAT**: 1TB models on single-machine VRAM (H200)
-- **Rollout Routing Replay (R3)**: Bit-wise expert alignment for MoE
+### 低精度训练
+- **统一 FP8**: 推理和训练全流程使用 FP8
+- **INT4 QAT**: 单机 VRAM（H200）上训练 1TB 模型
+- **Rollout Routing Replay (R3)**: MoE 的逐位专家对齐
 
-### Performance Optimizations
-- **Speculative RL**: 25%+ rollout speedup with online SFT draft models
-- **Zero-Copy Weight Sync**: CUDA IPC zero-copy mapping
-- **Partial Rollout**: Recycle half-finished trajectories
+### 性能优化
+- **推测式 RL**: 使用在线 SFT 草稿模型实现 25%+ 的 rollout 加速
+- **零拷贝权重同步**: CUDA IPC 零拷贝映射
+- **部分 Rollout**: 复用半完成的轨迹
 
-### Train-Inference Alignment
-- **TIS/MIS**: Truncated/Masked Importance Sampling for off-policy correction
-- **Kernel-level optimization**: FlashAttention-3, DeepGEMM integration
+### 训练-推理对齐
+- **TIS/MIS**: 用于离策略校正的截断/掩码重要性采样
+- **内核级优化**: FlashAttention-3、DeepGEMM 集成
 
-## Installation
+## 安装
 
 ```bash
-# Recommended: Docker
+# 推荐方式: Docker
 docker pull radixark/miles:latest
 docker run --rm --gpus all --ipc=host --shm-size=16g \
   -it radixark/miles:latest /bin/bash
 
-# From source
+# 从源码安装
 git clone https://github.com/radixark/miles.git
 cd miles
 pip install -r requirements.txt
 pip install -e .
 ```
 
-## Quick Start
+## 快速开始
 
-miles inherits slime's configuration system. Basic training:
+miles 继承了 slime 的配置系统。基础训练：
 
 ```bash
 python train.py \
@@ -72,24 +72,24 @@ python train.py \
 
 ---
 
-## Workflow 1: Large MoE Training
+## 工作流 1: 大规模 MoE 训练
 
-Use this workflow for training large MoE models like DeepSeek V3 or Qwen3-MoE.
+此工作流用于训练 DeepSeek V3 或 Qwen3-MoE 等大规模 MoE 模型。
 
-### Prerequisites Checklist
-- [ ] H100/H200 GPUs with FP8 support
-- [ ] MoE model (DeepSeek V3, Qwen3-MoE)
-- [ ] Docker environment with miles
+### 前置条件清单
+- [ ] 支持 FP8 的 H100/H200 GPU
+- [ ] MoE 模型（DeepSeek V3、Qwen3-MoE）
+- [ ] 包含 miles 的 Docker 环境
 
-### Step 1: Environment Setup
+### 步骤 1: 环境配置
 
 ```bash
-# FP8 block scaling (recommended for stability)
+# FP8 块缩放（推荐用于稳定性）
 export NVTE_FP8_BLOCK_SCALING_FP32_SCALES=1
 export CUDA_DEVICE_MAX_CONNECTIONS=1
 ```
 
-### Step 2: Configure Training
+### 步骤 2: 配置训练
 
 ```bash
 python train.py \
@@ -103,26 +103,26 @@ python train.py \
     --num-rollout 3000
 ```
 
-### Verification Checklist
-- [ ] Model loads without errors
-- [ ] Routing decisions are consistent
-- [ ] No NaN/Inf in loss values
+### 验证清单
+- [ ] 模型加载无错误
+- [ ] 路由决策一致
+- [ ] 损失值无 NaN/Inf
 
 ---
 
-## Workflow 2: Speculative RL Training
+## 工作流 2: 推测式 RL 训练
 
-Use this workflow for maximum rollout throughput with EAGLE speculative decoding.
+此工作流使用 EAGLE 推测解码实现最大的 rollout 吞吐量。
 
-### How Speculative RL Works
+### 推测式 RL 工作原理
 
-1. Small draft model generates candidate tokens
-2. Target model verifies in parallel
-3. Draft model updated via online SFT to track policy
+1. 小型草稿模型生成候选 token
+2. 目标模型并行验证
+3. 通过在线 SFT 更新草稿模型以跟踪策略
 
-### Step 1: Enable Speculative Decoding
+### 步骤 1: 启用推测解码
 
-miles supports EAGLE speculative decoding via SGLang:
+miles 通过 SGLang 支持 EAGLE 推测解码：
 
 ```bash
 python train.py \
@@ -137,9 +137,9 @@ python train.py \
     --prompt-data /path/to/data.jsonl
 ```
 
-### Step 2: Enable Online MTP Training (Optional)
+### 步骤 2: 启用在线 MTP 训练（可选）
 
-For online SFT of draft model during training:
+在训练过程中对草稿模型进行在线 SFT：
 
 ```bash
 --mtp-num-layers 1 \
@@ -147,21 +147,21 @@ For online SFT of draft model during training:
 --mtp-loss-scaling-factor 0.2
 ```
 
-**Note**: Online MTP training requires a torch dist checkpoint with MTP weights. Add `--mtp-num-layers 1` during checkpoint conversion from HuggingFace.
+**注意**: 在线 MTP 训练需要包含 MTP 权重的 torch dist 检查点。从 HuggingFace 转换检查点时需添加 `--mtp-num-layers 1`。
 
-### Expected Speedup
+### 预期加速效果
 
-- **Standard rollout**: Baseline
-- **Speculative RL**: 25-40% faster rollout
-- **With partial rollout**: Additional 10-15% throughput
+- **标准 rollout**: 基准
+- **推测式 RL**: rollout 加速 25-40%
+- **配合部分 rollout**: 额外 10-15% 吞吐量提升
 
 ---
 
-## Configuration Reference
+## 配置参考
 
-miles inherits all slime arguments. See [slime API Reference](../slime/references/api-reference.md) for the complete list.
+miles 继承了 slime 的所有参数。完整列表请参见 [slime API 参考](../slime/references/api-reference.md)。
 
-### Cluster Resources (from slime)
+### 集群资源（来自 slime）
 
 ```bash
 --actor-num-nodes 1
@@ -171,15 +171,15 @@ miles inherits all slime arguments. See [slime API Reference](../slime/reference
 --colocate
 ```
 
-### Megatron Parallelism (from slime)
+### Megatron 并行（来自 slime）
 
 ```bash
 --tensor-model-parallel-size 8
 --pipeline-model-parallel-size 2
---expert-model-parallel-size 4    # MoE expert parallelism
+--expert-model-parallel-size 4    # MoE 专家并行
 ```
 
-### Speculative Decoding (miles-specific)
+### 推测解码（miles 特有）
 
 ```bash
 --sglang-speculative-algorithm EAGLE
@@ -190,7 +190,7 @@ miles inherits all slime arguments. See [slime API Reference](../slime/reference
 --sglang-speculative-draft-model-path /your/draft/model/path
 ```
 
-### Online MTP Training (miles-specific)
+### 在线 MTP 训练（miles 特有）
 
 ```bash
 --mtp-num-layers 1
@@ -200,49 +200,49 @@ miles inherits all slime arguments. See [slime API Reference](../slime/reference
 
 ---
 
-## Key Features (Conceptual)
+## 核心特性（概念说明）
 
-The following features are documented in miles but specific CLI flags may vary. Consult the miles repository for latest configuration.
+以下特性在 miles 中有文档记录，但具体 CLI 标志可能有所不同。请查阅 miles 仓库获取最新配置。
 
-### Unified FP8 Pipeline
+### 统一 FP8 流水线
 
-End-to-end FP8 sampling and training that eliminates quantization-induced discrepancy causing RL collapse in MoE models.
+端到端的 FP8 采样和训练，消除导致 MoE 模型中 RL 崩溃的量化差异。
 
 ### Rollout Routing Replay (R3)
 
-Records expert routing decisions during SGLang inference and replays them during Megatron training for bit-wise expert alignment.
+在 SGLang 推理期间记录专家路由决策，并在 Megatron 训练期间重放，实现逐位专家对齐。
 
-**How R3 Works**:
-1. During SGLang inference, expert routing decisions are recorded
-2. Routing decisions stored in `sample.rollout_routed_experts`
-3. During Megatron training, routing is replayed instead of recomputed
-4. Ensures identical expert selection between train and inference
+**R3 工作原理**:
+1. 在 SGLang 推理期间，记录专家路由决策
+2. 路由决策存储在 `sample.rollout_routed_experts` 中
+3. 在 Megatron 训练期间，重放路由而非重新计算
+4. 确保训练和推理之间的专家选择完全一致
 
-### INT4 Quantization-Aware Training
+### INT4 量化感知训练
 
-Enables single-machine deployment of 1TB+ models (e.g., on H200).
+支持单机部署 1TB+ 模型（例如在 H200 上）。
 
-**Memory Savings with INT4**:
+**INT4 内存节省**:
 
-| Model Size | BF16 VRAM | INT4 VRAM | Reduction |
-|------------|-----------|-----------|-----------|
+| 模型大小 | BF16 VRAM | INT4 VRAM | 降低比例 |
+|----------|-----------|-----------|----------|
 | 70B | 140GB | 45GB | 3.1x |
 | 235B | 470GB | 150GB | 3.1x |
 | 671B | 1.3TB | 420GB | 3.1x |
 
-### Train-Inference Alignment
+### 训练-推理对齐
 
-miles achieves "exactly 0 KL divergence" between training and inference through:
+miles 通过以下方式实现训练和推理之间的"精确 0 KL 散度"：
 - Flash Attention 3
 - DeepGEMM
-- Batch-invariant kernels from Thinking Machines Lab
-- `torch.compile` integration
+- 来自 Thinking Machines Lab 的批次不变内核
+- `torch.compile` 集成
 
 ---
 
-## Sample Data Structure
+## Sample 数据结构
 
-miles uses the same `Sample` dataclass as slime with the `rollout_routed_experts` field for MoE routing replay:
+miles 使用与 slime 相同的 `Sample` 数据类，并添加了 `rollout_routed_experts` 字段用于 MoE 路由重放：
 
 ```python
 @dataclass
@@ -255,61 +255,61 @@ class Sample:
     status: Status
     metadata: dict
     rollout_log_probs: list[float]
-    rollout_routed_experts: list[list[int]]  # MoE routing for R3
+    rollout_routed_experts: list[list[int]]  # 用于 R3 的 MoE 路由
 ```
 
-See [slime API Reference](../slime/references/api-reference.md) for the complete Sample definition.
+完整的 Sample 定义请参见 [slime API 参考](../slime/references/api-reference.md)。
 
 ---
 
-## Common Issues and Solutions
+## 常见问题与解决方案
 
-### Issue: FP8 Training Collapse
+### 问题: FP8 训练崩溃
 
-**Symptoms**: Loss explodes, NaN values
+**症状**: 损失爆炸，出现 NaN 值
 
-**Solutions**:
-- Use block scaling: `export NVTE_FP8_BLOCK_SCALING_FP32_SCALES=1`
-- Reduce learning rate: `--lr 5e-7`
-- Ensure MoE routing is consistent between train/inference
+**解决方案**:
+- 使用块缩放: `export NVTE_FP8_BLOCK_SCALING_FP32_SCALES=1`
+- 降低学习率: `--lr 5e-7`
+- 确保 MoE 路由在训练/推理之间一致
 
-### Issue: Speculative Draft Drift
+### 问题: 推测草稿漂移
 
-**Symptoms**: Low acceptance rate over time
+**症状**: 随时间推移接受率降低
 
-**Solutions**:
-- Enable online MTP training to keep draft model aligned
-- Reduce speculative steps: `--sglang-speculative-num-steps 2`
-- Use CPU backup: `--sglang-enable-draft-weights-cpu-backup`
+**解决方案**:
+- 启用在线 MTP 训练以保持草稿模型对齐
+- 减少推测步数: `--sglang-speculative-num-steps 2`
+- 使用 CPU 备份: `--sglang-enable-draft-weights-cpu-backup`
 
-### Issue: Train-Inference Mismatch
+### 问题: 训练-推理不匹配
 
-**Symptoms**: Policy divergence, reward collapse
+**症状**: 策略发散，奖励崩溃
 
-**Solutions**:
-- Use TIS for off-policy correction: `--use-tis --tis-threshold 0.9`
-- Verify log probs match between SGLang and Megatron
-- Enable R3 for MoE models
-
----
-
-## Supported Models
-
-| Family | Models | MoE Support |
-|--------|--------|-------------|
-| DeepSeek | R1, V3, V3.2 | Full |
-| Qwen | 2, 2.5, 3 (including MoE) | Full |
-| Llama | 3, 3.1, 3.3, 4 | Dense only |
-| Gemma | 2, 3, 3N | Dense only |
-| GLM | 4.5, 4.6, 4.7 | Dense only |
-| MiniMax | M2, M2.1 | Full |
+**解决方案**:
+- 使用 TIS 进行离策略校正: `--use-tis --tis-threshold 0.9`
+- 验证 SGLang 和 Megatron 之间的 log probs 匹配
+- 对 MoE 模型启用 R3
 
 ---
 
-## Resources
+## 支持的模型
+
+| 系列 | 模型 | MoE 支持 |
+|------|------|----------|
+| DeepSeek | R1, V3, V3.2 | 完整支持 |
+| Qwen | 2, 2.5, 3（包括 MoE） | 完整支持 |
+| Llama | 3, 3.1, 3.3, 4 | 仅稠密 |
+| Gemma | 2, 3, 3N | 仅稠密 |
+| GLM | 4.5, 4.6, 4.7 | 仅稠密 |
+| MiniMax | M2, M2.1 | 完整支持 |
+
+---
+
+## 资源
 
 - **GitHub**: https://github.com/radixark/miles
-- **Introduction Blog**: https://lmsys.org/blog/2025-11-19-miles/
-- **Slime (upstream)**: https://github.com/THUDM/slime
+- **介绍博客**: https://lmsys.org/blog/2025-11-19-miles/
+- **Slime（上游）**: https://github.com/THUDM/slime
 - **SGLang**: https://github.com/sgl-project/sglang
 

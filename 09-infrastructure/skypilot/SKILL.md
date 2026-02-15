@@ -1,6 +1,6 @@
 ---
 name: skypilot-multi-cloud-orchestration
-description: Multi-cloud orchestration for ML workloads with automatic cost optimization. Use when you need to run training or batch jobs across multiple clouds, leverage spot instances with auto-recovery, or optimize GPU costs across providers.
+description: 多云编排工具，用于机器学习工作负载并自动优化成本。适用于需要跨多个云平台运行训练或批处理任务、利用抢占式实例自动恢复、或跨供应商优化 GPU 成本的场景。
 version: 1.0.0
 author: Orchestra Research
 license: MIT
@@ -8,48 +8,48 @@ tags: [Infrastructure, Multi-Cloud, Orchestration, GPU, Cost Optimization, SkyPi
 dependencies: [skypilot>=0.7.0]
 ---
 
-# SkyPilot Multi-Cloud Orchestration
+# SkyPilot 多云编排
 
-Comprehensive guide to running ML workloads across clouds with automatic cost optimization using SkyPilot.
+使用 SkyPilot 跨云运行机器学习工作负载并自动优化成本的完整指南。
 
-## When to use SkyPilot
+## 何时使用 SkyPilot
 
-**Use SkyPilot when:**
-- Running ML workloads across multiple clouds (AWS, GCP, Azure, etc.)
-- Need cost optimization with automatic cloud/region selection
-- Running long jobs on spot instances with auto-recovery
-- Managing distributed multi-node training
-- Want unified interface for 20+ cloud providers
-- Need to avoid vendor lock-in
+**以下场景使用 SkyPilot：**
+- 跨多个云平台（AWS、GCP、Azure 等）运行机器学习工作负载
+- 需要自动选择云/区域以优化成本
+- 在抢占式实例上运行长时间任务并自动恢复
+- 管理分布式多节点训练
+- 需要 20+ 云供应商的统一接口
+- 需要避免供应商锁定
 
-**Key features:**
-- **Multi-cloud**: AWS, GCP, Azure, Kubernetes, Lambda, RunPod, 20+ providers
-- **Cost optimization**: Automatic cheapest cloud/region selection
-- **Spot instances**: 3-6x cost savings with automatic recovery
-- **Distributed training**: Multi-node jobs with gang scheduling
-- **Managed jobs**: Auto-recovery, checkpointing, fault tolerance
-- **Sky Serve**: Model serving with autoscaling
+**核心特性：**
+- **多云支持**：AWS、GCP、Azure、Kubernetes、Lambda、RunPod 等 20+ 供应商
+- **成本优化**：自动选择最便宜的云/区域
+- **抢占式实例**：3-6 倍成本节省，支持自动恢复
+- **分布式训练**：支持 gang scheduling 的多节点任务
+- **托管任务**：自动恢复、检查点、容错
+- **Sky Serve**：支持自动扩缩容的模型服务
 
-**Use alternatives instead:**
-- **Modal**: For simpler serverless GPU with Python-native API
-- **RunPod**: For single-cloud persistent pods
-- **Kubernetes**: For existing K8s infrastructure
-- **Ray**: For pure Ray-based orchestration
+**替代方案：**
+- **Modal**：更简单的无服务器 GPU，Python 原生 API
+- **RunPod**：单云持久化 Pod
+- **Kubernetes**：已有的 K8s 基础设施
+- **Ray**：纯 Ray 生态编排
 
-## Quick start
+## 快速开始
 
-### Installation
+### 安装
 
 ```bash
 pip install "skypilot[aws,gcp,azure,kubernetes]"
 
-# Verify cloud credentials
+# 验证云凭证
 sky check
 ```
 
 ### Hello World
 
-Create `hello.yaml`:
+创建 `hello.yaml`：
 ```yaml
 resources:
   accelerators: T4:1
@@ -59,70 +59,70 @@ run: |
   echo "Hello from SkyPilot!"
 ```
 
-Launch:
+启动：
 ```bash
 sky launch -c hello hello.yaml
 
-# SSH to cluster
+# SSH 连接集群
 ssh hello
 
-# Terminate
+# 终止集群
 sky down hello
 ```
 
-## Core concepts
+## 核心概念
 
-### Task YAML structure
+### Task YAML 结构
 
 ```yaml
-# Task name (optional)
+# 任务名称（可选）
 name: my-task
 
-# Resource requirements
+# 资源需求
 resources:
-  cloud: aws              # Optional: auto-select if omitted
-  region: us-west-2       # Optional: auto-select if omitted
-  accelerators: A100:4    # GPU type and count
-  cpus: 8+                # Minimum CPUs
-  memory: 32+             # Minimum memory (GB)
-  use_spot: true          # Use spot instances
-  disk_size: 256          # Disk size (GB)
+  cloud: aws              # 可选：省略则自动选择
+  region: us-west-2       # 可选：省略则自动选择
+  accelerators: A100:4    # GPU 类型和数量
+  cpus: 8+                # 最小 CPU 数
+  memory: 32+             # 最小内存（GB）
+  use_spot: true          # 使用抢占式实例
+  disk_size: 256          # 磁盘大小（GB）
 
-# Number of nodes for distributed training
+# 分布式训练节点数
 num_nodes: 2
 
-# Working directory (synced to ~/sky_workdir)
+# 工作目录（同步到 ~/sky_workdir）
 workdir: .
 
-# Setup commands (run once)
+# 安装命令（仅运行一次）
 setup: |
   pip install -r requirements.txt
 
-# Run commands
+# 运行命令
 run: |
   python train.py
 ```
 
-### Key commands
+### 常用命令
 
-| Command | Purpose |
+| 命令 | 用途 |
 |---------|---------|
-| `sky launch` | Launch cluster and run task |
-| `sky exec` | Run task on existing cluster |
-| `sky status` | Show cluster status |
-| `sky stop` | Stop cluster (preserve state) |
-| `sky down` | Terminate cluster |
-| `sky logs` | View task logs |
-| `sky queue` | Show job queue |
-| `sky jobs launch` | Launch managed job |
-| `sky serve up` | Deploy serving endpoint |
+| `sky launch` | 启动集群并运行任务 |
+| `sky exec` | 在已有集群上运行任务 |
+| `sky status` | 显示集群状态 |
+| `sky stop` | 停止集群（保留状态） |
+| `sky down` | 终止集群 |
+| `sky logs` | 查看任务日志 |
+| `sky queue` | 显示任务队列 |
+| `sky jobs launch` | 启动托管任务 |
+| `sky serve up` | 部署服务端点 |
 
-## GPU configuration
+## GPU 配置
 
-### Available accelerators
+### 可用加速器
 
 ```yaml
-# NVIDIA GPUs
+# NVIDIA GPU
 accelerators: T4:1
 accelerators: L4:1
 accelerators: A10G:1
@@ -131,12 +131,12 @@ accelerators: A100:4
 accelerators: A100-80GB:8
 accelerators: H100:8
 
-# Cloud-specific
+# 云平台特定
 accelerators: V100:4         # AWS/GCP
-accelerators: TPU-v4-8       # GCP TPUs
+accelerators: TPU-v4-8       # GCP TPU
 ```
 
-### GPU fallbacks
+### GPU 降级配置
 
 ```yaml
 resources:
@@ -150,67 +150,67 @@ resources:
     - cloud: azure
 ```
 
-### Spot instances
+### 抢占式实例
 
 ```yaml
 resources:
   accelerators: A100:8
   use_spot: true
-  spot_recovery: FAILOVER  # Auto-recover on preemption
+  spot_recovery: FAILOVER  # 抢占时自动恢复
 ```
 
-## Cluster management
+## 集群管理
 
-### Launch and execute
+### 启动和执行
 
 ```bash
-# Launch new cluster
+# 启动新集群
 sky launch -c mycluster task.yaml
 
-# Run on existing cluster (skip setup)
+# 在已有集群上运行（跳过安装）
 sky exec mycluster another_task.yaml
 
-# Interactive SSH
+# 交互式 SSH
 ssh mycluster
 
-# Stream logs
+# 流式日志
 sky logs mycluster
 ```
 
-### Autostop
+### 自动停止
 
 ```yaml
 resources:
   accelerators: A100:4
   autostop:
     idle_minutes: 30
-    down: true  # Terminate instead of stop
+    down: true  # 终止而非停止
 ```
 
 ```bash
-# Set autostop via CLI
+# 通过 CLI 设置自动停止
 sky autostop mycluster -i 30 --down
 ```
 
-### Cluster status
+### 集群状态
 
 ```bash
-# All clusters
+# 所有集群
 sky status
 
-# Detailed view
+# 详细视图
 sky status -a
 ```
 
-## Distributed training
+## 分布式训练
 
-### Multi-node setup
+### 多节点配置
 
 ```yaml
 resources:
   accelerators: A100:8
 
-num_nodes: 4  # 4 nodes × 8 GPUs = 32 GPUs total
+num_nodes: 4  # 4 节点 × 8 GPU = 32 GPU 总计
 
 setup: |
   pip install torch torchvision
@@ -225,16 +225,16 @@ run: |
     train.py
 ```
 
-### Environment variables
+### 环境变量
 
-| Variable | Description |
+| 变量 | 说明 |
 |----------|-------------|
-| `SKYPILOT_NODE_RANK` | Node index (0 to num_nodes-1) |
-| `SKYPILOT_NODE_IPS` | Newline-separated IP addresses |
-| `SKYPILOT_NUM_NODES` | Total number of nodes |
-| `SKYPILOT_NUM_GPUS_PER_NODE` | GPUs per node |
+| `SKYPILOT_NODE_RANK` | 节点索引（0 到 num_nodes-1） |
+| `SKYPILOT_NODE_IPS` | 换行分隔的 IP 地址 |
+| `SKYPILOT_NUM_NODES` | 节点总数 |
+| `SKYPILOT_NUM_GPUS_PER_NODE` | 每节点 GPU 数 |
 
-### Head-node-only execution
+### 仅主节点执行
 
 ```bash
 run: |
@@ -243,16 +243,16 @@ run: |
   fi
 ```
 
-## Managed jobs
+## 托管任务
 
-### Spot recovery
+### 抢占恢复
 
 ```bash
-# Launch managed job with spot recovery
+# 启动带抢占恢复的托管任务
 sky jobs launch -n my-job train.yaml
 ```
 
-### Checkpointing
+### 检查点
 
 ```yaml
 name: training-job
@@ -273,63 +273,63 @@ run: |
     --resume-from-latest
 ```
 
-### Job management
+### 任务管理
 
 ```bash
-# List jobs
+# 列出任务
 sky jobs queue
 
-# View logs
+# 查看日志
 sky jobs logs my-job
 
-# Cancel job
+# 取消任务
 sky jobs cancel my-job
 ```
 
-## File mounts and storage
+## 文件挂载和存储
 
-### Local file sync
+### 本地文件同步
 
 ```yaml
-workdir: ./my-project  # Synced to ~/sky_workdir
+workdir: ./my-project  # 同步到 ~/sky_workdir
 
 file_mounts:
   /data/config.yaml: ./config.yaml
   ~/.vimrc: ~/.vimrc
 ```
 
-### Cloud storage
+### 云存储
 
 ```yaml
 file_mounts:
-  # Mount S3 bucket
+  # 挂载 S3 存储桶
   /datasets:
     source: s3://my-bucket/datasets
-    mode: MOUNT  # Stream from S3
+    mode: MOUNT  # 从 S3 流式读取
 
-  # Copy GCS bucket
+  # 复制 GCS 存储桶
   /models:
     source: gs://my-bucket/models
-    mode: COPY  # Pre-fetch to disk
+    mode: COPY  # 预取到磁盘
 
-  # Cached mount (fast writes)
+  # 缓存挂载（快速写入）
   /outputs:
     name: my-outputs
     store: s3
     mode: MOUNT_CACHED
 ```
 
-### Storage modes
+### 存储模式
 
-| Mode | Description | Best For |
+| 模式 | 说明 | 适用场景 |
 |------|-------------|----------|
-| `MOUNT` | Stream from cloud | Large datasets, read-heavy |
-| `COPY` | Pre-fetch to disk | Small files, random access |
-| `MOUNT_CACHED` | Cache with async upload | Checkpoints, outputs |
+| `MOUNT` | 从云端流式读取 | 大数据集、读取密集 |
+| `COPY` | 预取到磁盘 | 小文件、随机访问 |
+| `MOUNT_CACHED` | 缓存并异步上传 | 检查点、输出 |
 
-## Sky Serve (Model Serving)
+## Sky Serve（模型服务）
 
-### Basic service
+### 基础服务
 
 ```yaml
 # service.yaml
@@ -350,17 +350,17 @@ run: |
 ```
 
 ```bash
-# Deploy
+# 部署
 sky serve up -n my-service service.yaml
 
-# Check status
+# 检查状态
 sky serve status
 
-# Get endpoint
+# 获取端点
 sky serve status my-service
 ```
 
-### Autoscaling policies
+### 自动扩缩容策略
 
 ```yaml
 service:
@@ -373,23 +373,23 @@ service:
   load_balancing_policy: round_robin
 ```
 
-## Cost optimization
+## 成本优化
 
-### Automatic cloud selection
+### 自动云选择
 
 ```yaml
-# SkyPilot finds cheapest option
+# SkyPilot 自动寻找最便宜的选项
 resources:
   accelerators: A100:8
-  # No cloud specified - auto-select cheapest
+  # 不指定云 - 自动选择最便宜的
 ```
 
 ```bash
-# Show optimizer decision
+# 显示优化器决策
 sky launch task.yaml --dryrun
 ```
 
-### Cloud preferences
+### 云偏好设置
 
 ```yaml
 resources:
@@ -402,22 +402,22 @@ resources:
     - cloud: azure
 ```
 
-### Environment variables
+### 环境变量
 
 ```yaml
 envs:
-  HF_TOKEN: $HF_TOKEN  # Inherited from local env
+  HF_TOKEN: $HF_TOKEN  # 从本地环境继承
   WANDB_API_KEY: $WANDB_API_KEY
 
-# Or use secrets
+# 或使用密钥
 secrets:
   - HF_TOKEN
   - WANDB_API_KEY
 ```
 
-## Common workflows
+## 常用工作流
 
-### Workflow 1: Fine-tuning with checkpoints
+### 工作流 1：带检查点的微调
 
 ```yaml
 name: llm-finetune
@@ -441,7 +441,7 @@ run: |
     --resume
 ```
 
-### Workflow 2: Hyperparameter sweep
+### 工作流 2：超参数搜索
 
 ```yaml
 name: hp-sweep-${RUN_ID}
@@ -463,7 +463,7 @@ run: |
 ```
 
 ```bash
-# Launch multiple jobs
+# 启动多个任务
 for i in {1..10}; do
   sky jobs launch sweep.yaml \
     --env RUN_ID=$i \
@@ -471,39 +471,39 @@ for i in {1..10}; do
 done
 ```
 
-## Debugging
+## 调试
 
 ```bash
-# SSH to cluster
+# SSH 连接集群
 ssh mycluster
 
-# View logs
+# 查看日志
 sky logs mycluster
 
-# Check job queue
+# 检查任务队列
 sky queue mycluster
 
-# View managed job logs
+# 查看托管任务日志
 sky jobs logs my-job
 ```
 
-## Common issues
+## 常见问题
 
-| Issue | Solution |
+| 问题 | 解决方案 |
 |-------|----------|
-| Quota exceeded | Request quota increase, try different region |
-| Spot preemption | Use `sky jobs launch` for auto-recovery |
-| Slow file sync | Use `MOUNT_CACHED` mode for outputs |
-| GPU not available | Use `any_of` for fallback clouds |
+| 配额超限 | 申请配额提升，尝试其他区域 |
+| 抢占式实例被回收 | 使用 `sky jobs launch` 自动恢复 |
+| 文件同步慢 | 对输出使用 `MOUNT_CACHED` 模式 |
+| GPU 不可用 | 使用 `any_of` 配置降级云 |
 
-## References
+## 参考资料
 
-- **[Advanced Usage](references/advanced-usage.md)** - Multi-cloud, optimization, production patterns
-- **[Troubleshooting](references/troubleshooting.md)** - Common issues and solutions
+- **[高级用法](references/advanced-usage.md)** - 多云、优化、生产模式
+- **[故障排除](references/troubleshooting.md)** - 常见问题和解决方案
 
-## Resources
+## 资源
 
-- **Documentation**: https://docs.skypilot.co
+- **文档**: https://docs.skypilot.co
 - **GitHub**: https://github.com/skypilot-org/skypilot
 - **Slack**: https://slack.skypilot.co
-- **Examples**: https://github.com/skypilot-org/skypilot/tree/master/examples
+- **示例**: https://github.com/skypilot-org/skypilot/tree/master/examples

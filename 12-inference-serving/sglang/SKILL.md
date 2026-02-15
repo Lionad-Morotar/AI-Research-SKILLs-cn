@@ -1,95 +1,95 @@
 ---
 name: sglang
-description: Fast structured generation and serving for LLMs with RadixAttention prefix caching. Use for JSON/regex outputs, constrained decoding, agentic workflows with tool calls, or when you need 5× faster inference than vLLM with prefix sharing. Powers 300,000+ GPUs at xAI, AMD, NVIDIA, and LinkedIn.
+description: 支持 RadixAttention 前缀缓存的大语言模型高性能结构化生成与服务框架。适用于 JSON/正则输出、受限解码、带工具调用的智能体工作流，或在需要前缀共享时获得比 vLLM 快 5 倍的推理速度。为 xAI、AMD、NVIDIA 和 LinkedIn 的 300,000+ GPU 提供动力。
 version: 1.0.0
 author: Orchestra Research
 license: MIT
-tags: [Inference Serving, SGLang, Structured Generation, RadixAttention, Prefix Caching, Constrained Decoding, Agents, JSON Output, Fast Inference, Production Scale]
+tags: [推理服务, SGLang, 结构化生成, RadixAttention, 前缀缓存, 受限解码, 智能体, JSON 输出, 快速推理, 生产级规模]
 dependencies: [sglang, torch, transformers]
 ---
 
 # SGLang
 
-High-performance serving framework for LLMs and VLMs with RadixAttention for automatic prefix caching.
+支持大语言模型和视觉语言模型的高性能服务框架，具备 RadixAttention 自动前缀缓存功能。
 
-## When to use SGLang
+## 何时使用 SGLang
 
-**Use SGLang when:**
-- Need structured outputs (JSON, regex, grammar)
-- Building agents with repeated prefixes (system prompts, tools)
-- Agentic workflows with function calling
-- Multi-turn conversations with shared context
-- Need faster JSON decoding (3× vs standard)
+**在以下情况下使用 SGLang：**
+- 需要结构化输出（JSON、正则、语法）
+- 构建具有重复前缀的智能体（系统提示、工具）
+- 带函数调用的智能体工作流
+- 具有共享上下文的多轮对话
+- 需要更快的 JSON 解码（比标准快 3 倍）
 
-**Use vLLM instead when:**
-- Simple text generation without structure
-- Don't need prefix caching
-- Want mature, widely-tested production system
+**在以下情况下改用 vLLM：**
+- 无需结构的简单文本生成
+- 不需要前缀缓存
+- 想要成熟、广泛测试的生产系统
 
-**Use TensorRT-LLM instead when:**
-- Maximum single-request latency (no batching needed)
-- NVIDIA-only deployment
-- Need FP8/INT4 quantization on H100
+**在以下情况下改用 TensorRT-LLM：**
+- 追求最大单请求延迟（无需批处理）
+- 仅 NVIDIA 部署
+- 在 H100 上需要 FP8/INT4 量化
 
-## Quick start
+## 快速开始
 
-### Installation
+### 安装
 
 ```bash
-# pip install (recommended)
+# pip 安装（推荐）
 pip install "sglang[all]"
 
-# With FlashInfer (faster, CUDA 11.8/12.1)
+# 使用 FlashInfer（更快，CUDA 11.8/12.1）
 pip install sglang[all] flashinfer -i https://flashinfer.ai/whl/cu121/torch2.4/
 
-# From source
+# 从源码安装
 git clone https://github.com/sgl-project/sglang.git
 cd sglang
 pip install -e "python[all]"
 ```
 
-### Launch server
+### 启动服务器
 
 ```bash
-# Basic server (Llama 3-8B)
+# 基础服务器（Llama 3-8B）
 python -m sglang.launch_server \
     --model-path meta-llama/Meta-Llama-3-8B-Instruct \
     --port 30000
 
-# With RadixAttention (automatic prefix caching)
+# 使用 RadixAttention（自动前缀缓存）
 python -m sglang.launch_server \
     --model-path meta-llama/Meta-Llama-3-8B-Instruct \
     --port 30000 \
-    --enable-radix-cache  # Default: enabled
+    --enable-radix-cache  # 默认：启用
 
-# Multi-GPU (tensor parallelism)
+# 多 GPU（张量并行）
 python -m sglang.launch_server \
     --model-path meta-llama/Meta-Llama-3-70B-Instruct \
     --tp 4 \
     --port 30000
 ```
 
-### Basic inference
+### 基础推理
 
 ```python
 import sglang as sgl
 
-# Set backend
+# 设置后端
 sgl.set_default_backend(sgl.OpenAI("http://localhost:30000/v1"))
 
-# Simple generation
+# 简单生成
 @sgl.function
 def simple_gen(s, question):
     s += "Q: " + question + "\n"
     s += "A:" + sgl.gen("answer", max_tokens=100)
 
-# Run
+# 运行
 state = simple_gen.run(question="What is the capital of France?")
 print(state["answer"])
-# Output: "The capital of France is Paris."
+# 输出："The capital of France is Paris."
 ```
 
-### Structured JSON output
+### 结构化 JSON 输出
 
 ```python
 import sglang as sgl
@@ -99,51 +99,51 @@ def extract_person(s, text):
     s += f"Extract person information from: {text}\n"
     s += "Output JSON:\n"
 
-    # Constrained JSON generation
+    # 受限 JSON 生成
     s += sgl.gen(
         "json_output",
         max_tokens=200,
         regex=r'\{"name": "[^"]+", "age": \d+, "occupation": "[^"]+"\}'
     )
 
-# Run
+# 运行
 state = extract_person.run(
     text="John Smith is a 35-year-old software engineer."
 )
 print(state["json_output"])
-# Output: {"name": "John Smith", "age": 35, "occupation": "software engineer"}
+# 输出：{"name": "John Smith", "age": 35, "occupation": "software engineer"}
 ```
 
-## RadixAttention (Key Innovation)
+## RadixAttention（核心创新）
 
-**What it does**: Automatically caches and reuses common prefixes across requests.
+**功能**：自动缓存并复用跨请求的公共前缀。
 
-**Performance**:
-- **5× faster** for agentic workloads with shared system prompts
-- **10× faster** for few-shot prompting with repeated examples
-- **Zero configuration** - works automatically
+**性能表现**：
+- **快 5 倍**用于共享系统提示的智能体工作负载
+- **快 10 倍**用于重复示例的少样本提示
+- **零配置**——自动生效
 
-**How it works**:
-1. Builds radix tree of all processed tokens
-2. Automatically detects shared prefixes
-3. Reuses KV cache for matching prefixes
-4. Only computes new tokens
+**工作原理**：
+1. 构建所有已处理 token 的基数树
+2. 自动检测共享前缀
+3. 复用匹配前缀的 KV 缓存
+4. 仅计算新 token
 
-**Example** (Agent with system prompt):
+**示例**（带系统提示的智能体）：
 
 ```
-Request 1: [SYSTEM_PROMPT] + "What's the weather?"
-→ Computes full prompt (1000 tokens)
+请求 1：[SYSTEM_PROMPT] + "What's the weather?"
+→ 计算完整提示（1000 tokens）
 
-Request 2: [SAME_SYSTEM_PROMPT] + "Book a flight"
-→ Reuses system prompt KV cache (998 tokens)
-→ Only computes 2 new tokens
-→ 5× faster!
+请求 2：[SAME_SYSTEM_PROMPT] + "Book a flight"
+→ 复用系统提示 KV 缓存（998 tokens）
+→ 仅计算 2 个新 token
+→ 快 5 倍！
 ```
 
-## Structured generation patterns
+## 结构化生成模式
 
-### JSON with schema
+### 带 Schema 的 JSON
 
 ```python
 @sgl.function
@@ -151,7 +151,7 @@ def structured_extraction(s, article):
     s += f"Article: {article}\n\n"
     s += "Extract key information as JSON:\n"
 
-    # JSON schema constraint
+    # JSON schema 约束
     schema = {
         "type": "object",
         "properties": {
@@ -167,10 +167,10 @@ def structured_extraction(s, article):
 
 state = structured_extraction.run(article="...")
 print(state["info"])
-# Output: Valid JSON matching schema
+# 输出：符合 schema 的有效 JSON
 ```
 
-### Regex-constrained generation
+### 正则约束生成
 
 ```python
 @sgl.function
@@ -178,7 +178,7 @@ def extract_email(s, text):
     s += f"Extract email from: {text}\n"
     s += "Email: "
 
-    # Email regex pattern
+    # 邮箱正则模式
     s += sgl.gen(
         "email",
         max_tokens=50,
@@ -187,10 +187,10 @@ def extract_email(s, text):
 
 state = extract_email.run(text="Contact john.doe@example.com for details")
 print(state["email"])
-# Output: "john.doe@example.com"
+# 输出："john.doe@example.com"
 ```
 
-### Grammar-based generation
+### 基于语法的生成
 
 ```python
 @sgl.function
@@ -198,7 +198,7 @@ def generate_code(s, description):
     s += f"Generate Python code for: {description}\n"
     s += "```python\n"
 
-    # EBNF grammar for Python
+    # Python 的 EBNF 语法
     python_grammar = """
     ?start: function_def
     function_def: "def" NAME "(" [parameters] "):" suite
@@ -211,12 +211,12 @@ def generate_code(s, description):
     s += "\n```"
 ```
 
-## Agent workflows with function calling
+## 带函数调用的智能体工作流
 
 ```python
 import sglang as sgl
 
-# Define tools
+# 定义工具
 tools = [
     {
         "name": "get_weather",
@@ -244,107 +244,107 @@ tools = [
 
 @sgl.function
 def agent_workflow(s, user_query, tools):
-    # System prompt (cached with RadixAttention)
+    # 系统提示（通过 RadixAttention 缓存）
     s += "You are a helpful assistant with access to tools.\n"
     s += f"Available tools: {tools}\n\n"
 
-    # User query
+    # 用户查询
     s += f"User: {user_query}\n"
     s += "Assistant: "
 
-    # Generate with function calling
+    # 带函数调用的生成
     s += sgl.gen(
         "response",
         max_tokens=200,
-        tools=tools,  # SGLang handles tool call format
+        tools=tools,  # SGLang 处理工具调用格式
         stop=["User:", "\n\n"]
     )
 
-# Multiple queries reuse system prompt
+# 多个查询复用系统提示
 state1 = agent_workflow.run(
     user_query="What's the weather in NYC?",
     tools=tools
 )
-# First call: Computes full system prompt
+# 第一次调用：计算完整系统提示
 
 state2 = agent_workflow.run(
     user_query="Book a flight to LA",
     tools=tools
 )
-# Second call: Reuses system prompt (5× faster)
+# 第二次调用：复用系统提示（快 5 倍）
 ```
 
-## Performance benchmarks
+## 性能基准测试
 
-### RadixAttention speedup
+### RadixAttention 加速
 
-**Few-shot prompting** (10 examples in prompt):
-- vLLM: 2.5 sec/request
-- SGLang: **0.25 sec/request** (10× faster)
-- Throughput: 4× higher
+**少样本提示**（提示中包含 10 个示例）：
+- vLLM：2.5 秒/请求
+- SGLang：**0.25 秒/请求**（快 10 倍）
+- 吞吐量：高 4 倍
 
-**Agent workflows** (1000-token system prompt):
-- vLLM: 1.8 sec/request
-- SGLang: **0.35 sec/request** (5× faster)
+**智能体工作流**（1000-token 系统提示）：
+- vLLM：1.8 秒/请求
+- SGLang：**0.35 秒/请求**（快 5 倍）
 
-**JSON decoding**:
-- Standard: 45 tok/s
-- SGLang: **135 tok/s** (3× faster)
+**JSON 解码**：
+- 标准：45 tok/s
+- SGLang：**135 tok/s**（快 3 倍）
 
-### Throughput (Llama 3-8B, A100)
+### 吞吐量（Llama 3-8B，A100）
 
-| Workload | vLLM | SGLang | Speedup |
+| 工作负载 | vLLM | SGLang | 加速比 |
 |----------|------|--------|---------|
-| Simple generation | 2500 tok/s | 2800 tok/s | 1.12× |
-| Few-shot (10 examples) | 500 tok/s | 5000 tok/s | 10× |
-| Agent (tool calls) | 800 tok/s | 4000 tok/s | 5× |
-| JSON output | 600 tok/s | 2400 tok/s | 4× |
+| 简单生成 | 2500 tok/s | 2800 tok/s | 1.12× |
+| 少样本（10 个示例） | 500 tok/s | 5000 tok/s | 10× |
+| 智能体（工具调用） | 800 tok/s | 4000 tok/s | 5× |
+| JSON 输出 | 600 tok/s | 2400 tok/s | 4× |
 
-## Multi-turn conversations
+## 多轮对话
 
 ```python
 @sgl.function
 def multi_turn_chat(s, history, new_message):
-    # System prompt (always cached)
+    # 系统提示（始终缓存）
     s += "You are a helpful AI assistant.\n\n"
 
-    # Conversation history (cached as it grows)
+    # 对话历史（随增长缓存）
     for msg in history:
         s += f"{msg['role']}: {msg['content']}\n"
 
-    # New user message (only new part)
+    # 新用户消息（仅有新部分）
     s += f"User: {new_message}\n"
     s += "Assistant: "
     s += sgl.gen("response", max_tokens=200)
 
-# Turn 1
+# 第 1 轮
 history = []
 state = multi_turn_chat.run(history=history, new_message="Hi there!")
 history.append({"role": "User", "content": "Hi there!"})
 history.append({"role": "Assistant", "content": state["response"]})
 
-# Turn 2 (reuses Turn 1 KV cache)
+# 第 2 轮（复用第 1 轮 KV 缓存）
 state = multi_turn_chat.run(history=history, new_message="What's 2+2?")
-# Only computes new message (much faster!)
+# 仅计算新消息（快得多！）
 
-# Turn 3 (reuses Turn 1 + Turn 2 KV cache)
+# 第 3 轮（复用第 1 轮 + 第 2 轮 KV 缓存）
 state = multi_turn_chat.run(history=history, new_message="Tell me a joke")
-# Progressively faster as history grows
+# 随着历史增长越来越快
 ```
 
-## Advanced features
+## 高级功能
 
-### Speculative decoding
+### 推测解码
 
 ```bash
-# Launch with draft model (2-3× faster)
+# 使用草稿模型启动（快 2-3 倍）
 python -m sglang.launch_server \
     --model-path meta-llama/Meta-Llama-3-70B-Instruct \
     --speculative-model meta-llama/Meta-Llama-3-8B-Instruct \
     --speculative-num-steps 5
 ```
 
-### Multi-modal (vision models)
+### 多模态（视觉模型）
 
 ```python
 @sgl.function
@@ -357,10 +357,10 @@ state = describe_image.run(image_path="photo.jpg")
 print(state["description"])
 ```
 
-### Batching and parallel requests
+### 批处理和并行请求
 
 ```python
-# Automatic batching (continuous batching)
+# 自动批处理（连续批处理）
 states = sgl.run_batch(
     [
         simple_gen.bind(question="What is AI?"),
@@ -369,18 +369,18 @@ states = sgl.run_batch(
     ]
 )
 
-# All 3 processed in single batch (efficient)
+# 所有 3 个请求在单个批次中处理（高效）
 ```
 
-## OpenAI-compatible API
+## OpenAI 兼容 API
 
 ```bash
-# Start server with OpenAI API
+# 使用 OpenAI API 启动服务器
 python -m sglang.launch_server \
     --model-path meta-llama/Meta-Llama-3-8B-Instruct \
     --port 30000
 
-# Use with OpenAI client
+# 使用 OpenAI 客户端
 curl http://localhost:30000/v1/chat/completions \
   -H "Content-Type: application/json" \
   -d '{
@@ -393,7 +393,7 @@ curl http://localhost:30000/v1/chat/completions \
     "max_tokens": 100
   }'
 
-# Works with OpenAI Python SDK
+# 兼容 OpenAI Python SDK
 from openai import OpenAI
 client = OpenAI(base_url="http://localhost:30000/v1", api_key="EMPTY")
 
@@ -403,40 +403,39 @@ response = client.chat.completions.create(
 )
 ```
 
-## Supported models
+## 支持的模型
 
-**Text models**:
+**文本模型**：
 - Llama 2, Llama 3, Llama 3.1, Llama 3.2
 - Mistral, Mixtral
 - Qwen, Qwen2, QwQ
 - DeepSeek-V2, DeepSeek-V3
 - Gemma, Phi-3
 
-**Vision models**:
+**视觉模型**：
 - LLaVA, LLaVA-OneVision
 - Phi-3-Vision
 - Qwen2-VL
 
-**100+ models** from HuggingFace
+**来自 HuggingFace 的 100+ 模型**
 
-## Hardware support
+## 硬件支持
 
-**NVIDIA**: A100, H100, L4, T4 (CUDA 11.8+)
-**AMD**: MI300, MI250 (ROCm 6.0+)
-**Intel**: Xeon with GPU (coming soon)
-**Apple**: M1/M2/M3 via MPS (experimental)
+**NVIDIA**：A100, H100, L4, T4（CUDA 11.8+）
+**AMD**：MI300, MI250（ROCm 6.0+）
+**Intel**：带 GPU 的 Xeon（即将推出）
+**Apple**：M1/M2/M3 通过 MPS（实验性）
 
-## References
+## 参考资料
 
-- **[Structured Generation Guide](references/structured-generation.md)** - JSON schemas, regex, grammars, validation
-- **[RadixAttention Deep Dive](references/radix-attention.md)** - How it works, optimization, benchmarks
-- **[Production Deployment](references/deployment.md)** - Multi-GPU, monitoring, autoscaling
+- **[结构化生成指南](references/structured-generation.md)** - JSON schema、正则、语法、验证
+- **[RadixAttention 深入解析](references/radix-attention.md)** - 工作原理、优化、基准测试
+- **[生产部署](references/deployment.md)** - 多 GPU、监控、自动扩缩容
 
-## Resources
+## 资源
 
 - **GitHub**: https://github.com/sgl-project/sglang
-- **Docs**: https://sgl-project.github.io/
-- **Paper**: RadixAttention (arXiv:2312.07104)
+- **文档**: https://sgl-project.github.io/
+- **论文**: RadixAttention (arXiv:2312.07104)
 - **Discord**: https://discord.gg/sglang
-
 

@@ -1,18 +1,18 @@
-# Hyperparameter Tuning with PyTorch Lightning
+# PyTorch Lightning 超参数调优
 
-## Integration with Tuning Frameworks
+## 与调优框架集成
 
-Lightning integrates seamlessly with popular hyperparameter tuning libraries.
+Lightning 与流行的超参数调优库无缝集成。
 
-### 1. Ray Tune Integration
+### 1. Ray Tune 集成
 
-**Installation**:
+**安装**：
 ```bash
 pip install ray[tune]
 pip install lightning
 ```
 
-**Basic Ray Tune example**:
+**基础 Ray Tune 示例**：
 
 ```python
 import lightning as L
@@ -39,10 +39,10 @@ class LitModel(L.LightningModule):
         return torch.optim.Adam(self.parameters(), lr=self.lr)
 
 def train_fn(config):
-    """Training function for Ray Tune."""
+    """Ray Tune 的训练函数。"""
     model = LitModel(lr=config["lr"], batch_size=config["batch_size"])
 
-    # Add callback to report metrics to Tune
+    # 添加回调以向 Tune 报告指标
     trainer = L.Trainer(
         max_epochs=10,
         callbacks=[TuneReportCallback({"loss": "val_loss"}, on="validation_end")]
@@ -50,36 +50,36 @@ def train_fn(config):
 
     trainer.fit(model, train_loader, val_loader)
 
-# Define search space
+# 定义搜索空间
 config = {
     "lr": tune.loguniform(1e-5, 1e-1),
     "batch_size": tune.choice([16, 32, 64, 128])
 }
 
-# Run hyperparameter search
+# 运行超参数搜索
 analysis = tune.run(
     train_fn,
     config=config,
-    num_samples=20,  # 20 trials
+    num_samples=20,  # 20 次试验
     resources_per_trial={"gpu": 1}
 )
 
-# Best hyperparameters
+# 最佳超参数
 best_config = analysis.get_best_config(metric="loss", mode="min")
-print(f"Best config: {best_config}")
+print(f"最佳配置：{best_config}")
 ```
 
-**Advanced: Population-Based Training (PBT)**:
+**高级：基于种群的训练 (PBT)**：
 
 ```python
 from ray.tune.schedulers import PopulationBasedTraining
 
-# PBT scheduler
+# PBT 调度器
 scheduler = PopulationBasedTraining(
     time_attr='training_iteration',
     metric='val_loss',
     mode='min',
-    perturbation_interval=5,  # Perturb every 5 epochs
+    perturbation_interval=5,  # 每 5 个 epoch 扰动一次
     hyperparam_mutations={
         "lr": tune.loguniform(1e-5, 1e-1),
         "batch_size": [16, 32, 64, 128]
@@ -89,37 +89,37 @@ scheduler = PopulationBasedTraining(
 analysis = tune.run(
     train_fn,
     config=config,
-    num_samples=8,  # Population size
+    num_samples=8,  # 种群大小
     scheduler=scheduler,
     resources_per_trial={"gpu": 1}
 )
 ```
 
-### 2. Optuna Integration
+### 2. Optuna 集成
 
-**Installation**:
+**安装**：
 ```bash
 pip install optuna
 pip install optuna-integration
 ```
 
-**Optuna example**:
+**Optuna 示例**：
 
 ```python
 import optuna
 from optuna.integration import PyTorchLightningPruningCallback
 
 def objective(trial):
-    # Suggest hyperparameters
+    # 建议超参数
     lr = trial.suggest_loguniform('lr', 1e-5, 1e-1)
     batch_size = trial.suggest_categorical('batch_size', [16, 32, 64, 128])
     n_layers = trial.suggest_int('n_layers', 1, 3)
     hidden_size = trial.suggest_int('hidden_size', 64, 512, step=64)
 
-    # Create model
+    # 创建模型
     model = LitModel(lr=lr, n_layers=n_layers, hidden_size=hidden_size)
 
-    # Pruning callback (early stopping for bad trials)
+    # 剪枝回调（对差试验的早停）
     pruning_callback = PyTorchLightningPruningCallback(trial, monitor="val_loss")
 
     trainer = L.Trainer(
@@ -133,30 +133,30 @@ def objective(trial):
 
     return trainer.callback_metrics["val_loss"].item()
 
-# Create study
+# 创建研究
 study = optuna.create_study(
     direction='minimize',
-    pruner=optuna.pruners.MedianPruner()  # Prune bad trials early
+    pruner=optuna.pruners.MedianPruner()  # 早期剪枝差试验
 )
 
-# Optimize
+# 优化
 study.optimize(objective, n_trials=50, timeout=3600)
 
-# Best params
-print(f"Best trial: {study.best_trial.params}")
-print(f"Best value: {study.best_value}")
+# 最佳参数
+print(f"最佳试验：{study.best_trial.params}")
+print(f"最佳值：{study.best_value}")
 
-# Visualization
+# 可视化
 optuna.visualization.plot_optimization_history(study).show()
 optuna.visualization.plot_param_importances(study).show()
 ```
 
-**Optuna with distributed training**:
+**Optuna 分布式训练**：
 
 ```python
 import optuna
 
-# Shared database for distributed optimization
+# 分布式优化的共享数据库
 storage = optuna.storages.RDBStorage(
     url='postgresql://user:pass@localhost/optuna'
 )
@@ -168,18 +168,18 @@ study = optuna.create_study(
     direction='minimize'
 )
 
-# Run on multiple machines
+# 在多台机器上运行
 study.optimize(objective, n_trials=50)
 ```
 
 ### 3. Weights & Biases (WandB) Sweeps
 
-**Installation**:
+**安装**：
 ```bash
 pip install wandb
 ```
 
-**WandB sweep config** (`sweep.yaml`):
+**WandB sweep 配置**（`sweep.yaml`）：
 ```yaml
 program: train.py
 method: bayes
@@ -201,18 +201,18 @@ parameters:
     max: 0.5
 ```
 
-**Training script** (`train.py`):
+**训练脚本**（`train.py`）：
 ```python
 import wandb
 import lightning as L
 from lightning.pytorch.loggers import WandbLogger
 
 def train():
-    # Initialize wandb
+    # 初始化 wandb
     wandb.init()
     config = wandb.config
 
-    # Create model with sweep params
+    # 使用 sweep 参数创建模型
     model = LitModel(
         lr=config.lr,
         batch_size=config.batch_size,
@@ -220,7 +220,7 @@ def train():
         dropout=config.dropout
     )
 
-    # WandB logger
+    # WandB 日志记录器
     wandb_logger = WandbLogger(project='hyperparameter-sweep')
 
     trainer = L.Trainer(
@@ -234,24 +234,24 @@ if __name__ == '__main__':
     train()
 ```
 
-**Launch sweep**:
+**启动 sweep**：
 ```bash
-# Initialize sweep
+# 初始化 sweep
 wandb sweep sweep.yaml
-# Output: wandb: Created sweep with ID: abc123
+# 输出：wandb: Created sweep with ID: abc123
 
-# Run agent (can run on multiple machines)
+# 运行智能体（可在多台机器上运行）
 wandb agent your-entity/your-project/abc123
 ```
 
-### 4. Hyperopt Integration
+### 4. Hyperopt 集成
 
-**Installation**:
+**安装**：
 ```bash
 pip install hyperopt
 ```
 
-**Hyperopt example**:
+**Hyperopt 示例**：
 
 ```python
 from hyperopt import hp, fmin, tpe, Trials
@@ -271,32 +271,32 @@ def objective(params):
 
     trainer.fit(model, train_loader, val_loader)
 
-    # Return loss (minimize)
+    # 返回损失（最小化）
     return trainer.callback_metrics["val_loss"].item()
 
-# Define search space
+# 定义搜索空间
 space = {
     'lr': hp.loguniform('lr', np.log(1e-5), np.log(1e-1)),
     'batch_size': hp.quniform('batch_size', 16, 128, 16),
     'hidden_size': hp.quniform('hidden_size', 64, 512, 64)
 }
 
-# Optimize
+# 优化
 trials = Trials()
 best = fmin(
     fn=objective,
     space=space,
-    algo=tpe.suggest,  # Tree-structured Parzen Estimator
+    algo=tpe.suggest,  # 树形 Parzen 估计器
     max_evals=50,
     trials=trials
 )
 
-print(f"Best hyperparameters: {best}")
+print(f"最佳超参数：{best}")
 ```
 
-## Built-In Lightning Tuning
+## Lightning 内置调优
 
-### Auto Learning Rate Finder
+### 自动学习率查找器
 
 ```python
 class LitModel(L.LightningModule):
@@ -312,34 +312,34 @@ class LitModel(L.LightningModule):
         loss = self.model(batch).mean()
         return loss
 
-# Find optimal learning rate
+# 查找最优学习率
 model = LitModel()
 trainer = L.Trainer(auto_lr_find=True)
 
-# This runs LR finder before training
+# 在训练前运行学习率查找器
 trainer.tune(model, train_loader)
 
-# Or manually
+# 或手动
 from lightning.pytorch.tuner import Tuner
 tuner = Tuner(trainer)
 lr_finder = tuner.lr_find(model, train_loader)
 
-# Plot results
+# 绘制结果
 fig = lr_finder.plot(suggest=True)
 fig.show()
 
-# Get suggested LR
+# 获取建议的学习率
 suggested_lr = lr_finder.suggestion()
-print(f"Suggested LR: {suggested_lr}")
+print(f"建议的学习率：{suggested_lr}")
 
-# Update model
+# 更新模型
 model.lr = suggested_lr
 
-# Train with optimal LR
+# 使用最优学习率训练
 trainer.fit(model, train_loader)
 ```
 
-### Auto Batch Size Finder
+### 自动批次大小查找器
 
 ```python
 class LitModel(L.LightningModule):
@@ -354,27 +354,27 @@ class LitModel(L.LightningModule):
 model = LitModel()
 trainer = L.Trainer(auto_scale_batch_size='binsearch')
 
-# Find optimal batch size
+# 查找最优批次大小
 trainer.tune(model)
 
-print(f"Optimal batch size: {model.batch_size}")
+print(f"最优批次大小：{model.batch_size}")
 
-# Train with optimal batch size
+# 使用最优批次大小训练
 trainer.fit(model, train_loader)
 ```
 
-## Advanced Tuning Strategies
+## 高级调优策略
 
-### 1. Multi-Fidelity Optimization (Successive Halving)
+### 1. 多保真度优化（连续减半）
 
 ```python
 from ray.tune.schedulers import ASHAScheduler
 
-# ASHA: Asynchronous Successive Halving Algorithm
+# ASHA：异步连续减半算法
 scheduler = ASHAScheduler(
-    max_t=100,  # Max epochs
-    grace_period=10,  # Min epochs before stopping
-    reduction_factor=2  # Halve resources each round
+    max_t=100,  # 最大 epoch
+    grace_period=10,  # 停止前的最小 epoch
+    reduction_factor=2  # 每轮资源减半
 )
 
 analysis = tune.run(
@@ -386,15 +386,15 @@ analysis = tune.run(
 )
 ```
 
-**How it works**:
-- Start 64 trials
-- After 10 epochs, stop bottom 50% (32 trials remain)
-- After 20 epochs, stop bottom 50% (16 trials remain)
-- After 40 epochs, stop bottom 50% (8 trials remain)
-- After 80 epochs, stop bottom 50% (4 trials remain)
-- Run remaining 4 trials to completion (100 epochs)
+**工作原理**：
+- 启动 64 个试验
+- 10 个 epoch 后，停止后 50%（剩余 32 个试验）
+- 20 个 epoch 后，停止后 50%（剩余 16 个试验）
+- 40 个 epoch 后，停止后 50%（剩余 8 个试验）
+- 80 个 epoch 后，停止后 50%（剩余 4 个试验）
+- 剩余 4 个试验运行到完成（100 个 epoch）
 
-### 2. Bayesian Optimization
+### 2. 贝叶斯优化
 
 ```python
 from ray.tune.search.bayesopt import BayesOptSearch
@@ -413,23 +413,23 @@ analysis = tune.run(
 )
 ```
 
-### 3. Grid Search
+### 3. 网格搜索
 
 ```python
 from ray import tune
 
-# Exhaustive grid search
+# 穷举网格搜索
 config = {
     "lr": tune.grid_search([1e-5, 1e-4, 1e-3, 1e-2]),
     "batch_size": tune.grid_search([16, 32, 64, 128]),
     "optimizer": tune.grid_search(['adam', 'sgd', 'adamw'])
 }
 
-# Total trials: 4 × 4 × 3 = 48
+# 总试验数：4 × 4 × 3 = 48
 analysis = tune.run(train_fn, config=config)
 ```
 
-### 4. Random Search
+### 4. 随机搜索
 
 ```python
 config = {
@@ -439,27 +439,27 @@ config = {
     "hidden_size": tune.randint(64, 512)
 }
 
-# Random sampling
+# 随机采样
 analysis = tune.run(
     train_fn,
     config=config,
-    num_samples=100  # 100 random samples
+    num_samples=100  # 100 个随机样本
 )
 ```
 
-## Best Practices
+## 最佳实践
 
-### 1. Start Simple
+### 1. 从简单开始
 
 ```python
-# Phase 1: Coarse search (fast)
+# 阶段 1：粗搜索（快速）
 coarse_config = {
     "lr": tune.loguniform(1e-5, 1e-1),
     "batch_size": tune.choice([32, 64])
 }
 coarse_analysis = tune.run(train_fn, config=coarse_config, num_samples=10, max_epochs=5)
 
-# Phase 2: Fine-tune around best (slow)
+# 阶段 2：在最佳值附近精调（慢速）
 best_lr = coarse_analysis.best_config["lr"]
 fine_config = {
     "lr": tune.uniform(best_lr * 0.5, best_lr * 2),
@@ -468,7 +468,7 @@ fine_config = {
 fine_analysis = tune.run(train_fn, config=fine_config, num_samples=20, max_epochs=20)
 ```
 
-### 2. Use Checkpointing
+### 2. 使用检查点
 
 ```python
 def train_fn(config, checkpoint_dir=None):
@@ -485,7 +485,7 @@ def train_fn(config, checkpoint_dir=None):
         ]
     )
 
-    # Resume from checkpoint if exists
+    # 如果存在则从检查点恢复
     ckpt_path = None
     if checkpoint_dir:
         ckpt_path = os.path.join(checkpoint_dir, "checkpoint")
@@ -493,64 +493,64 @@ def train_fn(config, checkpoint_dir=None):
     trainer.fit(model, train_loader, val_loader, ckpt_path=ckpt_path)
 ```
 
-### 3. Monitor Resource Usage
+### 3. 监控资源使用
 
 ```python
 import GPUtil
 
 def train_fn(config):
-    # Before training
+    # 训练前
     GPUs = GPUtil.getGPUs()
-    print(f"GPU memory before: {GPUs[0].memoryUsed} MB")
+    print(f"训练前 GPU 内存：{GPUs[0].memoryUsed} MB")
 
-    # Train
+    # 训练
     model = LitModel(lr=config["lr"], batch_size=config["batch_size"])
     trainer.fit(model, train_loader)
 
-    # After training
+    # 训练后
     GPUs = GPUtil.getGPUs()
-    print(f"GPU memory after: {GPUs[0].memoryUsed} MB")
+    print(f"训练后 GPU 内存：{GPUs[0].memoryUsed} MB")
 ```
 
-## Common Issues
+## 常见问题
 
-### Issue: Trials Running Out of Memory
+### 问题：试验内存不足
 
-**Solution**: Reduce concurrent trials or batch size
+**解决方案**：减少并发试验或批次大小
 ```python
 analysis = tune.run(
     train_fn,
     config=config,
-    resources_per_trial={"gpu": 0.5},  # 2 trials per GPU
-    max_concurrent_trials=2  # Limit concurrent trials
+    resources_per_trial={"gpu": 0.5},  # 每 GPU 2 个试验
+    max_concurrent_trials=2  # 限制并发试验
 )
 ```
 
-### Issue: Slow Hyperparameter Search
+### 问题：超参数搜索太慢
 
-**Solution**: Use early stopping scheduler
+**解决方案**：使用早停调度器
 ```python
 from ray.tune.schedulers import ASHAScheduler
 
 scheduler = ASHAScheduler(
     max_t=100,
-    grace_period=5,  # Stop bad trials after 5 epochs
+    grace_period=5,  # 5 个 epoch 后停止差试验
     reduction_factor=3
 )
 ```
 
-### Issue: Can't Reproduce Best Trial
+### 问题：无法复现最佳试验
 
-**Solution**: Set seeds in training function
+**解决方案**：在训练函数中设置种子
 ```python
 def train_fn(config):
     L.seed_everything(42, workers=True)
-    # Rest of training...
+    # 其余训练...
 ```
 
-## Resources
+## 资源
 
-- Ray Tune + Lightning: https://docs.ray.io/en/latest/tune/examples/tune-pytorch-lightning.html
-- Optuna: https://optuna.readthedocs.io/
-- WandB Sweeps: https://docs.wandb.ai/guides/sweeps
-- Lightning Tuner: https://lightning.ai/docs/pytorch/stable/tuning.html
+- Ray Tune + Lightning：https://docs.ray.io/en/latest/tune/examples/tune-pytorch-lightning.html
+- Optuna：https://optuna.readthedocs.io/
+- WandB Sweeps：https://docs.wandb.ai/guides/sweeps
+- Lightning Tuner：https://lightning.ai/docs/pytorch/stable/tuning.html

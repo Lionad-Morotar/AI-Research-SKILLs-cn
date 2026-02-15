@@ -1,91 +1,91 @@
-# Phoenix Troubleshooting Guide
+# Phoenix 故障排除指南
 
-## Installation Issues
+## 安装问题
 
-### Package Not Found
+### 找不到包
 
-**Error**: `ModuleNotFoundError: No module named 'phoenix'`
+**错误**：`ModuleNotFoundError: No module named 'phoenix'`
 
-**Fix**:
+**解决方案**：
 ```bash
 pip install arize-phoenix
 
-# Verify installation
+# 验证安装
 python -c "import phoenix as px; print(px.__version__)"
 ```
 
-### Dependency Conflicts
+### 依赖冲突
 
-**Error**: `ImportError: cannot import name 'X' from 'Y'`
+**错误**：`ImportError: cannot import name 'X' from 'Y'`
 
-**Fix**:
+**解决方案**：
 ```bash
-# Create clean environment
+# 创建干净的环境
 python -m venv venv
 source venv/bin/activate
 
-# Install Phoenix
+# 安装 Phoenix
 pip install arize-phoenix
 
-# If using specific features
+# 如果使用特定功能
 pip install arize-phoenix[embeddings]
 pip install arize-phoenix-otel
 pip install arize-phoenix-evals
 ```
 
-### Version Conflicts with OpenTelemetry
+### OpenTelemetry 版本冲突
 
-**Error**: `ImportError: cannot import name 'TracerProvider'`
+**错误**：`ImportError: cannot import name 'TracerProvider'`
 
-**Fix**:
+**解决方案**：
 ```bash
-# Ensure compatible versions
+# 确保版本兼容
 pip install opentelemetry-api>=1.20.0
 pip install opentelemetry-sdk>=1.20.0
 pip install arize-phoenix-otel
 ```
 
-## Server Issues
+## 服务器问题
 
-### Port Already in Use
+### 端口已被占用
 
-**Error**: `OSError: [Errno 48] Address already in use`
+**错误**：`OSError: [Errno 48] Address already in use`
 
-**Fix**:
+**解决方案**：
 ```bash
-# Find process using port
+# 查找占用端口的进程
 lsof -i :6006
 
-# Kill the process
+# 终止进程
 kill -9 <PID>
 
-# Or use different port
+# 或使用不同端口
 phoenix serve --port 6007
 ```
 
-### Database Connection Failed
+### 数据库连接失败
 
-**Error**: `sqlalchemy.exc.OperationalError: could not connect to server`
+**错误**：`sqlalchemy.exc.OperationalError: could not connect to server`
 
-**Fix**:
+**解决方案**：
 ```bash
-# For PostgreSQL, verify connection
+# 对于 PostgreSQL，验证连接
 psql $PHOENIX_SQL_DATABASE_URL -c "SELECT 1"
 
-# Check environment variable
+# 检查环境变量
 echo $PHOENIX_SQL_DATABASE_URL
 
-# For SQLite, check permissions
+# 对于 SQLite，检查权限
 ls -la $PHOENIX_WORKING_DIR
 ```
 
-### Server Crashes on Startup
+### 服务器启动时崩溃
 
-**Error**: `RuntimeError: Event loop is closed`
+**错误**：`RuntimeError: Event loop is closed`
 
-**Fix**:
+**解决方案**：
 ```python
-# In notebooks, ensure proper async handling
+# 在 notebook 中，确保正确的异步处理
 import nest_asyncio
 nest_asyncio.apply()
 
@@ -93,55 +93,55 @@ import phoenix as px
 session = px.launch_app()
 ```
 
-### Memory Issues
+### 内存问题
 
-**Error**: `MemoryError` or server becomes slow
+**错误**：`MemoryError` 或服务器变慢
 
-**Fix**:
+**解决方案**：
 ```bash
-# Increase available memory in Docker
+# 在 Docker 中增加可用内存
 docker run -m 4g arizephoenix/phoenix:latest
 
-# Or clean up old data
+# 或清理旧数据
 from phoenix import Client
 client = Client()
-# Delete old traces (see advanced-usage.md for cleanup script)
+# 删除旧的追踪（参见 advanced-usage.md 中的清理脚本）
 ```
 
-## Tracing Issues
+## 追踪问题
 
-### Traces Not Appearing
+### 追踪未显示
 
-**Problem**: Instrumented code runs but no traces in Phoenix
+**问题**：已检测的代码运行但在 Phoenix 中没有追踪
 
-**Solutions**:
+**解决方案**：
 
-1. **Verify endpoint**:
+1. **验证端点**：
 ```python
 from phoenix.otel import register
 
-# Ensure correct endpoint
+# 确保端点正确
 tracer_provider = register(
     project_name="my-app",
-    endpoint="http://localhost:6006/v1/traces"  # Include /v1/traces
+    endpoint="http://localhost:6006/v1/traces"  # 包含 /v1/traces
 )
 ```
 
-2. **Force flush traces**:
+2. **强制刷新追踪**：
 ```python
 from opentelemetry import trace
 
-# Force send pending traces
+# 强制发送待处理的追踪
 trace.get_tracer_provider().force_flush()
 ```
 
-3. **Check Phoenix is running**:
+3. **检查 Phoenix 是否运行**：
 ```bash
 curl http://localhost:6006/healthz
-# Should return 200 OK
+# 应返回 200 OK
 ```
 
-4. **Enable debug logging**:
+4. **启用调试日志**：
 ```python
 import logging
 logging.basicConfig(level=logging.DEBUG)
@@ -150,74 +150,74 @@ from phoenix.otel import register
 tracer_provider = register(project_name="debug-test")
 ```
 
-### Missing Spans in Trace
+### 追踪中缺少 Span
 
-**Problem**: Parent trace exists but child spans missing
+**问题**：存在父追踪但缺少子 span
 
-**Fix**:
+**解决方案**：
 ```python
 from opentelemetry import trace
 
 tracer = trace.get_tracer(__name__)
 
-# Ensure spans are properly nested
+# 确保 span 正确嵌套
 with tracer.start_as_current_span("parent") as parent_span:
-    # Child spans must be created within parent context
+    # 子 span 必须在父上下文中创建
     with tracer.start_as_current_span("child"):
         do_something()
 ```
 
-### Instrumentation Not Working
+### 检测不工作
 
-**Problem**: Framework calls not being traced
+**问题**：框架调用没有被追踪
 
-**Fix**:
+**解决方案**：
 ```python
 from phoenix.otel import register
 from openinference.instrumentation.openai import OpenAIInstrumentor
 
-# Must register BEFORE instrumenting
+# 必须在检测之前注册
 tracer_provider = register(project_name="my-app")
 
-# Pass tracer_provider to instrumentor
+# 将 tracer_provider 传递给检测器
 OpenAIInstrumentor().instrument(tracer_provider=tracer_provider)
 
-# Now import and use the SDK
+# 现在导入并使用 SDK
 from openai import OpenAI
 client = OpenAI()
 ```
 
-### Duplicate Traces
+### 重复追踪
 
-**Problem**: Same trace appearing multiple times
+**问题**：同一条追踪出现多次
 
-**Fix**:
+**解决方案**：
 ```python
-# Ensure instrumentor only called once
+# 确保检测器只调用一次
 from openinference.instrumentation.openai import OpenAIInstrumentor
 
-# Check if already instrumented
+# 检查是否已检测
 if not OpenAIInstrumentor().is_instrumented:
     OpenAIInstrumentor().instrument(tracer_provider=tracer_provider)
 ```
 
-## Evaluation Issues
+## 评估问题
 
-### Evaluator Returns None
+### 评估器返回 None
 
-**Error**: `AttributeError: 'NoneType' object has no attribute`
+**错误**：`AttributeError: 'NoneType' object has no attribute`
 
-**Fix**:
+**解决方案**：
 ```python
 from phoenix.evals import OpenAIModel, llm_classify
 
-# Ensure model is properly configured
+# 确保模型正确配置
 eval_model = OpenAIModel(
     model="gpt-4o",
-    api_key=os.environ.get("OPENAI_API_KEY")  # Explicit key
+    api_key=os.environ.get("OPENAI_API_KEY")  # 显式指定 key
 )
 
-# Add error handling
+# 添加错误处理
 try:
     result = llm_classify(
         model=eval_model,
@@ -227,27 +227,27 @@ try:
         rails=["good", "bad"]
     )
 except Exception as e:
-    print(f"Evaluation failed: {e}")
+    print(f"评估失败：{e}")
     result = None
 ```
 
-### Rate Limiting During Evaluation
+### 评估期间被限流
 
-**Error**: `RateLimitError: Rate limit exceeded`
+**错误**：`RateLimitError: Rate limit exceeded`
 
-**Fix**:
+**解决方案**：
 ```python
 from phoenix.evals import run_evals
 import time
 
-# Reduce concurrency
+# 降低并发
 eval_results = run_evals(
     dataframe=spans_df,
     evaluators=[evaluator],
-    concurrency=2  # Lower concurrency
+    concurrency=2  # 较低的并发
 )
 
-# Or add retry logic
+# 或添加重试逻辑
 from tenacity import retry, wait_exponential
 
 @retry(wait=wait_exponential(multiplier=1, min=4, max=60))
@@ -255,284 +255,284 @@ def evaluate_with_retry(input_text, output_text):
     return evaluator.evaluate(input_text, output_text)
 ```
 
-### Evaluation Results Not Logging
+### 评估结果未记录
 
-**Problem**: Evaluations complete but don't appear in Phoenix
+**问题**：评估完成但没有出现在 Phoenix 中
 
-**Fix**:
+**解决方案**：
 ```python
 from phoenix import Client
 
 client = Client()
 
-# Ensure results are logged correctly
+# 确保结果正确记录
 eval_results = run_evals(
     dataframe=spans_df,
     evaluators=[evaluator]
 )
 
-# Explicitly log evaluations
+# 显式记录评估
 client.log_evaluations(
     project_name="my-app",
     evaluations=eval_results
 )
 ```
 
-## Client Issues
+## 客户端问题
 
-### Connection Refused
+### 连接被拒绝
 
-**Error**: `ConnectionRefusedError: [Errno 111] Connection refused`
+**错误**：`ConnectionRefusedError: [Errno 111] Connection refused`
 
-**Fix**:
+**解决方案**：
 ```python
 from phoenix import Client
 
-# Verify Phoenix is running
+# 验证 Phoenix 正在运行
 import requests
 try:
     response = requests.get("http://localhost:6006/healthz")
-    print(f"Phoenix status: {response.status_code}")
+    print(f"Phoenix 状态：{response.status_code}")
 except:
-    print("Phoenix not running")
+    print("Phoenix 未运行")
 
-# Use correct endpoint
-client = Client(endpoint="http://localhost:6006")  # No /v1 for client
+# 使用正确的端点
+client = Client(endpoint="http://localhost:6006")  # 客户端不需要 /v1
 ```
 
-### Authentication Failed
+### 认证失败
 
-**Error**: `401 Unauthorized`
+**错误**：`401 Unauthorized`
 
-**Fix**:
+**解决方案**：
 ```python
 from phoenix import Client
 
-# If auth is enabled, provide API key
+# 如果启用了认证，提供 API key
 client = Client(
     endpoint="http://localhost:6006",
-    api_key="your-api-key"  # Or use headers
+    api_key="your-api-key"  # 或使用 headers
 )
 
-# Or set environment variable
+# 或设置环境变量
 import os
 os.environ["PHOENIX_API_KEY"] = "your-api-key"
 client = Client()
 ```
 
-### Timeout Errors
+### 超时错误
 
-**Error**: `TimeoutError: Connection timed out`
+**错误**：`TimeoutError: Connection timed out`
 
-**Fix**:
+**解决方案**：
 ```python
 from phoenix import Client
 
-# Increase timeout
+# 增加超时时间
 client = Client(
     endpoint="http://localhost:6006",
-    timeout=60  # Seconds
+    timeout=60  # 秒
 )
 
-# For large queries, use pagination
+# 对于大型查询，使用分页
 spans_df = client.get_spans_dataframe(
     project_name="my-app",
-    limit=100,  # Smaller batches
+    limit=100,  # 较小的批次
     offset=0
 )
 ```
 
-## Database Issues
+## 数据库问题
 
-### PostgreSQL Connection Issues
+### PostgreSQL 连接问题
 
-**Error**: `psycopg2.OperationalError: FATAL: password authentication failed`
+**错误**：`psycopg2.OperationalError: FATAL: password authentication failed`
 
-**Fix**:
+**解决方案**：
 ```bash
-# Verify credentials
+# 验证凭据
 psql "postgresql://user:pass@host:5432/phoenix"
 
-# Check database exists
+# 检查数据库是否存在
 psql -h host -U user -c "SELECT datname FROM pg_database"
 
-# Ensure correct URL format
+# 确保正确的 URL 格式
 export PHOENIX_SQL_DATABASE_URL="postgresql://user:pass@host:5432/phoenix"
 ```
 
-### Migration Errors
+### 迁移错误
 
-**Error**: `alembic.util.exc.CommandError: Can't locate revision`
+**错误**：`alembic.util.exc.CommandError: Can't locate revision`
 
-**Fix**:
+**解决方案**：
 ```bash
-# Reset migrations (WARNING: data loss)
-# For development only
+# 重置迁移（警告：数据丢失）
+# 仅用于开发环境
 rm -rf $PHOENIX_WORKING_DIR/phoenix.db
 
-# Restart Phoenix - will create fresh database
+# 重启 Phoenix - 将创建新的数据库
 phoenix serve
 ```
 
-### SQLite Lock Errors
+### SQLite 锁定错误
 
-**Error**: `sqlite3.OperationalError: database is locked`
+**错误**：`sqlite3.OperationalError: database is locked`
 
-**Fix**:
+**解决方案**：
 ```python
-# Ensure only one Phoenix instance
-# Kill other Phoenix processes
+# 确保只有一个 Phoenix 实例
+# 终止其他 Phoenix 进程
 pkill -f "phoenix serve"
 
-# Or use PostgreSQL for concurrent access
+# 或使用 PostgreSQL 进行并发访问
 export PHOENIX_SQL_DATABASE_URL="postgresql://..."
 ```
 
-## UI Issues
+## UI 问题
 
-### UI Not Loading
+### UI 不加载
 
-**Problem**: Phoenix server running but UI blank
+**问题**：Phoenix 服务器运行但 UI 空白
 
-**Fix**:
+**解决方案**：
 ```bash
-# Check if static files are served
+# 检查静态文件是否被服务
 curl http://localhost:6006/
 
-# Verify server logs
+# 验证服务器日志
 phoenix serve --log-level debug
 
-# Clear browser cache and try incognito mode
+# 清除浏览器缓存并尝试隐身模式
 ```
 
-### Graphs Not Rendering
+### 图表不渲染
 
-**Problem**: Dashboard shows but charts are empty
+**问题**：仪表板显示但图表为空
 
-**Fix**:
+**解决方案**：
 ```python
-# Verify data exists
+# 验证数据存在
 from phoenix import Client
 client = Client()
 
 spans = client.get_spans_dataframe(project_name="my-app")
-print(f"Found {len(spans)} spans")
+print(f"找到 {len(spans)} 个 span")
 
-# Check project name matches
+# 检查项目名称是否匹配
 projects = client.list_projects()
-print(f"Available projects: {[p.name for p in projects]}")
+print(f"可用项目：{[p.name for p in projects]}")
 ```
 
-## Performance Issues
+## 性能问题
 
-### Slow Query Performance
+### 查询性能慢
 
-**Problem**: Getting spans takes too long
+**问题**：获取 span 时间过长
 
-**Fix**:
+**解决方案**：
 ```python
-# Use filters to reduce data
+# 使用过滤器减少数据
 spans_df = client.get_spans_dataframe(
     project_name="my-app",
-    filter_condition="span_kind == 'LLM'",  # Filter
-    limit=1000,  # Limit results
-    start_time=datetime.now() - timedelta(days=1)  # Time range
+    filter_condition="span_kind == 'LLM'",  # 过滤
+    limit=1000,  # 限制结果
+    start_time=datetime.now() - timedelta(days=1)  # 时间范围
 )
 ```
 
-### High Memory Usage
+### 内存使用高
 
-**Problem**: Phoenix using too much memory
+**问题**：Phoenix 使用过多内存
 
-**Fix**:
+**解决方案**：
 ```bash
-# For production, use PostgreSQL instead of SQLite
+# 对于生产环境，使用 PostgreSQL 而不是 SQLite
 export PHOENIX_SQL_DATABASE_URL="postgresql://..."
 
-# Set data retention
+# 设置数据保留
 export PHOENIX_TRACE_RETENTION_DAYS=30
 
-# Or manually clean old data
+# 或手动清理旧数据
 ```
 
-### Slow Trace Ingestion
+### 追踪摄入慢
 
-**Problem**: Traces taking long to appear
+**问题**：追踪显示需要很长时间
 
-**Fix**:
+**解决方案**：
 ```python
-# Check if bulk inserter is backing up
-# Look for warnings in Phoenix logs
+# 检查批量插入器是否积压
+# 在 Phoenix 日志中查找警告
 
-# Reduce trace volume
+# 减少追踪量
 from phoenix.otel import register
 
 tracer_provider = register(
     project_name="my-app",
-    # Sample traces
-    sampler=TraceIdRatioBased(0.1)  # 10% sampling
+    # 采样追踪
+    sampler=TraceIdRatioBased(0.1)  # 10% 采样
 )
 ```
 
-## Debugging Tips
+## 调试技巧
 
-### Enable Debug Logging
+### 启用调试日志
 
 ```python
 import logging
 
-# Phoenix debug logging
+# Phoenix 调试日志
 logging.getLogger("phoenix").setLevel(logging.DEBUG)
 
-# OpenTelemetry debug logging
+# OpenTelemetry 调试日志
 logging.getLogger("opentelemetry").setLevel(logging.DEBUG)
 ```
 
-### Verify Configuration
+### 验证配置
 
 ```python
 import os
 
-print("Phoenix Configuration:")
-print(f"  PHOENIX_PORT: {os.environ.get('PHOENIX_PORT', '6006')}")
-print(f"  PHOENIX_HOST: {os.environ.get('PHOENIX_HOST', '127.0.0.1')}")
-print(f"  PHOENIX_SQL_DATABASE_URL: {'SET' if os.environ.get('PHOENIX_SQL_DATABASE_URL') else 'NOT SET'}")
-print(f"  PHOENIX_ENABLE_AUTH: {os.environ.get('PHOENIX_ENABLE_AUTH', 'false')}")
+print("Phoenix 配置：")
+print(f"  PHOENIX_PORT：{os.environ.get('PHOENIX_PORT', '6006')}")
+print(f"  PHOENIX_HOST：{os.environ.get('PHOENIX_HOST', '127.0.0.1')}")
+print(f"  PHOENIX_SQL_DATABASE_URL：{'已设置' if os.environ.get('PHOENIX_SQL_DATABASE_URL') else '未设置'}")
+print(f"  PHOENIX_ENABLE_AUTH：{os.environ.get('PHOENIX_ENABLE_AUTH', 'false')}")
 ```
 
-### Test Basic Connectivity
+### 测试基本连接
 
 ```python
 import requests
 
-# Test Phoenix server
+# 测试 Phoenix 服务器
 try:
     r = requests.get("http://localhost:6006/healthz")
-    print(f"Health check: {r.status_code}")
+    print(f"健康检查：{r.status_code}")
 except Exception as e:
-    print(f"Failed to connect: {e}")
+    print(f"连接失败：{e}")
 
-# Test OTLP endpoint
+# 测试 OTLP 端点
 try:
     r = requests.post("http://localhost:6006/v1/traces", json={})
-    print(f"OTLP endpoint: {r.status_code}")
+    print(f"OTLP 端点：{r.status_code}")
 except Exception as e:
-    print(f"OTLP failed: {e}")
+    print(f"OTLP 失败：{e}")
 ```
 
-## Getting Help
+## 获取帮助
 
-1. **Documentation**: https://docs.arize.com/phoenix
-2. **GitHub Issues**: https://github.com/Arize-ai/phoenix/issues
-3. **Discord**: https://discord.gg/arize
-4. **Stack Overflow**: Tag `arize-phoenix`
+1. **文档**：https://docs.arize.com/phoenix
+2. **GitHub Issues**：https://github.com/Arize-ai/phoenix/issues
+3. **Discord**：https://discord.gg/arize
+4. **Stack Overflow**：标签 `arize-phoenix`
 
-### Reporting Issues
+### 报告问题
 
-Include:
-- Phoenix version: `pip show arize-phoenix`
-- Python version: `python --version`
-- Full error traceback
-- Minimal reproducible code
-- Environment (local, Docker, Kubernetes)
-- Database type (SQLite/PostgreSQL)
+请包含：
+- Phoenix 版本：`pip show arize-phoenix`
+- Python 版本：`python --version`
+- 完整的错误堆栈跟踪
+- 最小可复现代码
+- 环境（本地、Docker、Kubernetes）
+- 数据库类型（SQLite/PostgreSQL）

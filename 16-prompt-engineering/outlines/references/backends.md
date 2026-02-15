@@ -1,61 +1,61 @@
-# Backend Configuration Guide
+# 后端配置指南
 
-Complete guide to configuring Outlines with different model backends.
+使用不同模型后端配置 Outlines 的完整指南。
 
-## Table of Contents
-- Local Models (Transformers, llama.cpp, vLLM)
-- API Models (OpenAI)
-- Performance Comparison
-- Configuration Examples
-- Production Deployment
+## 目录
+- 本地模型（Transformers、llama.cpp、vLLM）
+- API 模型（OpenAI）
+- 性能比较
+- 配置示例
+- 生产部署
 
-## Transformers (Hugging Face)
+## Transformers（Hugging Face）
 
-### Basic Setup
+### 基本设置
 
 ```python
 import outlines
 
-# Load model from Hugging Face
+# 从 Hugging Face 加载模型
 model = outlines.models.transformers("microsoft/Phi-3-mini-4k-instruct")
 
-# Use with generator
+# 配合生成器使用
 generator = outlines.generate.json(model, YourModel)
 result = generator("Your prompt")
 ```
 
-### GPU Configuration
+### GPU 配置
 
 ```python
-# Use CUDA GPU
+# 使用 CUDA GPU
 model = outlines.models.transformers(
     "microsoft/Phi-3-mini-4k-instruct",
     device="cuda"
 )
 
-# Use specific GPU
+# 使用特定 GPU
 model = outlines.models.transformers(
     "microsoft/Phi-3-mini-4k-instruct",
     device="cuda:0"  # GPU 0
 )
 
-# Use CPU
+# 使用 CPU
 model = outlines.models.transformers(
     "microsoft/Phi-3-mini-4k-instruct",
     device="cpu"
 )
 
-# Use Apple Silicon MPS
+# 使用 Apple Silicon MPS
 model = outlines.models.transformers(
     "microsoft/Phi-3-mini-4k-instruct",
     device="mps"
 )
 ```
 
-### Advanced Configuration
+### 高级配置
 
 ```python
-# FP16 for faster inference
+# FP16 更快推理
 model = outlines.models.transformers(
     "microsoft/Phi-3-mini-4k-instruct",
     device="cuda",
@@ -64,7 +64,7 @@ model = outlines.models.transformers(
     }
 )
 
-# 8-bit quantization (less memory)
+# 8 位量化（更少内存）
 model = outlines.models.transformers(
     "microsoft/Phi-3-mini-4k-instruct",
     device="cuda",
@@ -74,7 +74,7 @@ model = outlines.models.transformers(
     }
 )
 
-# 4-bit quantization (even less memory)
+# 4 位量化（更少内存）
 model = outlines.models.transformers(
     "meta-llama/Llama-3.1-70B-Instruct",
     device="cuda",
@@ -85,54 +85,54 @@ model = outlines.models.transformers(
     }
 )
 
-# Multi-GPU
+# 多 GPU
 model = outlines.models.transformers(
     "meta-llama/Llama-3.1-70B-Instruct",
     device="cuda",
     model_kwargs={
-        "device_map": "auto",  # Automatic GPU distribution
-        "max_memory": {0: "40GB", 1: "40GB"}  # Per-GPU limits
+        "device_map": "auto",  # 自动 GPU 分配
+        "max_memory": {0: "40GB", 1: "40GB"}  # 每 GPU 限制
     }
 )
 ```
 
-### Popular Models
+### 热门模型
 
 ```python
-# Phi-4 (Microsoft)
+# Phi-4（微软）
 model = outlines.models.transformers("microsoft/Phi-4-mini-instruct")
 model = outlines.models.transformers("microsoft/Phi-3-medium-4k-instruct")
 
-# Llama 3.1 (Meta)
+# Llama 3.1（Meta）
 model = outlines.models.transformers("meta-llama/Llama-3.1-8B-Instruct")
 model = outlines.models.transformers("meta-llama/Llama-3.1-70B-Instruct")
 model = outlines.models.transformers("meta-llama/Llama-3.1-405B-Instruct")
 
-# Mistral (Mistral AI)
+# Mistral（Mistral AI）
 model = outlines.models.transformers("mistralai/Mistral-7B-Instruct-v0.3")
 model = outlines.models.transformers("mistralai/Mixtral-8x7B-Instruct-v0.1")
 model = outlines.models.transformers("mistralai/Mixtral-8x22B-Instruct-v0.1")
 
-# Qwen (Alibaba)
+# Qwen（阿里巴巴）
 model = outlines.models.transformers("Qwen/Qwen2.5-7B-Instruct")
 model = outlines.models.transformers("Qwen/Qwen2.5-14B-Instruct")
 model = outlines.models.transformers("Qwen/Qwen2.5-72B-Instruct")
 
-# Gemma (Google)
+# Gemma（Google）
 model = outlines.models.transformers("google/gemma-2-9b-it")
 model = outlines.models.transformers("google/gemma-2-27b-it")
 
-# Llava (Vision)
+# Llava（视觉）
 model = outlines.models.transformers("llava-hf/llava-v1.6-mistral-7b-hf")
 ```
 
-### Custom Model Loading
+### 自定义模型加载
 
 ```python
 from transformers import AutoTokenizer, AutoModelForCausalLM
 import outlines
 
-# Load model manually
+# 手动加载模型
 tokenizer = AutoTokenizer.from_pretrained("your-model")
 model_hf = AutoModelForCausalLM.from_pretrained(
     "your-model",
@@ -140,7 +140,7 @@ model_hf = AutoModelForCausalLM.from_pretrained(
     torch_dtype="float16"
 )
 
-# Use with Outlines
+# 配合 Outlines 使用
 model = outlines.models.transformers(
     model=model_hf,
     tokenizer=tokenizer
@@ -149,98 +149,98 @@ model = outlines.models.transformers(
 
 ## llama.cpp
 
-### Basic Setup
+### 基本设置
 
 ```python
 import outlines
 
-# Load GGUF model
+# 加载 GGUF 模型
 model = outlines.models.llamacpp(
     "./models/llama-3.1-8b-instruct.Q4_K_M.gguf",
-    n_ctx=4096  # Context window
+    n_ctx=4096  # 上下文窗口
 )
 
-# Use with generator
+# 配合生成器使用
 generator = outlines.generate.json(model, YourModel)
 ```
 
-### GPU Configuration
+### GPU 配置
 
 ```python
-# CPU only
+# 仅 CPU
 model = outlines.models.llamacpp(
     "./models/model.gguf",
     n_ctx=4096,
-    n_threads=8  # Use 8 CPU threads
+    n_threads=8  # 使用 8 个 CPU 线程
 )
 
-# GPU offload (partial)
+# 部分卸载到 GPU
 model = outlines.models.llamacpp(
     "./models/model.gguf",
     n_ctx=4096,
-    n_gpu_layers=35,  # Offload 35 layers to GPU
-    n_threads=4       # CPU threads for remaining layers
+    n_gpu_layers=35,  # 卸载 35 层到 GPU
+    n_threads=4       # 剩余层的 CPU 线程
 )
 
-# Full GPU offload
+# 完全 GPU 卸载
 model = outlines.models.llamacpp(
     "./models/model.gguf",
     n_ctx=8192,
-    n_gpu_layers=-1  # All layers on GPU
+    n_gpu_layers=-1  # 所有层在 GPU 上
 )
 ```
 
-### Advanced Configuration
+### 高级配置
 
 ```python
 model = outlines.models.llamacpp(
     "./models/llama-3.1-8b.Q4_K_M.gguf",
-    n_ctx=8192,          # Context window (tokens)
-    n_gpu_layers=35,     # GPU layers
-    n_threads=8,         # CPU threads
-    n_batch=512,         # Batch size for prompt processing
-    use_mmap=True,       # Memory-map model file (faster loading)
-    use_mlock=False,     # Lock model in RAM (prevents swapping)
-    seed=42,             # Random seed for reproducibility
-    verbose=False        # Suppress verbose output
+    n_ctx=8192,          # 上下文窗口（token）
+    n_gpu_layers=35,     # GPU 层数
+    n_threads=8,         # CPU 线程
+    n_batch=512,         # 提示词处理的批次大小
+    use_mmap=True,       # 内存映射模型文件（加载更快）
+    use_mlock=False,     # 将模型锁定在 RAM 中（防止交换）
+    seed=42,             # 可重复性的随机种子
+    verbose=False        # 抑制详细输出
 )
 ```
 
-### Quantization Formats
+### 量化格式
 
 ```python
-# Q4_K_M (4-bit, recommended for most cases)
-# - Size: ~4.5GB for 7B model
-# - Quality: Good
-# - Speed: Fast
+# Q4_K_M（4 位，大多数情况推荐）
+# - 大小：7B 模型约 4.5GB
+# - 质量：良好
+# - 速度：快
 model = outlines.models.llamacpp("./models/model.Q4_K_M.gguf")
 
-# Q5_K_M (5-bit, better quality)
-# - Size: ~5.5GB for 7B model
-# - Quality: Very good
-# - Speed: Slightly slower than Q4
+# Q5_K_M（5 位，质量更好）
+# - 大小：7B 模型约 5.5GB
+# - 质量：很好
+# - 速度：比 Q4 稍慢
 model = outlines.models.llamacpp("./models/model.Q5_K_M.gguf")
 
-# Q6_K (6-bit, high quality)
-# - Size: ~6.5GB for 7B model
-# - Quality: Excellent
-# - Speed: Slower than Q5
+# Q6_K（6 位，高质量）
+# - 大小：7B 模型约 6.5GB
+# - 质量：优秀
+# - 速度：比 Q5 慢
 model = outlines.models.llamacpp("./models/model.Q6_K.gguf")
 
-# Q8_0 (8-bit, near-original quality)
-# - Size: ~8GB for 7B model
-# - Quality: Near FP16
-# - Speed: Slower than Q6
+# Q8_0（8 位，接近原始质量）
+# - 大小：7B 模型约 8GB
+# - 质量：接近 FP16
+# - 速度：比 Q6 慢
 model = outlines.models.llamacpp("./models/model.Q8_0.gguf")
 
-# F16 (16-bit float, original quality)
-# - Size: ~14GB for 7B model
-# - Quality: Original
-# - Speed: Slowest
+# F16（16 位浮点，原始质量）
+# - 大小：7B 模型约 14GB
+# - 质量：原始
+# - 速度：最慢
 model = outlines.models.llamacpp("./models/model.F16.gguf")
 ```
 
-### Popular GGUF Models
+### 热门 GGUF 模型
 
 ```python
 # Llama 3.1
@@ -257,86 +257,86 @@ model = outlines.models.llamacpp("phi-4-mini-instruct.Q4_K_M.gguf")
 model = outlines.models.llamacpp("qwen2.5-7b-instruct.Q4_K_M.gguf")
 ```
 
-### Apple Silicon Optimization
+### Apple Silicon 优化
 
 ```python
-# Optimized for M1/M2/M3 Macs
+# 为 M1/M2/M3 Mac 优化
 model = outlines.models.llamacpp(
     "./models/llama-3.1-8b.Q4_K_M.gguf",
     n_ctx=4096,
-    n_gpu_layers=-1,  # Use Metal GPU acceleration
-    use_mmap=True,    # Efficient memory mapping
-    n_threads=8       # Use performance cores
+    n_gpu_layers=-1,  # 使用 Metal GPU 加速
+    use_mmap=True,    # 高效内存映射
+    n_threads=8       # 使用性能核心
 )
 ```
 
-## vLLM (Production)
+## vLLM（生产）
 
-### Basic Setup
+### 基本设置
 
 ```python
 import outlines
 
-# Load model with vLLM
+# 使用 vLLM 加载模型
 model = outlines.models.vllm("meta-llama/Llama-3.1-8B-Instruct")
 
-# Use with generator
+# 配合生成器使用
 generator = outlines.generate.json(model, YourModel)
 ```
 
-### Single GPU
+### 单 GPU
 
 ```python
 model = outlines.models.vllm(
     "meta-llama/Llama-3.1-8B-Instruct",
-    gpu_memory_utilization=0.9,  # Use 90% of GPU memory
-    max_model_len=4096          # Max sequence length
+    gpu_memory_utilization=0.9,  # 使用 90% GPU 内存
+    max_model_len=4096          # 最大序列长度
 )
 ```
 
-### Multi-GPU
+### 多 GPU
 
 ```python
-# Tensor parallelism (split model across GPUs)
+# 张量并行（跨 GPU 分割模型）
 model = outlines.models.vllm(
     "meta-llama/Llama-3.1-70B-Instruct",
-    tensor_parallel_size=4,  # Use 4 GPUs
+    tensor_parallel_size=4,  # 使用 4 个 GPU
     gpu_memory_utilization=0.9
 )
 
-# Pipeline parallelism (rare, for very large models)
+# 流水线并行（罕见，用于超大模型）
 model = outlines.models.vllm(
     "meta-llama/Llama-3.1-405B-Instruct",
-    pipeline_parallel_size=8,  # 8-GPU pipeline
-    tensor_parallel_size=4     # 4-GPU tensor split
-    # Total: 32 GPUs
+    pipeline_parallel_size=8,  # 8-GPU 流水线
+    tensor_parallel_size=4     # 4-GPU 张量分割
+    # 总计：32 个 GPU
 )
 ```
 
-### Quantization
+### 量化
 
 ```python
-# AWQ quantization (4-bit)
+# AWQ 量化（4 位）
 model = outlines.models.vllm(
     "meta-llama/Llama-3.1-8B-Instruct",
     quantization="awq",
     dtype="float16"
 )
 
-# GPTQ quantization (4-bit)
+# GPTQ 量化（4 位）
 model = outlines.models.vllm(
     "meta-llama/Llama-3.1-8B-Instruct",
     quantization="gptq"
 )
 
-# SqueezeLLM quantization
+# SqueezeLLM 量化
 model = outlines.models.vllm(
     "meta-llama/Llama-3.1-8B-Instruct",
     quantization="squeezellm"
 )
 ```
 
-### Advanced Configuration
+### 高级配置
 
 ```python
 model = outlines.models.vllm(
@@ -344,65 +344,65 @@ model = outlines.models.vllm(
     tensor_parallel_size=1,
     gpu_memory_utilization=0.9,
     max_model_len=8192,
-    max_num_seqs=256,           # Max concurrent sequences
-    max_num_batched_tokens=8192, # Max tokens per batch
+    max_num_seqs=256,           # 最大并发序列
+    max_num_batched_tokens=8192, # 每批次最大 token
     dtype="float16",
     trust_remote_code=True,
-    enforce_eager=False,        # Use CUDA graphs (faster)
-    swap_space=4                # CPU swap space (GB)
+    enforce_eager=False,        # 使用 CUDA graphs（更快）
+    swap_space=4                # CPU 交换空间（GB）
 )
 ```
 
-### Batch Processing
+### 批量处理
 
 ```python
-# vLLM optimized for high-throughput batch processing
+# vLLM 针对高吞吐量批量处理优化
 model = outlines.models.vllm(
     "meta-llama/Llama-3.1-8B-Instruct",
-    max_num_seqs=128  # Process 128 sequences in parallel
+    max_num_seqs=128  # 并行处理 128 个序列
 )
 
 generator = outlines.generate.json(model, YourModel)
 
-# Process many prompts efficiently
+# 高效处理多个提示词
 prompts = ["prompt1", "prompt2", ..., "prompt100"]
 results = [generator(p) for p in prompts]
-# vLLM automatically batches and optimizes
+# vLLM 自动批处理和优化
 ```
 
-## OpenAI (Limited Support)
+## OpenAI（有限支持）
 
-### Basic Setup
+### 基本设置
 
 ```python
 import outlines
 
-# Basic OpenAI support
+# 基本 OpenAI 支持
 model = outlines.models.openai("gpt-4o-mini", api_key="your-api-key")
 
-# Use with generator
+# 配合生成器使用
 generator = outlines.generate.json(model, YourModel)
 result = generator("Your prompt")
 ```
 
-### Configuration
+### 配置
 
 ```python
 model = outlines.models.openai(
     "gpt-4o-mini",
-    api_key="your-api-key",  # Or set OPENAI_API_KEY env var
+    api_key="your-api-key",  # 或设置 OPENAI_API_KEY 环境变量
     max_tokens=2048,
     temperature=0.7
 )
 ```
 
-### Available Models
+### 可用模型
 
 ```python
-# GPT-4o (latest)
+# GPT-4o（最新）
 model = outlines.models.openai("gpt-4o")
 
-# GPT-4o Mini (cost-effective)
+# GPT-4o Mini（性价比高）
 model = outlines.models.openai("gpt-4o-mini")
 
 # GPT-4 Turbo
@@ -412,82 +412,82 @@ model = outlines.models.openai("gpt-4-turbo")
 model = outlines.models.openai("gpt-3.5-turbo")
 ```
 
-**Note**: OpenAI support is limited compared to local models. Some advanced features may not work.
+**注意**：与本地模型相比，OpenAI 支持有限。某些高级功能可能无法使用。
 
-## Backend Comparison
+## 后端比较
 
-### Feature Matrix
+### 功能矩阵
 
-| Feature | Transformers | llama.cpp | vLLM | OpenAI |
+| 功能 | Transformers | llama.cpp | vLLM | OpenAI |
 |---------|-------------|-----------|------|--------|
-| Structured Generation | ✅ Full | ✅ Full | ✅ Full | ⚠️ Limited |
-| FSM Optimization | ✅ Yes | ✅ Yes | ✅ Yes | ❌ No |
-| GPU Support | ✅ Yes | ✅ Yes | ✅ Yes | N/A |
-| Multi-GPU | ✅ Yes | ✅ Yes | ✅ Yes | N/A |
-| Quantization | ✅ Yes | ✅ Yes | ✅ Yes | N/A |
-| High Throughput | ⚠️ Medium | ⚠️ Medium | ✅ Excellent | ⚠️ API-limited |
-| Setup Difficulty | Easy | Medium | Medium | Easy |
-| Cost | Hardware | Hardware | Hardware | API usage |
+| 结构化生成 | 完整支持 | 完整支持 | 完整支持 | 有限支持 |
+| FSM 优化 | 支持 | 支持 | 支持 | 不支持 |
+| GPU 支持 | 支持 | 支持 | 支持 | 不适用 |
+| 多 GPU | 支持 | 支持 | 支持 | 不适用 |
+| 量化 | 支持 | 支持 | 支持 | 不适用 |
+| 高吞吐量 | 中等 | 中等 | 优秀 | API 限制 |
+| 设置难度 | 简单 | 中 | 中 | 简单 |
+| 成本 | 硬件 | 硬件 | 硬件 | API 使用 |
 
-### Performance Characteristics
+### 性能特征
 
-**Transformers:**
-- **Latency**: 50-200ms (single request, GPU)
-- **Throughput**: 10-50 tokens/sec (depends on hardware)
-- **Memory**: 2-4GB per 1B parameters (FP16)
-- **Best for**: Development, small-scale deployment, flexibility
+**Transformers：**
+- **延迟**：50-200ms（单请求，GPU）
+- **吞吐量**：10-50 token/秒（取决于硬件）
+- **内存**：每 1B 参数 2-4GB（FP16）
+- **最适合**：开发、小规模部署、灵活性
 
-**llama.cpp:**
-- **Latency**: 30-150ms (single request)
-- **Throughput**: 20-150 tokens/sec (depends on quantization)
-- **Memory**: 0.5-2GB per 1B parameters (Q4-Q8)
-- **Best for**: CPU inference, Apple Silicon, edge deployment, low memory
+**llama.cpp：**
+- **延迟**：30-150ms（单请求）
+- **吞吐量**：20-150 token/秒（取决于量化）
+- **内存**：每 1B 参数 0.5-2GB（Q4-Q8）
+- **最适合**：CPU 推理、Apple Silicon、边缘部署、低内存
 
-**vLLM:**
-- **Latency**: 30-100ms (single request)
-- **Throughput**: 100-1000+ tokens/sec (batch processing)
-- **Memory**: 2-4GB per 1B parameters (FP16)
-- **Best for**: Production, high-throughput, batch processing, serving
+**vLLM：**
+- **延迟**：30-100ms（单请求）
+- **吞吐量**：100-1000+ token/秒（批量处理）
+- **内存**：每 1B 参数 2-4GB（FP16）
+- **最适合**：生产、高吞吐量、批量处理、服务
 
-**OpenAI:**
-- **Latency**: 200-500ms (API call)
-- **Throughput**: API rate limits
-- **Memory**: N/A (cloud-based)
-- **Best for**: Quick prototyping, no infrastructure
+**OpenAI：**
+- **延迟**：200-500ms（API 调用）
+- **吞吐量**：API 速率限制
+- **内存**：不适用（云端）
+- **最适合**：快速原型、无基础设施
 
-### Memory Requirements
+### 内存需求
 
-**7B Model:**
-- FP16: ~14GB
-- 8-bit: ~7GB
-- 4-bit: ~4GB
-- Q4_K_M (GGUF): ~4.5GB
+**7B 模型：**
+- FP16：约 14GB
+- 8 位：约 7GB
+- 4 位：约 4GB
+- Q4_K_M（GGUF）：约 4.5GB
 
-**13B Model:**
-- FP16: ~26GB
-- 8-bit: ~13GB
-- 4-bit: ~7GB
-- Q4_K_M (GGUF): ~8GB
+**13B 模型：**
+- FP16：约 26GB
+- 8 位：约 13GB
+- 4 位：约 7GB
+- Q4_K_M（GGUF）：约 8GB
 
-**70B Model:**
-- FP16: ~140GB (multi-GPU)
-- 8-bit: ~70GB (multi-GPU)
-- 4-bit: ~35GB (single A100/H100)
-- Q4_K_M (GGUF): ~40GB
+**70B 模型：**
+- FP16：约 140GB（多 GPU）
+- 8 位：约 70GB（多 GPU）
+- 4 位：约 35GB（单 A100/H100）
+- Q4_K_M（GGUF）：约 40GB
 
-## Performance Tuning
+## 性能调优
 
-### Transformers Optimization
+### Transformers 优化
 
 ```python
-# Use FP16
+# 使用 FP16
 model = outlines.models.transformers(
     "meta-llama/Llama-3.1-8B-Instruct",
     device="cuda",
     model_kwargs={"torch_dtype": "float16"}
 )
 
-# Use flash attention (2-4x faster)
+# 使用 flash attention（2-4 倍更快）
 model = outlines.models.transformers(
     "meta-llama/Llama-3.1-8B-Instruct",
     device="cuda",
@@ -497,7 +497,7 @@ model = outlines.models.transformers(
     }
 )
 
-# Use 8-bit quantization (2x less memory)
+# 使用 8 位量化（2 倍内存减少）
 model = outlines.models.transformers(
     "meta-llama/Llama-3.1-8B-Instruct",
     device="cuda",
@@ -508,90 +508,90 @@ model = outlines.models.transformers(
 )
 ```
 
-### llama.cpp Optimization
+### llama.cpp 优化
 
 ```python
-# Maximize GPU usage
+# 最大化 GPU 使用
 model = outlines.models.llamacpp(
     "./models/model.Q4_K_M.gguf",
-    n_gpu_layers=-1,  # All layers on GPU
+    n_gpu_layers=-1,  # 所有层在 GPU 上
     n_ctx=8192,
-    n_batch=512       # Larger batch = faster
+    n_batch=512       # 更大批次 = 更快
 )
 
-# Optimize for CPU (Apple Silicon)
+# 为 CPU 优化（Apple Silicon）
 model = outlines.models.llamacpp(
     "./models/model.Q4_K_M.gguf",
     n_ctx=4096,
-    n_threads=8,      # Use all performance cores
+    n_threads=8,      # 使用所有性能核心
     use_mmap=True
 )
 ```
 
-### vLLM Optimization
+### vLLM 优化
 
 ```python
-# High throughput
+# 高吞吐量
 model = outlines.models.vllm(
     "meta-llama/Llama-3.1-8B-Instruct",
-    gpu_memory_utilization=0.95,  # Use 95% of GPU
-    max_num_seqs=256,             # High concurrency
-    enforce_eager=False           # Use CUDA graphs
+    gpu_memory_utilization=0.95,  # 使用 95% GPU
+    max_num_seqs=256,             # 高并发
+    enforce_eager=False           # 使用 CUDA graphs
 )
 
-# Multi-GPU
+# 多 GPU
 model = outlines.models.vllm(
     "meta-llama/Llama-3.1-70B-Instruct",
-    tensor_parallel_size=4,  # 4 GPUs
+    tensor_parallel_size=4,  # 4 个 GPU
     gpu_memory_utilization=0.9
 )
 ```
 
-## Production Deployment
+## 生产部署
 
-### Docker with vLLM
+### Docker 配合 vLLM
 
 ```dockerfile
 FROM vllm/vllm-openai:latest
 
-# Install outlines
+# 安装 outlines
 RUN pip install outlines
 
-# Copy your code
+# 复制代码
 COPY app.py /app/
 
-# Run
+# 运行
 CMD ["python", "/app/app.py"]
 ```
 
-### Environment Variables
+### 环境变量
 
 ```bash
-# Transformers cache
+# Transformers 缓存
 export HF_HOME="/path/to/cache"
 export TRANSFORMERS_CACHE="/path/to/cache"
 
-# GPU selection
+# GPU 选择
 export CUDA_VISIBLE_DEVICES=0,1,2,3
 
-# OpenAI API key
+# OpenAI API 密钥
 export OPENAI_API_KEY="sk-..."
 
-# Disable tokenizers parallelism warning
+# 禁用 tokenizers 并行警告
 export TOKENIZERS_PARALLELISM=false
 ```
 
-### Model Serving
+### 模型服务
 
 ```python
-# Simple HTTP server with vLLM
+# 使用 vLLM 的简单 HTTP 服务器
 import outlines
 from fastapi import FastAPI
 from pydantic import BaseModel
 
 app = FastAPI()
 
-# Load model once at startup
+# 启动时加载一次模型
 model = outlines.models.vllm("meta-llama/Llama-3.1-8B-Instruct")
 
 class User(BaseModel):
@@ -607,9 +607,9 @@ def extract(text: str):
     return result.model_dump()
 ```
 
-## Resources
+## 资源
 
-- **Transformers**: https://huggingface.co/docs/transformers
-- **llama.cpp**: https://github.com/ggerganov/llama.cpp
-- **vLLM**: https://docs.vllm.ai
-- **Outlines**: https://github.com/outlines-dev/outlines
+- **Transformers**：https://huggingface.co/docs/transformers
+- **llama.cpp**：https://github.com/ggerganov/llama.cpp
+- **vLLM**：https://docs.vllm.ai
+- **Outlines**：https://github.com/outlines-dev/outlines

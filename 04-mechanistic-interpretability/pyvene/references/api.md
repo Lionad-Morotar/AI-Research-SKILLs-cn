@@ -1,10 +1,10 @@
-# pyvene API Reference
+# pyvene API 参考
 
 ## IntervenableModel
 
-The core class that wraps PyTorch models for intervention.
+用于包装 PyTorch 模型进行干预的核心类。
 
-### Basic Usage
+### 基本用法
 
 ```python
 import pyvene as pv
@@ -25,23 +25,23 @@ config = pv.IntervenableConfig(
 intervenable = pv.IntervenableModel(config, model)
 ```
 
-### Forward Pass
+### 前向传播
 
 ```python
-# Basic intervention
+# 基本干预
 original_output, intervened_output = intervenable(
     base=base_inputs,
     sources=[source_inputs],
 )
 
-# With unit locations (position-specific)
+# 使用单元位置（特定位置）
 _, outputs = intervenable(
     base=base_inputs,
     sources=[source_inputs],
-    unit_locations={"sources->base": ([[[5]]], [[[5]]])},  # Position 5
+    unit_locations={"sources->base": ([[[5]]], [[[5]]])},  # 位置 5
 )
 
-# Return original output too
+# 同时返回原始输出
 original, intervened = intervenable(
     base=base_inputs,
     sources=[source_inputs],
@@ -49,10 +49,10 @@ original, intervened = intervenable(
 )
 ```
 
-### Generation
+### 生成
 
 ```python
-# Generate with interventions
+# 带干预的生成
 outputs = intervenable.generate(
     base_inputs,
     sources=[source_inputs],
@@ -61,29 +61,29 @@ outputs = intervenable.generate(
 )
 ```
 
-### Saving and Loading
+### 保存与加载
 
 ```python
-# Save locally
+# 本地保存
 intervenable.save("./my_intervention")
 
-# Load
+# 加载
 intervenable = pv.IntervenableModel.load("./my_intervention", model=model)
 
-# Save to HuggingFace
+# 保存到 HuggingFace
 intervenable.save_intervention("username/my-intervention")
 
-# Load from HuggingFace
+# 从 HuggingFace 加载
 intervenable = pv.IntervenableModel.load(
     "username/my-intervention",
     model=model
 )
 ```
 
-### Getting Trainable Parameters
+### 获取可训练参数
 
 ```python
-# For trainable interventions
+# 用于可训练干预
 params = intervenable.get_trainable_parameters()
 optimizer = torch.optim.Adam(params, lr=1e-4)
 ```
@@ -92,9 +92,9 @@ optimizer = torch.optim.Adam(params, lr=1e-4)
 
 ## IntervenableConfig
 
-Configuration container for interventions.
+干预的配置容器。
 
-### Basic Config
+### 基本配置
 
 ```python
 config = pv.IntervenableConfig(
@@ -104,7 +104,7 @@ config = pv.IntervenableConfig(
 )
 ```
 
-### Multiple Interventions
+### 多重干预
 
 ```python
 config = pv.IntervenableConfig(
@@ -120,41 +120,41 @@ config = pv.IntervenableConfig(
 
 ## RepresentationConfig
 
-Specifies a single intervention target.
+指定单个干预目标。
 
-### Parameters
+### 参数
 
-| Parameter | Type | Description |
+| 参数 | 类型 | 描述 |
 |-----------|------|-------------|
-| `layer` | int | Layer index |
-| `component` | str | Component to intervene on |
-| `intervention_type` | type | Intervention class |
-| `unit` | str | Intervention unit ("pos", "h", etc.) |
-| `max_number_of_units` | int | Max units to intervene |
-| `low_rank_dimension` | int | For trainable interventions |
-| `subspace_partition` | list | Dimension ranges |
+| `layer` | int | 层索引 |
+| `component` | str | 要干预的组件 |
+| `intervention_type` | type | 干预类 |
+| `unit` | str | 干预单元（"pos"、"h" 等） |
+| `max_number_of_units` | int | 最大干预单元数 |
+| `low_rank_dimension` | int | 用于可训练干预 |
+| `subspace_partition` | list | 维度范围 |
 
-### Components
+### 组件
 
-| Component | Description |
+| 组件 | 描述 |
 |-----------|-------------|
-| `block_input` | Input to transformer block |
-| `block_output` | Output of transformer block |
-| `mlp_input` | Input to MLP |
-| `mlp_output` | Output of MLP |
-| `mlp_activation` | MLP hidden activations |
-| `attention_input` | Input to attention |
-| `attention_output` | Output of attention |
-| `attention_value_output` | Attention values |
-| `query_output` | Query vectors |
-| `key_output` | Key vectors |
-| `value_output` | Value vectors |
-| `head_attention_value_output` | Per-head values |
+| `block_input` | Transformer 块的输入 |
+| `block_output` | Transformer 块的输出 |
+| `mlp_input` | MLP 的输入 |
+| `mlp_output` | MLP 的输出 |
+| `mlp_activation` | MLP 隐藏层激活 |
+| `attention_input` | 注意力的输入 |
+| `attention_output` | 注意力的输出 |
+| `attention_value_output` | 注意力值 |
+| `query_output` | 查询向量 |
+| `key_output` | 键向量 |
+| `value_output` | 值向量 |
+| `head_attention_value_output` | 每个头的值 |
 
-### Example Configs
+### 配置示例
 
 ```python
-# Position-specific intervention
+# 特定位置干预
 pv.RepresentationConfig(
     layer=5,
     component="block_output",
@@ -163,7 +163,7 @@ pv.RepresentationConfig(
     max_number_of_units=1,
 )
 
-# Trainable low-rank intervention
+# 可训练低秩干预
 pv.RepresentationConfig(
     layer=5,
     component="block_output",
@@ -171,23 +171,23 @@ pv.RepresentationConfig(
     low_rank_dimension=64,
 )
 
-# Subspace intervention
+# 子空间干预
 pv.RepresentationConfig(
     layer=5,
     component="block_output",
     intervention_type=pv.VanillaIntervention,
-    subspace_partition=[[0, 256], [256, 512]],  # First 512 dims split
+    subspace_partition=[[0, 256], [256, 512]],  # 前 512 维分割
 )
 ```
 
 ---
 
-## Intervention Types
+## 干预类型
 
-### Basic Interventions
+### 基本干预
 
 #### VanillaIntervention
-Replaces base activations with source activations.
+用源激活替换基础激活。
 
 ```python
 pv.RepresentationConfig(
@@ -197,7 +197,7 @@ pv.RepresentationConfig(
 ```
 
 #### AdditionIntervention
-Adds source activations to base.
+将源激活添加到基础激活。
 
 ```python
 pv.RepresentationConfig(
@@ -207,7 +207,7 @@ pv.RepresentationConfig(
 ```
 
 #### SubtractionIntervention
-Subtracts source from base.
+从基础激活中减去源激活。
 
 ```python
 pv.RepresentationConfig(
@@ -217,7 +217,7 @@ pv.RepresentationConfig(
 ```
 
 #### ZeroIntervention
-Sets activations to zero (ablation).
+将激活设置为零（消融）。
 
 ```python
 pv.RepresentationConfig(
@@ -227,7 +227,7 @@ pv.RepresentationConfig(
 ```
 
 #### CollectIntervention
-Collects activations without modification.
+收集激活但不修改。
 
 ```python
 config = pv.IntervenableConfig(
@@ -242,13 +242,13 @@ config = pv.IntervenableConfig(
 
 intervenable = pv.IntervenableModel(config, model)
 _, collected = intervenable(base=inputs)
-# collected contains the activations
+# collected 包含激活
 ```
 
-### Trainable Interventions
+### 可训练干预
 
 #### RotatedSpaceIntervention
-Full-rank trainable rotation.
+满秩可训练旋转。
 
 ```python
 pv.RepresentationConfig(
@@ -258,7 +258,7 @@ pv.RepresentationConfig(
 ```
 
 #### LowRankRotatedSpaceIntervention
-Low-rank trainable intervention (DAS).
+低秩可训练干预（DAS）。
 
 ```python
 pv.RepresentationConfig(
@@ -269,7 +269,7 @@ pv.RepresentationConfig(
 ```
 
 #### BoundlessRotatedSpaceIntervention
-Boundless DAS variant.
+无界 DAS 变体。
 
 ```python
 pv.RepresentationConfig(
@@ -279,7 +279,7 @@ pv.RepresentationConfig(
 ```
 
 #### SigmoidMaskIntervention
-Learnable binary mask.
+可学习的二值掩码。
 
 ```python
 pv.RepresentationConfig(
@@ -290,11 +290,11 @@ pv.RepresentationConfig(
 
 ---
 
-## Unit Locations
+## 单元位置
 
-Specify exactly where to intervene.
+精确指定干预位置。
 
-### Format
+### 格式
 
 ```python
 unit_locations = {
@@ -302,40 +302,40 @@ unit_locations = {
 }
 ```
 
-### Examples
+### 示例
 
 ```python
-# Single position
+# 单个位置
 unit_locations = {"sources->base": ([[[5]]], [[[5]]])}
 
-# Multiple positions
+# 多个位置
 unit_locations = {"sources->base": ([[[3, 5, 7]]], [[[3, 5, 7]]])}
 
-# Different source and base positions
+# 不同的源和基础位置
 unit_locations = {"sources->base": ([[[5]]], [[[10]]])}
 ```
 
 ---
 
-## Supported Models
+## 支持的模型
 
-pyvene works with any PyTorch model. Officially tested:
+pyvene 可与任何 PyTorch 模型配合使用。官方测试过的模型：
 
-| Family | Models |
+| 系列 | 模型 |
 |--------|--------|
 | GPT-2 | gpt2, gpt2-medium, gpt2-large, gpt2-xl |
 | LLaMA | llama-7b, llama-2-7b, llama-2-13b |
-| Pythia | pythia-70m to pythia-12b |
+| Pythia | pythia-70m 到 pythia-12b |
 | Mistral | mistral-7b, mixtral-8x7b |
 | Gemma | gemma-2b, gemma-7b |
 | Vision | BLIP, LLaVA |
-| Other | OPT, Phi, Qwen, ESM, Mamba |
+| 其他 | OPT, Phi, Qwen, ESM, Mamba |
 
 ---
 
-## Quick Reference: Common Patterns
+## 快速参考：常用模式
 
-### Activation Patching
+### 激活补丁
 ```python
 config = pv.IntervenableConfig(
     representations=[
@@ -348,17 +348,17 @@ config = pv.IntervenableConfig(
 )
 ```
 
-### Causal Tracing (ROME-style)
+### 因果追踪（ROME 风格）
 ```python
 config = pv.IntervenableConfig(
     representations=[
-        # First corrupt with noise
+        # 首先用噪声破坏
         pv.RepresentationConfig(
             layer=0,
             component="block_input",
             intervention_type=pv.NoiseIntervention,
         ),
-        # Then restore at target layer
+        # 然后在目标层恢复
         pv.RepresentationConfig(
             layer=target_layer,
             component="block_output",
@@ -368,7 +368,7 @@ config = pv.IntervenableConfig(
 )
 ```
 
-### DAS (Distributed Alignment Search)
+### DAS（分布式对齐搜索）
 ```python
 config = pv.IntervenableConfig(
     representations=[
@@ -376,7 +376,7 @@ config = pv.IntervenableConfig(
             layer=layer,
             component="block_output",
             intervention_type=pv.LowRankRotatedSpaceIntervention,
-            low_rank_dimension=1,  # Find 1D causal direction
+            low_rank_dimension=1,  # 寻找 1D 因果方向
         )
     ]
 )

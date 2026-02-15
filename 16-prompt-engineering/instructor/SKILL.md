@@ -1,6 +1,6 @@
 ---
 name: instructor
-description: Extract structured data from LLM responses with Pydantic validation, retry failed extractions automatically, parse complex JSON with type safety, and stream partial results with Instructor - battle-tested structured output library
+description: 使用 Pydantic 验证从大语言模型响应中提取结构化数据，自动重试失败的提取操作，安全解析复杂 JSON，并通过 Instructor 流式传输部分结果——久经考验的结构化输出库
 version: 1.0.0
 author: Orchestra Research
 license: MIT
@@ -8,51 +8,51 @@ tags: [Prompt Engineering, Instructor, Structured Output, Pydantic, Data Extract
 dependencies: [instructor, pydantic, openai, anthropic]
 ---
 
-# Instructor: Structured LLM Outputs
+# Instructor: 结构化大语言模型输出
 
-## When to Use This Skill
+## 何时使用此 Skill
 
-Use Instructor when you need to:
-- **Extract structured data** from LLM responses reliably
-- **Validate outputs** against Pydantic schemas automatically
-- **Retry failed extractions** with automatic error handling
-- **Parse complex JSON** with type safety and validation
-- **Stream partial results** for real-time processing
-- **Support multiple LLM providers** with consistent API
+在以下情况下使用 Instructor：
+- **可靠地从大语言模型响应中提取结构化数据**
+- **自动根据 Pydantic 模式验证输出**
+- **通过自动错误处理重试失败的提取操作**
+- **安全解析复杂 JSON 并进行类型验证**
+- **流式传输部分结果以进行实时处理**
+- **通过一致的 API 支持多个大语言模型提供商**
 
-**GitHub Stars**: 15,000+ | **Battle-tested**: 100,000+ developers
+**GitHub Stars**: 15,000+ | **久经考验**: 100,000+ 开发者
 
-## Installation
+## 安装
 
 ```bash
-# Base installation
+# 基础安装
 pip install instructor
 
-# With specific providers
+# 带特定提供商
 pip install "instructor[anthropic]"  # Anthropic Claude
 pip install "instructor[openai]"     # OpenAI
-pip install "instructor[all]"        # All providers
+pip install "instructor[all]"        # 所有提供商
 ```
 
-## Quick Start
+## 快速入门
 
-### Basic Example: Extract User Data
+### 基础示例：提取用户数据
 
 ```python
 import instructor
 from pydantic import BaseModel
 from anthropic import Anthropic
 
-# Define output structure
+# 定义输出结构
 class User(BaseModel):
     name: str
     age: int
     email: str
 
-# Create instructor client
+# 创建 instructor 客户端
 client = instructor.from_anthropic(Anthropic())
 
-# Extract structured data
+# 提取结构化数据
 user = client.messages.create(
     model="claude-sonnet-4-5-20250929",
     max_tokens=1024,
@@ -68,7 +68,7 @@ print(user.age)    # 30
 print(user.email)  # "john@example.com"
 ```
 
-### With OpenAI
+### 使用 OpenAI
 
 ```python
 from openai import OpenAI
@@ -82,13 +82,13 @@ user = client.chat.completions.create(
 )
 ```
 
-## Core Concepts
+## 核心概念
 
-### 1. Response Models (Pydantic)
+### 1. 响应模型 (Pydantic)
 
-Response models define the structure and validation rules for LLM outputs.
+响应模型定义了大语言模型输出的结构和验证规则。
 
-#### Basic Model
+#### 基础模型
 
 ```python
 from pydantic import BaseModel, Field
@@ -110,13 +110,13 @@ article = client.messages.create(
 )
 ```
 
-**Benefits:**
-- Type safety with Python type hints
-- Automatic validation (word_count > 0)
-- Self-documenting with Field descriptions
-- IDE autocomplete support
+**优势:**
+- 通过 Python 类型提示实现类型安全
+- 自动验证 (word_count > 0)
+- 使用 Field 描述实现自文档化
+- IDE 自动补全支持
 
-#### Nested Models
+#### 嵌套模型
 
 ```python
 class Address(BaseModel):
@@ -127,7 +127,7 @@ class Address(BaseModel):
 class Person(BaseModel):
     name: str
     age: int
-    address: Address  # Nested model
+    address: Address  # 嵌套模型
 
 person = client.messages.create(
     model="claude-sonnet-4-5-20250929",
@@ -142,7 +142,7 @@ person = client.messages.create(
 print(person.address.city)  # "Boston"
 ```
 
-#### Optional Fields
+#### 可选字段
 
 ```python
 from typing import Optional
@@ -150,13 +150,13 @@ from typing import Optional
 class Product(BaseModel):
     name: str
     price: float
-    discount: Optional[float] = None  # Optional
-    description: str = Field(default="No description")  # Default value
+    discount: Optional[float] = None  # 可选
+    description: str = Field(default="No description")  # 默认值
 
-# LLM doesn't need to provide discount or description
+# 大语言模型不需要提供 discount 或 description
 ```
 
-#### Enums for Constraints
+#### 用于约束的枚举
 
 ```python
 from enum import Enum
@@ -168,7 +168,7 @@ class Sentiment(str, Enum):
 
 class Review(BaseModel):
     text: str
-    sentiment: Sentiment  # Only these 3 values allowed
+    sentiment: Sentiment  # 只允许这 3 个值
 
 review = client.messages.create(
     model="claude-sonnet-4-5-20250929",
@@ -183,11 +183,11 @@ review = client.messages.create(
 print(review.sentiment)  # Sentiment.POSITIVE
 ```
 
-### 2. Validation
+### 2. 验证
 
-Pydantic validates LLM outputs automatically. If validation fails, Instructor retries.
+Pydantic 自动验证大语言模型输出。如果验证失败，Instructor 会重试。
 
-#### Built-in Validators
+#### 内置验证器
 
 ```python
 from pydantic import Field, EmailStr, HttpUrl
@@ -195,13 +195,13 @@ from pydantic import Field, EmailStr, HttpUrl
 class Contact(BaseModel):
     name: str = Field(min_length=2, max_length=100)
     age: int = Field(ge=0, le=120)  # 0 <= age <= 120
-    email: EmailStr  # Validates email format
-    website: HttpUrl  # Validates URL format
+    email: EmailStr  # 验证邮箱格式
+    website: HttpUrl  # 验证 URL 格式
 
-# If LLM provides invalid data, Instructor retries automatically
+# 如果大语言模型提供无效数据，Instructor 会自动重试
 ```
 
-#### Custom Validators
+#### 自定义验证器
 
 ```python
 from pydantic import field_validator
@@ -213,7 +213,7 @@ class Event(BaseModel):
 
     @field_validator('date')
     def validate_date(cls, v):
-        """Ensure date is in YYYY-MM-DD format."""
+        """确保日期格式为 YYYY-MM-DD。"""
         import re
         if not re.match(r'\d{4}-\d{2}-\d{2}', v):
             raise ValueError('Date must be YYYY-MM-DD format')
@@ -221,13 +221,13 @@ class Event(BaseModel):
 
     @field_validator('attendees')
     def validate_attendees(cls, v):
-        """Ensure positive attendees."""
+        """确保参与者数量为正数。"""
         if v < 1:
             raise ValueError('Must have at least 1 attendee')
         return v
 ```
 
-#### Model-Level Validation
+#### 模型级验证
 
 ```python
 from pydantic import model_validator
@@ -238,7 +238,7 @@ class DateRange(BaseModel):
 
     @model_validator(mode='after')
     def check_dates(self):
-        """Ensure end_date is after start_date."""
+        """确保 end_date 在 start_date 之后。"""
         from datetime import datetime
         start = datetime.strptime(self.start_date, '%Y-%m-%d')
         end = datetime.strptime(self.end_date, '%Y-%m-%d')
@@ -248,12 +248,12 @@ class DateRange(BaseModel):
         return self
 ```
 
-### 3. Automatic Retrying
+### 3. 自动重试
 
-Instructor retries automatically when validation fails, providing error feedback to the LLM.
+当验证失败时，Instructor 会自动重试，并向大语言模型提供错误反馈。
 
 ```python
-# Retries up to 3 times if validation fails
+# 如果验证失败，最多重试 3 次
 user = client.messages.create(
     model="claude-sonnet-4-5-20250929",
     max_tokens=1024,
@@ -262,26 +262,26 @@ user = client.messages.create(
         "content": "Extract user from: John, age unknown"
     }],
     response_model=User,
-    max_retries=3  # Default is 3
+    max_retries=3  # 默认为 3
 )
 
-# If age can't be extracted, Instructor tells the LLM:
+# 如果无法提取 age，Instructor 会告诉大语言模型：
 # "Validation error: age - field required"
-# LLM tries again with better extraction
+# 大语言模型会尝试更好的提取方式
 ```
 
-**How it works:**
-1. LLM generates output
-2. Pydantic validates
-3. If invalid: Error message sent back to LLM
-4. LLM tries again with error feedback
-5. Repeats up to max_retries
+**工作原理:**
+1. 大语言模型生成输出
+2. Pydantic 验证
+3. 如果无效：错误消息发送回大语言模型
+4. 大语言模型根据错误反馈重试
+5. 重复直到 max_retries
 
-### 4. Streaming
+### 4. 流式传输
 
-Stream partial results for real-time processing.
+流式传输部分结果以进行实时处理。
 
-#### Streaming Partial Objects
+#### 流式传输部分对象
 
 ```python
 from instructor import Partial
@@ -291,7 +291,7 @@ class Story(BaseModel):
     content: str
     tags: list[str]
 
-# Stream partial updates as LLM generates
+# 在大语言模型生成时流式传输部分更新
 for partial_story in client.messages.create_partial(
     model="claude-sonnet-4-5-20250929",
     max_tokens=1024,
@@ -303,17 +303,17 @@ for partial_story in client.messages.create_partial(
 ):
     print(f"Title: {partial_story.title}")
     print(f"Content so far: {partial_story.content[:100]}...")
-    # Update UI in real-time
+    # 实时更新 UI
 ```
 
-#### Streaming Iterables
+#### 流式传输可迭代对象
 
 ```python
 class Task(BaseModel):
     title: str
     priority: str
 
-# Stream list items as they're generated
+# 在生成列表项时流式传输
 tasks = client.messages.create_iterable(
     model="claude-sonnet-4-5-20250929",
     max_tokens=1024,
@@ -326,10 +326,10 @@ tasks = client.messages.create_iterable(
 
 for task in tasks:
     print(f"- {task.title} ({task.priority})")
-    # Process each task as it arrives
+    # 在每个任务到达时处理
 ```
 
-## Provider Configuration
+## 提供商配置
 
 ### Anthropic Claude
 
@@ -341,7 +341,7 @@ client = instructor.from_anthropic(
     Anthropic(api_key="your-api-key")
 )
 
-# Use with Claude models
+# 使用 Claude 模型
 response = client.messages.create(
     model="claude-sonnet-4-5-20250929",
     max_tokens=1024,
@@ -366,16 +366,16 @@ response = client.chat.completions.create(
 )
 ```
 
-### Local Models (Ollama)
+### 本地模型 (Ollama)
 
 ```python
 from openai import OpenAI
 
-# Point to local Ollama server
+# 指向本地 Ollama 服务器
 client = instructor.from_openai(
     OpenAI(
         base_url="http://localhost:11434/v1",
-        api_key="ollama"  # Required but ignored
+        api_key="ollama"  # 必需但被忽略
     ),
     mode=instructor.Mode.JSON
 )
@@ -387,9 +387,9 @@ response = client.chat.completions.create(
 )
 ```
 
-## Common Patterns
+## 常见模式
 
-### Pattern 1: Data Extraction from Text
+### 模式 1：从文本中提取数据
 
 ```python
 class CompanyInfo(BaseModel):
@@ -416,7 +416,7 @@ company = client.messages.create(
 )
 ```
 
-### Pattern 2: Classification
+### 模式 2：分类
 
 ```python
 class Category(str, Enum):
@@ -442,7 +442,7 @@ classification = client.messages.create(
 )
 ```
 
-### Pattern 3: Multi-Entity Extraction
+### 模式 3：多实体提取
 
 ```python
 class Person(BaseModel):
@@ -474,7 +474,7 @@ for person in entities.people:
     print(f"{person.name} - {person.role}")
 ```
 
-### Pattern 4: Structured Analysis
+### 模式 4：结构化分析
 
 ```python
 class SentimentAnalysis(BaseModel):
@@ -497,7 +497,7 @@ analysis = client.messages.create(
 )
 ```
 
-### Pattern 5: Batch Processing
+### 模式 5：批量处理
 
 ```python
 def extract_person(text: str) -> Person:
@@ -520,9 +520,9 @@ texts = [
 people = [extract_person(text) for text in texts]
 ```
 
-## Advanced Features
+## 高级功能
 
-### Union Types
+### 联合类型
 
 ```python
 from typing import Union
@@ -538,17 +538,17 @@ class ImageContent(BaseModel):
 
 class Post(BaseModel):
     title: str
-    content: Union[TextContent, ImageContent]  # Either type
+    content: Union[TextContent, ImageContent]  # 二选一类型
 
-# LLM chooses appropriate type based on content
+# 大语言模型根据内容选择适当的类型
 ```
 
-### Dynamic Models
+### 动态模型
 
 ```python
 from pydantic import create_model
 
-# Create model at runtime
+# 运行时创建模型
 DynamicUser = create_model(
     'User',
     name=(str, ...),
@@ -564,25 +564,25 @@ user = client.messages.create(
 )
 ```
 
-### Custom Modes
+### 自定义模式
 
 ```python
-# For providers without native structured outputs
+# 适用于没有原生结构化输出的提供商
 client = instructor.from_anthropic(
     Anthropic(),
-    mode=instructor.Mode.JSON  # JSON mode
+    mode=instructor.Mode.JSON  # JSON 模式
 )
 
-# Available modes:
-# - Mode.ANTHROPIC_TOOLS (recommended for Claude)
-# - Mode.JSON (fallback)
+# 可用模式:
+# - Mode.ANTHROPIC_TOOLS (推荐用于 Claude)
+# - Mode.JSON (后备方案)
 # - Mode.TOOLS (OpenAI tools)
 ```
 
-### Context Management
+### 上下文管理
 
 ```python
-# Single-use client
+# 单次使用客户端
 with instructor.from_anthropic(Anthropic()) as client:
     result = client.messages.create(
         model="claude-sonnet-4-5-20250929",
@@ -590,12 +590,12 @@ with instructor.from_anthropic(Anthropic()) as client:
         messages=[...],
         response_model=YourModel
     )
-    # Client closed automatically
+    # 客户端自动关闭
 ```
 
-## Error Handling
+## 错误处理
 
-### Handling Validation Errors
+### 处理验证错误
 
 ```python
 from pydantic import ValidationError
@@ -610,13 +610,13 @@ try:
     )
 except ValidationError as e:
     print(f"Failed after retries: {e}")
-    # Handle gracefully
+    # 优雅地处理
 
 except Exception as e:
     print(f"API error: {e}")
 ```
 
-### Custom Error Messages
+### 自定义错误消息
 
 ```python
 class ValidatedUser(BaseModel):
@@ -625,7 +625,7 @@ class ValidatedUser(BaseModel):
     email: EmailStr = Field(description="Valid email address")
 
     class Config:
-        # Custom error messages
+        # 自定义错误消息
         json_schema_extra = {
             "examples": [
                 {
@@ -637,32 +637,32 @@ class ValidatedUser(BaseModel):
         }
 ```
 
-## Best Practices
+## 最佳实践
 
-### 1. Clear Field Descriptions
+### 1. 清晰的字段描述
 
 ```python
-# ❌ Bad: Vague
+# ❌ 不好的做法：模糊
 class Product(BaseModel):
     name: str
     price: float
 
-# ✅ Good: Descriptive
+# ✅ 好的做法：描述性
 class Product(BaseModel):
     name: str = Field(description="Product name from the text")
     price: float = Field(description="Price in USD, without currency symbol")
 ```
 
-### 2. Use Appropriate Validation
+### 2. 使用适当的验证
 
 ```python
-# ✅ Good: Constrain values
+# ✅ 好的做法：约束值
 class Rating(BaseModel):
     score: int = Field(ge=1, le=5, description="Rating from 1 to 5 stars")
     review: str = Field(min_length=10, description="Review text, at least 10 chars")
 ```
 
-### 3. Provide Examples in Prompts
+### 3. 在提示词中提供示例
 
 ```python
 messages = [{
@@ -678,20 +678,20 @@ Example format:
 }]
 ```
 
-### 4. Use Enums for Fixed Categories
+### 4. 对固定类别使用枚举
 
 ```python
-# ✅ Good: Enum ensures valid values
+# ✅ 好的做法：枚举确保值有效
 class Status(str, Enum):
     PENDING = "pending"
     APPROVED = "approved"
     REJECTED = "rejected"
 
 class Application(BaseModel):
-    status: Status  # LLM must choose from enum
+    status: Status  # 大语言模型必须从枚举中选择
 ```
 
-### 5. Handle Missing Data Gracefully
+### 5. 优雅地处理缺失数据
 
 ```python
 class PartialData(BaseModel):
@@ -699,42 +699,42 @@ class PartialData(BaseModel):
     optional_field: Optional[str] = None
     default_field: str = "default_value"
 
-# LLM only needs to provide required_field
+# 大语言模型只需要提供 required_field
 ```
 
-## Comparison to Alternatives
+## 与替代方案比较
 
-| Feature | Instructor | Manual JSON | LangChain | DSPy |
+| 功能 | Instructor | 手动 JSON | LangChain | DSPy |
 |---------|------------|-------------|-----------|------|
-| Type Safety | ✅ Yes | ❌ No | ⚠️ Partial | ✅ Yes |
-| Auto Validation | ✅ Yes | ❌ No | ❌ No | ⚠️ Limited |
-| Auto Retry | ✅ Yes | ❌ No | ❌ No | ✅ Yes |
-| Streaming | ✅ Yes | ❌ No | ✅ Yes | ❌ No |
-| Multi-Provider | ✅ Yes | ⚠️ Manual | ✅ Yes | ✅ Yes |
-| Learning Curve | Low | Low | Medium | High |
+| 类型安全 | ✅ 是 | ❌ 否 | ⚠️ 部分 | ✅ 是 |
+| 自动验证 | ✅ 是 | ❌ 否 | ❌ 否 | ⚠️ 有限 |
+| 自动重试 | ✅ 是 | ❌ 否 | ❌ 否 | ✅ 是 |
+| 流式传输 | ✅ 是 | ❌ 否 | ✅ 是 | ❌ 否 |
+| 多提供商 | ✅ 是 | ⚠️ 手动 | ✅ 是 | ✅ 是 |
+| 学习曲线 | 低 | 低 | 中等 | 高 |
 
-**When to choose Instructor:**
-- Need structured, validated outputs
-- Want type safety and IDE support
-- Require automatic retries
-- Building data extraction systems
+**何时选择 Instructor:**
+- 需要结构化、经过验证的输出
+- 想要类型安全和 IDE 支持
+- 需要自动重试
+- 构建数据提取系统
 
-**When to choose alternatives:**
-- DSPy: Need prompt optimization
-- LangChain: Building complex chains
-- Manual: Simple, one-off extractions
+**何时选择替代方案:**
+- DSPy：需要提示词优化
+- LangChain：构建复杂链
+- 手动：简单、一次性提取
 
-## Resources
+## 资源
 
-- **Documentation**: https://python.useinstructor.com
+- **文档**: https://python.useinstructor.com
 - **GitHub**: https://github.com/jxnl/instructor (15k+ stars)
 - **Cookbook**: https://python.useinstructor.com/examples
-- **Discord**: Community support available
+- **Discord**: 提供社区支持
 
-## See Also
+## 另见
 
-- `references/validation.md` - Advanced validation patterns
-- `references/providers.md` - Provider-specific configuration
-- `references/examples.md` - Real-world use cases
+- `references/validation.md` - 高级验证模式
+- `references/providers.md` - 提供商特定配置
+- `references/examples.md` - 真实用例
 
 

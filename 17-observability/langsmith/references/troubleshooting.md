@@ -1,116 +1,116 @@
-# LangSmith Troubleshooting Guide
+# LangSmith 故障排除指南
 
-## Installation Issues
+## 安装问题
 
-### Package Not Found
+### 找不到包
 
-**Error**: `ModuleNotFoundError: No module named 'langsmith'`
+**错误**：`ModuleNotFoundError: No module named 'langsmith'`
 
-**Fix**:
+**解决方案**：
 ```bash
 pip install langsmith
 
-# Verify installation
+# 验证安装
 python -c "import langsmith; print(langsmith.__version__)"
 ```
 
-### Version Conflicts
+### 版本冲突
 
-**Error**: `ImportError: cannot import name 'traceable' from 'langsmith'`
+**错误**：`ImportError: cannot import name 'traceable' from 'langsmith'`
 
-**Fix**:
+**解决方案**：
 ```bash
-# Upgrade to latest version
+# 升级到最新版本
 pip install -U langsmith
 
-# Check for conflicts
+# 检查冲突
 pip check
 
-# If conflicts exist, create clean environment
+# 如果存在冲突，创建干净的环境
 python -m venv venv
 source venv/bin/activate
 pip install langsmith
 ```
 
-## Authentication Issues
+## 认证问题
 
-### API Key Not Found
+### 找不到 API Key
 
-**Error**: `LangSmithAuthError: Authentication failed`
+**错误**：`LangSmithAuthError: Authentication failed`
 
-**Solutions**:
+**解决方案**：
 
-1. **Set environment variable**:
+1. **设置环境变量**：
 ```bash
 export LANGSMITH_API_KEY="your-api-key"
 
-# Or in .env file
+# 或在 .env 文件中
 LANGSMITH_API_KEY=your-api-key
 ```
 
-2. **Pass directly to client**:
+2. **直接传递给客户端**：
 ```python
 from langsmith import Client
 
 client = Client(api_key="your-api-key")
 ```
 
-3. **Verify key is set**:
+3. **验证 key 是否已设置**：
 ```python
 import os
 print(os.environ.get("LANGSMITH_API_KEY", "NOT SET"))
 ```
 
-### Invalid API Key
+### 无效的 API Key
 
-**Error**: `LangSmithAuthError: 401 Unauthorized`
+**错误**：`LangSmithAuthError: 401 Unauthorized`
 
-**Fix**:
+**解决方案**：
 ```bash
-# Verify key at https://smith.langchain.com/settings
+# 在 https://smith.langchain.com/settings 验证 key
 
-# Test connection
+# 测试连接
 python -c "from langsmith import Client; c = Client(); print(list(c.list_projects()))"
 ```
 
-### Wrong Endpoint
+### 错误的端点
 
-**Error**: `LangSmithConnectionError: Connection refused`
+**错误**：`LangSmithConnectionError: Connection refused`
 
-**Fix**:
+**解决方案**：
 ```python
 import os
 
-# Default endpoint
+# 默认端点
 os.environ["LANGSMITH_ENDPOINT"] = "https://api.smith.langchain.com"
 
-# Or for self-hosted
+# 或用于自托管
 os.environ["LANGSMITH_ENDPOINT"] = "https://your-langsmith-instance.com"
 ```
 
-## Tracing Issues
+## 追踪问题
 
-### Traces Not Appearing
+### 追踪未显示
 
-**Problem**: Traced functions don't appear in LangSmith.
+**问题**：被追踪的函数没有出现在 LangSmith 中。
 
-**Solutions**:
+**解决方案**：
 
-1. **Enable tracing**:
+1. **启用追踪**：
 ```python
 import os
 os.environ["LANGSMITH_TRACING"] = "true"
 
-# Verify
+# 验证
 print(os.environ.get("LANGSMITH_TRACING"))
 ```
 
-2. **Check project name**:
+2. **检查项目名称**：
 ```python
 import os
 os.environ["LANGSMITH_PROJECT"] = "my-project"
 
-# Or in decorator
+# 或在装饰器中
 from langsmith import traceable
 
 @traceable(project_name="my-project")
@@ -118,68 +118,68 @@ def my_function():
     pass
 ```
 
-3. **Flush pending traces**:
+3. **刷新待处理的追踪**：
 ```python
 from langsmith import Client
 
 client = Client()
-client.flush()  # Wait for all pending traces to be sent
+client.flush()  # 等待所有待处理的追踪发送完成
 ```
 
-4. **Verify connection**:
+4. **验证连接**：
 ```python
 from langsmith import Client
 
 client = Client()
 try:
     projects = list(client.list_projects())
-    print(f"Connected! Found {len(projects)} projects")
+    print(f"已连接！找到 {len(projects)} 个项目")
 except Exception as e:
-    print(f"Connection failed: {e}")
+    print(f"连接失败：{e}")
 ```
 
-### Missing Child Runs
+### 缺少子运行
 
-**Problem**: Nested function calls don't appear as child runs.
+**问题**：嵌套函数调用没有显示为子运行。
 
-**Fix**:
+**解决方案**：
 ```python
 from langsmith import traceable
 
-# All nested functions must be decorated
+# 所有嵌套函数必须被装饰
 @traceable
 def parent_function():
-    child_function()  # This will be a child run
+    child_function()  # 这将成为子运行
 
 @traceable
 def child_function():
     pass
 
-# Or use tracing context
+# 或使用追踪上下文
 from langsmith import trace
 
 with trace("parent", run_type="chain") as parent:
     with trace("child", run_type="tool") as child:
-        # Child automatically nested under parent
+        # 子运行自动嵌套在父运行下
         pass
 ```
 
-### Async Tracing Issues
+### 异步追踪问题
 
-**Problem**: Async functions not traced correctly.
+**问题**：异步函数没有被正确追踪。
 
-**Fix**:
+**解决方案**：
 ```python
 from langsmith import traceable
 import asyncio
 
-# Decorator works with async functions
+# 装饰器适用于异步函数
 @traceable
 async def async_function():
     await asyncio.sleep(1)
     return "done"
 
-# For async context
+# 用于异步上下文
 from langsmith import AsyncClient
 
 async def main():
@@ -190,35 +190,35 @@ async def main():
 asyncio.run(main())
 ```
 
-## Evaluation Issues
+## 评估问题
 
-### Dataset Not Found
+### 找不到数据集
 
-**Error**: `LangSmithNotFoundError: Dataset 'xyz' not found`
+**错误**：`LangSmithNotFoundError: Dataset 'xyz' not found`
 
-**Fix**:
+**解决方案**：
 ```python
 from langsmith import Client
 
 client = Client()
 
-# List available datasets
+# 列出可用数据集
 for dataset in client.list_datasets():
-    print(f"Dataset: {dataset.name}, ID: {dataset.id}")
+    print(f"数据集：{dataset.name}，ID：{dataset.id}")
 
-# Use correct name or ID
+# 使用正确的名称或 ID
 results = evaluate(
     my_model,
-    data="correct-dataset-name",  # Or use dataset ID
+    data="correct-dataset-name",  # 或使用数据集 ID
     evaluators=[my_evaluator]
 )
 ```
 
-### Evaluator Errors
+### 评估器错误
 
-**Problem**: Custom evaluator fails silently.
+**问题**：自定义评估器静默失败。
 
-**Fix**:
+**解决方案**：
 ```python
 def safe_evaluator(run, example):
     try:
@@ -226,72 +226,72 @@ def safe_evaluator(run, example):
         reference = example.outputs.get("answer", "")
 
         if not prediction or not reference:
-            return {"key": "accuracy", "score": 0.0, "comment": "Missing data"}
+            return {"key": "accuracy", "score": 0.0, "comment": "缺少数据"}
 
         score = compute_score(prediction, reference)
         return {"key": "accuracy", "score": score}
 
     except Exception as e:
-        # Return error as comment instead of crashing
+        # 将错误作为注释返回而不是崩溃
         return {
             "key": "accuracy",
             "score": 0.0,
-            "comment": f"Evaluator error: {str(e)}"
+            "comment": f"评估器错误：{str(e)}"
         }
 ```
 
-### Evaluation Timeout
+### 评估超时
 
-**Problem**: Evaluation hangs or times out.
+**问题**：评估挂起或超时。
 
-**Fix**:
+**解决方案**：
 ```python
 from langsmith import evaluate
 import asyncio
 
-# Use async evaluation with timeout
+# 使用带超时的异步评估
 async def run_with_timeout():
     try:
         results = await asyncio.wait_for(
             aevaluate(my_model, data="test-set", evaluators=[my_evaluator]),
-            timeout=300  # 5 minutes
+            timeout=300  # 5 分钟
         )
         return results
     except asyncio.TimeoutError:
-        print("Evaluation timed out")
+        print("评估超时")
         return None
 
-# Or reduce concurrency
+# 或降低并发数
 results = evaluate(
     my_model,
     data="test-set",
     evaluators=[my_evaluator],
-    max_concurrency=5  # Reduce from default
+    max_concurrency=5  # 从默认值降低
 )
 ```
 
-## Performance Issues
+## 性能问题
 
-### High Latency from Tracing
+### 追踪导致高延迟
 
-**Problem**: Tracing adds significant latency.
+**问题**：追踪增加了显著的延迟。
 
-**Solutions**:
+**解决方案**：
 
-1. **Enable background batching** (default):
+1. **启用后台批处理**（默认）：
 ```python
 from langsmith import Client
 
 client = Client(auto_batch_tracing=True)
 ```
 
-2. **Use sampling**:
+2. **使用采样**：
 ```python
 import os
-os.environ["LANGSMITH_TRACING_SAMPLING_RATE"] = "0.1"  # 10% of traces
+os.environ["LANGSMITH_TRACING_SAMPLING_RATE"] = "0.1"  # 10% 的追踪
 ```
 
-3. **Reduce payload size**:
+3. **减少负载大小**：
 ```python
 from langsmith import traceable
 
@@ -303,15 +303,15 @@ def my_function(large_input):
     pass
 ```
 
-### Memory Issues
+### 内存问题
 
-**Problem**: High memory usage during evaluation.
+**问题**：评估期间内存使用率高。
 
-**Fix**:
+**解决方案**：
 ```python
 from langsmith import evaluate
 
-# Process in smaller batches
+# 以较小的批次处理
 def evaluate_in_batches(model, dataset_name, batch_size=100):
     from langsmith import Client
     client = Client()
@@ -328,18 +328,18 @@ def evaluate_in_batches(model, dataset_name, batch_size=100):
         )
         all_results.extend(results)
 
-        # Clear memory
+        # 清理内存
         import gc
         gc.collect()
 
     return all_results
 ```
 
-### Rate Limiting
+### 速率限制
 
-**Error**: `LangSmithRateLimitError: 429 Too Many Requests`
+**错误**：`LangSmithRateLimitError: 429 Too Many Requests`
 
-**Fix**:
+**解决方案**：
 ```python
 import time
 from langsmith import Client
@@ -353,23 +353,23 @@ def retry_with_backoff(func, max_retries=5):
         except Exception as e:
             if "429" in str(e):
                 wait_time = 2 ** attempt
-                print(f"Rate limited, waiting {wait_time}s...")
+                print(f"被限流，等待 {wait_time}秒...")
                 time.sleep(wait_time)
             else:
                 raise
-    raise Exception("Max retries exceeded")
+    raise Exception("超过最大重试次数")
 
-# Use with operations
+# 用于操作
 retry_with_backoff(lambda: client.create_run(...))
 ```
 
-## Data Issues
+## 数据问题
 
-### Large Payload Errors
+### 负载过大错误
 
-**Error**: `PayloadTooLarge: Request payload exceeds maximum size`
+**错误**：`PayloadTooLarge: Request payload exceeds maximum size`
 
-**Fix**:
+**解决方案**：
 ```python
 from langsmith import traceable
 
@@ -390,11 +390,11 @@ def process_large_data(data):
     return large_result
 ```
 
-### Serialization Errors
+### 序列化错误
 
-**Error**: `TypeError: Object of type X is not JSON serializable`
+**错误**：`TypeError: Object of type X is not JSON serializable`
 
-**Fix**:
+**解决方案**：
 ```python
 import json
 from datetime import datetime
@@ -420,58 +420,58 @@ def my_function(complex_input):
     return complex_output
 ```
 
-## Network Issues
+## 网络问题
 
-### Connection Timeout
+### 连接超时
 
-**Error**: `LangSmithRequestTimeout: Connection timed out`
+**错误**：`LangSmithRequestTimeout: Connection timed out`
 
-**Fix**:
+**解决方案**：
 ```python
 from langsmith import Client
 
-# Increase timeout
-client = Client(timeout_ms=60000)  # 60 seconds
+# 增加超时时间
+client = Client(timeout_ms=60000)  # 60 秒
 
-# Or set via environment
+# 或通过环境变量设置
 import os
 os.environ["LANGSMITH_TIMEOUT_MS"] = "60000"
 ```
 
-### SSL Certificate Errors
+### SSL 证书错误
 
-**Error**: `SSLCertVerificationError`
+**错误**：`SSLCertVerificationError`
 
-**Fix**:
+**解决方案**：
 ```python
-# For self-signed certificates (not recommended for production)
+# 用于自签名证书（不推荐用于生产环境）
 import os
 os.environ["LANGSMITH_VERIFY_SSL"] = "false"
 
-# Better: Add certificate to trusted store
-# Or use proper CA-signed certificates
+# 更好的做法：将证书添加到受信任存储
+# 或使用正确的 CA 签名证书
 ```
 
-### Proxy Configuration
+### 代理配置
 
-**Problem**: Behind corporate proxy.
+**问题**：位于企业代理后面。
 
-**Fix**:
+**解决方案**：
 ```python
 import os
 
-# Set proxy environment variables
+# 设置代理环境变量
 os.environ["HTTP_PROXY"] = "http://proxy.company.com:8080"
 os.environ["HTTPS_PROXY"] = "http://proxy.company.com:8080"
 
-# Then use client normally
+# 然后正常使用客户端
 from langsmith import Client
 client = Client()
 ```
 
-## Debugging Tips
+## 调试技巧
 
-### Enable Debug Logging
+### 启用调试日志
 
 ```python
 import logging
@@ -480,29 +480,29 @@ logging.basicConfig(level=logging.DEBUG)
 logging.getLogger("langsmith").setLevel(logging.DEBUG)
 ```
 
-### Verify Configuration
+### 验证配置
 
 ```python
 from langsmith import Client
 import os
 
-print("Configuration:")
-print(f"  API Key: {'SET' if os.environ.get('LANGSMITH_API_KEY') else 'NOT SET'}")
-print(f"  Endpoint: {os.environ.get('LANGSMITH_ENDPOINT', 'default')}")
-print(f"  Project: {os.environ.get('LANGSMITH_PROJECT', 'default')}")
-print(f"  Tracing: {os.environ.get('LANGSMITH_TRACING', 'not set')}")
+print("配置：")
+print(f"  API Key：{'已设置' if os.environ.get('LANGSMITH_API_KEY') else '未设置'}")
+print(f"  端点：{os.environ.get('LANGSMITH_ENDPOINT', '默认')}")
+print(f"  项目：{os.environ.get('LANGSMITH_PROJECT', '默认')}")
+print(f"  追踪：{os.environ.get('LANGSMITH_TRACING', '未设置')}")
 
-# Test connection
+# 测试连接
 client = Client()
 try:
     info = client.info
-    print(f"  Connected: Yes")
-    print(f"  Version: {info}")
+    print(f"  已连接：是")
+    print(f"  版本：{info}")
 except Exception as e:
-    print(f"  Connected: No ({e})")
+    print(f"  已连接：否（{e}）")
 ```
 
-### Test Simple Trace
+### 测试简单追踪
 
 ```python
 from langsmith import traceable
@@ -514,24 +514,24 @@ os.environ["LANGSMITH_TRACING"] = "true"
 def test_trace():
     return "Hello, LangSmith!"
 
-# Run and check LangSmith UI
+# 运行并检查 LangSmith UI
 result = test_trace()
-print(f"Result: {result}")
-print("Check LangSmith UI for trace")
+print(f"结果：{result}")
+print("在 LangSmith UI 中查看追踪")
 ```
 
-## Getting Help
+## 获取帮助
 
-1. **Documentation**: https://docs.smith.langchain.com
-2. **GitHub Issues**: https://github.com/langchain-ai/langsmith-sdk/issues
-3. **Discord**: https://discord.gg/langchain
-4. **Stack Overflow**: Tag `langsmith`
+1. **文档**：https://docs.smith.langchain.com
+2. **GitHub Issues**：https://github.com/langchain-ai/langsmith-sdk/issues
+3. **Discord**：https://discord.gg/langchain
+4. **Stack Overflow**：标签 `langsmith`
 
-### Reporting Issues
+### 报告问题
 
-Include:
-- LangSmith SDK version: `pip show langsmith`
-- Python version: `python --version`
-- Full error traceback
-- Minimal reproducible code
-- Environment (local, cloud, etc.)
+请包含：
+- LangSmith SDK 版本：`pip show langsmith`
+- Python 版本：`python --version`
+- 完整的错误堆栈跟踪
+- 最小可复现代码
+- 环境（本地、云端等）

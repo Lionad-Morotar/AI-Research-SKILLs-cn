@@ -1,97 +1,97 @@
-# GRPO/RL Training Skill
+# GRPO/RL 训练 Skill
 
-**Expert-level guidance for Group Relative Policy Optimization with TRL**
+**使用 TRL 进行组相对策略优化的专家级指南**
 
-## 📁 Skill Structure
+## 📁 Skill 结构
 
 ```
 grpo-rl-training/
-├── SKILL.md                              # Main skill documentation (READ THIS FIRST)
-├── README.md                             # This file
+├── SKILL.md                              # 主要 skill 文档（请先阅读此文件）
+├── README.md                             # 本文件
 ├── templates/
-│   └── basic_grpo_training.py            # Production-ready training template
+│   └── basic_grpo_training.py            # 生产就绪的训练模板
 └── examples/
-    └── reward_functions_library.py       # 20+ reward function examples
+    └── reward_functions_library.py       # 20+ 奖励函数示例
 ```
 
-## 🚀 Quick Start
+## 🚀 快速开始
 
-1. **Read SKILL.md** - Comprehensive guide with all concepts and patterns
-2. **Copy `templates/basic_grpo_training.py`** - Start with working code
-3. **Browse `examples/reward_functions_library.py`** - Pick reward functions for your task
-4. **Modify for your use case** - Adapt dataset, rewards, and config
+1. **阅读 SKILL.md** - 包含所有概念和模式的综合指南
+2. **复制 `templates/basic_grpo_training.py`** - 从可运行的代码开始
+3. **浏览 `examples/reward_functions_library.py`** - 为你的任务选择奖励函数
+4. **根据你的用例修改** - 调整数据集、奖励和配置
 
-## 💡 What's Inside
+## 💡 内容概览
 
-### SKILL.md (Main Documentation)
-- Core GRPO concepts and algorithm fundamentals
-- Complete implementation workflow (dataset → rewards → training → deployment)
-- 10+ reward function examples with code
-- Hyperparameter tuning guide
-- Training insights (loss behavior, metrics, debugging)
-- Troubleshooting guide
-- Production best practices
+### SKILL.md（主要文档）
+- 核心 GRPO 概念和算法基础
+- 完整的实现工作流（数据集 → 奖励 → 训练 → 部署）
+- 10+ 个带代码的奖励函数示例
+- 超参数调优指南
+- 训练洞察（损失行为、指标、调试）
+- 故障排除指南
+- 生产最佳实践
 
-### Templates
-- **basic_grpo_training.py**: Minimal, production-ready training script
-  - Uses Qwen 2.5 1.5B Instruct
-  - 3 reward functions (format + correctness)
-  - LoRA for efficient training
-  - Fully documented and ready to run
+### 模板
+- **basic_grpo_training.py**：最小化、生产就绪的训练脚本
+  - 使用 Qwen 2.5 1.5B Instruct
+  - 3 个奖励函数（格式 + 正确性）
+  - 使用 LoRA 进行高效训练
+  - 完整文档，可直接运行
 
-### Examples
-- **reward_functions_library.py**: 20+ battle-tested reward functions
-  - Correctness rewards (exact match, fuzzy match, numeric, code execution)
-  - Format rewards (XML, JSON, strict/soft)
-  - Length rewards (ideal length, min/max)
-  - Style rewards (reasoning quality, citations, repetition penalty)
-  - Combined rewards (multi-objective optimization)
-  - Preset collections for common tasks
+### 示例
+- **reward_functions_library.py**：20+ 个经过实战检验的奖励函数
+  - 正确性奖励（精确匹配、模糊匹配、数值、代码执行）
+  - 格式奖励（XML、JSON、严格/宽松）
+  - 长度奖励（理想长度、最小/最大）
+  - 风格奖励（推理质量、引用、重复惩罚）
+  - 组合奖励（多目标优化）
+  - 常见任务的预设集合
 
-## 📖 Usage for Agents
+## 📖 智能体使用指南
 
-When this skill is loaded in your agent's context:
+当此 skill 加载到你的智能体上下文中时：
 
-1. **Always read SKILL.md first** before implementing
-2. **Start simple** - Use length-based reward to validate setup
-3. **Build incrementally** - Add one reward function at a time
-4. **Reference examples** - Copy patterns from reward_functions_library.py
-5. **Monitor training** - Watch reward metrics (not loss!)
+1. **实现前务必先阅读 SKILL.md**
+2. **从简单开始** - 使用基于长度的奖励来验证设置
+3. **逐步构建** - 一次添加一个奖励函数
+4. **参考示例** - 从 reward_functions_library.py 复制模式
+5. **监控训练** - 关注奖励指标（而非损失！）
 
-## 🎯 Common Use Cases
+## 🎯 常见用例
 
-| Task Type | Recommended Rewards | Template |
+| 任务类型 | 推荐奖励 | 模板 |
 |-----------|---------------------|----------|
-| Math reasoning | `MATH_REASONING_REWARDS` preset | basic_grpo_training.py |
-| Code generation | `CODE_GENERATION_REWARDS` preset | Modify dataset in template |
-| Summarization | `SUMMARIZATION_REWARDS` preset | Adjust prompts + rewards |
-| Q&A | `QA_REWARDS` preset | Use fuzzy match + citations |
+| 数学推理 | `MATH_REASONING_REWARDS` 预设 | basic_grpo_training.py |
+| 代码生成 | `CODE_GENERATION_REWARDS` 预设 | 修改模板中的数据集 |
+| 摘要生成 | `SUMMARIZATION_REWARDS` 预设 | 调整提示词 + 奖励 |
+| 问答 | `QA_REWARDS` 预设 | 使用模糊匹配 + 引用 |
 
-## ⚠️ Critical Reminders
+## ⚠️ 重要提醒
 
-- **Loss goes UP during training** - This is normal (it's KL divergence)
-- **Use 3-5 reward functions** - Single rewards often fail
-- **Test rewards before training** - Debug each function independently
-- **Monitor reward_std** - Should stay > 0.1 (avoid mode collapse)
-- **Start with num_generations=4-8** - Scale up if GPU allows
+- **训练过程中损失会上升** - 这是正常的（这是 KL 散度）
+- **使用 3-5 个奖励函数** - 单一奖励通常会失败
+- **训练前测试奖励** - 独立调试每个函数
+- **监控 reward_std** - 应保持在 > 0.1（避免模式坍塌）
+- **从 num_generations=4-8 开始** - 如果 GPU 允许可以扩展
 
-## 🔗 External Resources
+## 🔗 外部资源
 
-- [TRL Documentation](https://huggingface.co/docs/trl)
-- [DeepSeek R1 Paper](https://arxiv.org/abs/2501.12948)
-- [Open R1 Implementation](https://github.com/huggingface/open-r1)
-- [Unsloth (2-3x faster)](https://docs.unsloth.ai/)
+- [TRL 文档](https://huggingface.co/docs/trl)
+- [DeepSeek R1 论文](https://arxiv.org/abs/2501.12948)
+- [Open R1 实现](https://github.com/huggingface/open-r1)
+- [Unsloth（快 2-3 倍）](https://docs.unsloth.ai/)
 
-## 📝 Version
+## 📝 版本
 
-**v1.0.0** - Initial release (January 2025)
+**v1.0.0** - 初始版本（2025 年 1 月）
 
-## 👨‍💻 Maintained By
+## 👨‍💻 维护者
 
 Orchestra Research
-For questions or improvements, see https://orchestra.com
+如有问题或改进建议，请访问 https://orchestra.com
 
 ---
 
-**License:** MIT
-**Last Updated:** January 2025
+**许可证：** MIT
+**最后更新：** 2025 年 1 月

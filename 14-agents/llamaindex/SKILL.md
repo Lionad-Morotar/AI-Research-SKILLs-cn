@@ -1,174 +1,174 @@
 ---
 name: llamaindex
-description: Data framework for building LLM applications with RAG. Specializes in document ingestion (300+ connectors), indexing, and querying. Features vector indices, query engines, agents, and multi-modal support. Use for document Q&A, chatbots, knowledge retrieval, or building RAG pipelines. Best for data-centric LLM applications.
+description: 用于构建大语言模型应用的数据框架，专注于 RAG。擅长文档摄取（300+ 连接器）、索引和查询。支持向量索引、查询引擎、智能体和多模态功能。适用于文档问答、聊天机器人、知识检索或构建 RAG 管道。最适合以数据为中心的大语言模型应用。
 version: 1.0.0
 author: Orchestra Research
 license: MIT
-tags: [Agents, LlamaIndex, RAG, Document Ingestion, Vector Indices, Query Engines, Knowledge Retrieval, Data Framework, Multimodal, Private Data, Connectors]
+tags: [智能体, LlamaIndex, RAG, 文档摄取, 向量索引, 查询引擎, 知识检索, 数据框架, 多模态, 私有数据, 连接器]
 dependencies: [llama-index, openai, anthropic]
 ---
 
-# LlamaIndex - Data Framework for LLM Applications
+# LlamaIndex - 大语言模型应用的数据框架
 
-The leading framework for connecting LLMs with your data.
+连接大语言模型与你的数据的首选框架。
 
-## When to use LlamaIndex
+## 何时使用 LlamaIndex
 
-**Use LlamaIndex when:**
-- Building RAG (retrieval-augmented generation) applications
-- Need document question-answering over private data
-- Ingesting data from multiple sources (300+ connectors)
-- Creating knowledge bases for LLMs
-- Building chatbots with enterprise data
-- Need structured data extraction from documents
+**在以下情况下使用 LlamaIndex：**
+- 构建 RAG（检索增强生成）应用
+- 需要对私有数据进行文档问答
+- 从多个来源摄取数据（300+ 连接器）
+- 为大语言模型创建知识库
+- 构建带有企业数据的聊天机器人
+- 需要从文档中提取结构化数据
 
-**Metrics**:
-- **45,100+ GitHub stars**
-- **23,000+ repositories** use LlamaIndex
-- **300+ data connectors** (LlamaHub)
-- **1,715+ contributors**
-- **v0.14.7** (stable)
+**指标**：
+- **45,100+ GitHub 星标**
+- **23,000+ 仓库**使用 LlamaIndex
+- **300+ 数据连接器**（LlamaHub）
+- **1,715+ 贡献者**
+- **v0.14.7**（稳定版）
 
-**Use alternatives instead**:
-- **LangChain**: More general-purpose, better for agents
-- **Haystack**: Production search pipelines
-- **txtai**: Lightweight semantic search
-- **Chroma**: Just need vector storage
+**请使用替代方案：**
+- **LangChain**：更通用，更适合智能体
+- **Haystack**：生产级搜索管道
+- **txtai**：轻量级语义搜索
+- **Chroma**：仅需向量存储
 
-## Quick start
+## 快速开始
 
-### Installation
+### 安装
 
 ```bash
-# Starter package (recommended)
+# 入门包（推荐）
 pip install llama-index
 
-# Or minimal core + specific integrations
+# 或最小核心 + 特定集成
 pip install llama-index-core
 pip install llama-index-llms-openai
 pip install llama-index-embeddings-openai
 ```
 
-### 5-line RAG example
+### 5 行 RAG 示例
 
 ```python
 from llama_index.core import VectorStoreIndex, SimpleDirectoryReader
 
-# Load documents
+# 加载文档
 documents = SimpleDirectoryReader("data").load_data()
 
-# Create index
+# 创建索引
 index = VectorStoreIndex.from_documents(documents)
 
-# Query
+# 查询
 query_engine = index.as_query_engine()
 response = query_engine.query("What did the author do growing up?")
 print(response)
 ```
 
-## Core concepts
+## 核心概念
 
-### 1. Data connectors - Load documents
+### 1. 数据连接器 - 加载文档
 
 ```python
 from llama_index.core import SimpleDirectoryReader, Document
 from llama_index.readers.web import SimpleWebPageReader
 from llama_index.readers.github import GithubRepositoryReader
 
-# Directory of files
+# 文件目录
 documents = SimpleDirectoryReader("./data").load_data()
 
-# Web pages
+# 网页
 reader = SimpleWebPageReader()
 documents = reader.load_data(["https://example.com"])
 
-# GitHub repository
+# GitHub 仓库
 reader = GithubRepositoryReader(owner="user", repo="repo")
 documents = reader.load_data(branch="main")
 
-# Manual document creation
+# 手动创建文档
 doc = Document(
     text="This is the document content",
     metadata={"source": "manual", "date": "2025-01-01"}
 )
 ```
 
-### 2. Indices - Structure data
+### 2. 索引 - 组织数据结构
 
 ```python
 from llama_index.core import VectorStoreIndex, ListIndex, TreeIndex
 
-# Vector index (most common - semantic search)
+# 向量索引（最常用 - 语义搜索）
 vector_index = VectorStoreIndex.from_documents(documents)
 
-# List index (sequential scan)
+# 列表索引（顺序扫描）
 list_index = ListIndex.from_documents(documents)
 
-# Tree index (hierarchical summary)
+# 树索引（层级摘要）
 tree_index = TreeIndex.from_documents(documents)
 
-# Save index
+# 保存索引
 index.storage_context.persist(persist_dir="./storage")
 
-# Load index
+# 加载索引
 from llama_index.core import load_index_from_storage, StorageContext
 storage_context = StorageContext.from_defaults(persist_dir="./storage")
 index = load_index_from_storage(storage_context)
 ```
 
-### 3. Query engines - Ask questions
+### 3. 查询引擎 - 提问
 
 ```python
-# Basic query
+# 基本查询
 query_engine = index.as_query_engine()
 response = query_engine.query("What is the main topic?")
 print(response)
 
-# Streaming response
+# 流式响应
 query_engine = index.as_query_engine(streaming=True)
 response = query_engine.query("Explain quantum computing")
 for text in response.response_gen:
     print(text, end="", flush=True)
 
-# Custom configuration
+# 自定义配置
 query_engine = index.as_query_engine(
-    similarity_top_k=3,          # Return top 3 chunks
-    response_mode="compact",     # Or "tree_summarize", "simple_summarize"
+    similarity_top_k=3,          # 返回前 3 个片段
+    response_mode="compact",     # 或 "tree_summarize", "simple_summarize"
     verbose=True
 )
 ```
 
-### 4. Retrievers - Find relevant chunks
+### 4. 检索器 - 查找相关片段
 
 ```python
-# Vector retriever
+# 向量检索器
 retriever = index.as_retriever(similarity_top_k=5)
 nodes = retriever.retrieve("machine learning")
 
-# With filtering
+# 带过滤
 retriever = index.as_retriever(
     similarity_top_k=3,
     filters={"metadata.category": "tutorial"}
 )
 
-# Custom retriever
+# 自定义检索器
 from llama_index.core.retrievers import BaseRetriever
 
 class CustomRetriever(BaseRetriever):
     def _retrieve(self, query_bundle):
-        # Your custom retrieval logic
+        # 你的自定义检索逻辑
         return nodes
 ```
 
-## Agents with tools
+## 带工具的智能体
 
-### Basic agent
+### 基本智能体
 
 ```python
 from llama_index.core.agent import FunctionAgent
 from llama_index.llms.openai import OpenAI
 
-# Define tools
+# 定义工具
 def multiply(a: int, b: int) -> int:
     """Multiply two numbers."""
     return a * b
@@ -177,7 +177,7 @@ def add(a: int, b: int) -> int:
     """Add two numbers."""
     return a + b
 
-# Create agent
+# 创建智能体
 llm = OpenAI(model="gpt-4o")
 agent = FunctionAgent.from_tools(
     tools=[multiply, add],
@@ -185,61 +185,61 @@ agent = FunctionAgent.from_tools(
     verbose=True
 )
 
-# Use agent
+# 使用智能体
 response = agent.chat("What is 25 * 17 + 142?")
 print(response)
 ```
 
-### RAG agent (document search + tools)
+### RAG 智能体（文档搜索 + 工具）
 
 ```python
 from llama_index.core.tools import QueryEngineTool
 
-# Create index as before
+# 像之前一样创建索引
 index = VectorStoreIndex.from_documents(documents)
 
-# Wrap query engine as tool
+# 将查询引擎封装为工具
 query_tool = QueryEngineTool.from_defaults(
     query_engine=index.as_query_engine(),
     name="python_docs",
     description="Useful for answering questions about Python programming"
 )
 
-# Agent with document search + calculator
+# 带文档搜索和计算器的智能体
 agent = FunctionAgent.from_tools(
     tools=[query_tool, multiply, add],
     llm=llm
 )
 
-# Agent decides when to search docs vs calculate
+# 智能体决定何时搜索文档 vs 计算
 response = agent.chat("According to the docs, what is Python used for?")
 ```
 
-## Advanced RAG patterns
+## 高级 RAG 模式
 
-### Chat engine (conversational)
+### 聊天引擎（对话式）
 
 ```python
 from llama_index.core.chat_engine import CondensePlusContextChatEngine
 
-# Chat with memory
+# 带记忆的聊天
 chat_engine = index.as_chat_engine(
-    chat_mode="condense_plus_context",  # Or "context", "react"
+    chat_mode="condense_plus_context",  # 或 "context", "react"
     verbose=True
 )
 
-# Multi-turn conversation
+# 多轮对话
 response1 = chat_engine.chat("What is Python?")
-response2 = chat_engine.chat("Can you give examples?")  # Remembers context
+response2 = chat_engine.chat("Can you give examples?")  # 记住上下文
 response3 = chat_engine.chat("What about web frameworks?")
 ```
 
-### Metadata filtering
+### 元数据过滤
 
 ```python
 from llama_index.core.vector_stores import MetadataFilters, ExactMatchFilter
 
-# Filter by metadata
+# 按元数据过滤
 filters = MetadataFilters(
     filters=[
         ExactMatchFilter(key="category", value="tutorial"),
@@ -255,7 +255,7 @@ retriever = index.as_retriever(
 query_engine = index.as_query_engine(filters=filters)
 ```
 
-### Structured output
+### 结构化输出
 
 ```python
 from pydantic import BaseModel
@@ -266,21 +266,21 @@ class Summary(BaseModel):
     main_points: list[str]
     conclusion: str
 
-# Get structured response
+# 获取结构化响应
 output_parser = PydanticOutputParser(output_cls=Summary)
 query_engine = index.as_query_engine(output_parser=output_parser)
 
 response = query_engine.query("Summarize the document")
-summary = response  # Pydantic model
+summary = response  # Pydantic 模型
 print(summary.title, summary.main_points)
 ```
 
-## Data ingestion patterns
+## 数据摄取模式
 
-### Multiple file types
+### 多种文件类型
 
 ```python
-# Load all supported formats
+# 加载所有支持的格式
 documents = SimpleDirectoryReader(
     "./data",
     recursive=True,
@@ -288,7 +288,7 @@ documents = SimpleDirectoryReader(
 ).load_data()
 ```
 
-### Web scraping
+### 网页抓取
 
 ```python
 from llama_index.readers.web import BeautifulSoupWebReader
@@ -300,7 +300,7 @@ documents = reader.load_data(urls=[
 ])
 ```
 
-### Database
+### 数据库
 
 ```python
 from llama_index.readers.database import DatabaseReader
@@ -311,7 +311,7 @@ reader = DatabaseReader(
 documents = reader.load_data(query="SELECT * FROM articles")
 ```
 
-### API endpoints
+### API 端点
 
 ```python
 from llama_index.readers.json import JSONReader
@@ -320,52 +320,52 @@ reader = JSONReader()
 documents = reader.load_data("https://api.example.com/data.json")
 ```
 
-## Vector store integrations
+## 向量存储集成
 
-### Chroma (local)
+### Chroma（本地）
 
 ```python
 from llama_index.vector_stores.chroma import ChromaVectorStore
 import chromadb
 
-# Initialize Chroma
+# 初始化 Chroma
 db = chromadb.PersistentClient(path="./chroma_db")
 collection = db.get_or_create_collection("my_collection")
 
-# Create vector store
+# 创建向量存储
 vector_store = ChromaVectorStore(chroma_collection=collection)
 
-# Use in index
+# 在索引中使用
 from llama_index.core import StorageContext
 storage_context = StorageContext.from_defaults(vector_store=vector_store)
 index = VectorStoreIndex.from_documents(documents, storage_context=storage_context)
 ```
 
-### Pinecone (cloud)
+### Pinecone（云端）
 
 ```python
 from llama_index.vector_stores.pinecone import PineconeVectorStore
 import pinecone
 
-# Initialize Pinecone
+# 初始化 Pinecone
 pinecone.init(api_key="your-key", environment="us-west1-gcp")
 pinecone_index = pinecone.Index("my-index")
 
-# Create vector store
+# 创建向量存储
 vector_store = PineconeVectorStore(pinecone_index=pinecone_index)
 storage_context = StorageContext.from_defaults(vector_store=vector_store)
 
 index = VectorStoreIndex.from_documents(documents, storage_context=storage_context)
 ```
 
-### FAISS (fast)
+### FAISS（快速）
 
 ```python
 from llama_index.vector_stores.faiss import FaissVectorStore
 import faiss
 
-# Create FAISS index
-d = 1536  # Dimension of embeddings
+# 创建 FAISS 索引
+d = 1536  # 嵌入维度
 faiss_index = faiss.IndexFlatL2(d)
 
 vector_store = FaissVectorStore(faiss_index=faiss_index)
@@ -374,27 +374,27 @@ storage_context = StorageContext.from_defaults(vector_store=vector_store)
 index = VectorStoreIndex.from_documents(documents, storage_context=storage_context)
 ```
 
-## Customization
+## 自定义配置
 
-### Custom LLM
+### 自定义大语言模型
 
 ```python
 from llama_index.llms.anthropic import Anthropic
 from llama_index.core import Settings
 
-# Set global LLM
+# 设置全局大语言模型
 Settings.llm = Anthropic(model="claude-sonnet-4-5-20250929")
 
-# Now all queries use Anthropic
+# 现在所有查询都使用 Anthropic
 query_engine = index.as_query_engine()
 ```
 
-### Custom embeddings
+### 自定义嵌入
 
 ```python
 from llama_index.embeddings.huggingface import HuggingFaceEmbedding
 
-# Use HuggingFace embeddings
+# 使用 HuggingFace 嵌入
 Settings.embed_model = HuggingFaceEmbedding(
     model_name="sentence-transformers/all-mpnet-base-v2"
 )
@@ -402,7 +402,7 @@ Settings.embed_model = HuggingFaceEmbedding(
 index = VectorStoreIndex.from_documents(documents)
 ```
 
-### Custom prompt templates
+### 自定义提示模板
 
 ```python
 from llama_index.core import PromptTemplate
@@ -418,38 +418,38 @@ qa_prompt = PromptTemplate(
 query_engine = index.as_query_engine(text_qa_template=qa_prompt)
 ```
 
-## Multi-modal RAG
+## 多模态 RAG
 
-### Image + text
+### 图像 + 文本
 
 ```python
 from llama_index.core import SimpleDirectoryReader
 from llama_index.multi_modal_llms.openai import OpenAIMultiModal
 
-# Load images and documents
+# 加载图像和文档
 documents = SimpleDirectoryReader(
     "./data",
     required_exts=[".jpg", ".png", ".pdf"]
 ).load_data()
 
-# Multi-modal index
+# 多模态索引
 index = VectorStoreIndex.from_documents(documents)
 
-# Query with multi-modal LLM
+# 使用多模态大语言模型查询
 multi_modal_llm = OpenAIMultiModal(model="gpt-4o")
 query_engine = index.as_query_engine(llm=multi_modal_llm)
 
 response = query_engine.query("What is in the diagram on page 3?")
 ```
 
-## Evaluation
+## 评估
 
-### Response quality
+### 响应质量
 
 ```python
 from llama_index.core.evaluation import RelevancyEvaluator, FaithfulnessEvaluator
 
-# Evaluate relevance
+# 评估相关性
 relevancy = RelevancyEvaluator()
 result = relevancy.evaluate_response(
     query="What is Python?",
@@ -457,7 +457,7 @@ result = relevancy.evaluate_response(
 )
 print(f"Relevancy: {result.passing}")
 
-# Evaluate faithfulness (no hallucination)
+# 评估忠实度（无幻觉）
 faithfulness = FaithfulnessEvaluator()
 result = faithfulness.evaluate_response(
     query="What is Python?",
@@ -466,30 +466,30 @@ result = faithfulness.evaluate_response(
 print(f"Faithfulness: {result.passing}")
 ```
 
-## Best practices
+## 最佳实践
 
-1. **Use vector indices for most cases** - Best performance
-2. **Save indices to disk** - Avoid re-indexing
-3. **Chunk documents properly** - 512-1024 tokens optimal
-4. **Add metadata** - Enables filtering and tracking
-5. **Use streaming** - Better UX for long responses
-6. **Enable verbose during dev** - See retrieval process
-7. **Evaluate responses** - Check relevance and faithfulness
-8. **Use chat engine for conversations** - Built-in memory
-9. **Persist storage** - Don't lose your index
-10. **Monitor costs** - Track embedding and LLM usage
+1. **大多数情况下使用向量索引** - 性能最佳
+2. **将索引保存到磁盘** - 避免重复索引
+3. **正确分块文档** - 512-1024 tokens 最佳
+4. **添加元数据** - 支持过滤和追踪
+5. **使用流式输出** - 长响应有更好的用户体验
+6. **开发时启用详细模式** - 查看检索过程
+7. **评估响应** - 检查相关性和忠实度
+8. **对话场景使用聊天引擎** - 内置记忆
+9. **持久化存储** - 不要丢失索引
+10. **监控成本** - 追踪嵌入和大语言模型使用量
 
-## Common patterns
+## 常见模式
 
-### Document Q&A system
+### 文档问答系统
 
 ```python
-# Complete RAG pipeline
+# 完整的 RAG 管道
 documents = SimpleDirectoryReader("docs").load_data()
 index = VectorStoreIndex.from_documents(documents)
 index.storage_context.persist(persist_dir="./storage")
 
-# Query
+# 查询
 query_engine = index.as_query_engine(
     similarity_top_k=3,
     response_mode="compact",
@@ -500,16 +500,16 @@ print(response)
 print(f"Sources: {[node.metadata['file_name'] for node in response.source_nodes]}")
 ```
 
-### Chatbot with memory
+### 带记忆的聊天机器人
 
 ```python
-# Conversational interface
+# 对话接口
 chat_engine = index.as_chat_engine(
     chat_mode="condense_plus_context",
     verbose=True
 )
 
-# Multi-turn chat
+# 多轮聊天
 while True:
     user_input = input("You: ")
     if user_input.lower() == "quit":
@@ -518,52 +518,52 @@ while True:
     print(f"Bot: {response}")
 ```
 
-## Performance benchmarks
+## 性能基准
 
-| Operation | Latency | Notes |
+| 操作 | 延迟 | 备注 |
 |-----------|---------|-------|
-| Index 100 docs | ~10-30s | One-time, can persist |
-| Query (vector) | ~0.5-2s | Retrieval + LLM |
-| Streaming query | ~0.5s first token | Better UX |
-| Agent with tools | ~3-8s | Multiple tool calls |
+| 索引 100 个文档 | ~10-30s | 一次性，可持久化 |
+| 查询（向量） | ~0.5-2s | 检索 + 大语言模型 |
+| 流式查询 | ~0.5s 首个 token | 更好的用户体验 |
+| 带工具的智能体 | ~3-8s | 多次工具调用 |
 
 ## LlamaIndex vs LangChain
 
-| Feature | LlamaIndex | LangChain |
+| 特性 | LlamaIndex | LangChain |
 |---------|------------|-----------|
-| **Best for** | RAG, document Q&A | Agents, general LLM apps |
-| **Data connectors** | 300+ (LlamaHub) | 100+ |
-| **RAG focus** | Core feature | One of many |
-| **Learning curve** | Easier for RAG | Steeper |
-| **Customization** | High | Very high |
-| **Documentation** | Excellent | Good |
+| **最适合** | RAG、文档问答 | 智能体、通用大语言模型应用 |
+| **数据连接器** | 300+（LlamaHub） | 100+ |
+| **RAG 重点** | 核心功能 | 众多功能之一 |
+| **学习曲线** | RAG 更简单 | 较陡峭 |
+| **自定义程度** | 高 | 非常高 |
+| **文档质量** | 优秀 | 良好 |
 
-**Use LlamaIndex when:**
-- Your primary use case is RAG
-- Need many data connectors
-- Want simpler API for document Q&A
-- Building knowledge retrieval system
+**在以下情况下使用 LlamaIndex：**
+- 主要用例是 RAG
+- 需要大量数据连接器
+- 想要更简单的文档问答 API
+- 构建知识检索系统
 
-**Use LangChain when:**
-- Building complex agents
-- Need more general-purpose tools
-- Want more flexibility
-- Complex multi-step workflows
+**在以下情况下使用 LangChain：**
+- 构建复杂智能体
+- 需要更通用的工具
+- 想要更大的灵活性
+- 复杂的多步骤工作流
 
-## References
+## 参考资料
 
-- **[Query Engines Guide](references/query_engines.md)** - Query modes, customization, streaming
-- **[Agents Guide](references/agents.md)** - Tool creation, RAG agents, multi-step reasoning
-- **[Data Connectors Guide](references/data_connectors.md)** - 300+ connectors, custom loaders
+- **[查询引擎指南](references/query_engines.md)** - 查询模式、自定义、流式输出
+- **[智能体指南](references/agents.md)** - 工具创建、RAG 智能体、多步推理
+- **[数据连接器指南](references/data_connectors.md)** - 300+ 连接器、自定义加载器
 
-## Resources
+## 资源
 
 - **GitHub**: https://github.com/run-llama/llama_index ⭐ 45,100+
-- **Docs**: https://developers.llamaindex.ai/python/framework/
-- **LlamaHub**: https://llamahub.ai (data connectors)
-- **LlamaCloud**: https://cloud.llamaindex.ai (enterprise)
+- **文档**: https://developers.llamaindex.ai/python/framework/
+- **LlamaHub**: https://llamahub.ai（数据连接器）
+- **LlamaCloud**: https://cloud.llamaindex.ai（企业版）
 - **Discord**: https://discord.gg/dGcwcsnxhU
-- **Version**: 0.14.7+
-- **License**: MIT
+- **版本**: 0.14.7+
+- **许可证**: MIT
 
 

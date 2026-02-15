@@ -1,65 +1,65 @@
-# slime API Reference
+# slime API 参考
 
-## Architecture Overview
+## 架构概览
 
-slime operates with a three-module architecture orchestrated by Ray:
+slime 采用由 Ray 编排的三模块架构：
 
 ```
 ┌─────────────────────────────────────────────────────────┐
-│                    Data Buffer                          │
-│ - Prompt initialization and management                  │
-│ - Custom data generation and filtering                  │
-│ - Rollout sample storage                                │
+│                    数据缓冲区                            │
+│ - 提示词初始化与管理                                     │
+│ - 自定义数据生成与过滤                                   │
+│ - 推理样本存储                                          │
 └─────────────┬───────────────────────────┬───────────────┘
               │                           │
 ┌─────────────▼───────────┐ ┌─────────────▼───────────────┐
-│ Training (Megatron-LM)  │ │ Rollout (SGLang + Router)   │
-│ - Actor model training  │ │ - Response generation       │
-│ - Critic (optional)     │ │ - Reward/verifier output    │
-│ - Weight sync to rollout│ │ - Multi-turn support        │
+│ 训练模块 (Megatron-LM)  │ │ 推理模块 (SGLang + Router)   │
+│ - Actor 模型训练        │ │ - 响应生成                  │
+│ - Critic（可选）        │ │ - 奖励/验证器输出            │
+│ - 权重同步到推理模块    │ │ - 多轮对话支持               │
 └─────────────────────────┘ └─────────────────────────────┘
 ```
 
-## Core Data Structures
+## 核心数据结构
 
-### Sample Object
+### Sample 对象
 
-The `Sample` object is the core data structure defined in `slime/utils/types.py`:
+`Sample` 对象是定义在 `slime/utils/types.py` 中的核心数据结构：
 
 ```python
 from slime.utils.types import Sample
 
 @dataclass
 class Sample:
-    # Core fields
-    group_index: Optional[int]              # Group index for batching
-    index: Optional[int]                    # Sample index
-    prompt: str | list[dict] = ""           # Input prompt or chat history
-    tokens: list[int] = field(default_factory=list)  # Token IDs
-    response: str = ""                      # Generated response
-    response_length: int = 0                # Response length in tokens
-    label: Optional[str] = None             # Ground truth label
-    reward: Optional[float | dict] = None   # RL reward signal
-    loss_mask: Optional[list[int]] = None   # 1=compute loss, 0=mask
-    status: Status = Status.PENDING         # Sample status
-    metadata: dict = field(default_factory=dict)  # Custom data
+    # 核心字段
+    group_index: Optional[int]              # 分组索引用于批处理
+    index: Optional[int]                    # 样本索引
+    prompt: str | list[dict] = ""           # 输入提示词或对话历史
+    tokens: list[int] = field(default_factory=list)  # Token ID
+    response: str = ""                      # 生成的响应
+    response_length: int = 0                # 响应长度（以 token 计）
+    label: Optional[str] = None             # 真实标签
+    reward: Optional[float | dict] = None   # RL 奖励信号
+    loss_mask: Optional[list[int]] = None   # 1=计算损失, 0=遮蔽
+    status: Status = Status.PENDING         # 样本状态
+    metadata: dict = field(default_factory=dict)  # 自定义数据
 
-    # Multimodal support
-    multimodal_inputs: Optional[Any] = None       # Raw multimodal data (images, videos)
-    multimodal_train_inputs: Optional[Any] = None # Processed multimodal data (pixel_values)
+    # 多模态支持
+    multimodal_inputs: Optional[Any] = None       # 原始多模态数据（图像、视频）
+    multimodal_train_inputs: Optional[Any] = None # 处理后的多模态数据（pixel_values）
 
-    # Rollout tracking
+    # 推理追踪
     weight_versions: list[str] = field(default_factory=list)
-    rollout_log_probs: Optional[list[float]] = None    # Log probs from SGLang
-    rollout_routed_experts: Optional[list[list[int]]] = None  # Expert routing (MoE)
+    rollout_log_probs: Optional[list[float]] = None    # 来自 SGLang 的对数概率
+    rollout_routed_experts: Optional[list[list[int]]] = None  # 专家路由（MoE）
 
-    # Control fields
+    # 控制字段
     remove_sample: bool = False
     generate_function_path: Optional[str] = None
     train_metadata: Optional[dict] = None
     non_generation_time: float = 0.0
 
-    # Speculative decoding info (nested dataclass)
+    # 推测解码信息（嵌套数据类）
     @dataclass
     class SpecInfo:
         spec_accept_token_num: int = 0
@@ -68,24 +68,24 @@ class Sample:
         completion_token_num: int = 0
 ```
 
-### Status Enum
+### Status 枚举
 
 ```python
 class Status(Enum):
-    PENDING = "pending"           # Not yet processed
-    COMPLETED = "completed"       # Successfully generated
-    TRUNCATED = "truncated"       # Hit max length
-    ABORTED = "aborted"           # Failed generation
-    FAILED = "failed"             # Generation failed
+    PENDING = "pending"           # 尚未处理
+    COMPLETED = "completed"       # 成功生成
+    TRUNCATED = "truncated"       # 达到最大长度
+    ABORTED = "aborted"           # 生成中止
+    FAILED = "failed"             # 生成失败
 ```
 
-## Configuration System
+## 配置系统
 
-slime uses three categories of command-line arguments:
+slime 使用三类命令行参数：
 
-### 1. Megatron Arguments
+### 1. Megatron 参数
 
-All Megatron-LM arguments are supported directly:
+所有 Megatron-LM 参数都直接支持：
 
 ```bash
 --tensor-model-parallel-size 2
@@ -98,58 +98,58 @@ All Megatron-LM arguments are supported directly:
 --global-batch-size 256
 ```
 
-### 2. SGLang Arguments
+### 2. SGLang 参数
 
-SGLang arguments are prefixed with `--sglang-`:
+SGLang 参数以 `--sglang-` 为前缀：
 
 ```bash
---sglang-mem-fraction-static 0.8   # GPU memory for KV cache
---sglang-context-length 8192       # Maximum context length
---sglang-log-level INFO            # Logging verbosity
---sglang-tp-size 2                 # Tensor parallelism
---sglang-disable-cuda-graph        # Disable CUDA graphs
+--sglang-mem-fraction-static 0.8   # 用于 KV 缓存的 GPU 内存
+--sglang-context-length 8192       # 最大上下文长度
+--sglang-log-level INFO            # 日志详细程度
+--sglang-tp-size 2                 # 张量并行度
+--sglang-disable-cuda-graph        # 禁用 CUDA 图
 ```
 
-### 3. slime-Specific Arguments
+### 3. slime 特定参数
 
-Defined in `slime/utils/arguments.py`:
+定义在 `slime/utils/arguments.py` 中：
 
 ```bash
-# Resource Allocation
---actor-num-nodes 1                # Training nodes
---actor-num-gpus-per-node 8        # GPUs per training node
---rollout-num-gpus 8               # Total rollout GPUs
---rollout-num-gpus-per-engine 2    # GPUs per SGLang engine
---colocate                         # Share GPUs for train/inference
+# 资源分配
+--actor-num-nodes 1                # 训练节点数
+--actor-num-gpus-per-node 8        # 每个训练节点的 GPU 数
+--rollout-num-gpus 8               # 推理 GPU 总数
+--rollout-num-gpus-per-engine 2    # 每个 SGLang 引擎的 GPU 数
+--colocate                         # 共享 GPU 用于训练/推理
 
-# Data Configuration
---prompt-data /path/to/data.jsonl  # Training data path
---input-key prompt                 # Key for prompts in JSON
---label-key label                  # Key for labels in JSON
---apply-chat-template              # Apply chat formatting
+# 数据配置
+--prompt-data /path/to/data.jsonl  # 训练数据路径
+--input-key prompt                 # JSON 中提示词的键名
+--label-key label                  # JSON 中标签的键名
+--apply-chat-template              # 应用对话格式化
 
-# Training Loop
---num-rollout 3000                 # Total rollout iterations
---rollout-batch-size 32            # Prompts per rollout
---n-samples-per-prompt 8           # Responses per prompt
---global-batch-size 256            # Training batch size
---num-steps-per-rollout 1          # Training steps per rollout
+# 训练循环
+--num-rollout 3000                 # 总推理迭代次数
+--rollout-batch-size 32            # 每次推理的提示词数
+--n-samples-per-prompt 8           # 每个提示词的响应数
+--global-batch-size 256            # 训练批大小
+--num-steps-per-rollout 1          # 每次推理的训练步数
 
-# RL Algorithm
+# RL 算法
 --advantage-estimator grpo         # grpo, gspo, ppo, reinforce_plus_plus
---use-kl-loss                      # Enable KL loss
---kl-loss-coef 0.001               # KL coefficient
---calculate-per-token-loss         # Token-level loss
+--use-kl-loss                      # 启用 KL 损失
+--kl-loss-coef 0.001               # KL 系数
+--calculate-per-token-loss         # Token 级损失
 
-# Off-Policy Options
---use-tis                          # Truncated Importance Sampling
---tis-threshold 0.9                # TIS threshold
---true-on-policy-mode              # Force on-policy training
+# 离线策略选项
+--use-tis                          # 截断重要性采样
+--tis-threshold 0.9                # TIS 阈值
+--true-on-policy-mode              # 强制在线策略训练
 ```
 
-## Data Buffer System
+## 数据缓冲区系统
 
-### RolloutDataSource (Base Class)
+### RolloutDataSource（基类）
 
 ```python
 from slime.data import RolloutDataSource
@@ -160,15 +160,15 @@ class RolloutDataSource:
         self.args = args
 
     def get_samples(self, num_samples: int) -> list[Sample]:
-        """Fetch prompts from dataset."""
+        """从数据集获取提示词。"""
         return [Sample(prompt=p) for p in self.dataset.sample(num_samples)]
 
     def add_samples(self, samples: list[Sample]) -> None:
-        """Called after generation (no-op by default)."""
+        """生成后调用（默认无操作）。"""
         pass
 ```
 
-### Buffered Data Source (Off-Policy)
+### 缓冲数据源（离线策略）
 
 ```python
 from slime.data import RolloutDataSourceWithBuffer
@@ -179,21 +179,21 @@ class RolloutDataSourceWithBuffer(RolloutDataSource):
         self.buffer = []
 
     def add_samples(self, samples: list[Sample]) -> None:
-        """Store generated samples for reuse."""
+        """存储生成的样本以供复用。"""
         self.buffer.extend(samples)
 
     def buffer_filter(self, args, buffer, num_samples) -> list[Sample]:
-        """Custom selection logic."""
-        # Example: prioritized sampling based on reward
+        """自定义选择逻辑。"""
+        # 示例：基于奖励的优先采样
         sorted_buffer = sorted(buffer, key=lambda s: s.reward, reverse=True)
         return sorted_buffer[:num_samples]
 ```
 
-## Custom Functions
+## 自定义函数
 
-### Custom Generate Function
+### 自定义生成函数
 
-For multi-turn or tool-calling scenarios:
+用于多轮对话或工具调用场景：
 
 ```python
 # custom_generate.py
@@ -201,15 +201,15 @@ from slime.data import Sample
 
 async def custom_generate(args, samples: list[Sample], evaluation: bool = False) -> list[Sample]:
     """
-    Custom generation function for multi-turn interactions.
+    用于多轮交互的自定义生成函数。
 
-    Args:
-        args: Training arguments
-        samples: List of Sample objects with prompts
-        evaluation: Whether this is an evaluation run
+    参数:
+        args: 训练参数
+        samples: 带有提示词的 Sample 对象列表
+        evaluation: 是否为评估运行
 
-    Returns:
-        List of Sample objects with responses and rewards
+    返回:
+        带有响应和奖励的 Sample 对象列表
     """
     for sample in samples:
         conversation = sample.prompt if isinstance(sample.prompt, list) else [
@@ -217,38 +217,38 @@ async def custom_generate(args, samples: list[Sample], evaluation: bool = False)
         ]
 
         for turn in range(args.max_turns):
-            # Generate response
+            # 生成响应
             response = await generate_single(conversation)
 
-            # Check for tool call
+            # 检查工具调用
             tool_call = extract_tool_call(response)
             if tool_call:
-                # Execute tool
+                # 执行工具
                 tool_result = await execute_tool(tool_call)
                 conversation.append({"role": "assistant", "content": response})
                 conversation.append({"role": "tool", "content": tool_result})
             else:
-                # Final response
+                # 最终响应
                 sample.response = response
                 break
 
-        # Compute reward
+        # 计算奖励
         sample.reward = compute_reward(sample)
 
-        # Set loss mask (1 for model tokens, 0 for tool responses)
+        # 设置损失掩码（1 表示模型 token，0 表示工具响应）
         sample.loss_mask = build_loss_mask(sample)
 
     return samples
 ```
 
-Usage:
+使用方法：
 ```bash
 python train.py \
     --custom-generate-function-path custom_generate.py \
     --max-turns 5
 ```
 
-### Custom Reward Function
+### 自定义奖励函数
 
 ```python
 # custom_rm.py
@@ -256,26 +256,26 @@ from slime.data import Sample
 
 async def reward_func(args, sample: Sample, **kwargs) -> float:
     """
-    Compute reward for a single sample.
+    计算单个样本的奖励。
 
-    Args:
-        args: Training arguments
-        sample: Sample object with response
+    参数:
+        args: 训练参数
+        sample: 带有响应的 Sample 对象
 
-    Returns:
-        Reward score (float)
+    返回:
+        奖励分数（浮点数）
     """
     response = sample.response
     ground_truth = sample.label or sample.metadata.get("answer", "")
 
-    # Example: exact match reward
+    # 示例：精确匹配奖励
     if response.strip() == ground_truth.strip():
         return 1.0
     return 0.0
 
-# For batched processing (more efficient)
+# 用于批处理（更高效）
 async def batched_custom_rm(args, samples: list[Sample]) -> list[float]:
-    """Batch reward computation."""
+    """批量奖励计算。"""
     rewards = []
     for sample in samples:
         reward = await reward_func(args, sample)
@@ -283,30 +283,30 @@ async def batched_custom_rm(args, samples: list[Sample]) -> list[float]:
     return rewards
 ```
 
-Usage:
+使用方法：
 ```bash
 python train.py \
     --custom-rm-path custom_rm.py \
-    --group-rm  # Enable batched processing
+    --group-rm  # 启用批处理
 ```
 
-## Model Configuration
+## 模型配置
 
-### Pre-configured Model Scripts
+### 预配置模型脚本
 
-Located in `scripts/models/`:
+位于 `scripts/models/` 目录：
 
 ```bash
-# List available models
+# 列出可用模型
 ls scripts/models/
 # glm4-9B.sh, qwen3-4B.sh, qwen3-30B-A3B.sh, deepseek-v3.sh, llama3-8B.sh
 
-# Source model configuration
+# 加载模型配置
 source scripts/models/qwen3-4B.sh
-# This sets MODEL_ARGS and CKPT_ARGS arrays
+# 这会设置 MODEL_ARGS 和 CKPT_ARGS 数组
 ```
 
-### Example Model Script
+### 模型脚本示例
 
 ```bash
 # scripts/models/qwen3-4B.sh
@@ -333,9 +333,9 @@ export CKPT_ARGS=(
 )
 ```
 
-## Async Training
+## 异步训练
 
-### Enabling Async Mode
+### 启用异步模式
 
 ```bash
 python train_async.py \
@@ -346,18 +346,18 @@ python train_async.py \
     ${MODEL_ARGS[@]}
 ```
 
-### Async-Specific Parameters
+### 异步特定参数
 
 ```bash
---async-buffer-size 4            # Number of rollouts to buffer
---update-weights-interval 2      # Sync weights every N rollouts
+--async-buffer-size 4            # 缓冲的推理次数
+--update-weights-interval 2      # 每 N 次推理同步权重
 ```
 
-**Note**: Colocated mode (`--colocate`) is NOT supported with async training.
+**注意**：共存模式（`--colocate`）不支持异步训练。
 
-## Evaluation
+## 评估
 
-### Multi-Task Evaluation
+### 多任务评估
 
 ```bash
 --eval-prompt-data aime /path/to/aime.jsonl \
@@ -366,27 +366,27 @@ python train_async.py \
 --eval-interval 50
 ```
 
-### Evaluation Configuration
+### 评估配置
 
 ```bash
---eval-interval 50               # Evaluate every N rollouts
---n-samples-per-eval-prompt 16   # Samples for evaluation
---eval-temperature 0.0           # Greedy decoding for eval
+--eval-interval 50               # 每 N 次推理评估一次
+--n-samples-per-eval-prompt 16   # 用于评估的样本数
+--eval-temperature 0.0           # 评估使用贪婪解码
 ```
 
-## Supported Models
+## 支持的模型
 
-| Model Family | Configurations |
+| 模型系列 | 配置 |
 |--------------|----------------|
 | GLM | GLM-4.5, GLM-4.6, GLM-4.7, GLM-Z1-9B |
 | Qwen | Qwen3 (4B, 8B, 30B-A3B), Qwen3-MoE, Qwen2.5 |
 | DeepSeek | V3, V3.1, R1 |
 | Llama | Llama 3 (8B, 70B) |
-| Others | Kimi K2, Moonlight-16B |
+| 其他 | Kimi K2, Moonlight-16B |
 
-## Resources
+## 资源
 
-- Documentation: https://thudm.github.io/slime/
-- GitHub: https://github.com/THUDM/slime
-- Blog: https://lmsys.org/blog/2025-07-09-slime/
-- Examples: `examples/` directory (14+ worked examples)
+- 文档：https://thudm.github.io/slime/
+- GitHub：https://github.com/THUDM/slime
+- 博客：https://lmsys.org/blog/2025-07-09-slime/
+- 示例：`examples/` 目录（14+ 个完整示例）

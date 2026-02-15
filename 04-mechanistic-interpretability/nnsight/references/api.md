@@ -1,21 +1,21 @@
-# nnsight API Reference
+# nnsight API 参考
 
 ## LanguageModel
 
-Main class for wrapping language models with intervention capabilities.
+用于包装语言模型并提供干预能力的主类。
 
-### Loading Models
+### 加载模型
 
 ```python
 from nnsight import LanguageModel
 
-# Basic loading
+# 基本加载
 model = LanguageModel("openai-community/gpt2", device_map="auto")
 
-# Larger models
+# 更大的模型
 model = LanguageModel("meta-llama/Llama-3.1-8B", device_map="auto")
 
-# With custom tokenizer settings
+# 使用自定义分词器设置
 model = LanguageModel(
     "gpt2",
     device_map="auto",
@@ -23,184 +23,184 @@ model = LanguageModel(
 )
 ```
 
-### Model Attributes
+### 模型属性
 
 ```python
-# Access underlying HuggingFace model
+# 访问底层 HuggingFace 模型
 model._model
 
-# Access tokenizer
+# 访问分词器
 model.tokenizer
 
-# Model config
+# 模型配置
 model._model.config
 ```
 
 ---
 
-## Tracing Context
+## 追踪上下文
 
-The `trace()` method creates a context for deferred execution.
+`trace()` 方法创建一个延迟执行的上下文。
 
-### Basic Tracing
+### 基本追踪
 
 ```python
 with model.trace("Hello world") as tracer:
-    # Operations are recorded, not executed immediately
+    # 操作被记录，但不会立即执行
     hidden = model.transformer.h[5].output[0].save()
     logits = model.output.save()
 
-# After context, operations execute and saved values are available
+# 上下文结束后，操作执行，保存的值可用
 print(hidden.shape)
 ```
 
-### Tracing Parameters
+### 追踪参数
 
 ```python
 with model.trace(
-    prompt,                    # Input text or tokens
-    remote=False,              # Use NDIF remote execution
-    validate=True,             # Validate tensor shapes
-    scan=True,                 # Scan for shape info
+    prompt,                    # 输入文本或词元
+    remote=False,              # 使用 NDIF 远程执行
+    validate=True,             # 验证张量形状
+    scan=True,                 # 扫描形状信息
 ) as tracer:
     ...
 ```
 
-### Remote Execution
+### 远程执行
 
 ```python
-# Same code works remotely
+# 相同的代码可以远程运行
 with model.trace("Hello", remote=True) as tracer:
     hidden = model.transformer.h[5].output[0].save()
 ```
 
 ---
 
-## Proxy Objects
+## 代理对象
 
-Inside tracing context, accessing modules returns Proxy objects.
+在追踪上下文内部，访问模块会返回代理（Proxy）对象。
 
-### Accessing Values
+### 访问值
 
 ```python
 with model.trace("Hello") as tracer:
-    # These are Proxy objects
+    # 这些都是代理对象
     layer_output = model.transformer.h[5].output[0]
     attention = model.transformer.h[5].attn.output
 
-    # Operations create new Proxies
+    # 操作会创建新的代理
     mean = layer_output.mean(dim=-1)
     normed = layer_output / layer_output.norm()
 ```
 
-### Saving Values
+### 保存值
 
 ```python
 with model.trace("Hello") as tracer:
-    # Must call .save() to access after context
+    # 必须调用 .save() 才能在上下文外访问
     hidden = model.transformer.h[5].output[0].save()
 
-# Now hidden contains actual tensor
+# 现在 hidden 包含实际的张量
 print(hidden.shape)
 ```
 
-### Modifying Values
+### 修改值
 
 ```python
 with model.trace("Hello") as tracer:
-    # In-place modification
+    # 原地修改
     model.transformer.h[5].output[0][:] = 0
 
-    # Replace with computed value
+    # 用计算值替换
     model.transformer.h[5].output[0][:] = some_tensor
 
-    # Arithmetic modification
+    # 算术修改
     model.transformer.h[5].output[0][:] *= 0.5
     model.transformer.h[5].output[0][:] += steering_vector
 ```
 
-### Proxy Operations
+### 代理操作
 
 ```python
 with model.trace("Hello") as tracer:
     h = model.transformer.h[5].output[0]
 
-    # Indexing
+    # 索引
     first_token = h[:, 0, :]
     last_token = h[:, -1, :]
 
-    # PyTorch operations
+    # PyTorch 操作
     mean = h.mean(dim=-1)
     norm = h.norm()
     transposed = h.transpose(1, 2)
 
-    # Save results
+    # 保存结果
     mean.save()
 ```
 
 ---
 
-## Module Access Patterns
+## 模块访问模式
 
-### GPT-2 Structure
+### GPT-2 结构
 
 ```python
 with model.trace("Hello") as tracer:
-    # Embeddings
+    # 词嵌入
     embed = model.transformer.wte.output.save()
     pos_embed = model.transformer.wpe.output.save()
 
-    # Layer outputs
+    # 层输出
     layer_out = model.transformer.h[5].output[0].save()
 
-    # Attention
+    # 注意力
     attn_out = model.transformer.h[5].attn.output.save()
 
     # MLP
     mlp_out = model.transformer.h[5].mlp.output.save()
 
-    # Final output
+    # 最终输出
     logits = model.output.save()
 ```
 
-### LLaMA Structure
+### LLaMA 结构
 
 ```python
 with model.trace("Hello") as tracer:
-    # Embeddings
+    # 词嵌入
     embed = model.model.embed_tokens.output.save()
 
-    # Layer outputs
+    # 层输出
     layer_out = model.model.layers[10].output[0].save()
 
-    # Attention
+    # 注意力
     attn_out = model.model.layers[10].self_attn.output.save()
 
     # MLP
     mlp_out = model.model.layers[10].mlp.output.save()
 
-    # Final output
+    # 最终输出
     logits = model.output.save()
 ```
 
-### Finding Module Names
+### 查找模块名称
 
 ```python
-# Print model structure
+# 打印模型结构
 print(model._model)
 
-# Or iterate
+# 或遍历
 for name, module in model._model.named_modules():
     print(name)
 ```
 
 ---
 
-## Multiple Prompts (invoke)
+## 多提示词（invoke）
 
-Process multiple prompts in a single trace.
+在单个追踪中处理多个提示词。
 
-### Basic Usage
+### 基本用法
 
 ```python
 with model.trace() as tracer:
@@ -211,15 +211,15 @@ with model.trace() as tracer:
         hidden2 = model.transformer.h[5].output[0].save()
 ```
 
-### Cross-Prompt Intervention
+### 跨提示词干预
 
 ```python
 with model.trace() as tracer:
-    # Get activations from first prompt
+    # 从第一个提示词获取激活
     with tracer.invoke("The cat sat on the"):
         cat_hidden = model.transformer.h[6].output[0].save()
 
-    # Inject into second prompt
+    # 注入到第二个提示词
     with tracer.invoke("The dog ran through the"):
         model.transformer.h[6].output[0][:] = cat_hidden
         output = model.output.save()
@@ -227,16 +227,16 @@ with model.trace() as tracer:
 
 ---
 
-## Generation
+## 生成
 
-Generate text with interventions.
+带干预的文本生成。
 
-### Basic Generation
+### 基本生成
 
 ```python
 with model.trace() as tracer:
     with tracer.invoke("Once upon a time"):
-        # Intervention during generation
+        # 生成过程中的干预
         model.transformer.h[5].output[0][:] *= 1.2
 
     output = model.generate(max_new_tokens=50)
@@ -246,9 +246,9 @@ print(model.tokenizer.decode(output[0]))
 
 ---
 
-## Gradients
+## 梯度
 
-Access gradients for analysis (not supported with remote/vLLM).
+访问梯度进行分析（不支持远程/vLLM）。
 
 ```python
 with model.trace("The quick brown fox") as tracer:
@@ -260,26 +260,26 @@ with model.trace("The quick brown fox") as tracer:
     loss = -logits[0, -1, target_token]
     loss.backward()
 
-# Access gradient
+# 访问梯度
 grad = hidden.grad
 ```
 
 ---
 
-## NDIF Remote Execution
+## NDIF 远程执行
 
-### Setup
+### 设置
 
 ```python
 import os
 os.environ["NDIF_API_KEY"] = "your_key"
 
-# Or configure directly
+# 或直接配置
 from nnsight import CONFIG
 CONFIG.set_default_api_key("your_key")
 ```
 
-### Using Remote
+### 使用远程
 
 ```python
 model = LanguageModel("meta-llama/Llama-3.1-70B")
@@ -288,11 +288,11 @@ with model.trace("Hello", remote=True) as tracer:
     hidden = model.model.layers[40].output[0].save()
     logits = model.output.save()
 
-# Results returned from NDIF
+# 结果从 NDIF 返回
 print(hidden.shape)
 ```
 
-### Sessions (Batching Requests)
+### 会话（批处理请求）
 
 ```python
 with model.session(remote=True) as session:
@@ -302,42 +302,42 @@ with model.session(remote=True) as session:
     with model.trace("Second prompt"):
         h2 = model.model.layers[20].output[0].save()
 
-# Both run in single NDIF request
+# 两者在单个 NDIF 请求中运行
 ```
 
 ---
 
-## Utility Methods
+## 工具方法
 
-### Early Stopping
+### 提前停止
 
 ```python
 with model.trace("Hello") as tracer:
     hidden = model.transformer.h[5].output[0].save()
-    tracer.stop()  # Don't run remaining layers
+    tracer.stop()  # 不运行剩余的层
 ```
 
-### Validation
+### 验证
 
 ```python
-# Validate shapes before execution
+# 执行前验证形状
 with model.trace("Hello", validate=True) as tracer:
     hidden = model.transformer.h[5].output[0].save()
 ```
 
-### Module Access Result
+### 模块访问结果
 
 ```python
 with model.trace("Hello") as tracer:
-    # Access result of a method call
+    # 访问方法调用的结果
     result = tracer.result
 ```
 
 ---
 
-## Common Module Paths
+## 常见模块路径
 
-| Model | Embeddings | Layers | Attention | MLP |
+| 模型 | 词嵌入 | 层 | 注意力 | MLP |
 |-------|------------|--------|-----------|-----|
 | GPT-2 | `transformer.wte` | `transformer.h[i]` | `transformer.h[i].attn` | `transformer.h[i].mlp` |
 | LLaMA | `model.embed_tokens` | `model.layers[i]` | `model.layers[i].self_attn` | `model.layers[i].mlp` |

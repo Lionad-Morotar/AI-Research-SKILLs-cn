@@ -1,6 +1,6 @@
 ---
 name: nanogpt
-description: Educational GPT implementation in ~300 lines. Reproduces GPT-2 (124M) on OpenWebText. Clean, hackable code for learning transformers. By Andrej Karpathy. Perfect for understanding GPT architecture from scratch. Train on Shakespeare (CPU) or OpenWebText (multi-GPU).
+description: 约 300 行代码的教育性 GPT 实现。在 OpenWebText 上复现 GPT-2 (124M)。简洁、易于修改的代码，适合学习 Transformer。由 Andrej Karpathy 开发。非常适合从零开始理解 GPT 架构。可在莎士比亚数据集上训练（CPU）或在 OpenWebText 上训练（多 GPU）。
 version: 1.0.0
 author: Orchestra Research
 license: MIT
@@ -8,30 +8,30 @@ tags: [Model Architecture, NanoGPT, GPT-2, Educational, Andrej Karpathy, Transfo
 dependencies: [torch, transformers, datasets, tiktoken, wandb]
 ---
 
-# nanoGPT - Minimalist GPT Training
+# nanoGPT - 极简 GPT 训练
 
-## Quick start
+## 快速开始
 
-nanoGPT is a simplified GPT implementation designed for learning and experimentation.
+nanoGPT 是一个简化的 GPT 实现，专为学习和实验而设计。
 
-**Installation**:
+**安装**:
 ```bash
 pip install torch numpy transformers datasets tiktoken wandb tqdm
 ```
 
-**Train on Shakespeare** (CPU-friendly):
+**在莎士比亚数据集上训练**（支持 CPU）:
 ```bash
-# Prepare data
+# 准备数据
 python data/shakespeare_char/prepare.py
 
-# Train (5 minutes on CPU)
+# 训练（CPU 上约 5 分钟）
 python train.py config/train_shakespeare_char.py
 
-# Generate text
+# 生成文本
 python sample.py --out_dir=out-shakespeare-char
 ```
 
-**Output**:
+**输出示例**:
 ```
 ROMEO:
 What say'st thou? Shall I speak, and be a man?
@@ -42,249 +42,249 @@ One that hath been a man, and yet I know not
 What thou art.
 ```
 
-## Common workflows
+## 常用工作流
 
-### Workflow 1: Character-level Shakespeare
+### 工作流 1：字符级莎士比亚
 
-**Complete training pipeline**:
+**完整训练流程**:
 ```bash
-# Step 1: Prepare data (creates train.bin, val.bin)
+# 步骤 1：准备数据（创建 train.bin, val.bin）
 python data/shakespeare_char/prepare.py
 
-# Step 2: Train small model
+# 步骤 2：训练小模型
 python train.py config/train_shakespeare_char.py
 
-# Step 3: Generate text
+# 步骤 3：生成文本
 python sample.py --out_dir=out-shakespeare-char
 ```
 
-**Config** (`config/train_shakespeare_char.py`):
+**配置** (`config/train_shakespeare_char.py`):
 ```python
-# Model config
-n_layer = 6          # 6 transformer layers
-n_head = 6           # 6 attention heads
-n_embd = 384         # 384-dim embeddings
-block_size = 256     # 256 char context
+# 模型配置
+n_layer = 6          # 6 个 transformer 层
+n_head = 6           # 6 个注意力头
+n_embd = 384         # 384 维嵌入
+block_size = 256     # 256 字符上下文
 
-# Training config
+# 训练配置
 batch_size = 64
 learning_rate = 1e-3
 max_iters = 5000
 eval_interval = 500
 
-# Hardware
-device = 'cpu'  # Or 'cuda'
-compile = False # Set True for PyTorch 2.0
+# 硬件
+device = 'cpu'  # 或 'cuda'
+compile = False # PyTorch 2.0 设为 True
 ```
 
-**Training time**: ~5 minutes (CPU), ~1 minute (GPU)
+**训练时间**: 约 5 分钟（CPU），约 1 分钟（GPU）
 
-### Workflow 2: Reproduce GPT-2 (124M)
+### 工作流 2：复现 GPT-2 (124M)
 
-**Multi-GPU training on OpenWebText**:
+**在 OpenWebText 上进行多 GPU 训练**:
 ```bash
-# Step 1: Prepare OpenWebText (takes ~1 hour)
+# 步骤 1：准备 OpenWebText（约需 1 小时）
 python data/openwebtext/prepare.py
 
-# Step 2: Train GPT-2 124M with DDP (8 GPUs)
+# 步骤 2：使用 DDP 训练 GPT-2 124M（8 GPU）
 torchrun --standalone --nproc_per_node=8 \
   train.py config/train_gpt2.py
 
-# Step 3: Sample from trained model
+# 步骤 3：从训练好的模型采样
 python sample.py --out_dir=out
 ```
 
-**Config** (`config/train_gpt2.py`):
+**配置** (`config/train_gpt2.py`):
 ```python
-# GPT-2 (124M) architecture
+# GPT-2 (124M) 架构
 n_layer = 12
 n_head = 12
 n_embd = 768
 block_size = 1024
 dropout = 0.0
 
-# Training
+# 训练
 batch_size = 12
-gradient_accumulation_steps = 5 * 8  # Total batch ~0.5M tokens
+gradient_accumulation_steps = 5 * 8  # 总 batch 约 0.5M tokens
 learning_rate = 6e-4
 max_iters = 600000
 lr_decay_iters = 600000
 
-# System
+# 系统
 compile = True  # PyTorch 2.0
 ```
 
-**Training time**: ~4 days (8× A100)
+**训练时间**: 约 4 天（8× A100）
 
-### Workflow 3: Fine-tune pretrained GPT-2
+### 工作流 3：微调预训练 GPT-2
 
-**Start from OpenAI checkpoint**:
+**从 OpenAI 检查点开始**:
 ```python
-# In train.py or config
-init_from = 'gpt2'  # Options: gpt2, gpt2-medium, gpt2-large, gpt2-xl
+# 在 train.py 或配置文件中
+init_from = 'gpt2'  # 选项: gpt2, gpt2-medium, gpt2-large, gpt2-xl
 
-# Model loads OpenAI weights automatically
+# 模型自动加载 OpenAI 权重
 python train.py config/finetune_shakespeare.py
 ```
 
-**Example config** (`config/finetune_shakespeare.py`):
+**示例配置** (`config/finetune_shakespeare.py`):
 ```python
-# Start from GPT-2
+# 从 GPT-2 开始
 init_from = 'gpt2'
 
-# Dataset
+# 数据集
 dataset = 'shakespeare_char'
 batch_size = 1
 block_size = 1024
 
-# Fine-tuning
-learning_rate = 3e-5  # Lower LR for fine-tuning
+# 微调
+learning_rate = 3e-5  # 微调时使用较低学习率
 max_iters = 2000
 warmup_iters = 100
 
-# Regularization
+# 正则化
 weight_decay = 1e-1
 ```
 
-### Workflow 4: Custom dataset
+### 工作流 4：自定义数据集
 
-**Train on your own text**:
+**在自己的文本上训练**:
 ```python
 # data/custom/prepare.py
 import numpy as np
 
-# Load your data
+# 加载你的数据
 with open('my_data.txt', 'r') as f:
     text = f.read()
 
-# Create character mappings
+# 创建字符映射
 chars = sorted(list(set(text)))
 stoi = {ch: i for i, ch in enumerate(chars)}
 itos = {i: ch for i, ch in enumerate(chars)}
 
-# Tokenize
+# 分词
 data = np.array([stoi[ch] for ch in text], dtype=np.uint16)
 
-# Split train/val
+# 划分训练集/验证集
 n = len(data)
 train_data = data[:int(n*0.9)]
 val_data = data[int(n*0.9):]
 
-# Save
+# 保存
 train_data.tofile('data/custom/train.bin')
 val_data.tofile('data/custom/val.bin')
 ```
 
-**Train**:
+**训练**:
 ```bash
 python data/custom/prepare.py
 python train.py --dataset=custom
 ```
 
-## When to use vs alternatives
+## 何时使用 vs 替代方案
 
-**Use nanoGPT when**:
-- Learning how GPT works
-- Experimenting with transformer variants
-- Teaching/education purposes
-- Quick prototyping
-- Limited compute (can run on CPU)
+**使用 nanoGPT 的场景**:
+- 学习 GPT 的工作原理
+- 实验 Transformer 变体
+- 教学/教育目的
+- 快速原型开发
+- 计算资源有限（可在 CPU 上运行）
 
-**Simplicity advantages**:
-- **~300 lines**: Entire model in `model.py`
-- **~300 lines**: Training loop in `train.py`
-- **Hackable**: Easy to modify
-- **No abstractions**: Pure PyTorch
+**简洁性优势**:
+- **约 300 行**: 整个模型在 `model.py` 中
+- **约 300 行**: 训练循环在 `train.py` 中
+- **易于修改**: 方便进行改动
+- **无抽象**: 纯 PyTorch 实现
 
-**Use alternatives instead**:
-- **HuggingFace Transformers**: Production use, many models
-- **Megatron-LM**: Large-scale distributed training
-- **LitGPT**: More architectures, production-ready
-- **PyTorch Lightning**: Need high-level framework
+**替代方案**:
+- **HuggingFace Transformers**: 生产环境使用，支持多种模型
+- **Megatron-LM**: 大规模分布式训练
+- **LitGPT**: 更多架构，生产就绪
+- **PyTorch Lightning**: 需要高级框架时
 
-## Common issues
+## 常见问题
 
-**Issue: CUDA out of memory**
+**问题：CUDA 内存不足**
 
-Reduce batch size or context length:
+减小 batch size 或上下文长度:
 ```python
-batch_size = 1  # Reduce from 12
-block_size = 512  # Reduce from 1024
-gradient_accumulation_steps = 40  # Increase to maintain effective batch
+batch_size = 1  # 从 12 减小
+block_size = 512  # 从 1024 减小
+gradient_accumulation_steps = 40  # 增加以保持有效 batch
 ```
 
-**Issue: Training too slow**
+**问题：训练太慢**
 
-Enable compilation (PyTorch 2.0+):
+启用编译（PyTorch 2.0+）:
 ```python
-compile = True  # 2× speedup
+compile = True  # 2 倍加速
 ```
 
-Use mixed precision:
+使用混合精度:
 ```python
-dtype = 'bfloat16'  # Or 'float16'
+dtype = 'bfloat16'  # 或 'float16'
 ```
 
-**Issue: Poor generation quality**
+**问题：生成质量差**
 
-Train longer:
+训练更长时间:
 ```python
-max_iters = 10000  # Increase from 5000
+max_iters = 10000  # 从 5000 增加
 ```
 
-Lower temperature:
+降低温度:
 ```python
-# In sample.py
-temperature = 0.7  # Lower from 1.0
-top_k = 200       # Add top-k sampling
+# 在 sample.py 中
+temperature = 0.7  # 从 1.0 降低
+top_k = 200       # 添加 top-k 采样
 ```
 
-**Issue: Can't load GPT-2 weights**
+**问题：无法加载 GPT-2 权重**
 
-Install transformers:
+安装 transformers:
 ```bash
 pip install transformers
 ```
 
-Check model name:
+检查模型名称:
 ```python
-init_from = 'gpt2'  # Valid: gpt2, gpt2-medium, gpt2-large, gpt2-xl
+init_from = 'gpt2'  # 有效值: gpt2, gpt2-medium, gpt2-large, gpt2-xl
 ```
 
-## Advanced topics
+## 进阶主题
 
-**Model architecture**: See [references/architecture.md](references/architecture.md) for GPT block structure, multi-head attention, and MLP layers explained simply.
+**模型架构**: 参见 [references/architecture.md](references/architecture.md)，了解 GPT 块结构、多头注意力和 MLP 层的简单解释。
 
-**Training loop**: See [references/training.md](references/training.md) for learning rate schedule, gradient accumulation, and distributed data parallel setup.
+**训练循环**: 参见 [references/training.md](references/training.md)，了解学习率调度、梯度累积和分布式数据并行设置。
 
-**Data preparation**: See [references/data.md](references/data.md) for tokenization strategies (character-level vs BPE) and binary format details.
+**数据准备**: 参见 [references/data.md](references/data.md)，了解分词策略（字符级 vs BPE）和二进制格式详情。
 
-## Hardware requirements
+## 硬件需求
 
-- **Shakespeare (char-level)**:
-  - CPU: 5 minutes
-  - GPU (T4): 1 minute
-  - VRAM: <1GB
+- **莎士比亚（字符级）**:
+  - CPU: 5 分钟
+  - GPU (T4): 1 分钟
+  - 显存: <1GB
 
 - **GPT-2 (124M)**:
-  - 1× A100: ~1 week
-  - 8× A100: ~4 days
-  - VRAM: ~16GB per GPU
+  - 1× A100: 约 1 周
+  - 8× A100: 约 4 天
+  - 显存: 约 16GB 每个 GPU
 
 - **GPT-2 Medium (350M)**:
-  - 8× A100: ~2 weeks
-  - VRAM: ~40GB per GPU
+  - 8× A100: 约 2 周
+  - 显存: 约 40GB 每个 GPU
 
-**Performance**:
-- With `compile=True`: 2× speedup
-- With `dtype=bfloat16`: 50% memory reduction
+**性能**:
+- 使用 `compile=True`: 2 倍加速
+- 使用 `dtype=bfloat16`: 50% 内存节省
 
-## Resources
+## 资源
 
 - GitHub: https://github.com/karpathy/nanoGPT ⭐ 48,000+
-- Video: "Let's build GPT" by Andrej Karpathy
-- Paper: "Attention is All You Need" (Vaswani et al.)
+- 视频: "Let's build GPT" by Andrej Karpathy
+- 论文: "Attention is All You Need" (Vaswani et al.)
 - OpenWebText: https://huggingface.co/datasets/Skylion007/openwebtext
-- Educational: Best for understanding transformers from scratch
+- 教育价值: 最适合从零开始理解 Transformer
 
 

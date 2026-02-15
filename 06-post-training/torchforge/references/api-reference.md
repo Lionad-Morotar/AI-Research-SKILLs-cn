@@ -1,12 +1,12 @@
-# torchforge API Reference
+# torchforge API 参考
 
-## Architecture Overview
+## 架构概述
 
-torchforge implements a fully asynchronous RL system built on:
+torchforge 实现了一个完全异步的强化学习系统，基于：
 
-- **Monarch**: PyTorch-native distributed coordination framework
-- **TorchTitan**: Meta's production LLM training platform
-- **vLLM**: High-throughput inference engine
+- **Monarch**：PyTorch 原生分布式协调框架
+- **TorchTitan**：Meta 的生产级大语言模型训练平台
+- **vLLM**：高吞吐量推理引擎
 
 ```
 ┌─────────────────────────────────────────────────────────┐
@@ -28,13 +28,13 @@ torchforge implements a fully asynchronous RL system built on:
 └─────────────────────────────────────────────────────────┘
 ```
 
-## Core Classes
+## 核心类
 
 ### ForgeActor
 
-Base class for Forge actors with configurable resource attributes.
+Forge actor 的基类，具有可配置的资源属性。
 
-**Location**: `forge.controller.actor.ForgeActor`
+**位置**：`forge.controller.actor.ForgeActor`
 
 ```python
 from forge.controller.actor import ForgeActor
@@ -47,34 +47,34 @@ class MyActor(ForgeActor):
     mesh_name = None    # Process mesh identifier
 ```
 
-**Class Methods**:
-- `as_actor(*args, **actor_kwargs)` → Spawns single actor using .options() configuration
-- `launch(*args, **kwargs)` → Provisions and deploys new actor replica
-- `options(*, procs=1, hosts=None, with_gpus=False, num_replicas=1, mesh_name=None, **kwargs)` → Pre-configures actor class
-- `shutdown(actor)` → Terminates actor instance
+**类方法**：
+- `as_actor(*args, **actor_kwargs)` → 使用 .options() 配置生成单个 actor
+- `launch(*args, **kwargs)` → 配置并部署新的 actor 副本
+- `options(*, procs=1, hosts=None, with_gpus=False, num_replicas=1, mesh_name=None, **kwargs)` → 预配置 actor 类
+- `shutdown(actor)` → 终止 actor 实例
 
 ### TitanTrainer
 
-Generic trainer actor built on TorchTitan's training engine.
+基于 TorchTitan 训练引擎构建的通用训练器 actor。
 
-**Location**: `forge.actors.trainer.TitanTrainer`
+**位置**：`forge.actors.trainer.TitanTrainer`
 
-**Key Methods**:
-- `forward_backward(batch)` → Forward and backward pass
-- `train_step()` → Complete training step
-- `setup()` / `cleanup()` → Lifecycle methods
-- `clear_gradients()` → Reset gradients
-- `save()` / `load()` → Checkpoint operations
-- `push_weights()` → Sync weights to inference
-- `get_config()` / `get_status()` → Introspection
+**关键方法**：
+- `forward_backward(batch)` → 前向和反向传播
+- `train_step()` → 完整的训练步骤
+- `setup()` / `cleanup()` → 生命周期方法
+- `clear_gradients()` → 重置梯度
+- `save()` / `load()` → 检查点操作
+- `push_weights()` → 将权重同步到推理服务
+- `get_config()` / `get_status()` → 内省方法
 
-**Properties**: `job`, `model`, `optimizer`, `lr_scheduler`, `training`, `parallelism`, `checkpoint`, `activation_checkpoint`, `compile`, `quantize`, `comm`, `memory_estimation`, `state_dict_key`
+**属性**：`job`、`model`、`optimizer`、`lr_scheduler`、`training`、`parallelism`、`checkpoint`、`activation_checkpoint`、`compile`、`quantize`、`comm`、`memory_estimation`、`state_dict_key`
 
 ### Generator
 
-vLLM-based generator for inference.
+基于 vLLM 的生成器，用于推理。
 
-**Location**: `forge.actors.generator.Generator`
+**位置**：`forge.actors.generator.Generator`
 
 ```python
 from forge.actors.generator import Generator
@@ -87,47 +87,47 @@ generator = Generator(
 )
 ```
 
-**Key Methods**:
-- `generate()` → Generate completions
-- `run()` → Async generation loop
-- `update_weights()` → Receive new weights from trainer
-- `get_version()` / `get_vllm_config()` → Introspection
+**关键方法**：
+- `generate()` → 生成补全结果
+- `run()` → 异步生成循环
+- `update_weights()` → 从训练器接收新权重
+- `get_version()` / `get_vllm_config()` → 内省方法
 
-**Returns**: `Completion` dataclass with fields: `prompt`, `text`, `token_ids`, `logprobs`
+**返回值**：`Completion` 数据类，包含字段：`prompt`、`text`、`token_ids`、`logprobs`
 
 ### ReferenceModel
 
-Frozen policy copy for computing KL divergence.
+用于计算 KL 散度的冻结策略副本。
 
-**Location**: `forge.actors.reference_model.ReferenceModel`
+**位置**：`forge.actors.reference_model.ReferenceModel`
 
-Maintains a frozen copy of the policy for computing advantages without gradient computation.
+维护策略的冻结副本，用于在不进行梯度计算的情况下计算优势值。
 
-**Key Methods**:
-- `forward()` → Inference without gradients
-- `setup()` → Initialize from checkpoint
+**关键方法**：
+- `forward()` → 无梯度推理
+- `setup()` → 从检查点初始化
 
 ### Service
 
-Actor-less service implementation for managing replicas.
+用于管理副本的无 actor 服务实现。
 
-**Location**: `forge.controller.service.service.Service`
+**位置**：`forge.controller.service.service.Service`
 
 ```python
 Service(cfg, actor_def, actor_args, actor_kwargs)
 ```
 
-**Methods**:
-- `call_all(function, *args, **kwargs)` → Call function on all healthy replicas
-- `get_metrics()` → Returns ServiceMetrics object
-- `start_session()` / `terminate_session(sess_id)` → Session management
-- `stop()` → Stop service and all replicas
+**方法**：
+- `call_all(function, *args, **kwargs)` → 在所有健康副本上调用函数
+- `get_metrics()` → 返回 ServiceMetrics 对象
+- `start_session()` / `terminate_session(sess_id)` → 会话管理
+- `stop()` → 停止服务及所有副本
 
-## Configuration (TorchTitan)
+## 配置（TorchTitan）
 
-torchforge uses TorchTitan's configuration system:
+torchforge 使用 TorchTitan 的配置系统：
 
-### Job Configuration
+### 作业配置
 
 ```python
 from torchtitan.config.job_config import Job
@@ -141,7 +141,7 @@ class Job:
     custom_config_module: str
 ```
 
-### Model Configuration
+### 模型配置
 
 ```python
 from torchtitan.config.job_config import Model
@@ -156,7 +156,7 @@ class Model:
     print_after_conversion: bool
 ```
 
-### Training Configuration
+### 训练配置
 
 ```python
 from torchtitan.config.job_config import Training
@@ -180,7 +180,7 @@ class Training:
     # ... additional fields
 ```
 
-### Parallelism Configuration
+### 并行配置
 
 ```python
 from torchtitan.config.job_config import Parallelism
@@ -198,7 +198,7 @@ class Parallelism:
     # ... additional fields
 ```
 
-### Optimizer Configuration
+### 优化器配置
 
 ```python
 from torchtitan.config.job_config import Optimizer
@@ -215,7 +215,7 @@ class Optimizer:
     early_step_in_backward: bool
 ```
 
-## YAML Configuration Example
+## YAML 配置示例
 
 ```yaml
 # config/grpo_math.yaml
@@ -255,21 +255,21 @@ services:
     with_gpus: true
 ```
 
-## Launch Commands
+## 启动命令
 
-### SFT Training (2+ GPUs)
+### SFT 训练（2+ GPU）
 
 ```bash
 python -m apps.sft.main --config apps/sft/llama3_8b.yaml
 ```
 
-### GRPO Training (3+ GPUs)
+### GRPO 训练（3+ GPU）
 
 ```bash
 python -m apps.grpo.main --config apps/grpo/qwen3_1_7b.yaml
 ```
 
-### Multi-GPU Distributed
+### 多 GPU 分布式
 
 ```bash
 python -m apps.grpo.main \
@@ -278,9 +278,9 @@ python -m apps.grpo.main \
     --generator.procs 4
 ```
 
-## Async Communication Pattern
+## 异步通信模式
 
-torchforge uses async/await patterns for service communication:
+torchforge 使用 async/await 模式进行服务通信：
 
 ```python
 # Route: async point-to-point
@@ -290,7 +290,7 @@ response = await service.method.route(arg1, arg2)
 await service.update_weights.fanout(training_step)
 ```
 
-## Installation
+## 安装
 
 ```bash
 # Create environment
@@ -307,21 +307,21 @@ conda activate forge
 python -c "import torch, forge, vllm; print('OK')"
 ```
 
-**Requirements**:
+**要求**：
 - PyTorch >= 2.9.0 (nightly)
 - Monarch
 - TorchTitan
 - vLLM
 
-## Experimental Warning
+## 实验性警告
 
-Both Monarch and torchforge are experimental. APIs may change as the project learns from early adopters.
+Monarch 和 torchforge 均为实验性项目。随着项目从早期采用者处学习经验，API 可能会发生变化。
 
-## Resources
+## 资源
 
-- Documentation: https://meta-pytorch.org/torchforge
-- GitHub: https://github.com/meta-pytorch/torchforge
-- Discord: https://discord.gg/YsTYBh6PD9
-- TorchTitan: https://github.com/pytorch/torchtitan
-- Monarch: https://github.com/meta-pytorch/monarch
-- Blog: https://pytorch.org/blog/introducing-torchforge/
+- 文档：https://meta-pytorch.org/torchforge
+- GitHub：https://github.com/meta-pytorch/torchforge
+- Discord：https://discord.gg/YsTYBh6PD9
+- TorchTitan：https://github.com/pytorch/torchtitan
+- Monarch：https://github.com/meta-pytorch/monarch
+- 博客：https://pytorch.org/blog/introducing-torchforge/

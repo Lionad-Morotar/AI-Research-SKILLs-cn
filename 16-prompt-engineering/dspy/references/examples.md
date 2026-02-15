@@ -1,17 +1,17 @@
-# DSPy Real-World Examples
+# DSPy 真实世界示例
 
-Practical examples of building production systems with DSPy.
+使用 DSPy 构建生产系统的实践示例。
 
-## Table of Contents
-- RAG Systems
-- Agent Systems
-- Classification
-- Data Processing
-- Multi-Stage Pipelines
+## 目录
+- RAG 系统
+- 智能体系统
+- 分类
+- 数据处理
+- 多阶段流水线
 
-## RAG Systems
+## RAG 系统
 
-### Basic RAG
+### 基本 RAG
 
 ```python
 import dspy
@@ -27,7 +27,7 @@ class BasicRAG(dspy.Module):
         context = "\n\n".join(passages)
         return self.generate(context=context, question=question)
 
-# Configure retriever (example with Chroma)
+# 配置检索器（以 Chroma 为例）
 from dspy.retrieve.chromadb_rm import ChromadbRM
 
 retriever = ChromadbRM(
@@ -37,44 +37,44 @@ retriever = ChromadbRM(
 )
 dspy.settings.configure(rm=retriever)
 
-# Use RAG
+# 使用 RAG
 rag = BasicRAG()
 result = rag(question="What is DSPy?")
 print(result.answer)
 ```
 
-### Optimized RAG
+### 优化 RAG
 
 ```python
 from dspy.teleprompt import BootstrapFewShot
 
-# Training data with question-answer pairs
+# 带有问题-答案对的训练数据
 trainset = [
     dspy.Example(
         question="What is retrieval augmented generation?",
         answer="RAG combines retrieval of relevant documents with generation..."
     ).with_inputs("question"),
-    # ... more examples
+    # ... 更多示例
 ]
 
-# Define metric
+# 定义指标
 def answer_correctness(example, pred, trace=None):
-    # Check if answer contains key information
+    # 检查答案是否包含关键信息
     return example.answer.lower() in pred.answer.lower()
 
-# Optimize RAG
+# 优化 RAG
 optimizer = BootstrapFewShot(metric=answer_correctness)
 optimized_rag = optimizer.compile(rag, trainset=trainset)
 
-# Optimized RAG performs better on similar questions
+# 优化后的 RAG 在类似问题上表现更好
 result = optimized_rag(question="Explain RAG systems")
 ```
 
-### Multi-Hop RAG
+### 多跳 RAG
 
 ```python
 class MultiHopRAG(dspy.Module):
-    """RAG that follows chains of reasoning across documents."""
+    """跨文档推理链的 RAG。"""
 
     def __init__(self):
         super().__init__()
@@ -83,49 +83,49 @@ class MultiHopRAG(dspy.Module):
         self.generate_answer = dspy.ChainOfThought("context, question -> answer")
 
     def forward(self, question):
-        # First retrieval
+        # 第一次检索
         query1 = self.generate_query(question=question).search_query
         passages1 = self.retrieve(query1).passages
 
-        # Generate follow-up query based on first results
+        # 基于第一次结果生成后续查询
         context1 = "\n".join(passages1)
         query2 = self.generate_query(
             question=f"Based on: {context1}\nFollow-up: {question}"
         ).search_query
 
-        # Second retrieval
+        # 第二次检索
         passages2 = self.retrieve(query2).passages
 
-        # Combine all context
+        # 合并所有上下文
         all_context = "\n\n".join(passages1 + passages2)
 
-        # Generate final answer
+        # 生成最终答案
         return self.generate_answer(context=all_context, question=question)
 
-# Use multi-hop RAG
+# 使用多跳 RAG
 multi_rag = MultiHopRAG()
 result = multi_rag(question="Who wrote the book that inspired Blade Runner?")
-# Hop 1: Find "Blade Runner was based on..."
-# Hop 2: Find author of that book
+# 跳 1: 找到 "Blade Runner was based on..."
+# 跳 2: 找到那本书的作者
 ```
 
-### RAG with Reranking
+### 带重排序的 RAG
 
 ```python
 class RerankedRAG(dspy.Module):
-    """RAG with learned reranking of retrieved passages."""
+    """带学习型检索段落重排序的 RAG。"""
 
     def __init__(self):
         super().__init__()
-        self.retrieve = dspy.Retrieve(k=10)  # Get more candidates
+        self.retrieve = dspy.Retrieve(k=10)  # 获取更多候选
         self.rerank = dspy.Predict("question, passage -> relevance_score: float")
         self.answer = dspy.ChainOfThought("context, question -> answer")
 
     def forward(self, question):
-        # Retrieve candidates
+        # 检索候选
         passages = self.retrieve(question).passages
 
-        # Rerank passages
+        # 重排序段落
         scored_passages = []
         for passage in passages:
             score = float(self.rerank(
@@ -134,24 +134,24 @@ class RerankedRAG(dspy.Module):
             ).relevance_score)
             scored_passages.append((score, passage))
 
-        # Take top 3 after reranking
+        # 重排序后取前 3 个
         top_passages = [p for _, p in sorted(scored_passages, reverse=True)[:3]]
         context = "\n\n".join(top_passages)
 
-        # Generate answer from reranked context
+        # 从重排序后的上下文生成答案
         return self.answer(context=context, question=question)
 ```
 
-## Agent Systems
+## 智能体系统
 
-### ReAct Agent
+### ReAct 智能体
 
 ```python
 from dspy.predict import ReAct
 
-# Define tools
+# 定义工具
 def search_wikipedia(query: str) -> str:
-    """Search Wikipedia for information."""
+    """在维基百科搜索信息。"""
     import wikipedia
     try:
         return wikipedia.summary(query, sentences=3)
@@ -159,51 +159,51 @@ def search_wikipedia(query: str) -> str:
         return "No results found"
 
 def calculate(expression: str) -> str:
-    """Evaluate mathematical expression safely."""
+    """安全地计算数学表达式。"""
     try:
-        # Use safe eval
+        # 使用安全 eval
         result = eval(expression, {"__builtins__": {}}, {})
         return str(result)
     except:
         return "Invalid expression"
 
 def search_web(query: str) -> str:
-    """Search the web."""
-    # Your web search implementation
+    """搜索网页。"""
+    # 你的网页搜索实现
     return results
 
-# Create agent signature
+# 创建智能体签名
 class ResearchAgent(dspy.Signature):
-    """Answer questions using available tools."""
+    """使用可用工具回答问题。"""
     question = dspy.InputField()
     answer = dspy.OutputField()
 
-# Create ReAct agent
+# 创建 ReAct 智能体
 agent = ReAct(ResearchAgent, tools=[search_wikipedia, calculate, search_web])
 
-# Agent decides which tools to use
+# 智能体决定使用哪些工具
 result = agent(question="What is the population of France divided by 10?")
-# Agent:
-# 1. Thinks: "Need population of France"
-# 2. Acts: search_wikipedia("France population")
-# 3. Thinks: "Got 67 million, need to divide"
-# 4. Acts: calculate("67000000 / 10")
-# 5. Returns: "6,700,000"
+# 智能体：
+# 1. 思考: "需要法国人口数据"
+# 2. 行动: search_wikipedia("France population")
+# 3. 思考: "得到 6700 万，需要除法"
+# 4. 行动: calculate("67000000 / 10")
+# 5. 返回: "6,700,000"
 ```
 
-### Multi-Agent System
+### 多智能体系统
 
 ```python
 class MultiAgentSystem(dspy.Module):
-    """System with specialized agents for different tasks."""
+    """为不同任务配备专门智能体的系统。"""
 
     def __init__(self):
         super().__init__()
 
-        # Router agent
+        # 路由智能体
         self.router = dspy.Predict("question -> agent_type: str")
 
-        # Specialized agents
+        # 专业智能体
         self.research_agent = ReAct(
             ResearchAgent,
             tools=[search_wikipedia, search_web]
@@ -212,7 +212,7 @@ class MultiAgentSystem(dspy.Module):
         self.reasoning_agent = dspy.ChainOfThought("question -> answer")
 
     def forward(self, question):
-        # Route to appropriate agent
+        # 路由到适当的智能体
         agent_type = self.router(question=question).agent_type
 
         if agent_type == "research":
@@ -222,15 +222,15 @@ class MultiAgentSystem(dspy.Module):
         else:
             return self.reasoning_agent(question=question)
 
-# Use multi-agent system
+# 使用多智能体系统
 mas = MultiAgentSystem()
 result = mas(question="What is 15% of the GDP of France?")
-# Routes to research_agent for GDP, then to math_agent for calculation
+# 路由到 research_agent 获取 GDP，然后到 math_agent 进行计算
 ```
 
-## Classification
+## 分类
 
-### Binary Classifier
+### 二分类器
 
 ```python
 class SentimentClassifier(dspy.Module):
@@ -241,14 +241,14 @@ class SentimentClassifier(dspy.Module):
     def forward(self, text):
         return self.classify(text=text)
 
-# Training data
+# 训练数据
 trainset = [
     dspy.Example(text="I love this!", sentiment="positive").with_inputs("text"),
     dspy.Example(text="Terrible experience", sentiment="negative").with_inputs("text"),
-    # ... more examples
+    # ... 更多示例
 ]
 
-# Optimize
+# 优化
 def accuracy(example, pred, trace=None):
     return example.sentiment == pred.sentiment
 
@@ -256,12 +256,12 @@ optimizer = BootstrapFewShot(metric=accuracy, max_bootstrapped_demos=5)
 classifier = SentimentClassifier()
 optimized_classifier = optimizer.compile(classifier, trainset=trainset)
 
-# Use classifier
+# 使用分类器
 result = optimized_classifier(text="This product is amazing!")
 print(result.sentiment)  # "positive"
 ```
 
-### Multi-Class Classifier
+### 多分类器
 
 ```python
 class TopicClassifier(dspy.Module):
@@ -278,9 +278,9 @@ class TopicClassifier(dspy.Module):
             confidence=float(result.confidence)
         )
 
-# Define categories in signature
+# 在签名中定义类别
 class TopicSignature(dspy.Signature):
-    """Classify text into one of: technology, sports, politics, entertainment."""
+    """将文本分类为：technology, sports, politics, entertainment 之一。"""
     text = dspy.InputField()
     category = dspy.OutputField(desc="one of: technology, sports, politics, entertainment")
     confidence = dspy.OutputField(desc="0.0 to 1.0")
@@ -291,11 +291,11 @@ print(result.category)  # "sports"
 print(result.confidence)  # 0.95
 ```
 
-### Hierarchical Classifier
+### 层级分类器
 
 ```python
 class HierarchicalClassifier(dspy.Module):
-    """Two-stage classification: coarse then fine-grained."""
+    """两阶段分类：先粗略后精细。"""
 
     def __init__(self):
         super().__init__()
@@ -304,10 +304,10 @@ class HierarchicalClassifier(dspy.Module):
         self.fine_sports = dspy.Predict("text -> sports_subcategory: str")
 
     def forward(self, text):
-        # Stage 1: Broad category
+        # 阶段 1：粗略类别
         broad = self.coarse(text=text).broad_category
 
-        # Stage 2: Fine-grained based on broad
+        # 阶段 2：基于粗略类别的精细分类
         if broad == "technology":
             fine = self.fine_tech(text=text).tech_subcategory
         elif broad == "sports":
@@ -318,13 +318,13 @@ class HierarchicalClassifier(dspy.Module):
         return dspy.Prediction(broad_category=broad, fine_category=fine)
 ```
 
-## Data Processing
+## 数据处理
 
-### Text Summarization
+### 文本摘要
 
 ```python
 class AdaptiveSummarizer(dspy.Module):
-    """Summarizes text to target length."""
+    """将文本摘要到目标长度。"""
 
     def __init__(self):
         super().__init__()
@@ -333,16 +333,16 @@ class AdaptiveSummarizer(dspy.Module):
     def forward(self, text, target_length="3 sentences"):
         return self.summarize(text=text, target_length=target_length)
 
-# Use summarizer
+# 使用摘要器
 summarizer = AdaptiveSummarizer()
-long_text = "..." # Long article
+long_text = "..." # 长文章
 
 short_summary = summarizer(long_text, target_length="1 sentence")
 medium_summary = summarizer(long_text, target_length="3 sentences")
 detailed_summary = summarizer(long_text, target_length="1 paragraph")
 ```
 
-### Information Extraction
+### 信息提取
 
 ```python
 from pydantic import BaseModel, Field
@@ -354,7 +354,7 @@ class PersonInfo(BaseModel):
     location: str = Field(description="City and country")
 
 class ExtractPerson(dspy.Signature):
-    """Extract person information from text."""
+    """从文本中提取人物信息。"""
     text = dspy.InputField()
     person: PersonInfo = dspy.OutputField()
 
@@ -369,36 +369,36 @@ print(result.person.occupation) # "neuroscientist"
 print(result.person.location)   # "Palo Alto, California"
 ```
 
-### Batch Processing
+### 批量处理
 
 ```python
 class BatchProcessor(dspy.Module):
-    """Process large datasets efficiently."""
+    """高效处理大型数据集。"""
 
     def __init__(self):
         super().__init__()
         self.process = dspy.Predict("text -> processed_text")
 
     def forward(self, texts):
-        # Batch processing for efficiency
+        # 批量处理以提高效率
         return self.process.batch([{"text": t} for t in texts])
 
-# Process 1000 documents
+# 处理 1000 个文档
 processor = BatchProcessor()
 results = processor(texts=large_dataset)
 
-# Results are returned in order
+# 结果按顺序返回
 for original, result in zip(large_dataset, results):
     print(f"{original} -> {result.processed_text}")
 ```
 
-## Multi-Stage Pipelines
+## 多阶段流水线
 
-### Document Processing Pipeline
+### 文档处理流水线
 
 ```python
 class DocumentPipeline(dspy.Module):
-    """Multi-stage document processing."""
+    """多阶段文档处理。"""
 
     def __init__(self):
         super().__init__()
@@ -408,19 +408,19 @@ class DocumentPipeline(dspy.Module):
         self.tag = dspy.Predict("summary -> tags")
 
     def forward(self, document):
-        # Stage 1: Extract key points
+        # 阶段 1：提取要点
         key_points = self.extract(document=document).key_points
 
-        # Stage 2: Classify
+        # 阶段 2：分类
         category = self.classify(key_points=key_points).category
 
-        # Stage 3: Summarize
+        # 阶段 3：摘要
         summary = self.summarize(
             key_points=key_points,
             category=category
         ).summary
 
-        # Stage 4: Generate tags
+        # 阶段 4：生成标签
         tags = self.tag(summary=summary).tags
 
         return dspy.Prediction(
@@ -431,11 +431,11 @@ class DocumentPipeline(dspy.Module):
         )
 ```
 
-### Quality Control Pipeline
+### 质量控制流水线
 
 ```python
 class QualityControlPipeline(dspy.Module):
-    """Generate output and verify quality."""
+    """生成输出并验证质量。"""
 
     def __init__(self):
         super().__init__()
@@ -447,13 +447,13 @@ class QualityControlPipeline(dspy.Module):
         output = self.generate(prompt=prompt).output
 
         for _ in range(max_iterations):
-            # Verify output
+            # 验证输出
             verification = self.verify(output=output)
 
             if verification.is_valid:
                 return dspy.Prediction(output=output, iterations=_ + 1)
 
-            # Improve based on issues
+            # 基于问题改进
             output = self.improve(
                 output=output,
                 issues=verification.issues
@@ -462,9 +462,9 @@ class QualityControlPipeline(dspy.Module):
         return dspy.Prediction(output=output, iterations=max_iterations)
 ```
 
-## Production Tips
+## 生产技巧
 
-### 1. Caching for Performance
+### 1. 缓存提升性能
 
 ```python
 from functools import lru_cache
@@ -482,7 +482,7 @@ class CachedRAG(dspy.Module):
         return self.generate(context=context, question=question).answer
 ```
 
-### 2. Error Handling
+### 2. 错误处理
 
 ```python
 class RobustModule(dspy.Module):
@@ -495,13 +495,13 @@ class RobustModule(dspy.Module):
             result = self.process(input=input)
             return result
         except Exception as e:
-            # Log error
+            # 记录错误
             print(f"Error processing {input}: {e}")
-            # Return fallback
+            # 返回回退结果
             return dspy.Prediction(output="Error: could not process input")
 ```
 
-### 3. Monitoring
+### 3. 监控
 
 ```python
 class MonitoredModule(dspy.Module):
@@ -529,11 +529,11 @@ class MonitoredModule(dspy.Module):
         }
 ```
 
-### 4. A/B Testing
+### 4. A/B 测试
 
 ```python
 class ABTestModule(dspy.Module):
-    """Run two variants and compare."""
+    """运行两个变体并比较。"""
 
     def __init__(self, variant_a, variant_b):
         super().__init__()
@@ -550,57 +550,57 @@ class ABTestModule(dspy.Module):
             self.b_calls += 1
             return self.variant_b(input=input)
 
-# Compare two optimizers
+# 比较两个优化器
 baseline = dspy.ChainOfThought("question -> answer")
 optimized = BootstrapFewShot(...).compile(baseline, trainset=trainset)
 
 ab_test = ABTestModule(variant_a=baseline, variant_b=optimized)
 
-# Route 50% to each
+# 50% 分流到每个变体
 import random
 variant = "a" if random.random() < 0.5 else "b"
 result = ab_test(input=question, variant=variant)
 ```
 
-## Complete Example: Customer Support Bot
+## 完整示例：客户支持机器人
 
 ```python
 import dspy
 from dspy.teleprompt import BootstrapFewShot
 
 class CustomerSupportBot(dspy.Module):
-    """Complete customer support system."""
+    """完整的客户支持系统。"""
 
     def __init__(self):
         super().__init__()
 
-        # Classify intent
+        # 分类意图
         self.classify_intent = dspy.Predict("message -> intent: str")
 
-        # Specialized handlers
+        # 专业处理程序
         self.technical_handler = dspy.ChainOfThought("message, history -> response")
         self.billing_handler = dspy.ChainOfThought("message, history -> response")
         self.general_handler = dspy.Predict("message, history -> response")
 
-        # Retrieve relevant docs
+        # 检索相关文档
         self.retrieve = dspy.Retrieve(k=3)
 
-        # Conversation history
+        # 对话历史
         self.history = []
 
     def forward(self, message):
-        # Classify intent
+        # 分类意图
         intent = self.classify_intent(message=message).intent
 
-        # Retrieve relevant documentation
+        # 检索相关文档
         docs = self.retrieve(message).passages
         context = "\n".join(docs)
 
-        # Add context to history
+        # 将上下文添加到历史
         history_str = "\n".join(self.history)
         full_message = f"Context: {context}\n\nMessage: {message}"
 
-        # Route to appropriate handler
+        # 路由到适当的处理程序
         if intent == "technical":
             response = self.technical_handler(
                 message=full_message,
@@ -617,47 +617,47 @@ class CustomerSupportBot(dspy.Module):
                 history=history_str
             ).response
 
-        # Update history
+        # 更新历史
         self.history.append(f"User: {message}")
         self.history.append(f"Bot: {response}")
 
         return dspy.Prediction(response=response, intent=intent)
 
-# Training data
+# 训练数据
 trainset = [
     dspy.Example(
         message="My account isn't working",
         intent="technical",
         response="I'd be happy to help. What error are you seeing?"
     ).with_inputs("message"),
-    # ... more examples
+    # ... 更多示例
 ]
 
-# Define metric
+# 定义指标
 def response_quality(example, pred, trace=None):
-    # Check if response is helpful
+    # 检查响应是否有帮助
     if len(pred.response) < 20:
         return 0.0
     if example.intent != pred.intent:
         return 0.3
     return 1.0
 
-# Optimize
+# 优化
 optimizer = BootstrapFewShot(metric=response_quality)
 bot = CustomerSupportBot()
 optimized_bot = optimizer.compile(bot, trainset=trainset)
 
-# Use in production
+# 在生产中使用
 optimized_bot.save("models/support_bot_v1.json")
 
-# Later, load and use
+# 之后，加载并使用
 loaded_bot = CustomerSupportBot()
 loaded_bot.load("models/support_bot_v1.json")
 response = loaded_bot(message="I can't log in")
 ```
 
-## Resources
+## 资源
 
-- **Documentation**: https://dspy.ai
-- **Examples Repo**: https://github.com/stanfordnlp/dspy/tree/main/examples
-- **Discord**: https://discord.gg/XCGy2WDCQB
+- **文档**：https://dspy.ai
+- **示例仓库**：https://github.com/stanfordnlp/dspy/tree/main/examples
+- **Discord**：https://discord.gg/XCGy2WDCQB

@@ -1,65 +1,65 @@
-# DSPy Optimizers (Teleprompters)
+# DSPy 优化器（Teleprompter）
 
-Complete guide to DSPy's optimization algorithms for improving prompts and model weights.
+DSPy 优化算法完整指南，用于改进提示词和模型权重。
 
-## What are Optimizers?
+## 什么是优化器？
 
-DSPy optimizers (called "teleprompters") automatically improve your modules by:
-- **Synthesizing few-shot examples** from training data
-- **Proposing better instructions** through search
-- **Fine-tuning model weights** (optional)
+DSPy 优化器（称为 "teleprompter"）通过以下方式自动改进你的模块：
+- **从训练数据合成少样本示例**
+- **通过搜索提出更好的指令**
+- **微调模型权重**（可选）
 
-**Key idea**: Instead of manually tuning prompts, define a metric and let DSPy optimize.
+**核心理念**：与其手动调整提示词，不如定义一个指标，让 DSPy 自动优化。
 
-## Optimizer Selection Guide
+## 优化器选择指南
 
-| Optimizer | Best For | Speed | Quality | Data Needed |
+| 优化器 | 最佳用途 | 速度 | 质量 | 所需数据 |
 |-----------|----------|-------|---------|-------------|
-| BootstrapFewShot | General purpose | Fast | Good | 10-50 examples |
-| MIPRO | Instruction tuning | Medium | Excellent | 50-200 examples |
-| BootstrapFinetune | Fine-tuning | Slow | Excellent | 100+ examples |
-| COPRO | Prompt optimization | Medium | Good | 20-100 examples |
-| KNNFewShot | Quick baseline | Very fast | Fair | 10+ examples |
+| BootstrapFewShot | 通用 | 快 | 良好 | 10-50 示例 |
+| MIPRO | 指令调优 | 中 | 优秀 | 50-200 示例 |
+| BootstrapFinetune | 微调 | 慢 | 优秀 | 100+ 示例 |
+| COPRO | 提示词优化 | 中 | 良好 | 20-100 示例 |
+| KNNFewShot | 快速基线 | 很快 | 一般 | 10+ 示例 |
 
-## Core Optimizers
+## 核心优化器
 
 ### BootstrapFewShot
 
-**Most popular optimizer** - Generates few-shot demonstrations from training data.
+**最流行的优化器** - 从训练数据生成少样本演示。
 
-**How it works:**
-1. Takes your training examples
-2. Uses your module to generate predictions
-3. Selects high-quality predictions (based on metric)
-4. Uses these as few-shot examples in future prompts
+**工作原理：**
+1. 获取你的训练示例
+2. 使用你的模块生成预测
+3. 选择高质量预测（基于指标）
+4. 将这些作为未来提示词中的少样本示例
 
-**Parameters:**
-- `metric`: Function that scores predictions (required)
-- `max_bootstrapped_demos`: Max demonstrations to generate (default: 4)
-- `max_labeled_demos`: Max labeled examples to use (default: 16)
-- `max_rounds`: Optimization iterations (default: 1)
-- `metric_threshold`: Minimum score to accept (optional)
+**参数：**
+- `metric`：评分预测的函数（必需）
+- `max_bootstrapped_demos`：最大演示数（默认：4）
+- `max_labeled_demos`：最大标注示例数（默认：16）
+- `max_rounds`：优化迭代次数（默认：1）
+- `metric_threshold`：接受的最低分数（可选）
 
 ```python
 import dspy
 from dspy.teleprompt import BootstrapFewShot
 
-# Define metric
+# 定义指标
 def validate_answer(example, pred, trace=None):
-    """Return True if prediction matches gold answer."""
+    """如果预测与金标准答案匹配则返回 True。"""
     return example.answer.lower() == pred.answer.lower()
 
-# Training data
+# 训练数据
 trainset = [
     dspy.Example(question="What is 2+2?", answer="4").with_inputs("question"),
     dspy.Example(question="What is 3+5?", answer="8").with_inputs("question"),
     dspy.Example(question="What is 10-3?", answer="7").with_inputs("question"),
 ]
 
-# Create module
+# 创建模块
 qa = dspy.ChainOfThought("question -> answer")
 
-# Optimize
+# 优化
 optimizer = BootstrapFewShot(
     metric=validate_answer,
     max_bootstrapped_demos=3,
@@ -68,57 +68,57 @@ optimizer = BootstrapFewShot(
 
 optimized_qa = optimizer.compile(qa, trainset=trainset)
 
-# Now optimized_qa has learned few-shot examples!
+# 现在 optimized_qa 已学习少样本示例！
 result = optimized_qa(question="What is 5+7?")
 ```
 
-**Best practices:**
-- Start with 10-50 training examples
-- Use diverse examples covering edge cases
-- Set `max_bootstrapped_demos=3-5` for most tasks
-- Increase `max_rounds=2-3` for better quality
+**最佳实践：**
+- 从 10-50 个训练示例开始
+- 使用覆盖边缘情况的多样化示例
+- 大多数任务设置 `max_bootstrapped_demos=3-5`
+- 为更好质量增加 `max_rounds=2-3`
 
-**When to use:**
-- First optimizer to try
-- You have 10+ labeled examples
-- Want quick improvements
-- General-purpose tasks
+**何时使用：**
+- 首选优化器
+- 有 10+ 个标注示例
+- 想要快速改进
+- 通用任务
 
-### MIPRO (Most Important Prompt Optimization)
+### MIPRO（最重要的提示词优化）
 
-**State-of-the-art optimizer** - Iteratively searches for better instructions.
+**最先进的优化器** - 迭代搜索更好的指令。
 
-**How it works:**
-1. Generates candidate instructions
-2. Tests each on validation set
-3. Selects best-performing instructions
-4. Iterates to refine further
+**工作原理：**
+1. 生成候选指令
+2. 在验证集上测试每个候选
+3. 选择表现最好的指令
+4. 迭代进一步优化
 
-**Parameters:**
-- `metric`: Evaluation metric (required)
-- `num_candidates`: Instructions to try per iteration (default: 10)
-- `init_temperature`: Sampling temperature (default: 1.0)
-- `verbose`: Show progress (default: False)
+**参数：**
+- `metric`：评估指标（必需）
+- `num_candidates`：每次迭代尝试的指令数（默认：10）
+- `init_temperature`：采样温度（默认：1.0）
+- `verbose`：显示进度（默认：False）
 
 ```python
 from dspy.teleprompt import MIPRO
 
-# Define metric with more nuance
+# 定义更细致的指标
 def answer_quality(example, pred, trace=None):
-    """Score answer quality 0-1."""
+    """评分答案质量 0-1。"""
     if example.answer.lower() in pred.answer.lower():
         return 1.0
-    # Partial credit for similar answers
+    # 相似答案的部分分
     return 0.5 if len(set(example.answer.split()) & set(pred.answer.split())) > 0 else 0.0
 
-# Larger training set (MIPRO benefits from more data)
-trainset = [...]  # 50-200 examples
-valset = [...]    # 20-50 examples
+# 更大的训练集（MIPRO 受益于更多数据）
+trainset = [...]  # 50-200 示例
+valset = [...]    # 20-50 示例
 
-# Create module
+# 创建模块
 qa = dspy.ChainOfThought("question -> answer")
 
-# Optimize with MIPRO
+# 使用 MIPRO 优化
 optimizer = MIPRO(
     metric=answer_quality,
     num_candidates=10,
@@ -129,160 +129,160 @@ optimizer = MIPRO(
 optimized_qa = optimizer.compile(
     student=qa,
     trainset=trainset,
-    valset=valset,  # MIPRO uses separate validation set
-    num_trials=100   # More trials = better quality
+    valset=valset,  # MIPRO 使用独立验证集
+    num_trials=100   # 更多试验 = 更好质量
 )
 ```
 
-**Best practices:**
-- Use 50-200 training examples
-- Separate validation set (20-50 examples)
-- Run 100-200 trials for best results
-- Takes 10-30 minutes typically
+**最佳实践：**
+- 使用 50-200 个训练示例
+- 独立验证集（20-50 示例）
+- 运行 100-200 次试验以获得最佳结果
+- 通常需要 10-30 分钟
 
-**When to use:**
-- You have 50+ labeled examples
-- Want state-of-the-art performance
-- Willing to wait for optimization
-- Complex reasoning tasks
+**何时使用：**
+- 有 50+ 个标注示例
+- 想要最先进的性能
+- 愿意等待优化
+- 复杂推理任务
 
 ### BootstrapFinetune
 
-**Fine-tune model weights** - Creates training dataset for fine-tuning.
+**微调模型权重** - 创建用于微调的训练数据集。
 
-**How it works:**
-1. Generates synthetic training data
-2. Exports data in fine-tuning format
-3. You fine-tune model separately
-4. Load fine-tuned model back
+**工作原理：**
+1. 生成合成训练数据
+2. 以微调格式导出数据
+3. 单独微调模型
+4. 加载回微调后的模型
 
-**Parameters:**
-- `metric`: Evaluation metric (required)
-- `max_bootstrapped_demos`: Demonstrations to generate (default: 4)
-- `max_rounds`: Data generation rounds (default: 1)
+**参数：**
+- `metric`：评估指标（必需）
+- `max_bootstrapped_demos`：生成的演示数（默认：4）
+- `max_rounds`：数据生成轮次（默认：1）
 
 ```python
 from dspy.teleprompt import BootstrapFinetune
 
-# Training data
-trainset = [...]  # 100+ examples recommended
+# 训练数据
+trainset = [...]  # 推荐 100+ 示例
 
-# Define metric
+# 定义指标
 def validate(example, pred, trace=None):
     return example.answer == pred.answer
 
-# Create module
+# 创建模块
 qa = dspy.ChainOfThought("question -> answer")
 
-# Generate fine-tuning data
+# 生成微调数据
 optimizer = BootstrapFinetune(metric=validate)
 optimized_qa = optimizer.compile(qa, trainset=trainset)
 
-# Exports training data to file
-# You then fine-tune using your LM provider's API
+# 导出训练数据到文件
+# 然后使用你的大语言模型提供商的 API 进行微调
 
-# After fine-tuning, load your model:
+# 微调后，加载你的模型：
 finetuned_lm = dspy.OpenAI(model="ft:gpt-3.5-turbo:your-model-id")
 dspy.settings.configure(lm=finetuned_lm)
 ```
 
-**Best practices:**
-- Use 100+ training examples
-- Validate on held-out test set
-- Monitor for overfitting
-- Compare with prompt-based methods first
+**最佳实践：**
+- 使用 100+ 个训练示例
+- 在留出的测试集上验证
+- 监控过拟合
+- 先与基于提示词的方法比较
 
-**When to use:**
-- You have 100+ examples
-- Latency is critical (fine-tuned models faster)
-- Task is narrow and well-defined
-- Prompt optimization isn't enough
+**何时使用：**
+- 有 100+ 个示例
+- 延迟关键（微调模型更快）
+- 任务狭窄且明确
+- 提示词优化不够
 
-### COPRO (Coordinate Prompt Optimization)
+### COPRO（坐标提示词优化）
 
-**Optimize prompts via gradient-free search.**
+**通过无梯度搜索优化提示词。**
 
-**How it works:**
-1. Generates prompt variants
-2. Evaluates each variant
-3. Selects best prompts
-4. Iterates to refine
+**工作原理：**
+1. 生成提示词变体
+2. 评估每个变体
+3. 选择最佳提示词
+4. 迭代优化
 
 ```python
 from dspy.teleprompt import COPRO
 
-# Training data
+# 训练数据
 trainset = [...]
 
-# Define metric
+# 定义指标
 def metric(example, pred, trace=None):
     return example.answer == pred.answer
 
-# Create module
+# 创建模块
 qa = dspy.ChainOfThought("question -> answer")
 
-# Optimize with COPRO
+# 使用 COPRO 优化
 optimizer = COPRO(
     metric=metric,
-    breadth=10,  # Candidates per iteration
-    depth=3      # Optimization rounds
+    breadth=10,  # 每次迭代的候选数
+    depth=3      # 优化轮次
 )
 
 optimized_qa = optimizer.compile(qa, trainset=trainset)
 ```
 
-**When to use:**
-- Want prompt optimization
-- Have 20-100 examples
-- MIPRO too slow
+**何时使用：**
+- 想要提示词优化
+- 有 20-100 个示例
+- MIPRO 太慢
 
 ### KNNFewShot
 
-**Simple k-nearest neighbors** - Selects similar examples for each query.
+**简单的 k 近邻** - 为每个查询选择相似示例。
 
-**How it works:**
-1. Embeds all training examples
-2. For each query, finds k most similar examples
-3. Uses these as few-shot demonstrations
+**工作原理：**
+1. 嵌入所有训练示例
+2. 对每个查询，找到 k 个最相似示例
+3. 将这些作为少样本演示
 
 ```python
 from dspy.teleprompt import KNNFewShot
 
 trainset = [...]
 
-# No metric needed - just selects similar examples
+# 不需要指标 - 只选择相似示例
 optimizer = KNNFewShot(k=3)
 optimized_qa = optimizer.compile(qa, trainset=trainset)
 
-# For each query, uses 3 most similar examples from trainset
+# 对每个查询，使用训练集中 3 个最相似的示例
 ```
 
-**When to use:**
-- Quick baseline
-- Have diverse training examples
-- Similarity is good proxy for helpfulness
+**何时使用：**
+- 快速基线
+- 有多样化训练示例
+- 相似性是有效性的良好代理
 
-## Writing Metrics
+## 编写指标
 
-Metrics are functions that score predictions. They're critical for optimization.
+指标是评分预测的函数。它们对优化至关重要。
 
-### Binary Metrics
+### 二元指标
 
 ```python
 def exact_match(example, pred, trace=None):
-    """Return True if prediction exactly matches gold."""
+    """如果预测与金标准完全匹配则返回 True。"""
     return example.answer == pred.answer
 
 def contains_answer(example, pred, trace=None):
-    """Return True if prediction contains gold answer."""
+    """如果预测包含金标准答案则返回 True。"""
     return example.answer.lower() in pred.answer.lower()
 ```
 
-### Continuous Metrics
+### 连续指标
 
 ```python
 def f1_score(example, pred, trace=None):
-    """F1 score between prediction and gold."""
+    """预测与金标准之间的 F1 分数。"""
     pred_tokens = set(pred.answer.lower().split())
     gold_tokens = set(example.answer.lower().split())
 
@@ -298,7 +298,7 @@ def f1_score(example, pred, trace=None):
     return 2 * (precision * recall) / (precision + recall)
 
 def semantic_similarity(example, pred, trace=None):
-    """Embedding similarity between prediction and gold."""
+    """预测与金标准之间的嵌入相似度。"""
     from sentence_transformers import SentenceTransformer
     model = SentenceTransformer('all-MiniLM-L6-v2')
 
@@ -309,37 +309,37 @@ def semantic_similarity(example, pred, trace=None):
     return similarity
 ```
 
-### Multi-Factor Metrics
+### 多因素指标
 
 ```python
 def comprehensive_metric(example, pred, trace=None):
-    """Combine multiple factors."""
+    """组合多个因素。"""
     score = 0.0
 
-    # Correctness (50%)
+    # 正确性（50%）
     if example.answer.lower() in pred.answer.lower():
         score += 0.5
 
-    # Conciseness (25%)
+    # 简洁性（25%）
     if len(pred.answer.split()) <= 20:
         score += 0.25
 
-    # Citation (25%)
+    # 引用（25%）
     if "source:" in pred.answer.lower():
         score += 0.25
 
     return score
 ```
 
-### Using Trace for Debugging
+### 使用 Trace 进行调试
 
 ```python
 def metric_with_trace(example, pred, trace=None):
-    """Metric that uses trace for debugging."""
+    """使用 trace 进行调试的指标。"""
     is_correct = example.answer == pred.answer
 
     if trace is not None and not is_correct:
-        # Log failures for analysis
+        # 记录失败以供分析
         print(f"Failed on: {example.question}")
         print(f"Expected: {example.answer}")
         print(f"Got: {pred.answer}")
@@ -347,29 +347,29 @@ def metric_with_trace(example, pred, trace=None):
     return is_correct
 ```
 
-## Evaluation Best Practices
+## 评估最佳实践
 
-### Train/Val/Test Split
+### 训练/验证/测试拆分
 
 ```python
-# Split data
+# 拆分数据
 trainset = data[:100]   # 70%
 valset = data[100:120]  # 15%
 testset = data[120:]    # 15%
 
-# Optimize on train
+# 在训练集上优化
 optimized = optimizer.compile(module, trainset=trainset)
 
-# Validate during optimization (for MIPRO)
+# 优化期间验证（用于 MIPRO）
 optimized = optimizer.compile(module, trainset=trainset, valset=valset)
 
-# Evaluate on test
+# 在测试集上评估
 from dspy.evaluate import Evaluate
 evaluator = Evaluate(devset=testset, metric=metric)
 score = evaluator(optimized)
 ```
 
-### Cross-Validation
+### 交叉验证
 
 ```python
 from sklearn.model_selection import KFold
@@ -388,7 +388,7 @@ for train_idx, val_idx in kfold.split(data):
 print(f"Average score: {sum(scores) / len(scores):.2f}")
 ```
 
-### Comparing Optimizers
+### 比较优化器
 
 ```python
 results = {}
@@ -410,9 +410,9 @@ print(results)
 # {'baseline': 0.65, 'fewshot': 0.78, 'mipro': 0.85}
 ```
 
-## Advanced Patterns
+## 高级模式
 
-### Custom Optimizer
+### 自定义优化器
 
 ```python
 from dspy.teleprompt import Teleprompter
@@ -422,27 +422,27 @@ class CustomOptimizer(Teleprompter):
         self.metric = metric
 
     def compile(self, student, trainset, **kwargs):
-        # Your optimization logic here
-        # Return optimized student module
+        # 你的优化逻辑在这里
+        # 返回优化后的 student 模块
         return student
 ```
 
-### Multi-Stage Optimization
+### 多阶段优化
 
 ```python
-# Stage 1: Bootstrap few-shot
+# 阶段 1：引导少样本
 stage1 = BootstrapFewShot(metric=metric, max_bootstrapped_demos=3)
 optimized1 = stage1.compile(module, trainset=trainset)
 
-# Stage 2: Instruction tuning
+# 阶段 2：指令调优
 stage2 = MIPRO(metric=metric, num_candidates=10)
 optimized2 = stage2.compile(optimized1, trainset=trainset, valset=valset)
 
-# Final optimized module
+# 最终优化模块
 final_module = optimized2
 ```
 
-### Ensemble Optimization
+### 集成优化
 
 ```python
 class EnsembleModule(dspy.Module):
@@ -452,50 +452,50 @@ class EnsembleModule(dspy.Module):
 
     def forward(self, question):
         predictions = [m(question=question).answer for m in self.modules]
-        # Vote or average
+        # 投票或平均
         return dspy.Prediction(answer=max(set(predictions), key=predictions.count))
 
-# Optimize multiple modules
+# 优化多个模块
 opt1 = BootstrapFewShot(metric=metric).compile(module, trainset=trainset)
 opt2 = MIPRO(metric=metric).compile(module, trainset=trainset)
 opt3 = COPRO(metric=metric).compile(module, trainset=trainset)
 
-# Ensemble
+# 集成
 ensemble = EnsembleModule([opt1, opt2, opt3])
 ```
 
-## Optimization Workflow
+## 优化工作流
 
-### 1. Start with Baseline
+### 1. 从基线开始
 
 ```python
-# No optimization
+# 无优化
 baseline = dspy.ChainOfThought("question -> answer")
 baseline_score = evaluator(baseline, devset=testset)
 print(f"Baseline: {baseline_score}")
 ```
 
-### 2. Try BootstrapFewShot
+### 2. 尝试 BootstrapFewShot
 
 ```python
-# Quick optimization
+# 快速优化
 fewshot = BootstrapFewShot(metric=metric, max_bootstrapped_demos=3)
 optimized = fewshot.compile(baseline, trainset=trainset)
 fewshot_score = evaluator(optimized, devset=testset)
 print(f"Few-shot: {fewshot_score} (+{fewshot_score - baseline_score:.2f})")
 ```
 
-### 3. If More Data Available, Try MIPRO
+### 3. 如果有更多数据，尝试 MIPRO
 
 ```python
-# State-of-the-art optimization
+# 最先进优化
 mipro = MIPRO(metric=metric, num_candidates=10)
 optimized_mipro = mipro.compile(baseline, trainset=trainset, valset=valset)
 mipro_score = evaluator(optimized_mipro, devset=testset)
 print(f"MIPRO: {mipro_score} (+{mipro_score - baseline_score:.2f})")
 ```
 
-### 4. Save Best Model
+### 4. 保存最佳模型
 
 ```python
 if mipro_score > fewshot_score:
@@ -504,63 +504,63 @@ else:
     optimized.save("models/best_model.json")
 ```
 
-## Common Pitfalls
+## 常见陷阱
 
-### 1. Overfitting to Training Data
+### 1. 过拟合训练数据
 
 ```python
-# ❌ Bad: Too many demos
-optimizer = BootstrapFewShot(max_bootstrapped_demos=20)  # Overfits!
+# 错误：太多演示
+optimizer = BootstrapFewShot(max_bootstrapped_demos=20)  # 过拟合！
 
-# ✅ Good: Moderate demos
+# 正确：适度演示
 optimizer = BootstrapFewShot(max_bootstrapped_demos=3-5)
 ```
 
-### 2. Metric Doesn't Match Task
+### 2. 指标与任务不匹配
 
 ```python
-# ❌ Bad: Binary metric for nuanced task
+# 错误：细致任务的二元指标
 def bad_metric(example, pred, trace=None):
-    return example.answer == pred.answer  # Too strict!
+    return example.answer == pred.answer  # 太严格！
 
-# ✅ Good: Graded metric
+# 正确：分级指标
 def good_metric(example, pred, trace=None):
-    return f1_score(example.answer, pred.answer)  # Allows partial credit
+    return f1_score(example.answer, pred.answer)  # 允许部分分
 ```
 
-### 3. Insufficient Training Data
+### 3. 训练数据不足
 
 ```python
-# ❌ Bad: Too little data
-trainset = data[:5]  # Not enough!
+# 错误：数据太少
+trainset = data[:5]  # 不够！
 
-# ✅ Good: Sufficient data
-trainset = data[:50]  # Better
+# 正确：充足数据
+trainset = data[:50]  # 更好
 ```
 
-### 4. No Validation Set
+### 4. 没有验证集
 
 ```python
-# ❌ Bad: Optimizing on test set
-optimizer.compile(module, trainset=testset)  # Cheating!
+# 错误：在测试集上优化
+optimizer.compile(module, trainset=testset)  # 作弊！
 
-# ✅ Good: Proper splits
+# 正确：正确拆分
 optimizer.compile(module, trainset=trainset, valset=valset)
 evaluator(optimized, devset=testset)
 ```
 
-## Performance Tips
+## 性能技巧
 
-1. **Start simple**: BootstrapFewShot first
-2. **Use representative data**: Cover edge cases
-3. **Monitor overfitting**: Validate on held-out set
-4. **Iterate metrics**: Refine based on failures
-5. **Save checkpoints**: Don't lose progress
-6. **Compare to baseline**: Measure improvement
-7. **Test multiple optimizers**: Find best fit
+1. **从简单开始**：先用 BootstrapFewShot
+2. **使用代表性数据**：覆盖边缘情况
+3. **监控过拟合**：在留出集上验证
+4. **迭代指标**：根据失败优化
+5. **保存检查点**：不要丢失进度
+6. **与基线比较**：衡量改进
+7. **测试多个优化器**：找到最适合的
 
-## Resources
+## 资源
 
-- **Paper**: "DSPy: Compiling Declarative Language Model Calls into Self-Improving Pipelines"
-- **GitHub**: https://github.com/stanfordnlp/dspy
-- **Discord**: https://discord.gg/XCGy2WDCQB
+- **论文**："DSPy: Compiling Declarative Language Model Calls into Self-Improving Pipelines"
+- **GitHub**：https://github.com/stanfordnlp/dspy
+- **Discord**：https://discord.gg/XCGy2WDCQB

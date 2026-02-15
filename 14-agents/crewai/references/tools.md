@@ -1,77 +1,77 @@
-# CrewAI Tools Guide
+# CrewAI 工具指南
 
-## Built-in Tools
+## 内置工具
 
-Install the tools package:
+安装工具包：
 
 ```bash
 pip install 'crewai[tools]'
 ```
 
-### Search Tools
+### 搜索工具
 
 ```python
 from crewai_tools import (
-    SerperDevTool,         # Google search via Serper
-    TavilySearchTool,      # Tavily search API
-    BraveSearchTool,       # Brave search
-    EXASearchTool,         # EXA semantic search
+    SerperDevTool,         # 通过 Serper 的 Google 搜索
+    TavilySearchTool,      # Tavily 搜索 API
+    BraveSearchTool,       # Brave 搜索
+    EXASearchTool,         # EXA 语义搜索
 )
 
-# Serper (requires SERPER_API_KEY)
+# Serper（需要 SERPER_API_KEY）
 search = SerperDevTool()
 
-# Tavily (requires TAVILY_API_KEY)
+# Tavily（需要 TAVILY_API_KEY）
 search = TavilySearchTool()
 
-# Use in agent
+# 在智能体中使用
 researcher = Agent(
     role="Researcher",
-    goal="Find information",
+    goal="查找信息",
     tools=[SerperDevTool()]
 )
 ```
 
-### Web Scraping Tools
+### 网页抓取工具
 
 ```python
 from crewai_tools import (
-    ScrapeWebsiteTool,           # Basic scraping
+    ScrapeWebsiteTool,           # 基本抓取
     FirecrawlScrapeWebsiteTool,  # Firecrawl API
-    SeleniumScrapingTool,        # Browser automation
+    SeleniumScrapingTool,        # 浏览器自动化
     SpiderTool,                  # Spider.cloud
 )
 
-# Basic scraping
+# 基本抓取
 scraper = ScrapeWebsiteTool()
 
-# Firecrawl (requires FIRECRAWL_API_KEY)
+# Firecrawl（需要 FIRECRAWL_API_KEY）
 scraper = FirecrawlScrapeWebsiteTool()
 
-# Selenium (requires chromedriver)
+# Selenium（需要 chromedriver）
 scraper = SeleniumScrapingTool()
 
 agent = Agent(
     role="Web Analyst",
-    goal="Extract web content",
+    goal="提取网页内容",
     tools=[ScrapeWebsiteTool()]
 )
 ```
 
-### File Tools
+### 文件工具
 
 ```python
 from crewai_tools import (
-    FileReadTool,           # Read any file
-    FileWriterTool,         # Write files
-    DirectoryReadTool,      # List directory contents
-    DirectorySearchTool,    # Search in directory
+    FileReadTool,           # 读取任何文件
+    FileWriterTool,         # 写入文件
+    DirectoryReadTool,      # 列出目录内容
+    DirectorySearchTool,    # 在目录中搜索
 )
 
-# Read files
-file_reader = FileReadTool(file_path="./data")  # Limit to directory
+# 读取文件
+file_reader = FileReadTool(file_path="./data")  # 限制到目录
 
-# Write files
+# 写入文件
 file_writer = FileWriterTool()
 
 agent = Agent(
@@ -80,23 +80,23 @@ agent = Agent(
 )
 ```
 
-### Document Tools
+### 文档工具
 
 ```python
 from crewai_tools import (
-    PDFSearchTool,          # Search PDF content
-    DOCXSearchTool,         # Search Word docs
-    TXTSearchTool,          # Search text files
-    CSVSearchTool,          # Search CSV files
-    JSONSearchTool,         # Search JSON files
-    XMLSearchTool,          # Search XML files
-    MDXSearchTool,          # Search MDX files
+    PDFSearchTool,          # 搜索 PDF 内容
+    DOCXSearchTool,         # 搜索 Word 文档
+    TXTSearchTool,          # 搜索文本文件
+    CSVSearchTool,          # 搜索 CSV 文件
+    JSONSearchTool,         # 搜索 JSON 文件
+    XMLSearchTool,          # 搜索 XML 文件
+    MDXSearchTool,          # 搜索 MDX 文件
 )
 
-# PDF search (uses embeddings)
+# PDF 搜索（使用嵌入）
 pdf_tool = PDFSearchTool(pdf="./documents/report.pdf")
 
-# CSV search
+# CSV 搜索
 csv_tool = CSVSearchTool(csv="./data/sales.csv")
 
 agent = Agent(
@@ -105,14 +105,14 @@ agent = Agent(
 )
 ```
 
-### Database Tools
+### 数据库工具
 
 ```python
 from crewai_tools import (
-    MySQLSearchTool,              # MySQL queries
+    MySQLSearchTool,              # MySQL 查询
     PostgreSQLTool,               # PostgreSQL
-    MongoDBVectorSearchTool,      # MongoDB vector search
-    QdrantVectorSearchTool,       # Qdrant vector DB
+    MongoDBVectorSearchTool,      # MongoDB 向量搜索
+    QdrantVectorSearchTool,       # Qdrant 向量数据库
     WeaviateVectorSearchTool,     # Weaviate
 )
 
@@ -132,16 +132,16 @@ qdrant_tool = QdrantVectorSearchTool(
 )
 ```
 
-### AI Service Tools
+### AI 服务工具
 
 ```python
 from crewai_tools import (
-    DallETool,              # DALL-E image generation
-    VisionTool,             # Image analysis
-    OCRTool,                # Text extraction from images
+    DallETool,              # DALL-E 图像生成
+    VisionTool,             # 图像分析
+    OCRTool,                # 从图像提取文本
 )
 
-# DALL-E (requires OPENAI_API_KEY)
+# DALL-E（需要 OPENAI_API_KEY）
 dalle = DallETool()
 
 # Vision (GPT-4V)
@@ -153,29 +153,29 @@ agent = Agent(
 )
 ```
 
-### Code Tools
+### 代码工具
 
 ```python
 from crewai_tools import (
-    CodeDocsSearchTool,     # Search code documentation
-    GithubSearchTool,       # Search GitHub repos
-    CodeInterpreterTool,    # Execute Python code
+    CodeDocsSearchTool,     # 搜索代码文档
+    GithubSearchTool,       # 搜索 GitHub 仓库
+    CodeInterpreterTool,    # 执行 Python 代码
 )
 
-# Code docs search
+# 代码文档搜索
 code_docs = CodeDocsSearchTool(docs_url="https://docs.python.org")
 
-# GitHub search (requires GITHUB_TOKEN)
+# GitHub 搜索（需要 GITHUB_TOKEN）
 github = GithubSearchTool(
     repo="owner/repo",
     content_types=["code", "issue"]
 )
 
-# Code interpreter (sandboxed)
+# 代码解释器（沙箱）
 interpreter = CodeInterpreterTool()
 ```
 
-### Cloud Platform Tools
+### 云平台工具
 
 ```python
 from crewai_tools import (
@@ -198,13 +198,13 @@ databricks = DatabricksQueryTool(
 )
 ```
 
-### Integration Tools
+### 集成工具
 
 ```python
 from crewai_tools import (
-    MCPServerAdapter,       # MCP protocol
-    ComposioTool,           # Composio integrations
-    ZapierActionTool,       # Zapier automations
+    MCPServerAdapter,       # MCP 协议
+    ComposioTool,           # Composio 集成
+    ZapierActionTool,       # Zapier 自动化
 )
 
 # MCP Server
@@ -213,13 +213,13 @@ mcp = MCPServerAdapter(
     tool_names=["tool1", "tool2"]
 )
 
-# Composio (requires COMPOSIO_API_KEY)
+# Composio（需要 COMPOSIO_API_KEY）
 composio = ComposioTool()
 ```
 
-## Custom Tools
+## 自定义工具
 
-### Basic Custom Tool
+### 基本自定义工具
 
 ```python
 from crewai.tools import BaseTool
@@ -227,20 +227,20 @@ from pydantic import Field
 
 class WeatherTool(BaseTool):
     name: str = "Weather Lookup"
-    description: str = "Get current weather for a city. Input: city name"
+    description: str = "获取城市当前天气。输入：城市名称"
 
     def _run(self, city: str) -> str:
-        # Your implementation
-        return f"Weather in {city}: 72°F, sunny"
+        # 你的实现
+        return f"{city} 的天气：72°F，晴朗"
 
-# Use custom tool
+# 使用自定义工具
 agent = Agent(
     role="Weather Reporter",
     tools=[WeatherTool()]
 )
 ```
 
-### Tool with Parameters
+### 带参数的工具
 
 ```python
 from crewai.tools import BaseTool
@@ -249,9 +249,9 @@ from typing import Optional
 
 class APITool(BaseTool):
     name: str = "API Client"
-    description: str = "Make API requests"
+    description: str = "发出 API 请求"
 
-    # Tool configuration
+    # 工具配置
     api_key: str = Field(default="")
     base_url: str = Field(default="https://api.example.com")
 
@@ -264,11 +264,11 @@ class APITool(BaseTool):
         response = requests.request(method, url, headers=headers)
         return response.json()
 
-# Configure tool
+# 配置工具
 api_tool = APITool(api_key="your-key", base_url="https://api.example.com")
 ```
 
-### Tool with Validation
+### 带验证的工具
 
 ```python
 from crewai.tools import BaseTool
@@ -276,7 +276,7 @@ from pydantic import Field, field_validator
 
 class CalculatorTool(BaseTool):
     name: str = "Calculator"
-    description: str = "Perform math calculations. Input: expression (e.g., '2 + 2')"
+    description: str = "执行数学计算。输入：表达式（如 '2 + 2'）"
 
     allowed_operators: list = Field(default=["+", "-", "*", "/", "**"])
 
@@ -285,22 +285,22 @@ class CalculatorTool(BaseTool):
         valid = ["+", "-", "*", "/", "**", "%", "//"]
         for op in v:
             if op not in valid:
-                raise ValueError(f"Invalid operator: {op}")
+                raise ValueError(f"无效运算符: {op}")
         return v
 
     def _run(self, expression: str) -> str:
         try:
-            # Simple eval with safety checks
+            # 带安全检查的简单 eval
             for char in expression:
                 if char.isalpha():
-                    return "Error: Letters not allowed"
+                    return "错误：不允许字母"
             result = eval(expression)
-            return f"Result: {result}"
+            return f"结果: {result}"
         except Exception as e:
-            return f"Error: {str(e)}"
+            return f"错误: {str(e)}"
 ```
 
-### Async Tool
+### 异步工具
 
 ```python
 from crewai.tools import BaseTool
@@ -308,7 +308,7 @@ import aiohttp
 
 class AsyncAPITool(BaseTool):
     name: str = "Async API"
-    description: str = "Make async API requests"
+    description: str = "发出异步 API 请求"
 
     async def _arun(self, url: str) -> str:
         async with aiohttp.ClientSession() as session:
@@ -320,26 +320,26 @@ class AsyncAPITool(BaseTool):
         return asyncio.run(self._arun(url))
 ```
 
-## Tool Configuration
+## 工具配置
 
-### Caching
+### 缓存
 
 ```python
 from crewai_tools import SerperDevTool
 
-# Enable caching (default)
+# 启用缓存（默认）
 search = SerperDevTool(cache=True)
 
-# Disable for real-time data
+# 对实时数据禁用
 search = SerperDevTool(cache=False)
 ```
 
-### Error Handling
+### 错误处理
 
 ```python
 class RobustTool(BaseTool):
     name: str = "Robust Tool"
-    description: str = "A tool with error handling"
+    description: str = "带错误处理的工具"
 
     max_retries: int = 3
 
@@ -349,40 +349,40 @@ class RobustTool(BaseTool):
                 return self._execute(query)
             except Exception as e:
                 if attempt == self.max_retries - 1:
-                    return f"Failed after {self.max_retries} attempts: {str(e)}"
+                    return f"{self.max_retries} 次尝试后失败: {str(e)}"
                 continue
 ```
 
-### Tool Limits per Agent
+### 每个智能体的工具限制
 
 ```python
-# Recommended: 3-5 tools per agent
+# 推荐：每个智能体 3-5 个工具
 researcher = Agent(
     role="Researcher",
-    goal="Find information",
+    goal="查找信息",
     tools=[
-        SerperDevTool(),        # Search
-        ScrapeWebsiteTool(),    # Scrape
-        PDFSearchTool(),        # PDF search
+        SerperDevTool(),        # 搜索
+        ScrapeWebsiteTool(),    # 抓取
+        PDFSearchTool(),        # PDF 搜索
     ],
-    max_iter=15                 # Limit iterations
+    max_iter=15                 # 限制迭代次数
 )
 ```
 
-## MCP (Model Context Protocol)
+## MCP（模型上下文协议）
 
-### Using MCP Servers
+### 使用 MCP 服务器
 
 ```python
 from crewai_tools import MCPServerAdapter
 
-# Connect to MCP server
+# 连接到 MCP 服务器
 mcp_adapter = MCPServerAdapter(
     server_url="http://localhost:8080",
     tool_names=["search", "calculate", "translate"]
 )
 
-# Get tools from MCP
+# 从 MCP 获取工具
 mcp_tools = mcp_adapter.get_tools()
 
 agent = Agent(
@@ -391,39 +391,39 @@ agent = Agent(
 )
 ```
 
-### MCP Tool Discovery
+### MCP 工具发现
 
 ```python
-# List available tools
+# 列出可用工具
 tools = mcp_adapter.list_tools()
 for tool in tools:
     print(f"{tool.name}: {tool.description}")
 
-# Get specific tools
+# 获取特定工具
 selected_tools = mcp_adapter.get_tools(tool_names=["search", "translate"])
 ```
 
-## Tool Best Practices
+## 工具最佳实践
 
-1. **Single responsibility** - Each tool should do one thing well
-2. **Clear descriptions** - Agents use descriptions to choose tools
-3. **Input validation** - Validate inputs before processing
-4. **Error messages** - Return helpful error messages
-5. **Limit per agent** - 3-5 tools max for focused agents
-6. **Cache when appropriate** - Enable caching for expensive operations
-7. **Timeout handling** - Add timeouts for external API calls
-8. **Test thoroughly** - Unit test tools independently
+1. **单一职责** - 每个工具应该只做好一件事
+2. **清晰描述** - 智能体使用描述来选择工具
+3. **输入验证** - 在处理前验证输入
+4. **错误消息** - 返回有用的错误消息
+5. **每个智能体限制** - 专注智能体最多 3-5 个工具
+6. **适当时缓存** - 对昂贵操作启用缓存
+7. **超时处理** - 为外部 API 调用添加超时
+8. **彻底测试** - 独立单元测试工具
 
-## Tool Categories Reference
+## 工具类别参考
 
-| Category | Tools | Use Case |
+| 类别 | 工具 | 使用场景 |
 |----------|-------|----------|
-| **Search** | Serper, Tavily, Brave, EXA | Web search, information retrieval |
-| **Scraping** | ScrapeWebsite, Firecrawl, Selenium | Extract web content |
-| **Files** | FileRead, FileWrite, DirectoryRead | Local file operations |
-| **Documents** | PDF, DOCX, CSV, JSON, XML | Document parsing |
-| **Databases** | MySQL, PostgreSQL, MongoDB, Qdrant | Data storage queries |
-| **AI Services** | DALL-E, Vision, OCR | AI-powered tools |
-| **Code** | CodeDocs, GitHub, CodeInterpreter | Development tools |
-| **Cloud** | Bedrock, Databricks, S3, Snowflake | Cloud platform integration |
-| **Integration** | MCP, Composio, Zapier | Third-party integrations |
+| **搜索** | Serper, Tavily, Brave, EXA | 网页搜索、信息检索 |
+| **抓取** | ScrapeWebsite, Firecrawl, Selenium | 提取网页内容 |
+| **文件** | FileRead, FileWrite, DirectoryRead | 本地文件操作 |
+| **文档** | PDF, DOCX, CSV, JSON, XML | 文档解析 |
+| **数据库** | MySQL, PostgreSQL, MongoDB, Qdrant | 数据存储查询 |
+| **AI 服务** | DALL-E, Vision, OCR | AI 驱动工具 |
+| **代码** | CodeDocs, GitHub, CodeInterpreter | 开发工具 |
+| **云** | Bedrock, Databricks, S3, Snowflake | 云平台集成 |
+| **集成** | MCP, Composio, Zapier | 第三方集成 |

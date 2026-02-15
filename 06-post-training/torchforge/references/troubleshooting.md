@@ -1,14 +1,14 @@
-# torchforge Troubleshooting Guide
+# torchforge 故障排除指南
 
-## GPU Resource Issues
+## GPU 资源问题
 
-### Issue: Not Enough GPUs
+### 问题：GPU 不足
 
-**Symptoms**: "Insufficient GPU resources" error
+**症状**："Insufficient GPU resources" 错误
 
-**Solutions**:
+**解决方案**：
 
-1. **Reduce service requirements**:
+1. **降低服务需求**：
 ```yaml
 services:
   generator:
@@ -17,294 +17,294 @@ services:
   trainer:
     procs: 1
     with_gpus: true
-  # Remove ref_model or use CPU
+  # 移除 ref_model 或使用 CPU
 ```
 
-2. **Use CPU for reference model**:
+2. **在 CPU 上运行参考模型**：
 ```yaml
 ref_model:
-  with_gpus: false  # Run on CPU
+  with_gpus: false  # 在 CPU 上运行
 ```
 
-3. **Share resources between services**:
+3. **在服务之间共享资源**：
 ```yaml
 services:
   generator:
     procs: 1
     num_replicas: 1
-    colocate_with: trainer  # Share GPU with trainer
+    colocate_with: trainer  # 与 trainer 共享 GPU
 ```
 
-### Issue: Minimum GPU Requirements
+### 问题：最低 GPU 需求
 
-**Reference**:
-- SFT: 2+ GPUs (trainer + generator)
-- GRPO: 3+ GPUs (trainer + generator + ref_model)
-- Large models: 8+ GPUs with tensor parallelism
+**参考**：
+- SFT：2+ GPU（trainer + generator）
+- GRPO：3+ GPU（trainer + generator + ref_model）
+- 大型模型：8+ GPU 并启用张量并行
 
-## Memory Issues
+## 内存问题
 
-### Issue: OOM During Generation
+### 问题：生成过程中 OOM
 
-**Symptoms**: CUDA OOM in vLLM
+**症状**：vLLM 中出现 CUDA OOM
 
-**Solutions**:
+**解决方案**：
 
-1. **Reduce batch size**:
+1. **减小批次大小**：
 ```yaml
 grpo:
-  n_samples: 4  # Reduce from 8
+  n_samples: 4  # 从 8 减小
 ```
 
-2. **Reduce sequence length**:
+2. **减小序列长度**：
 ```yaml
 training:
-  seq_len: 2048  # Reduce from 4096
+  seq_len: 2048  # 从 4096 减小
 ```
 
-3. **Reduce vLLM memory**:
+3. **减少 vLLM 内存占用**：
 ```yaml
 generator:
-  gpu_memory_utilization: 0.7  # Reduce from 0.9
+  gpu_memory_utilization: 0.7  # 从 0.9 减小
 ```
 
-### Issue: OOM During Training
+### 问题：训练过程中 OOM
 
-**Symptoms**: CUDA OOM in backward pass
+**症状**：反向传播时出现 CUDA OOM
 
-**Solutions**:
+**解决方案**：
 
-1. **Enable gradient checkpointing**:
+1. **启用梯度检查点**：
 ```yaml
 training:
   gradient_checkpointing: true
 ```
 
-2. **Increase gradient accumulation**:
+2. **增加梯度累积**：
 ```yaml
 training:
-  gradient_accumulation_steps: 8  # Increase from 4
+  gradient_accumulation_steps: 8  # 从 4 增加
 ```
 
-3. **Reduce batch size**:
+3. **减小批次大小**：
 ```yaml
 training:
-  batch_size: 2  # Reduce from 4
+  batch_size: 2  # 从 4 减小
 ```
 
-## Weight Synchronization Issues
+## 权重同步问题
 
-### Issue: Slow Weight Sync
+### 问题：权重同步缓慢
 
-**Symptoms**: Long pauses between training and generation
+**症状**：训练和生成之间长时间暂停
 
-**Solutions**:
+**解决方案**：
 
-1. **Enable RDMA** (if available):
+1. **启用 RDMA**（如果可用）：
 ```bash
 export TORCHSTORE_USE_RDMA=1
 ```
 
-2. **Reduce sync frequency**:
+2. **降低同步频率**：
 ```yaml
 training:
-  sync_interval: 10  # Sync every 10 steps
+  sync_interval: 10  # 每 10 步同步一次
 ```
 
-3. **Use colocated services**:
+3. **使用共置服务**：
 ```yaml
 services:
   generator:
     colocate_with: trainer
 ```
 
-### Issue: Weight Sync Failures
+### 问题：权重同步失败
 
-**Symptoms**: Errors in weight transfer, stale weights
+**症状**：权重传输错误、权重过期
 
-**Solutions**:
+**解决方案**：
 
-1. **Check network connectivity**:
+1. **检查网络连接**：
 ```bash
 ping other_node
 ```
 
-2. **Increase timeout**:
+2. **增加超时时间**：
 ```yaml
 services:
-  weight_sync_timeout: 600  # 10 minutes
+  weight_sync_timeout: 600  # 10 分钟
 ```
 
-3. **Enable sync verification**:
+3. **启用同步验证**：
 ```yaml
 training:
   verify_weight_sync: true
 ```
 
-## Training Stability Issues
+## 训练稳定性问题
 
-### Issue: Policy Collapse
+### 问题：策略崩溃
 
-**Symptoms**: Entropy drops to zero, reward stops improving
+**症状**：熵降至零、奖励停止提升
 
-**Solutions**:
+**解决方案**：
 
-1. **Increase KL penalty**:
+1. **增加 KL 惩罚系数**：
 ```yaml
 grpo:
-  beta: 0.2  # Increase from 0.1
+  beta: 0.2  # 从 0.1 增加
 ```
 
-2. **Add entropy bonus**:
+2. **添加熵奖励**：
 ```yaml
 training:
   entropy_coef: 0.01
 ```
 
-3. **Reduce learning rate**:
+3. **降低学习率**：
 ```yaml
 training:
-  learning_rate: 5e-7  # Reduce from 1e-6
+  learning_rate: 5e-7  # 从 1e-6 降低
 ```
 
-### Issue: Loss Spikes
+### 问题：损失尖峰
 
-**Symptoms**: Sudden loss increases, training instability
+**症状**：损失突然增加、训练不稳定
 
-**Solutions**:
+**解决方案**：
 
-1. **Enable gradient clipping**:
+1. **启用梯度裁剪**：
 ```yaml
 training:
   max_grad_norm: 1.0
 ```
 
-2. **Reduce clip range**:
+2. **减小裁剪范围**：
 ```yaml
 grpo:
-  clip_low: 0.1   # Reduce from 0.2
-  clip_high: 0.18 # Reduce from 0.28
+  clip_low: 0.1   # 从 0.2 减小
+  clip_high: 0.18 # 从 0.28 减小
 ```
 
-3. **Use learning rate warmup**:
+3. **使用学习率预热**：
 ```yaml
 training:
   warmup_steps: 100
 ```
 
-### Issue: Divergent Training
+### 问题：训练发散
 
-**Symptoms**: Loss becomes NaN, model outputs garbage
+**症状**：损失变为 NaN、模型输出乱码
 
-**Solutions**:
+**解决方案**：
 
-1. **Check for data issues**:
+1. **检查数据问题**：
 ```python
-# Verify no empty sequences
+# 验证没有空序列
 for batch in dataset:
     assert batch.input_ids.numel() > 0
 ```
 
-2. **Use BF16 instead of FP16**:
+2. **使用 BF16 代替 FP16**：
 ```yaml
 training:
   dtype: bfloat16
 ```
 
-3. **Reduce learning rate significantly**:
+3. **大幅降低学习率**：
 ```yaml
 training:
   learning_rate: 1e-7
 ```
 
-## Service Issues
+## 服务问题
 
-### Issue: Service Startup Failures
+### 问题：服务启动失败
 
-**Symptoms**: Services fail to initialize
+**症状**：服务无法初始化
 
-**Solutions**:
+**解决方案**：
 
-1. **Check resource availability**:
+1. **检查资源可用性**：
 ```bash
-nvidia-smi  # Verify GPU availability
+nvidia-smi  # 验证 GPU 可用性
 ```
 
-2. **Increase startup timeout**:
+2. **增加启动超时时间**：
 ```yaml
 services:
   startup_timeout: 600
 ```
 
-3. **Check model path**:
+3. **检查模型路径**：
 ```python
 from transformers import AutoModelForCausalLM
-model = AutoModelForCausalLM.from_pretrained("model_path")  # Verify accessible
+model = AutoModelForCausalLM.from_pretrained("model_path")  # 验证可访问
 ```
 
-### Issue: Generator Not Responding
+### 问题：生成器无响应
 
-**Symptoms**: Generation hangs, timeouts
+**症状**：生成挂起、超时
 
-**Solutions**:
+**解决方案**：
 
-1. **Check vLLM status**:
+1. **检查 vLLM 状态**：
 ```python
-# Add health check
+# 添加健康检查
 await generator.health_check.route()
 ```
 
-2. **Restart service**:
+2. **重启服务**：
 ```python
 await generator.restart.fanout()
 ```
 
-3. **Reduce concurrent requests**:
+3. **减少并发请求数**：
 ```yaml
 generator:
   max_concurrent_requests: 10
 ```
 
-## Monarch Issues
+## Monarch 问题
 
-### Issue: Monarch Actor Failures
+### 问题：Monarch Actor 失败
 
-**Symptoms**: Actor crashes, communication errors
+**症状**：Actor 崩溃、通信错误
 
-**Solutions**:
+**解决方案**：
 
-1. **Enable fault tolerance**:
+1. **启用容错机制**：
 ```yaml
 monarch:
   fault_tolerance: true
   max_restarts: 3
 ```
 
-2. **Increase actor memory**:
+2. **增加 Actor 内存**：
 ```yaml
 services:
   actor_memory_mb: 4096
 ```
 
-3. **Check Monarch logs**:
+3. **检查 Monarch 日志**：
 ```bash
 export MONARCH_LOG_LEVEL=DEBUG
 ```
 
-### Issue: Deadlock in Distributed Communication
+### 问题：分布式通信死锁
 
-**Symptoms**: Training hangs, no progress
+**症状**：训练挂起、无进展
 
-**Solutions**:
+**解决方案**：
 
-1. **Check for blocking calls**:
+1. **检查阻塞调用**：
 ```python
-# Use async/await correctly
-result = await service.method.route(args)  # Correct
-# result = service.method.route(args).wait()  # May deadlock
+# 正确使用 async/await
+result = await service.method.route(args)  # 正确
+# result = service.method.route(args).wait()  # 可能死锁
 ```
 
-2. **Add timeouts**:
+2. **添加超时**：
 ```python
 result = await asyncio.wait_for(
     service.method.route(args),
@@ -312,97 +312,97 @@ result = await asyncio.wait_for(
 )
 ```
 
-## Installation Issues
+## 安装问题
 
-### Issue: PyTorch Version Mismatch
+### 问题：PyTorch 版本不匹配
 
-**Symptoms**: Import errors, CUDA errors
+**症状**：导入错误、CUDA 错误
 
-**Solutions**:
+**解决方案**：
 
-1. **Use provided install script**:
+1. **使用提供的安装脚本**：
 ```bash
 ./scripts/install.sh
 ```
 
-2. **Verify versions**:
+2. **验证版本**：
 ```python
 import torch
-print(torch.__version__)  # Should be 2.9.0+
+print(torch.__version__)  # 应为 2.9.0+
 ```
 
-3. **Clean reinstall**:
+3. **清理后重新安装**：
 ```bash
 pip uninstall torch torchvision torchaudio
 ./scripts/install.sh
 ```
 
-### Issue: Monarch Installation Fails
+### 问题：Monarch 安装失败
 
-**Symptoms**: Cannot import monarch
+**症状**：无法导入 monarch
 
-**Solutions**:
+**解决方案**：
 
-1. **Install from source**:
+1. **从源码安装**：
 ```bash
 git clone https://github.com/meta-pytorch/monarch
 cd monarch && pip install -e .
 ```
 
-2. **Check CUDA compatibility**:
+2. **检查 CUDA 兼容性**：
 ```bash
-nvcc --version  # Should match PyTorch CUDA
+nvcc --version  # 应与 PyTorch CUDA 匹配
 ```
 
-## Debugging Tips
+## 调试技巧
 
-### Enable Verbose Logging
+### 启用详细日志
 
 ```bash
 export FORGE_DEBUG=1
 export MONARCH_LOG_LEVEL=DEBUG
 ```
 
-### Profile Services
+### 分析服务性能
 
 ```python
-# Add profiling
+# 添加性能分析
 with torch.profiler.profile() as prof:
     result = await trainer.train_step.route(batch)
 prof.export_chrome_trace("trace.json")
 ```
 
-### Monitor GPU Utilization
+### 监控 GPU 利用率
 
 ```bash
 watch -n 1 nvidia-smi
 ```
 
-### Test Services Individually
+### 单独测试服务
 
 ```python
-# Test generator
+# 测试生成器
 completions = await generator.generate.route(
     prompts=["Hello"],
     max_tokens=10,
 )
 print(completions[0].text)
 
-# Test trainer
+# 测试训练器
 result = await trainer.train_step.route(dummy_batch)
 print(result.loss)
 ```
 
-## Experimental Warning
+## 实验性警告
 
-Both Monarch and torchforge are experimental. Expect:
-- API changes between versions
-- Incomplete features
-- Bugs in edge cases
+Monarch 和 torchforge 均为实验性项目。请预期：
+- 版本之间 API 可能变更
+- 功能可能不完整
+- 边缘情况可能存在 bug
 
-Check Discord for latest updates and workarounds.
+请查看 Discord 获取最新更新和解决方案。
 
-## Resources
+## 资源
 
 - GitHub Issues: https://github.com/meta-pytorch/torchforge/issues
 - Discord: https://discord.gg/YsTYBh6PD9

@@ -1,21 +1,21 @@
-# miles API Reference
+# miles API 参考
 
-## Overview
+## 概述
 
-miles is an enterprise-grade RL framework built on slime, adding advanced features for large-scale MoE training:
+miles 是一个基于 slime 构建的企业级强化学习框架，为大规模 MoE 训练添加了高级功能：
 
-- Unified FP8 training and inference
-- INT4 Quantization-Aware Training
-- Rollout Routing Replay (R3)
-- Speculative RL training
+- 统一 FP8 训练和推理
+- INT4 量化感知训练
+- 推理路由回放（R3）
+- 推测性强化学习训练
 
-**Note**: miles inherits slime's configuration system. See [slime API Reference](../../slime/references/api-reference.md) for base arguments.
+**注意**：miles 继承了 slime 的配置系统。基础参数请参见 [slime API 参考](../../slime/references/api-reference.md)。
 
-## Core Data Structures
+## 核心数据结构
 
-miles uses the same `Sample` dataclass as slime with the `rollout_routed_experts` field for MoE routing replay.
+miles 使用与 slime 相同的 `Sample` 数据类，并添加了 `rollout_routed_experts` 字段用于 MoE 路由回放。
 
-## Quick Start
+## 快速开始
 
 ```bash
 python train.py \
@@ -26,11 +26,11 @@ python train.py \
     --n-samples-per-prompt 8
 ```
 
-## Configuration Options
+## 配置选项
 
-miles inherits slime's three argument categories (Megatron, SGLang with `--sglang-` prefix, and slime-specific). Key additions:
+miles 继承了 slime 的三类参数（Megatron、带 `--sglang-` 前缀的 SGLang，以及 slime 特有参数）。主要新增内容：
 
-### Cluster Resources (inherited from slime)
+### 集群资源（继承自 slime）
 
 ```bash
 --actor-num-nodes 1
@@ -40,102 +40,102 @@ miles inherits slime's three argument categories (Megatron, SGLang with `--sglan
 --colocate
 ```
 
-### Megatron Parallelism (inherited from slime)
+### Megatron 并行（继承自 slime）
 
 ```bash
 --tensor-model-parallel-size 8
 --pipeline-model-parallel-size 2
---expert-model-parallel-size 4    # MoE expert parallelism
+--expert-model-parallel-size 4    # MoE 专家并行
 ```
 
-### Speculative Decoding
+### 推测解码
 
-Verified flags from miles documentation:
+来自 miles 文档的已验证标志：
 
 ```bash
-# Basic speculative decoding
+# 基础推测解码
 --sglang-speculative-algorithm EAGLE
 --sglang-speculative-num-steps 3
 --sglang-speculative-eagle-topk 1
 --sglang-speculative-num-draft-tokens 4
 --sglang-enable-draft-weights-cpu-backup
 
-# Draft model path
+# 草稿模型路径
 --sglang-speculative-draft-model-path /your/draft/model/path
 
-# Online SFT for draft model (MTP)
+# 草稿模型的在线 SFT（MTP）
 --mtp-num-layers 1
 --enable-mtp-training
 --mtp-loss-scaling-factor 0.2
 ```
 
-**Note**: Online MTP training requires a torch dist checkpoint with MTP weights. Add `--mtp-num-layers 1` during checkpoint conversion from HuggingFace to torch dist format.
+**注意**：在线 MTP 训练需要包含 MTP 权重的 torch dist 检查点。在从 HuggingFace 转换为 torch dist 格式时，添加 `--mtp-num-layers 1`。
 
-## Key Features (Conceptual)
+## 核心功能（概念性）
 
-The following features are documented in miles but specific CLI flags are not publicly documented. Consult the miles repository for latest configuration options.
+以下功能在 miles 中有文档记录，但具体的 CLI 标志尚未公开文档化。请查阅 miles 仓库获取最新配置选项。
 
-### Unified FP8 Pipeline
+### 统一 FP8 流水线
 
-End-to-end FP8 sampling and training that eliminates quantization-induced discrepancy causing RL collapse in MoE models.
+端到端 FP8 采样和训练，消除导致 MoE 模型强化学习崩溃的量化差异。
 
-### Rollout Routing Replay (R3)
+### 推理路由回放（R3）
 
-Records expert routing decisions during SGLang inference and replays them during Megatron training for bit-wise expert alignment.
+在 SGLang 推理期间记录专家路由决策，并在 Megatron 训练期间回放，实现按位专家对齐。
 
-**How R3 Works**:
-1. During SGLang inference, expert routing decisions are recorded
-2. Routing decisions stored in `sample.rollout_routed_experts`
-3. During Megatron training, routing is replayed instead of recomputed
-4. Ensures identical expert selection between train and inference
+**R3 工作原理**：
+1. 在 SGLang 推理期间，记录专家路由决策
+2. 路由决策存储在 `sample.rollout_routed_experts` 中
+3. 在 Megatron 训练期间，回放路由而非重新计算
+4. 确保训练和推理之间的专家选择完全一致
 
-### INT4 Quantization-Aware Training
+### INT4 量化感知训练
 
-Enables single-machine deployment of 1TB+ models (e.g., on H200).
+支持 1TB+ 模型的单机部署（例如在 H200 上）。
 
-**Memory Savings with INT4**:
+**INT4 内存节省**：
 
-| Model Size | BF16 VRAM | INT4 VRAM | Reduction |
-|------------|-----------|-----------|-----------|
-| 70B | 140GB | 45GB | 3.1x |
-| 235B | 470GB | 150GB | 3.1x |
-| 671B | 1.3TB | 420GB | 3.1x |
+| 模型大小 | BF16 显存 | INT4 显存 | 降低比例 |
+|----------|-----------|-----------|----------|
+| 70B | 140GB | 45GB | 3.1 倍 |
+| 235B | 470GB | 150GB | 3.1 倍 |
+| 671B | 1.3TB | 420GB | 3.1 倍 |
 
-### Train-Inference Alignment
+### 训练-推理对齐
 
-miles achieves "exactly 0 KL divergence" between training and inference through infrastructure optimizations:
+miles 通过基础设施优化实现训练和推理之间"精确的 0 KL 散度"：
 - Flash Attention 3
 - DeepGEMM
-- Batch-invariant kernels from Thinking Machines Lab
-- `torch.compile` integration
+- 来自 Thinking Machines Lab 的批处理不变内核
+- `torch.compile` 集成
 
-### Truncated/Masked Importance Sampling (TIS/MIS)
+### 截断/掩码重要性采样（TIS/MIS）
 
-Algorithmic corrections for off-policy training. See slime documentation for `--use-tis` flag.
+用于离策略训练的算法修正。`--use-tis` 标志请参见 slime 文档。
 
-## Custom Functions
+## 自定义函数
 
-Same interface as slime:
+与 slime 接口相同：
 
 ```bash
 --custom-generate-function-path generate.py
 --custom-rm-path reward.py
 ```
 
-## Supported Models
+## 支持的模型
 
-| Family | Models | MoE Support |
-|--------|--------|-------------|
-| DeepSeek | R1, V3, V3.2 | Full |
-| Qwen | 2, 2.5, 3 (including MoE) | Full |
-| Llama | 3, 3.1, 3.3, 4 | Dense only |
-| Gemma | 2, 3, 3N | Dense only |
-| GLM | 4.5, 4.6, 4.7 | Dense only |
-| MiniMax | M2, M2.1 | Full |
+| 系列 | 模型 | MoE 支持 |
+|------|------|----------|
+| DeepSeek | R1, V3, V3.2 | 完整 |
+| Qwen | 2, 2.5, 3（包括 MoE） | 完整 |
+| Llama | 3, 3.1, 3.3, 4 | 仅密集 |
+| Gemma | 2, 3, 3N | 仅密集 |
+| GLM | 4.5, 4.6, 4.7 | 仅密集 |
+| MiniMax | M2, M2.1 | 完整 |
 
-## Resources
+## 资源
 
 - GitHub: https://github.com/radixark/miles
-- Introduction Blog: https://lmsys.org/blog/2025-11-19-miles/
-- Slime (upstream): https://github.com/THUDM/slime
+- 介绍博客: https://lmsys.org/blog/2025-11-19-miles/
+- Slime（上游）: https://github.com/THUDM/slime
 - SGLang: https://github.com/sgl-project/sglang

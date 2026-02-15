@@ -1,352 +1,352 @@
-# miles Troubleshooting Guide
+# miles 故障排除指南
 
-## FP8 Training Issues
+## FP8 训练问题
 
-### Issue: FP8 Training Collapse
+### 问题：FP8 训练崩溃
 
-**Symptoms**: Loss explodes, NaN values, reward collapses
+**症状**：损失爆炸、NaN 值、奖励崩溃
 
-**Solutions**:
+**解决方案**：
 
-1. **Use block scaling**:
+1. **使用块缩放**：
 ```bash
 --fp8-recipe blockwise
 export NVTE_FP8_BLOCK_SCALING_FP32_SCALES=1
 ```
 
-2. **Enable R3 for MoE models**:
+2. **为 MoE 模型启用 R3**：
 ```bash
 --use-r3
 ```
 
-3. **Reduce learning rate**:
+3. **降低学习率**：
 ```bash
---lr 5e-7  # Reduce from 1e-6
+--lr 5e-7  # 从 1e-6 降低
 ```
 
-4. **Warm up from BF16**:
+4. **从 BF16 预热启动**：
 ```bash
 --warmup-steps 100
 --warmup-precision bf16
 ```
 
-### Issue: FP8 vs BF16 Accuracy Gap
+### 问题：FP8 与 BF16 精度差距
 
-**Symptoms**: FP8 model underperforms BF16 baseline
+**症状**：FP8 模型表现不如 BF16 基线
 
-**Solutions**:
+**解决方案**：
 
-1. **Use E4M3 format for activations**:
+1. **对激活值使用 E4M3 格式**：
 ```bash
 --fp8-format e4m3
 ```
 
-2. **Enable dynamic scaling**:
+2. **启用动态缩放**：
 ```bash
 --fp8-dynamic-scaling
 ```
 
-3. **Skip sensitive layers**:
+3. **跳过敏感层**：
 ```bash
 --fp8-skip-layers "lm_head,embed"
 ```
 
-## Train-Inference Mismatch Issues
+## 训练-推理不匹配问题
 
-### Issue: Policy Divergence
+### 问题：策略偏离
 
-**Symptoms**: Model behavior differs between training and inference
+**症状**：模型在训练和推理之间的行为不一致
 
-**Solutions**:
+**解决方案**：
 
-1. **Enable Rollout Routing Replay**:
+1. **启用 Rollout Routing Replay**：
 ```bash
 --use-r3
 ```
 
-2. **Use importance sampling correction**:
+2. **使用重要性采样校正**：
 ```bash
 --use-tis --tis-threshold 0.9
 ```
 
-3. **Verify log probs match**:
+3. **验证对数概率匹配**：
 ```bash
 --verify-logprobs
 ```
 
-### Issue: Expert Routing Mismatch (MoE)
+### 问题：专家路由不匹配 (MoE)
 
-**Symptoms**: Different experts activated during train vs inference
+**症状**：训练与推理时激活的专家不同
 
-**Solutions**:
+**解决方案**：
 
-1. **Enable R3**:
+1. **启用 R3**：
 ```bash
 --use-r3
 --r3-buffer-size 1000
 ```
 
-2. **Use deterministic routing**:
+2. **使用确定性路由**：
 ```bash
 --deterministic-expert-routing
 ```
 
-## INT4 Training Issues
+## INT4 训练问题
 
-### Issue: INT4 Accuracy Degradation
+### 问题：INT4 精度下降
 
-**Symptoms**: Worse performance than BF16 or FP8
+**症状**：性能比 BF16 或 FP8 差
 
-**Solutions**:
+**解决方案**：
 
-1. **Increase group size**:
+1. **增加组大小**：
 ```bash
---int4-group-size 256  # Increase from 128
+--int4-group-size 256  # 从 128 增加
 ```
 
-2. **Use mixed precision for sensitive layers**:
+2. **对敏感层使用混合精度**：
 ```bash
 --int4-skip-layers "lm_head,embed,layer_norm"
 ```
 
-3. **Warm start from BF16**:
+3. **从 BF16 热启动**：
 ```bash
 --warmup-steps 100
 --warmup-precision bf16
 ```
 
-4. **Increase learning rate** (INT4 often needs higher LR):
+4. **增加学习率**（INT4 通常需要更高的学习率）：
 ```bash
---lr 2e-6  # Increase from 1e-6
+--lr 2e-6  # 从 1e-6 增加
 ```
 
-### Issue: INT4 OOM Despite Expected Savings
+### 问题：INT4 预期节省但仍 OOM
 
-**Symptoms**: Still running out of memory with INT4
+**症状**：使用 INT4 仍然内存不足
 
-**Solutions**:
+**解决方案**：
 
-1. **Verify environment variable**:
+1. **验证环境变量**：
 ```bash
 export OPEN_TRAINING_INT4_FAKE_QAT_FLAG=1
 ```
 
-2. **Check group size alignment**:
+2. **检查组大小对齐**：
 ```bash
-# Group size must divide hidden dimension evenly
---int4-group-size 128  # Must divide hidden_size
+# 组大小必须能整除隐藏维度
+--int4-group-size 128  # 必须能整除 hidden_size
 ```
 
-## Speculative RL Issues
+## 推测性 RL 问题
 
-### Issue: Low Acceptance Rate
+### 问题：低接受率
 
-**Symptoms**: Draft model tokens frequently rejected
+**症状**：草稿模型 token 频繁被拒绝
 
-**Solutions**:
+**解决方案**：
 
-1. **Reduce lookahead**:
+1. **减少前瞻步数**：
 ```bash
---spec-lookahead 3  # Reduce from 5
+--spec-lookahead 3  # 从 5 减少
 ```
 
-2. **Update draft more frequently**:
+2. **更频繁地更新草稿模型**：
 ```bash
---online-sft-interval 5  # Reduce from 10
+--online-sft-interval 5  # 从 10 减少
 ```
 
-3. **Increase draft learning rate**:
+3. **增加草稿模型学习率**：
 ```bash
---draft-lr 1e-5  # Increase
+--draft-lr 1e-5  # 增加
 ```
 
-### Issue: Draft Model Drift
+### 问题：草稿模型漂移
 
-**Symptoms**: Acceptance rate drops over time
+**症状**：接受率随时间下降
 
-**Solutions**:
+**解决方案**：
 
-1. **Enable online SFT**:
+1. **启用在线 SFT**：
 ```bash
 --online-sft-interval 5
 ```
 
-2. **Use EMA for draft updates**:
+2. **使用 EMA 更新草稿模型**：
 ```bash
 --draft-ema-decay 0.99
 ```
 
-3. **Reinitialize draft periodically**:
+3. **定期重新初始化草稿模型**：
 ```bash
 --reinit-draft-interval 1000
 ```
 
-### Issue: Speculative Training Slower Than Expected
+### 问题：推测性训练比预期慢
 
-**Symptoms**: Not achieving expected 25%+ speedup
+**症状**：未达到预期的 25%+ 加速
 
-**Solutions**:
+**解决方案**：
 
-1. **Verify draft model is small enough**:
+1. **验证草稿模型足够小**：
 ```bash
-# Draft should be 1/4 to 1/10 size of target
+# 草稿模型大小应为目标的 1/4 到 1/10
 ```
 
-2. **Check lookahead is optimal**:
+2. **检查前瞻步数是否最优**：
 ```bash
---spec-lookahead 5  # Sweet spot for most models
+--spec-lookahead 5  # 大多数模型的最佳值
 ```
 
-3. **Profile to find bottleneck**:
+3. **性能分析找出瓶颈**：
 ```bash
 --profile-speculative
 ```
 
-## Weight Synchronization Issues
+## 权重同步问题
 
-### Issue: Zero-Copy Sync Failures
+### 问题：零拷贝同步失败
 
-**Symptoms**: Errors with CUDA IPC, weight corruption
+**症状**：CUDA IPC 错误、权重损坏
 
-**Solutions**:
+**解决方案**：
 
-1. **Verify CUDA IPC support**:
+1. **验证 CUDA IPC 支持**：
 ```bash
-nvidia-smi topo -m  # Check GPU topology
+nvidia-smi topo -m  # 检查 GPU 拓扑
 ```
 
-2. **Fall back to standard sync**:
+2. **回退到标准同步**：
 ```bash
-# Remove --use-zero-copy-sync
+# 移除 --use-zero-copy-sync
 ```
 
-3. **Increase bucket size**:
+3. **增加桶大小**：
 ```bash
 --sync-bucket-size 2147483648  # 2GB
 ```
 
-### Issue: Slow Weight Sync Despite Zero-Copy
+### 问题：零拷贝但权重同步仍然慢
 
-**Symptoms**: Weight sync still slow
+**症状**：权重同步仍然缓慢
 
-**Solutions**:
+**解决方案**：
 
-1. **Use colocated mode**:
+1. **使用同置模式**：
 ```bash
 --colocate
 ```
 
-2. **Enable async weight transfer**:
+2. **启用异步权重传输**：
 ```bash
 --async-weight-sync
 ```
 
-## MoE-Specific Issues
+## MoE 特定问题
 
-### Issue: Expert Load Imbalance
+### 问题：专家负载不均衡
 
-**Symptoms**: Some experts heavily loaded, others unused
+**症状**：某些专家负载过重，其他未被使用
 
-**Solutions**:
+**解决方案**：
 
-1. **Enable load balancing loss**:
+1. **启用负载均衡损失**：
 ```bash
 --aux-loss-coef 0.01
 ```
 
-2. **Use capacity factor**:
+2. **使用容量因子**：
 ```bash
 --moe-capacity-factor 1.25
 ```
 
-### Issue: Expert Parallelism OOM
+### 问题：专家并行 OOM
 
-**Symptoms**: OOM with large MoE models
+**症状**：大型 MoE 模型 OOM
 
-**Solutions**:
+**解决方案**：
 
-1. **Increase expert parallelism**:
+1. **增加专家并行度**：
 ```bash
---expert-model-parallel-size 8  # Increase from 4
+--expert-model-parallel-size 8  # 从 4 增加
 ```
 
-2. **Reduce batch size per GPU**:
+2. **减少每 GPU 批次大小**：
 ```bash
 --micro-batch-size 1
 ```
 
-3. **Enable expert offloading**:
+3. **启用专家卸载**：
 ```bash
 --offload-experts
 ```
 
-## Multi-Agent Issues
+## 多智能体问题
 
-### Issue: Co-Evolution Instability
+### 问题：协同进化不稳定
 
-**Symptoms**: Agents oscillate or one dominates
+**症状**：智能体震荡或一个智能体占主导
 
-**Solutions**:
+**解决方案**：
 
-1. **Use alternating updates**:
+1. **使用交替更新**：
 ```yaml
 co_evolution:
   strategy: alternating
 ```
 
-2. **Reduce co-evolution frequency**:
+2. **降低协同进化频率**：
 ```bash
---co-evolution-interval 20  # Increase from 10
+--co-evolution-interval 20  # 从 10 增加
 ```
 
-3. **Add population diversity**:
+3. **增加种群多样性**：
 ```yaml
 co_evolution:
   population_size: 4
 ```
 
-## Debugging Tips
+## 调试技巧
 
-### Enable Verbose Logging
+### 启用详细日志
 
 ```bash
 --log-level DEBUG
 export MILES_DEBUG=1
 ```
 
-### Check FP8 Tensors
+### 检查 FP8 张量
 
 ```python
-# Verify FP8 is active
+# 验证 FP8 是否激活
 for name, param in model.named_parameters():
     print(f"{name}: {param.dtype}")
 ```
 
-### Profile Training
+### 性能分析训练
 
 ```bash
 --profile
 --profile-dir /path/to/profile
 ```
 
-### Verify R3 Is Working
+### 验证 R3 是否工作
 
 ```python
-# Check routing is being recorded
+# 检查路由是否被记录
 sample = samples[0]
 assert sample.rollout_routed_experts is not None
 assert len(sample.rollout_routed_experts) > 0
 ```
 
-### Monitor GPU Memory
+### 监控 GPU 内存
 
 ```bash
 watch -n 1 nvidia-smi
 ```
 
-## Resources
+## 资源
 
 - GitHub Issues: https://github.com/radixark/miles/issues
 - Unified FP8 Blog: https://lmsys.org/blog/2025-11-25-fp8-rl/
 - Train-Inference Mismatch Tutorial: https://github.com/zhaochenyang20/Awesome-ML-SYS-Tutorial/blob/main/rlhf/slime/mismatch/blog-en.md
-- SGLang Discord: Community support
+- SGLang Discord: 社区支持

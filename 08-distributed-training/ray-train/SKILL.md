@@ -1,6 +1,6 @@
 ---
 name: ray-train
-description: Distributed training orchestration across clusters. Scales PyTorch/TensorFlow/HuggingFace from laptop to 1000s of nodes. Built-in hyperparameter tuning with Ray Tune, fault tolerance, elastic scaling. Use when training massive models across multiple machines or running distributed hyperparameter sweeps.
+description: 跨集群的分布式训练编排。支持 PyTorch/TensorFlow/HuggingFace 从单机扩展到数千节点。内置 Ray Tune 超参数调优、容错机制、弹性伸缩。适用于在多台机器上训练大规模模型或运行分布式超参数搜索。
 version: 1.0.0
 author: Orchestra Research
 license: MIT
@@ -8,18 +8,18 @@ tags: [Ray Train, Distributed Training, Orchestration, Ray, Hyperparameter Tunin
 dependencies: ["ray[train]", torch, transformers]
 ---
 
-# Ray Train - Distributed Training Orchestration
+# Ray Train - 分布式训练编排
 
-## Quick start
+## 快速入门
 
-Ray Train scales machine learning training from single GPU to multi-node clusters with minimal code changes.
+Ray Train 可以用最少的代码改动，将机器学习训练从单个 GPU 扩展到多节点集群。
 
-**Installation**:
+**安装**:
 ```bash
 pip install -U "ray[train]"
 ```
 
-**Basic PyTorch training** (single node):
+**基础 PyTorch 训练**（单节点）:
 
 ```python
 import ray
@@ -29,31 +29,31 @@ from ray.train.torch import TorchTrainer
 import torch
 import torch.nn as nn
 
-# Define training function
+# 定义训练函数
 def train_func(config):
-    # Your normal PyTorch code
+    # 你的常规 PyTorch 代码
     model = nn.Linear(10, 1)
     optimizer = torch.optim.SGD(model.parameters(), lr=0.01)
 
-    # Prepare for distributed (Ray handles device placement)
+    # 为分布式做准备（Ray 处理设备分配）
     model = train.torch.prepare_model(model)
 
     for epoch in range(10):
-        # Your training loop
+        # 你的训练循环
         output = model(torch.randn(32, 10))
         loss = output.sum()
         loss.backward()
         optimizer.step()
         optimizer.zero_grad()
 
-        # Report metrics (logged automatically)
+        # 上报指标（自动记录）
         train.report({"loss": loss.item(), "epoch": epoch})
 
-# Run distributed training
+# 运行分布式训练
 trainer = TorchTrainer(
     train_func,
     scaling_config=ScalingConfig(
-        num_workers=4,  # 4 GPUs/workers
+        num_workers=4,  # 4 个 GPU/worker
         use_gpu=True
     )
 )
@@ -62,18 +62,18 @@ result = trainer.fit()
 print(f"Final loss: {result.metrics['loss']}")
 ```
 
-**That's it!** Ray handles:
-- Distributed coordination
-- GPU allocation
-- Fault tolerance
-- Checkpointing
-- Metric aggregation
+**就是这样！** Ray 会自动处理：
+- 分布式协调
+- GPU 分配
+- 容错机制
+- 检查点
+- 指标聚合
 
-## Common workflows
+## 常用工作流
 
-### Workflow 1: Scale existing PyTorch code
+### 工作流 1：扩展现有 PyTorch 代码
 
-**Original single-GPU code**:
+**原始单 GPU 代码**:
 ```python
 model = MyModel().cuda()
 optimizer = torch.optim.Adam(model.parameters())
@@ -85,7 +85,7 @@ for epoch in range(epochs):
         optimizer.step()
 ```
 
-**Ray Train version** (scales to multi-GPU/multi-node):
+**Ray Train 版本**（可扩展到多 GPU/多节点）:
 ```python
 from ray.train.torch import TorchTrainer
 from ray import train
@@ -94,7 +94,7 @@ def train_func(config):
     model = MyModel()
     optimizer = torch.optim.Adam(model.parameters())
 
-    # Prepare for distributed (automatic device placement)
+    # 为分布式做准备（自动设备分配）
     model = train.torch.prepare_model(model)
     dataloader = train.torch.prepare_data_loader(dataloader)
 
@@ -104,10 +104,10 @@ def train_func(config):
             loss.backward()
             optimizer.step()
 
-            # Report metrics
+            # 上报指标
             train.report({"loss": loss.item()})
 
-# Scale to 8 GPUs
+# 扩展到 8 个 GPU
 trainer = TorchTrainer(
     train_func,
     scaling_config=ScalingConfig(num_workers=8, use_gpu=True)
@@ -115,20 +115,20 @@ trainer = TorchTrainer(
 trainer.fit()
 ```
 
-**Benefits**: Same code runs on 1 GPU or 1000 GPUs
+**优势**：相同的代码可在 1 个 GPU 或 1000 个 GPU 上运行
 
-### Workflow 2: HuggingFace Transformers integration
+### 工作流 2：HuggingFace Transformers 集成
 
 ```python
 from ray.train.huggingface import TransformersTrainer
 from transformers import AutoModelForCausalLM, AutoTokenizer, TrainingArguments
 
 def train_func(config):
-    # Load model and tokenizer
+    # 加载模型和分词器
     model = AutoModelForCausalLM.from_pretrained("gpt2")
     tokenizer = AutoTokenizer.from_pretrained("gpt2")
 
-    # Training arguments (HuggingFace API)
+    # 训练参数（HuggingFace API）
     training_args = TrainingArguments(
         output_dir="./output",
         num_train_epochs=3,
@@ -136,7 +136,7 @@ def train_func(config):
         learning_rate=2e-5,
     )
 
-    # Ray automatically handles distributed training
+    # Ray 自动处理分布式训练
     from transformers import Trainer
     trainer = Trainer(
         model=model,
@@ -146,7 +146,7 @@ def train_func(config):
 
     trainer.train()
 
-# Scale to multi-node (2 nodes × 8 GPUs = 16 workers)
+# 扩展到多节点（2 节点 × 8 GPU = 16 个 worker）
 trainer = TransformersTrainer(
     train_func,
     scaling_config=ScalingConfig(
@@ -159,7 +159,7 @@ trainer = TransformersTrainer(
 result = trainer.fit()
 ```
 
-### Workflow 3: Hyperparameter tuning with Ray Tune
+### 工作流 3：使用 Ray Tune 进行超参数调优
 
 ```python
 from ray import tune
@@ -167,7 +167,7 @@ from ray.train.torch import TorchTrainer
 from ray.tune.schedulers import ASHAScheduler
 
 def train_func(config):
-    # Use hyperparameters from config
+    # 使用配置中的超参数
     lr = config["lr"]
     batch_size = config["batch_size"]
 
@@ -177,17 +177,17 @@ def train_func(config):
     model = train.torch.prepare_model(model)
 
     for epoch in range(10):
-        # Training loop
+        # 训练循环
         loss = train_epoch(model, optimizer, batch_size)
         train.report({"loss": loss, "epoch": epoch})
 
-# Define search space
+# 定义搜索空间
 param_space = {
     "lr": tune.loguniform(1e-5, 1e-2),
     "batch_size": tune.choice([16, 32, 64, 128])
 }
 
-# Run 20 trials with early stopping
+# 运行 20 个试验并启用早停
 tuner = tune.Tuner(
     TorchTrainer(
         train_func,
@@ -205,9 +205,9 @@ best = results.get_best_result(metric="loss", mode="min")
 print(f"Best hyperparameters: {best.config}")
 ```
 
-**Result**: Distributed hyperparameter search across cluster
+**结果**：跨集群的分布式超参数搜索
 
-### Workflow 4: Checkpointing and fault tolerance
+### 工作流 4：检查点和容错
 
 ```python
 from ray import train
@@ -217,7 +217,7 @@ def train_func(config):
     model = MyModel()
     optimizer = torch.optim.Adam(model.parameters())
 
-    # Try to resume from checkpoint
+    # 尝试从检查点恢复
     checkpoint = train.get_checkpoint()
     if checkpoint:
         with checkpoint.as_directory() as checkpoint_dir:
@@ -233,7 +233,7 @@ def train_func(config):
     for epoch in range(start_epoch, 100):
         loss = train_epoch(model, optimizer)
 
-        # Save checkpoint every 10 epochs
+        # 每 10 个 epoch 保存检查点
         if epoch % 10 == 0:
             checkpoint = Checkpoint.from_directory(
                 train.get_context().get_trial_dir()
@@ -251,98 +251,98 @@ trainer = TorchTrainer(
     scaling_config=ScalingConfig(num_workers=8, use_gpu=True)
 )
 
-# Automatically resumes from checkpoint if training fails
+# 如果训练失败，自动从检查点恢复
 result = trainer.fit()
 ```
 
-### Workflow 5: Multi-node training
+### 工作流 5：多节点训练
 
 ```python
 from ray.train import ScalingConfig
 
-# Connect to Ray cluster
-ray.init(address="auto")  # Or ray.init("ray://head-node:10001")
+# 连接到 Ray 集群
+ray.init(address="auto")  # 或 ray.init("ray://head-node:10001")
 
-# Train across 4 nodes × 8 GPUs = 32 workers
+# 跨 4 节点 × 8 GPU = 32 个 worker 训练
 trainer = TorchTrainer(
     train_func,
     scaling_config=ScalingConfig(
         num_workers=32,
         use_gpu=True,
         resources_per_worker={"GPU": 1, "CPU": 4},
-        placement_strategy="SPREAD"  # Spread across nodes
+        placement_strategy="SPREAD"  # 跨节点分布
     )
 )
 
 result = trainer.fit()
 ```
 
-**Launch Ray cluster**:
+**启动 Ray 集群**:
 ```bash
-# On head node
+# 在头节点上
 ray start --head --port=6379
 
-# On worker nodes
+# 在工作节点上
 ray start --address=<head-node-ip>:6379
 ```
 
-## When to use vs alternatives
+## 何时使用及替代方案
 
-**Use Ray Train when**:
-- Training across multiple machines (multi-node)
-- Need hyperparameter tuning at scale
-- Want fault tolerance (auto-restart failed workers)
-- Elastic scaling (add/remove nodes during training)
-- Unified framework (same code for PyTorch/TF/HF)
+**使用 Ray Train 的场景**：
+- 跨多台机器训练（多节点）
+- 需要大规模超参数调优
+- 需要容错机制（自动重启失败的 worker）
+- 弹性伸缩（训练期间添加/移除节点）
+- 统一框架（PyTorch/TF/HF 使用相同代码）
 
-**Key advantages**:
-- **Multi-node orchestration**: Easiest multi-node setup
-- **Ray Tune integration**: Best-in-class hyperparameter tuning
-- **Fault tolerance**: Automatic recovery from failures
-- **Elastic**: Add/remove nodes without restarting
-- **Framework agnostic**: PyTorch, TensorFlow, HuggingFace, XGBoost
+**主要优势**：
+- **多节点编排**：最简单的多节点设置
+- **Ray Tune 集成**：业界领先的超参数调优
+- **容错机制**：自动从故障中恢复
+- **弹性伸缩**：无需重启即可添加/移除节点
+- **框架无关**：支持 PyTorch、TensorFlow、HuggingFace、XGBoost
 
-**Use alternatives instead**:
-- **Accelerate**: Single-node multi-GPU, simpler
-- **PyTorch Lightning**: High-level abstractions, callbacks
-- **DeepSpeed**: Maximum performance, complex setup
-- **Raw DDP**: Maximum control, minimal overhead
+**替代方案**：
+- **Accelerate**：单节点多 GPU，更简单
+- **PyTorch Lightning**：高级抽象，回调机制
+- **DeepSpeed**：最大性能，设置复杂
+- **原生 DDP**：最大控制，最小开销
 
-## Common issues
+## 常见问题
 
-**Issue: Ray cluster not connecting**
+**问题：Ray 集群无法连接**
 
-Check ray status:
+检查 ray 状态：
 ```bash
 ray status
 
-# Should show:
+# 应该显示：
 # - Nodes: 4
 # - GPUs: 32
 # - Workers: Ready
 ```
 
-If not connected:
+如果未连接：
 ```bash
-# Restart head node
+# 重启头节点
 ray stop
 ray start --head --port=6379 --dashboard-host=0.0.0.0
 
-# Restart worker nodes
+# 重启工作节点
 ray stop
 ray start --address=<head-ip>:6379
 ```
 
-**Issue: Out of memory**
+**问题：内存不足**
 
-Reduce workers or use gradient accumulation:
+减少 worker 数量或使用梯度累积：
 ```python
 scaling_config=ScalingConfig(
-    num_workers=4,  # Reduce from 8
+    num_workers=4,  # 从 8 减少
     use_gpu=True
 )
 
-# In train_func, accumulate gradients
+# 在 train_func 中，累积梯度
 for i, batch in enumerate(dataloader):
     loss = model(batch) / accumulation_steps
     loss.backward()
@@ -352,9 +352,9 @@ for i, batch in enumerate(dataloader):
         optimizer.zero_grad()
 ```
 
-**Issue: Slow training**
+**问题：训练速度慢**
 
-Check if data loading is bottleneck:
+检查数据加载是否是瓶颈：
 ```python
 import time
 
@@ -363,44 +363,43 @@ def train_func(config):
         start = time.time()
         for batch in dataloader:
             data_time = time.time() - start
-            # Train...
+            # 训练...
             start = time.time()
             print(f"Data loading: {data_time:.3f}s")
 ```
 
-If data loading is slow, increase workers:
+如果数据加载慢，增加 worker 数量：
 ```python
 dataloader = DataLoader(dataset, num_workers=8)
 ```
 
-## Advanced topics
+## 高级主题
 
-**Multi-node setup**: See [references/multi-node.md](references/multi-node.md) for Ray cluster deployment on AWS, GCP, Kubernetes, and SLURM.
+**多节点设置**：参见 [references/multi-node.md](references/multi-node.md) 了解在 AWS、GCP、Kubernetes 和 SLURM 上部署 Ray 集群。
 
-**Hyperparameter tuning**: See [references/hyperparameter-tuning.md](references/hyperparameter-tuning.md) for Ray Tune integration, search algorithms (Optuna, HyperOpt), and population-based training.
+**超参数调优**：参见 [references/hyperparameter-tuning.md](references/hyperparameter-tuning.md) 了解 Ray Tune 集成、搜索算法（Optuna、HyperOpt）和基于种群的训练。
 
-**Custom training loops**: See [references/custom-loops.md](references/custom-loops.md) for advanced Ray Train usage, custom backends, and integration with other frameworks.
+**自定义训练循环**：参见 [references/custom-loops.md](references/custom-loops.md) 了解高级 Ray Train 用法、自定义后端以及与其他框架的集成。
 
-## Hardware requirements
+## 硬件要求
 
-- **Single node**: 1+ GPUs (or CPUs)
-- **Multi-node**: 2+ machines with network connectivity
-- **Cloud**: AWS, GCP, Azure (Ray autoscaling)
-- **On-prem**: Kubernetes, SLURM clusters
+- **单节点**：1+ GPU（或 CPU）
+- **多节点**：2+ 台具有网络连接的机器
+- **云平台**：AWS、GCP、Azure（Ray 自动伸缩）
+- **本地部署**：Kubernetes、SLURM 集群
 
-**Supported accelerators**:
-- NVIDIA GPUs (CUDA)
-- AMD GPUs (ROCm)
-- TPUs (Google Cloud)
-- CPUs
+**支持的加速器**：
+- NVIDIA GPU（CUDA）
+- AMD GPU（ROCm）
+- TPU（Google Cloud）
+- CPU
 
-## Resources
+## 资源
 
-- Docs: https://docs.ray.io/en/latest/train/train.html
-- GitHub: https://github.com/ray-project/ray ⭐ 36,000+
-- Version: 2.40.0+
-- Examples: https://docs.ray.io/en/latest/train/examples.html
-- Slack: https://forms.gle/9TSdDYUgxYs8SA9e8
-- Used by: OpenAI, Uber, Spotify, Shopify, Instacart
-
+- 文档：https://docs.ray.io/en/latest/train/train.html
+- GitHub：https://github.com/ray-project/ray ⭐ 36,000+
+- 版本：2.40.0+
+- 示例：https://docs.ray.io/en/latest/train/examples.html
+- Slack：https://forms.gle/9TSdDYUgxYs8SA9e8
+- 使用者：OpenAI、Uber、Spotify、Shopify、Instacart
 

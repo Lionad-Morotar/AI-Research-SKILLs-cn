@@ -8,71 +8,71 @@ tags: [nnsight, NDIF, Remote Execution, Mechanistic Interpretability, Model Inte
 dependencies: [nnsight>=0.5.0, torch>=2.0.0]
 ---
 
-# nnsight: Transparent Access to Neural Network Internals
+# nnsight: 透明访问神经网络内部
 
-nnsight (/ɛn.saɪt/) enables researchers to interpret and manipulate the internals of any PyTorch model, with the unique capability of running the same code locally on small models or remotely on massive models (70B+) via NDIF.
+nnsight (/ɛn.saɪt/) 使研究人员能够解释和操作任何 PyTorch 模型的内部结构，并具有在本地小模型或通过 NDIF 在远程大模型（70B+）上运行相同代码的独特能力。
 
 **GitHub**: [ndif-team/nnsight](https://github.com/ndif-team/nnsight) (730+ stars)
-**Paper**: [NNsight and NDIF: Democratizing Access to Foundation Model Internals](https://arxiv.org/abs/2407.14561) (ICLR 2025)
+**论文**: [NNsight and NDIF: Democratizing Access to Foundation Model Internals](https://arxiv.org/abs/2407.14561) (ICLR 2025)
 
-## Key Value Proposition
+## 核心价值主张
 
-**Write once, run anywhere**: The same interpretability code works on GPT-2 locally or Llama-3.1-405B remotely. Just toggle `remote=True`.
+**一次编写，到处运行**: 相同的可解释性代码可在本地的 GPT-2 或远程的 Llama-3.1-405B 上运行。只需切换 `remote=True`。
 
 ```python
-# Local execution (small model)
+# 本地执行（小模型）
 with model.trace("Hello world"):
     hidden = model.transformer.h[5].output[0].save()
 
-# Remote execution (massive model) - same code!
+# 远程执行（大模型）- 相同的代码！
 with model.trace("Hello world", remote=True):
     hidden = model.model.layers[40].output[0].save()
 ```
 
-## When to Use nnsight
+## 何时使用 nnsight
 
-**Use nnsight when you need to:**
-- Run interpretability experiments on models too large for local GPUs (70B, 405B)
-- Work with any PyTorch architecture (transformers, Mamba, custom models)
-- Perform multi-token generation interventions
-- Share activations between different prompts
-- Access full model internals without reimplementation
+**在以下情况下使用 nnsight:**
+- 在对本地 GPU 来说过大的模型（70B、405B）上运行可解释性实验
+- 使用任何 PyTorch 架构（transformers、Mamba、自定义模型）
+- 执行多 token 生成的干预操作
+- 在不同的 prompt 之间共享激活值
+- 无需重新实现即可访问完整的模型内部
 
-**Consider alternatives when:**
-- You want consistent API across models → Use **TransformerLens**
-- You need declarative, shareable interventions → Use **pyvene**
-- You're training SAEs → Use **SAELens**
-- You only work with small models locally → **TransformerLens** may be simpler
+**在以下情况下考虑替代方案:**
+- 您希望跨模型使用一致的 API → 使用 **TransformerLens**
+- 您需要声明式、可共享的干预操作 → 使用 **pyvene**
+- 您正在训练 SAE → 使用 **SAELens**
+- 您只在本地使用小模型 → **TransformerLens** 可能更简单
 
-## Installation
+## 安装
 
 ```bash
-# Basic installation
+# 基本安装
 pip install nnsight
 
-# For vLLM support
+# 如需 vLLM 支持
 pip install "nnsight[vllm]"
 ```
 
-For remote NDIF execution, sign up at [login.ndif.us](https://login.ndif.us) for an API key.
+如需远程 NDIF 执行，请在 [login.ndif.us](https://login.ndif.us) 注册获取 API key。
 
-## Core Concepts
+## 核心概念
 
-### LanguageModel Wrapper
+### LanguageModel 包装器
 
 ```python
 from nnsight import LanguageModel
 
-# Load model (uses HuggingFace under the hood)
+# 加载模型（底层使用 HuggingFace）
 model = LanguageModel("openai-community/gpt2", device_map="auto")
 
-# For larger models
+# 对于更大的模型
 model = LanguageModel("meta-llama/Llama-3.1-8B", device_map="auto")
 ```
 
-### Tracing Context
+### Tracing 上下文
 
-The `trace` context manager enables deferred execution - operations are collected into a computation graph:
+`trace` 上下文管理器支持延迟执行 - 操作被收集到计算图中：
 
 ```python
 from nnsight import LanguageModel
@@ -80,37 +80,37 @@ from nnsight import LanguageModel
 model = LanguageModel("gpt2", device_map="auto")
 
 with model.trace("The Eiffel Tower is in") as tracer:
-    # Access any module's output
+    # 访问任何模块的输出
     hidden_states = model.transformer.h[5].output[0].save()
 
-    # Access attention patterns
+    # 访问注意力模式
     attn = model.transformer.h[5].attn.attn_dropout.input[0][0].save()
 
-    # Modify activations
-    model.transformer.h[8].output[0][:] = 0  # Zero out layer 8
+    # 修改激活值
+    model.transformer.h[8].output[0][:] = 0  # 将第 8 层置零
 
-    # Get final output
+    # 获取最终输出
     logits = model.output.save()
 
-# After context exits, access saved values
+# 上下文退出后，访问保存的值
 print(hidden_states.shape)  # [batch, seq, hidden]
 ```
 
-### Proxy Objects
+### Proxy 对象
 
-Inside `trace`, module accesses return Proxy objects that record operations:
+在 `trace` 内部，模块访问返回 Proxy 对象，用于记录操作：
 
 ```python
 with model.trace("Hello"):
-    # These are all Proxy objects - operations are deferred
+    # 这些都是 Proxy 对象 - 操作被延迟
     h5_out = model.transformer.h[5].output[0]  # Proxy
     h5_mean = h5_out.mean(dim=-1)              # Proxy
-    h5_saved = h5_mean.save()                   # Save for later access
+    h5_saved = h5_mean.save()                   # 保存以便后续访问
 ```
 
-## Workflow 1: Activation Analysis
+## 工作流 1: 激活分析
 
-### Step-by-Step
+### 步骤详解
 
 ```python
 from nnsight import LanguageModel
@@ -121,44 +121,44 @@ model = LanguageModel("gpt2", device_map="auto")
 prompt = "The capital of France is"
 
 with model.trace(prompt) as tracer:
-    # 1. Collect activations from multiple layers
+    # 1. 从多个层收集激活值
     layer_outputs = []
-    for i in range(12):  # GPT-2 has 12 layers
+    for i in range(12):  # GPT-2 有 12 层
         layer_out = model.transformer.h[i].output[0].save()
         layer_outputs.append(layer_out)
 
-    # 2. Get attention patterns
+    # 2. 获取注意力模式
     attn_patterns = []
     for i in range(12):
-        # Access attention weights (after softmax)
+        # 访问注意力权重（softmax 之后）
         attn = model.transformer.h[i].attn.attn_dropout.input[0][0].save()
         attn_patterns.append(attn)
 
-    # 3. Get final logits
+    # 3. 获取最终 logits
     logits = model.output.save()
 
-# 4. Analyze outside context
+# 4. 在上下文外分析
 for i, layer_out in enumerate(layer_outputs):
     print(f"Layer {i} output shape: {layer_out.shape}")
     print(f"Layer {i} norm: {layer_out.norm().item():.3f}")
 
-# 5. Find top predictions
+# 5. 找出 top 预测
 probs = torch.softmax(logits[0, -1], dim=-1)
 top_tokens = probs.topk(5)
 for token, prob in zip(top_tokens.indices, top_tokens.values):
     print(f"{model.tokenizer.decode(token)}: {prob.item():.3f}")
 ```
 
-### Checklist
-- [ ] Load model with LanguageModel wrapper
-- [ ] Use trace context for operations
-- [ ] Call `.save()` on values you need after context
-- [ ] Access saved values outside context
-- [ ] Use `.shape`, `.norm()`, etc. for analysis
+### 检查清单
+- [ ] 使用 LanguageModel 包装器加载模型
+- [ ] 使用 trace 上下文进行操作
+- [ ] 对上下文后需要的值调用 `.save()`
+- [ ] 在上下文外访问保存的值
+- [ ] 使用 `.shape`、`.norm()` 等进行分析
 
-## Workflow 2: Activation Patching
+## 工作流 2: 激活修补
 
-### Step-by-Step
+### 步骤详解
 
 ```python
 from nnsight import LanguageModel
@@ -169,18 +169,18 @@ model = LanguageModel("gpt2", device_map="auto")
 clean_prompt = "The Eiffel Tower is in"
 corrupted_prompt = "The Colosseum is in"
 
-# 1. Get clean activations
+# 1. 获取干净的激活值
 with model.trace(clean_prompt) as tracer:
     clean_hidden = model.transformer.h[8].output[0].save()
 
-# 2. Patch clean into corrupted run
+# 2. 将干净激活值修补到损坏的运行中
 with model.trace(corrupted_prompt) as tracer:
-    # Replace layer 8 output with clean activations
+    # 用干净激活值替换第 8 层输出
     model.transformer.h[8].output[0][:] = clean_hidden
 
     patched_logits = model.output.save()
 
-# 3. Compare predictions
+# 3. 比较预测
 paris_token = model.tokenizer.encode(" Paris")[0]
 rome_token = model.tokenizer.encode(" Rome")[0]
 
@@ -189,23 +189,23 @@ print(f"Paris prob: {patched_probs[paris_token].item():.3f}")
 print(f"Rome prob: {patched_probs[rome_token].item():.3f}")
 ```
 
-### Systematic Patching Sweep
+### 系统性修补扫描
 
 ```python
 def patch_layer_position(layer, position, clean_cache, corrupted_prompt):
-    """Patch single layer/position from clean to corrupted."""
+    """从干净到损坏修补单个层/位置。"""
     with model.trace(corrupted_prompt) as tracer:
-        # Get current activation
+        # 获取当前激活值
         current = model.transformer.h[layer].output[0]
 
-        # Patch only specific position
+        # 只修补特定位置
         current[:, position, :] = clean_cache[layer][:, position, :]
 
         logits = model.output.save()
 
     return logits
 
-# Sweep over all layers and positions
+# 扫描所有层和位置
 results = torch.zeros(12, seq_len)
 for layer in range(12):
     for pos in range(seq_len):
@@ -213,60 +213,60 @@ for layer in range(12):
         results[layer, pos] = compute_metric(logits)
 ```
 
-## Workflow 3: Remote Execution with NDIF
+## 工作流 3: 使用 NDIF 进行远程执行
 
-Run the same experiments on massive models without local GPUs.
+在不需要本地 GPU 的情况下，在大模型上运行相同的实验。
 
-### Step-by-Step
+### 步骤详解
 
 ```python
 from nnsight import LanguageModel
 
-# 1. Load large model (will run remotely)
+# 1. 加载大模型（将远程运行）
 model = LanguageModel("meta-llama/Llama-3.1-70B")
 
-# 2. Same code, just add remote=True
+# 2. 相同代码，只需添加 remote=True
 with model.trace("The meaning of life is", remote=True) as tracer:
-    # Access internals of 70B model!
+    # 访问 70B 模型的内部！
     layer_40_out = model.model.layers[40].output[0].save()
     logits = model.output.save()
 
-# 3. Results returned from NDIF
+# 3. 结果从 NDIF 返回
 print(f"Layer 40 shape: {layer_40_out.shape}")
 
-# 4. Generation with interventions
+# 4. 带干预的生成
 with model.trace(remote=True) as tracer:
     with tracer.invoke("What is 2+2?"):
-        # Intervene during generation
+        # 在生成过程中干预
         model.model.layers[20].output[0][:, -1, :] *= 1.5
 
     output = model.generate(max_new_tokens=50)
 ```
 
-### NDIF Setup
+### NDIF 设置
 
-1. Sign up at [login.ndif.us](https://login.ndif.us)
-2. Get API key
-3. Set environment variable or pass to nnsight:
+1. 在 [login.ndif.us](https://login.ndif.us) 注册
+2. 获取 API key
+3. 设置环境变量或传递给 nnsight:
 
 ```python
 import os
 os.environ["NDIF_API_KEY"] = "your_key"
 
-# Or configure directly
+# 或直接配置
 from nnsight import CONFIG
 CONFIG.API_KEY = "your_key"
 ```
 
-### Available Models on NDIF
+### NDIF 上可用的模型
 
 - Llama-3.1-8B, 70B, 405B
-- DeepSeek-R1 models
-- Various open-weight models (check [ndif.us](https://ndif.us) for current list)
+- DeepSeek-R1 模型
+- 各种开源权重模型（查看 [ndif.us](https://ndif.us) 获取当前列表）
 
-## Workflow 4: Cross-Prompt Activation Sharing
+## 工作流 4: 跨 Prompt 激活共享
 
-Share activations between different inputs in a single trace.
+在单个 trace 中，在不同输入之间共享激活值。
 
 ```python
 from nnsight import LanguageModel
@@ -274,22 +274,22 @@ from nnsight import LanguageModel
 model = LanguageModel("gpt2", device_map="auto")
 
 with model.trace() as tracer:
-    # First prompt
+    # 第一个 prompt
     with tracer.invoke("The cat sat on the"):
         cat_hidden = model.transformer.h[6].output[0].save()
 
-    # Second prompt - inject cat's activations
+    # 第二个 prompt - 注入 cat 的激活值
     with tracer.invoke("The dog ran through the"):
-        # Replace with cat's activations at layer 6
+        # 在第 6 层用 cat 的激活值替换
         model.transformer.h[6].output[0][:] = cat_hidden
         dog_with_cat = model.output.save()
 
-# The dog prompt now has cat's internal representations
+# dog prompt 现在有了 cat 的内部表示
 ```
 
-## Workflow 5: Gradient-Based Analysis
+## 工作流 5: 基于梯度的分析
 
-Access gradients during backward pass.
+在反向传播过程中访问梯度。
 
 ```python
 from nnsight import LanguageModel
@@ -298,139 +298,139 @@ import torch
 model = LanguageModel("gpt2", device_map="auto")
 
 with model.trace("The quick brown fox") as tracer:
-    # Save activations and enable gradient
+    # 保存激活值并启用梯度
     hidden = model.transformer.h[5].output[0].save()
     hidden.retain_grad()
 
     logits = model.output
 
-    # Compute loss on specific token
+    # 计算特定 token 的损失
     target_token = model.tokenizer.encode(" jumps")[0]
     loss = -logits[0, -1, target_token]
 
-    # Backward pass
+    # 反向传播
     loss.backward()
 
-# Access gradients
+# 访问梯度
 grad = hidden.grad
 print(f"Gradient shape: {grad.shape}")
 print(f"Gradient norm: {grad.norm().item():.3f}")
 ```
 
-**Note**: Gradient access not supported for vLLM or remote execution.
+**注意**: vLLM 或远程执行不支持梯度访问。
 
-## Common Issues & Solutions
+## 常见问题与解决方案
 
-### Issue: Module path differs between models
+### 问题: 不同模型的模块路径不同
 ```python
-# GPT-2 structure
+# GPT-2 结构
 model.transformer.h[5].output[0]
 
-# LLaMA structure
+# LLaMA 结构
 model.model.layers[5].output[0]
 
-# Solution: Check model structure
-print(model._model)  # See actual module names
+# 解决方案: 检查模型结构
+print(model._model)  # 查看实际模块名称
 ```
 
-### Issue: Forgetting to save
+### 问题: 忘记保存
 ```python
-# WRONG: Value not accessible outside trace
+# 错误: 值在 trace 外不可访问
 with model.trace("Hello"):
-    hidden = model.transformer.h[5].output[0]  # Not saved!
+    hidden = model.transformer.h[5].output[0]  # 没有保存！
 
-print(hidden)  # Error or wrong value
+print(hidden)  # 错误或错误的值
 
-# RIGHT: Call .save()
+# 正确: 调用 .save()
 with model.trace("Hello"):
     hidden = model.transformer.h[5].output[0].save()
 
-print(hidden)  # Works!
+print(hidden)  # 正常工作！
 ```
 
-### Issue: Remote timeout
+### 问题: 远程超时
 ```python
-# For long operations, increase timeout
+# 对于长时间操作，增加超时时间
 with model.trace("prompt", remote=True, timeout=300) as tracer:
-    # Long operation...
+    # 长时间操作...
 ```
 
-### Issue: Memory with many saved activations
+### 问题: 保存大量激活值时的内存问题
 ```python
-# Only save what you need
+# 只保存需要的内容
 with model.trace("prompt"):
-    # Don't save everything
+    # 不要保存所有内容
     for i in range(100):
-        model.transformer.h[i].output[0].save()  # Memory heavy!
+        model.transformer.h[i].output[0].save()  # 内存消耗大！
 
-    # Better: save specific layers
+    # 更好的做法: 保存特定层
     key_layers = [0, 5, 11]
     for i in key_layers:
         model.transformer.h[i].output[0].save()
 ```
 
-### Issue: vLLM gradient limitation
+### 问题: vLLM 梯度限制
 ```python
-# vLLM doesn't support gradients
-# Use standard execution for gradient analysis
-model = LanguageModel("gpt2", device_map="auto")  # Not vLLM
+# vLLM 不支持梯度
+# 使用标准执行进行梯度分析
+model = LanguageModel("gpt2", device_map="auto")  # 不是 vLLM
 ```
 
-## Key API Reference
+## 核心 API 参考
 
-| Method/Property | Purpose |
+| 方法/属性 | 用途 |
 |-----------------|---------|
-| `model.trace(prompt, remote=False)` | Start tracing context |
-| `proxy.save()` | Save value for access after trace |
-| `proxy[:]` | Slice/index proxy (assignment patches) |
-| `tracer.invoke(prompt)` | Add prompt within trace |
-| `model.generate(...)` | Generate with interventions |
-| `model.output` | Final model output logits |
-| `model._model` | Underlying HuggingFace model |
+| `model.trace(prompt, remote=False)` | 启动 tracing 上下文 |
+| `proxy.save()` | 保存值以便在 trace 后访问 |
+| `proxy[:]` | 切片/索引 proxy（赋值即修补） |
+| `tracer.invoke(prompt)` | 在 trace 中添加 prompt |
+| `model.generate(...)` | 带干预的生成 |
+| `model.output` | 最终模型输出 logits |
+| `model._model` | 底层 HuggingFace 模型 |
 
-## Comparison with Other Tools
+## 与其他工具的比较
 
-| Feature | nnsight | TransformerLens | pyvene |
+| 特性 | nnsight | TransformerLens | pyvene |
 |---------|---------|-----------------|--------|
-| Any architecture | Yes | Transformers only | Yes |
-| Remote execution | Yes (NDIF) | No | No |
-| Consistent API | No | Yes | Yes |
-| Deferred execution | Yes | No | No |
-| HuggingFace native | Yes | Reimplemented | Yes |
-| Shareable configs | No | No | Yes |
+| 任意架构 | 是 | 仅 Transformers | 是 |
+| 远程执行 | 是 (NDIF) | 否 | 否 |
+| 一致的 API | 否 | 是 | 是 |
+| 延迟执行 | 是 | 否 | 否 |
+| HuggingFace 原生 | 是 | 重新实现 | 是 |
+| 可共享配置 | 否 | 否 | 是 |
 
-## Reference Documentation
+## 参考文档
 
-For detailed API documentation, tutorials, and advanced usage, see the `references/` folder:
+有关详细的 API 文档、教程和高级用法，请参阅 `references/` 文件夹：
 
-| File | Contents |
+| 文件 | 内容 |
 |------|----------|
-| [references/README.md](references/README.md) | Overview and quick start guide |
-| [references/api.md](references/api.md) | Complete API reference for LanguageModel, tracing, proxy objects |
-| [references/tutorials.md](references/tutorials.md) | Step-by-step tutorials for local and remote interpretability |
+| [references/README.md](references/README.md) | 概述和快速入门指南 |
+| [references/api.md](references/api.md) | LanguageModel、tracing、proxy 对象的完整 API 参考 |
+| [references/tutorials.md](references/tutorials.md) | 本地和远程可解释性的分步教程 |
 
-## External Resources
+## 外部资源
 
-### Tutorials
+### 教程
 - [Getting Started](https://nnsight.net/start/)
 - [Features Overview](https://nnsight.net/features/)
 - [Remote Execution](https://nnsight.net/notebooks/features/remote_execution/)
 - [Applied Tutorials](https://nnsight.net/applied_tutorials/)
 
-### Official Documentation
+### 官方文档
 - [Official Docs](https://nnsight.net/documentation/)
 - [NDIF Info](https://ndif.us/)
 - [Community Forum](https://discuss.ndif.us/)
 
-### Papers
+### 论文
 - [NNsight and NDIF Paper](https://arxiv.org/abs/2407.14561) - Fiotto-Kaufman et al. (ICLR 2025)
 
-## Architecture Support
+## 架构支持
 
-nnsight works with any PyTorch model:
-- **Transformers**: GPT-2, LLaMA, Mistral, etc.
-- **State Space Models**: Mamba
-- **Vision Models**: ViT, CLIP
-- **Custom architectures**: Any nn.Module
+nnsight 适用于任何 PyTorch 模型:
+- **Transformers**: GPT-2, LLaMA, Mistral 等
+- **状态空间模型**: Mamba
+- **视觉模型**: ViT, CLIP
+- **自定义架构**: 任何 nn.Module
 
-The key is knowing the module structure to access the right components.
+关键是要了解模块结构以访问正确的组件。

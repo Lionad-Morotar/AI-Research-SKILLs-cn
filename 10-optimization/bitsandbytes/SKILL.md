@@ -1,6 +1,6 @@
 ---
 name: quantizing-models-bitsandbytes
-description: Quantizes LLMs to 8-bit or 4-bit for 50-75% memory reduction with minimal accuracy loss. Use when GPU memory is limited, need to fit larger models, or want faster inference. Supports INT8, NF4, FP4 formats, QLoRA training, and 8-bit optimizers. Works with HuggingFace Transformers.
+description: 将大语言模型量化为8位或4位，可减少50-75%的内存占用，且精度损失极小。适用于GPU内存受限、需要加载更大模型或希望加快推理速度的场景。支持INT8、NF4、FP4格式，QLoRA训练和8位优化器。与HuggingFace Transformers兼容。
 version: 1.0.0
 author: Orchestra Research
 license: MIT
@@ -8,18 +8,18 @@ tags: [Optimization, Bitsandbytes, Quantization, 8-Bit, 4-Bit, Memory Optimizati
 dependencies: [bitsandbytes, transformers, accelerate, torch]
 ---
 
-# bitsandbytes - LLM Quantization
+# bitsandbytes - 大语言模型量化
 
-## Quick start
+## 快速开始
 
-bitsandbytes reduces LLM memory by 50% (8-bit) or 75% (4-bit) with <1% accuracy loss.
+bitsandbytes 可将大语言模型内存减少50%（8位）或75%（4位），精度损失小于1%。
 
-**Installation**:
+**安装**：
 ```bash
 pip install bitsandbytes transformers accelerate
 ```
 
-**8-bit quantization** (50% memory reduction):
+**8位量化**（减少50%内存）：
 ```python
 from transformers import AutoModelForCausalLM, BitsAndBytesConfig
 
@@ -30,10 +30,10 @@ model = AutoModelForCausalLM.from_pretrained(
     device_map="auto"
 )
 
-# Memory: 14GB → 7GB
+# 内存：14GB → 7GB
 ```
 
-**4-bit quantization** (75% memory reduction):
+**4位量化**（减少75%内存）：
 ```python
 config = BitsAndBytesConfig(
     load_in_4bit=True,
@@ -45,72 +45,72 @@ model = AutoModelForCausalLM.from_pretrained(
     device_map="auto"
 )
 
-# Memory: 14GB → 3.5GB
+# 内存：14GB → 3.5GB
 ```
 
-## Common workflows
+## 常用工作流
 
-### Workflow 1: Load large model in limited GPU memory
+### 工作流 1：在有限GPU内存中加载大模型
 
-Copy this checklist:
+复制此清单：
 
 ```
-Quantization Loading:
-- [ ] Step 1: Calculate memory requirements
-- [ ] Step 2: Choose quantization level (4-bit or 8-bit)
-- [ ] Step 3: Configure quantization
-- [ ] Step 4: Load and verify model
+量化加载：
+- [ ] 步骤 1：计算内存需求
+- [ ] 步骤 2：选择量化级别（4位或8位）
+- [ ] 步骤 3：配置量化
+- [ ] 步骤 4：加载并验证模型
 ```
 
-**Step 1: Calculate memory requirements**
+**步骤 1：计算内存需求**
 
-Estimate model memory:
+估算模型内存：
 ```
-FP16 memory (GB) = Parameters × 2 bytes / 1e9
-INT8 memory (GB) = Parameters × 1 byte / 1e9
-INT4 memory (GB) = Parameters × 0.5 bytes / 1e9
+FP16内存 (GB) = 参数量 × 2字节 / 1e9
+INT8内存 (GB) = 参数量 × 1字节 / 1e9
+INT4内存 (GB) = 参数量 × 0.5字节 / 1e9
 
-Example (Llama 2 7B):
+示例（Llama 2 7B）：
 FP16: 7B × 2 / 1e9 = 14 GB
 INT8: 7B × 1 / 1e9 = 7 GB
 INT4: 7B × 0.5 / 1e9 = 3.5 GB
 ```
 
-**Step 2: Choose quantization level**
+**步骤 2：选择量化级别**
 
-| GPU VRAM | Model Size | Recommended |
+| GPU显存 | 模型大小 | 推荐方案 |
 |----------|------------|-------------|
-| 8 GB | 3B | 4-bit |
-| 12 GB | 7B | 4-bit |
-| 16 GB | 7B | 8-bit or 4-bit |
-| 24 GB | 13B | 8-bit or 70B 4-bit |
-| 40+ GB | 70B | 8-bit |
+| 8 GB | 3B | 4位 |
+| 12 GB | 7B | 4位 |
+| 16 GB | 7B | 8位或4位 |
+| 24 GB | 13B | 8位或70B 4位 |
+| 40+ GB | 70B | 8位 |
 
-**Step 3: Configure quantization**
+**步骤 3：配置量化**
 
-For 8-bit (better accuracy):
+8位配置（精度更高）：
 ```python
 from transformers import BitsAndBytesConfig
 import torch
 
 config = BitsAndBytesConfig(
     load_in_8bit=True,
-    llm_int8_threshold=6.0,  # Outlier threshold
+    llm_int8_threshold=6.0,  # 离群值阈值
     llm_int8_has_fp16_weight=False
 )
 ```
 
-For 4-bit (maximum memory savings):
+4位配置（最大内存节省）：
 ```python
 config = BitsAndBytesConfig(
     load_in_4bit=True,
-    bnb_4bit_compute_dtype=torch.float16,  # Compute in FP16
-    bnb_4bit_quant_type="nf4",  # NormalFloat4 (recommended)
-    bnb_4bit_use_double_quant=True  # Nested quantization
+    bnb_4bit_compute_dtype=torch.float16,  # 以FP16计算
+    bnb_4bit_quant_type="nf4",  # NormalFloat4（推荐）
+    bnb_4bit_use_double_quant=True  # 嵌套量化
 )
 ```
 
-**Step 4: Load and verify model**
+**步骤 4：加载并验证模型**
 
 ```python
 from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -118,43 +118,43 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 model = AutoModelForCausalLM.from_pretrained(
     "meta-llama/Llama-2-13b-hf",
     quantization_config=config,
-    device_map="auto",  # Automatic device placement
+    device_map="auto",  # 自动设备分配
     torch_dtype=torch.float16
 )
 
 tokenizer = AutoTokenizer.from_pretrained("meta-llama/Llama-2-13b-hf")
 
-# Test inference
+# 测试推理
 inputs = tokenizer("Hello, how are you?", return_tensors="pt").to("cuda")
 outputs = model.generate(**inputs, max_length=50)
 print(tokenizer.decode(outputs[0]))
 
-# Check memory
+# 检查内存
 import torch
-print(f"Memory allocated: {torch.cuda.memory_allocated()/1e9:.2f}GB")
+print(f"已分配内存: {torch.cuda.memory_allocated()/1e9:.2f}GB")
 ```
 
-### Workflow 2: Fine-tune with QLoRA (4-bit training)
+### 工作流 2：使用QLoRA微调（4位训练）
 
-QLoRA enables fine-tuning large models on consumer GPUs.
+QLoRA可以在消费级GPU上微调大模型。
 
-Copy this checklist:
+复制此清单：
 
 ```
-QLoRA Fine-tuning:
-- [ ] Step 1: Install dependencies
-- [ ] Step 2: Configure 4-bit base model
-- [ ] Step 3: Add LoRA adapters
-- [ ] Step 4: Train with standard Trainer
+QLoRA微调：
+- [ ] 步骤 1：安装依赖
+- [ ] 步骤 2：配置4位基础模型
+- [ ] 步骤 3：添加LoRA适配器
+- [ ] 步骤 4：使用标准Trainer训练
 ```
 
-**Step 1: Install dependencies**
+**步骤 1：安装依赖**
 
 ```bash
 pip install bitsandbytes transformers peft accelerate datasets
 ```
 
-**Step 2: Configure 4-bit base model**
+**步骤 2：配置4位基础模型**
 
 ```python
 from transformers import AutoModelForCausalLM, BitsAndBytesConfig
@@ -174,17 +174,17 @@ model = AutoModelForCausalLM.from_pretrained(
 )
 ```
 
-**Step 3: Add LoRA adapters**
+**步骤 3：添加LoRA适配器**
 
 ```python
 from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
 
-# Prepare model for training
+# 为训练准备模型
 model = prepare_model_for_kbit_training(model)
 
-# Configure LoRA
+# 配置LoRA
 lora_config = LoraConfig(
-    r=16,  # LoRA rank
+    r=16,  # LoRA秩
     lora_alpha=32,  # LoRA alpha
     target_modules=["q_proj", "k_proj", "v_proj", "o_proj"],
     lora_dropout=0.05,
@@ -192,13 +192,13 @@ lora_config = LoraConfig(
     task_type="CAUSAL_LM"
 )
 
-# Add LoRA adapters
+# 添加LoRA适配器
 model = get_peft_model(model, lora_config)
 model.print_trainable_parameters()
-# Output: trainable params: 4.2M || all params: 6.7B || trainable%: 0.06%
+# 输出: trainable params: 4.2M || all params: 6.7B || trainable%: 0.06%
 ```
 
-**Step 4: Train with standard Trainer**
+**步骤 4：使用标准Trainer训练**
 
 ```python
 from transformers import Trainer, TrainingArguments
@@ -223,34 +223,34 @@ trainer = Trainer(
 
 trainer.train()
 
-# Save LoRA adapters (only ~20MB)
+# 保存LoRA适配器（仅约20MB）
 model.save_pretrained("./qlora-adapters")
 ```
 
-### Workflow 3: 8-bit optimizer for memory-efficient training
+### 工作流 3：8位优化器实现内存高效训练
 
-Use 8-bit Adam/AdamW to reduce optimizer memory by 75%.
+使用8位Adam/AdamW可减少75%的优化器内存。
 
 ```
-8-bit Optimizer Setup:
-- [ ] Step 1: Replace standard optimizer
-- [ ] Step 2: Configure training
-- [ ] Step 3: Monitor memory savings
+8位优化器设置：
+- [ ] 步骤 1：替换标准优化器
+- [ ] 步骤 2：配置训练
+- [ ] 步骤 3：监控内存节省
 ```
 
-**Step 1: Replace standard optimizer**
+**步骤 1：替换标准优化器**
 
 ```python
 import bitsandbytes as bnb
 from transformers import Trainer, TrainingArguments
 
-# Instead of torch.optim.AdamW
+# 替代 torch.optim.AdamW
 model = AutoModelForCausalLM.from_pretrained("model-name")
 
 training_args = TrainingArguments(
     output_dir="./output",
     per_device_train_batch_size=8,
-    optim="paged_adamw_8bit",  # 8-bit optimizer
+    optim="paged_adamw_8bit",  # 8位优化器
     learning_rate=5e-5
 )
 
@@ -263,7 +263,7 @@ trainer = Trainer(
 trainer.train()
 ```
 
-**Manual optimizer usage**:
+**手动使用优化器**：
 ```python
 import bitsandbytes as bnb
 
@@ -274,7 +274,7 @@ optimizer = bnb.optim.AdamW8bit(
     eps=1e-8
 )
 
-# Training loop
+# 训练循环
 for batch in dataloader:
     loss = model(**batch).loss
     loss.backward()
@@ -282,130 +282,130 @@ for batch in dataloader:
     optimizer.zero_grad()
 ```
 
-**Step 2: Configure training**
+**步骤 2：配置训练**
 
-Compare memory:
+内存对比：
 ```
-Standard AdamW optimizer memory = model_params × 8 bytes (states)
-8-bit AdamW memory = model_params × 2 bytes
-Savings = 75% optimizer memory
+标准AdamW优化器内存 = 模型参数 × 8字节（状态）
+8位AdamW内存 = 模型参数 × 2字节
+节省 = 75%优化器内存
 
-Example (Llama 2 7B):
-Standard: 7B × 8 = 56 GB
-8-bit: 7B × 2 = 14 GB
-Savings: 42 GB
+示例（Llama 2 7B）：
+标准：7B × 8 = 56 GB
+8位：7B × 2 = 14 GB
+节省：42 GB
 ```
 
-**Step 3: Monitor memory savings**
+**步骤 3：监控内存节省**
 
 ```python
 import torch
 
 before = torch.cuda.memory_allocated()
 
-# Training step
+# 训练步骤
 optimizer.step()
 
 after = torch.cuda.memory_allocated()
-print(f"Memory used: {(after-before)/1e9:.2f}GB")
+print(f"使用内存: {(after-before)/1e9:.2f}GB")
 ```
 
-## When to use vs alternatives
+## 何时使用与替代方案
 
-**Use bitsandbytes when:**
-- GPU memory limited (need to fit larger model)
-- Training with QLoRA (fine-tune 70B on single GPU)
-- Inference only (50-75% memory reduction)
-- Using HuggingFace Transformers
-- Acceptable 0-2% accuracy degradation
+**使用bitsandbytes的场景：**
+- GPU内存受限（需要加载更大模型）
+- 使用QLoRA训练（单GPU微调70B模型）
+- 仅推理（减少50-75%内存）
+- 使用HuggingFace Transformers
+- 可接受0-2%的精度下降
 
-**Use alternatives instead:**
-- **GPTQ/AWQ**: Production serving (faster inference than bitsandbytes)
-- **GGUF**: CPU inference (llama.cpp)
-- **FP8**: H100 GPUs (hardware FP8 faster)
-- **Full precision**: Accuracy critical, memory not constrained
+**替代方案：**
+- **GPTQ/AWQ**：生产环境部署（推理速度比bitsandbytes更快）
+- **GGUF**：CPU推理（llama.cpp）
+- **FP8**：H100 GPU（硬件FP8更快）
+- **全精度**：精度至关重要且内存不受限
 
-## Common issues
+## 常见问题
 
-**Issue: CUDA error during loading**
+**问题：加载时出现CUDA错误**
 
-Install matching CUDA version:
+安装匹配的CUDA版本：
 ```bash
-# Check CUDA version
+# 检查CUDA版本
 nvcc --version
 
-# Install matching bitsandbytes
+# 安装匹配的bitsandbytes
 pip install bitsandbytes --no-cache-dir
 ```
 
-**Issue: Model loading slow**
+**问题：模型加载缓慢**
 
-Use CPU offload for large models:
+对大模型使用CPU卸载：
 ```python
 model = AutoModelForCausalLM.from_pretrained(
     "model-name",
     quantization_config=config,
     device_map="auto",
-    max_memory={0: "20GB", "cpu": "30GB"}  # Offload to CPU
+    max_memory={0: "20GB", "cpu": "30GB"}  # 卸载到CPU
 )
 ```
 
-**Issue: Lower accuracy than expected**
+**问题：精度低于预期**
 
-Try 8-bit instead of 4-bit:
+尝试使用8位替代4位：
 ```python
 config = BitsAndBytesConfig(load_in_8bit=True)
-# 8-bit has <0.5% accuracy loss vs 1-2% for 4-bit
+# 8位精度损失<0.5%，而4位为1-2%
 ```
 
-Or use NF4 with double quantization:
+或使用带双重量化的NF4：
 ```python
 config = BitsAndBytesConfig(
     load_in_4bit=True,
-    bnb_4bit_quant_type="nf4",  # Better than fp4
-    bnb_4bit_use_double_quant=True  # Extra accuracy
+    bnb_4bit_quant_type="nf4",  # 比fp4更好
+    bnb_4bit_use_double_quant=True  # 额外精度
 )
 ```
 
-**Issue: OOM even with 4-bit**
+**问题：即使使用4位仍然OOM**
 
-Enable CPU offload:
+启用CPU卸载：
 ```python
 model = AutoModelForCausalLM.from_pretrained(
     "model-name",
     quantization_config=config,
     device_map="auto",
-    offload_folder="offload",  # Disk offload
+    offload_folder="offload",  # 磁盘卸载
     offload_state_dict=True
 )
 ```
 
-## Advanced topics
+## 进阶主题
 
-**QLoRA training guide**: See [references/qlora-training.md](references/qlora-training.md) for complete fine-tuning workflows, hyperparameter tuning, and multi-GPU training.
+**QLoRA训练指南**：完整的微调工作流、超参数调优和多GPU训练，请参阅 [references/qlora-training.md](references/qlora-training.md)。
 
-**Quantization formats**: See [references/quantization-formats.md](references/quantization-formats.md) for INT8, NF4, FP4 comparison, double quantization, and custom quantization configs.
+**量化格式**：INT8、NF4、FP4对比，双重量化和自定义量化配置，请参阅 [references/quantization-formats.md](references/quantization-formats.md)。
 
-**Memory optimization**: See [references/memory-optimization.md](references/memory-optimization.md) for CPU offloading strategies, gradient checkpointing, and memory profiling.
+**内存优化**：CPU卸载策略、梯度检查点和内存分析，请参阅 [references/memory-optimization.md](references/memory-optimization.md)。
 
-## Hardware requirements
+## 硬件要求
 
-- **GPU**: NVIDIA with compute capability 7.0+ (Turing, Ampere, Hopper)
-- **VRAM**: Depends on model and quantization
-  - 4-bit Llama 2 7B: 4GB
-  - 4-bit Llama 2 13B: 8GB
-  - 4-bit Llama 2 70B: 24GB
-- **CUDA**: 11.1+ (12.0+ recommended)
-- **PyTorch**: 2.0+
+- **GPU**：NVIDIA，计算能力7.0+（Turing、Ampere、Hopper）
+- **显存**：取决于模型和量化方式
+  - 4位 Llama 2 7B：4GB
+  - 4位 Llama 2 13B：8GB
+  - 4位 Llama 2 70B：24GB
+- **CUDA**：11.1+（推荐12.0+）
+- **PyTorch**：2.0+
 
-**Supported platforms**: NVIDIA GPUs (primary), AMD ROCm, Intel GPUs (experimental)
+**支持平台**：NVIDIA GPU（主要）、AMD ROCm、Intel GPU（实验性）
 
-## Resources
+## 资源
 
 - GitHub: https://github.com/bitsandbytes-foundation/bitsandbytes
-- HuggingFace docs: https://huggingface.co/docs/transformers/quantization/bitsandbytes
-- QLoRA paper: "QLoRA: Efficient Finetuning of Quantized LLMs" (2023)
-- LLM.int8() paper: "LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale" (2022)
+- HuggingFace文档: https://huggingface.co/docs/transformers/quantization/bitsandbytes
+- QLoRA论文: "QLoRA: Efficient Finetuning of Quantized LLMs" (2023)
+- LLM.int8()论文: "LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale" (2022)
 
 
 

@@ -1,10 +1,10 @@
-# PEFT Advanced Usage Guide
+# PEFT 高级使用指南
 
-## Advanced LoRA Variants
+## 高级 LoRA 变体
 
-### DoRA (Weight-Decomposed Low-Rank Adaptation)
+### DoRA（权重分解低秩自适应）
 
-DoRA decomposes weights into magnitude and direction components, often achieving better results than standard LoRA:
+DoRA 将权重分解为幅度和方向组件，通常比标准 LoRA 取得更好的结果：
 
 ```python
 from peft import LoraConfig
@@ -13,105 +13,105 @@ dora_config = LoraConfig(
     r=16,
     lora_alpha=32,
     target_modules=["q_proj", "v_proj", "k_proj", "o_proj"],
-    use_dora=True,  # Enable DoRA
+    use_dora=True,  # 启用 DoRA
     task_type="CAUSAL_LM"
 )
 
 model = get_peft_model(model, dora_config)
 ```
 
-**When to use DoRA**:
-- Consistently outperforms LoRA on instruction-following tasks
-- Slightly higher memory (~10%) due to magnitude vectors
-- Best for quality-critical fine-tuning
+**何时使用 DoRA**：
+- 在指令遵循任务上始终优于 LoRA
+- 由于幅度向量，内存略高（约 10%）
+- 最适合质量关键的微调
 
-### AdaLoRA (Adaptive Rank)
+### AdaLoRA（自适应秩）
 
-Automatically adjusts rank per layer based on importance:
+根据重要性自动调整每层的秩：
 
 ```python
 from peft import AdaLoraConfig
 
 adalora_config = AdaLoraConfig(
-    init_r=64,              # Initial rank
-    target_r=16,            # Target average rank
-    tinit=200,              # Warmup steps
-    tfinal=1000,            # Final pruning step
-    deltaT=10,              # Rank update frequency
+    init_r=64,              # 初始秩
+    target_r=16,            # 目标平均秩
+    tinit=200,              # 预热步数
+    tfinal=1000,            # 最终剪枝步数
+    deltaT=10,              # 秩更新频率
     beta1=0.85,
     beta2=0.85,
-    orth_reg_weight=0.5,    # Orthogonality regularization
+    orth_reg_weight=0.5,    # 正交正则化
     target_modules=["q_proj", "v_proj"],
     task_type="CAUSAL_LM"
 )
 ```
 
-**Benefits**:
-- Allocates more rank to important layers
-- Can reduce total parameters while maintaining quality
-- Good for exploring optimal rank distribution
+**优势**：
+- 为重要的层分配更多秩
+- 可以在保持质量的同时减少总参数
+- 适合探索最佳秩分布
 
-### LoRA+ (Asymmetric Learning Rates)
+### LoRA+（非对称学习率）
 
-Different learning rates for A and B matrices:
+A 和 B 矩阵使用不同的学习率：
 
 ```python
 from peft import LoraConfig
 
-# LoRA+ uses higher LR for B matrix
+# LoRA+ 为 B 矩阵使用更高的学习率
 lora_plus_config = LoraConfig(
     r=16,
     lora_alpha=32,
     target_modules="all-linear",
-    use_rslora=True,  # Rank-stabilized LoRA (related technique)
+    use_rslora=True,  # 秩稳定 LoRA（相关技术）
 )
 
-# Manual implementation of LoRA+
+# LoRA+ 的手动实现
 from torch.optim import AdamW
 
-# Group parameters
+# 分组参数
 lora_A_params = [p for n, p in model.named_parameters() if "lora_A" in n]
 lora_B_params = [p for n, p in model.named_parameters() if "lora_B" in n]
 
 optimizer = AdamW([
     {"params": lora_A_params, "lr": 1e-4},
-    {"params": lora_B_params, "lr": 1e-3},  # 10x higher for B
+    {"params": lora_B_params, "lr": 1e-3},  # B 的学习率高 10 倍
 ])
 ```
 
-### rsLoRA (Rank-Stabilized LoRA)
+### rsLoRA（秩稳定 LoRA）
 
-Scales LoRA outputs to stabilize training with different ranks:
+缩放 LoRA 输出以稳定不同秩的训练：
 
 ```python
 lora_config = LoraConfig(
     r=64,
     lora_alpha=64,
-    use_rslora=True,  # Enables rank-stabilized scaling
+    use_rslora=True,  # 启用秩稳定缩放
     target_modules="all-linear"
 )
 ```
 
-**When to use**:
-- When experimenting with different ranks
-- Helps maintain consistent behavior across rank values
-- Recommended for r > 32
+**何时使用**：
+- 当尝试不同的秩时
+- 帮助在秩值之间保持一致的行为
+- 推荐用于 r > 32
 
-## LoftQ (LoRA-Fine-Tuning-aware Quantization)
+## LoftQ（LoRA 微调感知量化）
 
-Initializes LoRA weights to compensate for quantization error:
+初始化 LoRA 权重以补偿量化误差：
 
 ```python
 from peft import LoftQConfig, LoraConfig, get_peft_model
 from transformers import AutoModelForCausalLM, BitsAndBytesConfig
 
-# LoftQ configuration
+# LoftQ 配置
 loftq_config = LoftQConfig(
-    loftq_bits=4,              # Quantization bits
-    loftq_iter=5,              # Alternating optimization iterations
+    loftq_bits=4,              # 量化位数
+    loftq_iter=5,              # 交替优化迭代次数
 )
 
-# LoRA config with LoftQ initialization
+# 使用 LoftQ 初始化的 LoRA 配置
 lora_config = LoraConfig(
     r=16,
     lora_alpha=32,
@@ -121,7 +121,7 @@ lora_config = LoraConfig(
     task_type="CAUSAL_LM"
 )
 
-# Load quantized model
+# 加载量化模型
 bnb_config = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4")
 model = AutoModelForCausalLM.from_pretrained(
     "meta-llama/Llama-3.1-8B",
@@ -131,17 +131,17 @@ model = AutoModelForCausalLM.from_pretrained(
 model = get_peft_model(model, lora_config)
 ```
 
-**Benefits over standard QLoRA**:
-- Better initial quality after quantization
-- Faster convergence
-- ~1-2% better final accuracy on benchmarks
+**相比标准 QLoRA 的优势**：
+- 量化后更好的初始质量
+- 更快的收敛
+- 在基准测试中最终准确率提高约 1-2%
 
-## Custom Module Targeting
+## 自定义模块定位
 
-### Target specific layers
+### 定位特定层
 
 ```python
-# Target only first and last transformer layers
+# 仅定位第一个和最后一个 Transformer 层
 lora_config = LoraConfig(
     r=16,
     lora_alpha=32,
@@ -149,110 +149,110 @@ lora_config = LoraConfig(
                     "model.layers.0.self_attn.v_proj",
                     "model.layers.31.self_attn.q_proj",
                     "model.layers.31.self_attn.v_proj"],
-    layers_to_transform=[0, 31]  # Alternative approach
+    layers_to_transform=[0, 31]  # 替代方法
 )
 ```
 
-### Layer pattern matching
+### 层模式匹配
 
 ```python
-# Target layers 0-10 only
+# 仅定位层 0-10
 lora_config = LoraConfig(
     r=16,
     lora_alpha=32,
     target_modules="all-linear",
-    layers_to_transform=list(range(11)),  # Layers 0-10
+    layers_to_transform=list(range(11)),  # 层 0-10
     layers_pattern="model.layers"
 )
 ```
 
-### Exclude specific layers
+### 排除特定层
 
 ```python
 lora_config = LoraConfig(
     r=16,
     target_modules="all-linear",
-    modules_to_save=["lm_head"],  # Train these fully (not LoRA)
+    modules_to_save=["lm_head"],  # 完全训练这些（不是 LoRA）
 )
 ```
 
-## Embedding and LM Head Training
+## 嵌入和 LM Head 训练
 
-### Train embeddings with LoRA
+### 使用 LoRA 训练嵌入
 
 ```python
 from peft import LoraConfig
 
-# Include embeddings
+# 包含嵌入
 lora_config = LoraConfig(
     r=16,
     lora_alpha=32,
-    target_modules=["q_proj", "v_proj", "embed_tokens"],  # Include embeddings
-    modules_to_save=["lm_head"],  # Train lm_head fully
+    target_modules=["q_proj", "v_proj", "embed_tokens"],  # 包含嵌入
+    modules_to_save=["lm_head"],  # 完全训练 lm_head
 )
 ```
 
-### Extending vocabulary with LoRA
+### 使用 LoRA 扩展词汇表
 
 ```python
 from transformers import AutoModelForCausalLM, AutoTokenizer
 from peft import get_peft_model, LoraConfig
 
-# Add new tokens
+# 添加新 token
 tokenizer = AutoTokenizer.from_pretrained("meta-llama/Llama-3.1-8B")
 new_tokens = ["<custom_token_1>", "<custom_token_2>"]
 tokenizer.add_tokens(new_tokens)
 
-# Resize model embeddings
+# 调整模型嵌入大小
 model = AutoModelForCausalLM.from_pretrained("meta-llama/Llama-3.1-8B")
 model.resize_token_embeddings(len(tokenizer))
 
-# Configure LoRA to train new embeddings
+# 配置 LoRA 以训练新嵌入
 lora_config = LoraConfig(
     r=16,
     target_modules="all-linear",
-    modules_to_save=["embed_tokens", "lm_head"],  # Train these fully
+    modules_to_save=["embed_tokens", "lm_head"],  # 完全训练这些
 )
 
 model = get_peft_model(model, lora_config)
 ```
 
-## Multi-Adapter Patterns
+## 多适配器模式
 
-### Adapter composition
+### 适配器组合
 
 ```python
 from peft import PeftModel
 
-# Load model with multiple adapters
+# 加载带有多个适配器的模型
 model = AutoPeftModelForCausalLM.from_pretrained("./base-adapter")
 model.load_adapter("./style-adapter", adapter_name="style")
 model.load_adapter("./task-adapter", adapter_name="task")
 
-# Combine adapters (weighted sum)
+# 组合适配器（加权求和）
 model.add_weighted_adapter(
     adapters=["style", "task"],
     weights=[0.7, 0.3],
     adapter_name="combined",
-    combination_type="linear"  # or "cat", "svd"
+    combination_type="linear"  # 或 "cat", "svd"
 )
 
 model.set_adapter("combined")
 ```
 
-### Adapter stacking
+### 适配器堆叠
 
 ```python
-# Stack adapters (apply sequentially)
+# 堆叠适配器（按顺序应用）
 model.add_weighted_adapter(
     adapters=["base", "domain", "task"],
     weights=[1.0, 1.0, 1.0],
     adapter_name="stacked",
-    combination_type="cat"  # Concatenate adapter outputs
+    combination_type="cat"  # 连接适配器输出
 )
 ```
 
-### Dynamic adapter switching
+### 动态适配器切换
 
 ```python
 import torch
@@ -268,7 +268,7 @@ class MultiAdapterModel:
         return self.model.generate(**self.tokenize(prompt))
 
     def generate_ensemble(self, prompt, adapters, weights):
-        """Generate with weighted adapter ensemble"""
+        """使用加权适配器集成生成"""
         outputs = []
         for adapter, weight in zip(adapters, weights):
             self.model.set_adapter(adapter)
@@ -277,14 +277,14 @@ class MultiAdapterModel:
         return torch.stack(outputs).sum(dim=0)
 ```
 
-## Memory Optimization
+## 内存优化
 
-### Gradient checkpointing with LoRA
+### 使用 LoRA 的梯度检查点
 
 ```python
 from peft import prepare_model_for_kbit_training
 
-# Enable gradient checkpointing
+# 启用梯度检查点
 model = prepare_model_for_kbit_training(
     model,
     use_gradient_checkpointing=True,
@@ -292,7 +292,7 @@ model = prepare_model_for_kbit_training(
 )
 ```
 
-### CPU offloading for training
+### 训练时的 CPU 卸载
 
 ```python
 from accelerate import Accelerator
@@ -300,37 +300,37 @@ from accelerate import Accelerator
 accelerator = Accelerator(
     mixed_precision="bf16",
     gradient_accumulation_steps=8,
-    cpu_offload=True  # Offload optimizer states to CPU
+    cpu_offload=True  # 将优化器状态卸载到 CPU
 )
 
 model, optimizer, dataloader = accelerator.prepare(model, optimizer, dataloader)
 ```
 
-### Memory-efficient attention with LoRA
+### 使用 LoRA 的内存高效注意力
 
 ```python
 from transformers import AutoModelForCausalLM
 
-# Combine Flash Attention 2 with LoRA
+# 结合 Flash Attention 2 和 LoRA
 model = AutoModelForCausalLM.from_pretrained(
     "meta-llama/Llama-3.1-8B",
     attn_implementation="flash_attention_2",
     torch_dtype=torch.bfloat16
 )
 
-# Apply LoRA
+# 应用 LoRA
 model = get_peft_model(model, lora_config)
 ```
 
-## Inference Optimization
+## 推理优化
 
-### Merge for deployment
+### 合并用于部署
 
 ```python
-# Merge adapter weights into base model
+# 将适配器权重合并到基础模型
 merged_model = model.merge_and_unload()
 
-# Quantize merged model for inference
+# 量化合并后的模型用于推理
 from transformers import BitsAndBytesConfig
 
 bnb_config = BitsAndBytesConfig(load_in_4bit=True)
@@ -340,17 +340,17 @@ quantized_model = AutoModelForCausalLM.from_pretrained(
 )
 ```
 
-### Export to different formats
+### 导出为不同格式
 
 ```python
-# Export to GGUF (llama.cpp)
-# First merge, then convert
+# 导出为 GGUF (llama.cpp)
+# 首先合并，然后转换
 merged_model.save_pretrained("./merged-model")
 
-# Use llama.cpp converter
+# 使用 llama.cpp 转换器
 # python convert-hf-to-gguf.py ./merged-model --outfile model.gguf
 
-# Export to ONNX
+# 导出为 ONNX
 from optimum.onnxruntime import ORTModelForCausalLM
 
 ort_model = ORTModelForCausalLM.from_pretrained(
@@ -360,21 +360,21 @@ ort_model = ORTModelForCausalLM.from_pretrained(
 ort_model.save_pretrained("./onnx-model")
 ```
 
-### Batch adapter inference
+### 批量适配器推理
 
 ```python
 from vllm import LLM
 from vllm.lora.request import LoRARequest
 
-# Initialize with LoRA support
+# 初始化时启用 LoRA 支持
 llm = LLM(
     model="meta-llama/Llama-3.1-8B",
     enable_lora=True,
     max_lora_rank=64,
-    max_loras=4  # Max concurrent adapters
+    max_loras=4  # 最大并发适配器数
 )
 
-# Batch with different adapters
+# 使用不同适配器批量处理
 requests = [
     ("prompt1", LoRARequest("adapter1", 1, "./adapter1")),
     ("prompt2", LoRARequest("adapter2", 2, "./adapter2")),
@@ -387,9 +387,9 @@ outputs = llm.generate(
 )
 ```
 
-## Training Recipes
+## 训练配方
 
-### Instruction tuning recipe
+### 指令微调配方
 
 ```python
 lora_config = LoraConfig(
@@ -418,11 +418,11 @@ training_args = TrainingArguments(
 )
 ```
 
-### Code generation recipe
+### 代码生成配方
 
 ```python
 lora_config = LoraConfig(
-    r=32,              # Higher rank for code
+    r=32,              # 代码使用更高的秩
     lora_alpha=64,
     lora_dropout=0.1,
     target_modules=["q_proj", "v_proj", "k_proj", "o_proj", "gate_proj", "up_proj", "down_proj"],
@@ -431,25 +431,25 @@ lora_config = LoraConfig(
 )
 
 training_args = TrainingArguments(
-    learning_rate=1e-4,        # Lower LR for code
+    learning_rate=1e-4,        # 代码使用更低的学习率
     num_train_epochs=2,
-    max_seq_length=2048,       # Longer sequences
+    max_seq_length=2048,       # 更长的序列
 )
 ```
 
-### Conversational/Chat recipe
+### 对话/聊天配方
 
 ```python
 from trl import SFTTrainer
 
 lora_config = LoraConfig(
     r=16,
-    lora_alpha=16,  # alpha = r for chat
+    lora_alpha=16,  # 聊天使用 alpha = r
     lora_dropout=0.05,
     target_modules="all-linear"
 )
 
-# Use chat template
+# 使用聊天模板
 def format_chat(example):
     messages = [
         {"role": "user", "content": example["instruction"]},
@@ -465,40 +465,40 @@ trainer = SFTTrainer(
 )
 ```
 
-## Debugging and Validation
+## 调试和验证
 
-### Verify adapter application
+### 验证适配器应用
 
 ```python
-# Check which modules have LoRA
+# 检查哪些模块有 LoRA
 for name, module in model.named_modules():
     if hasattr(module, "lora_A"):
-        print(f"LoRA applied to: {name}")
+        print(f"LoRA 应用于: {name}")
 
-# Print detailed config
+# 打印详细配置
 print(model.peft_config)
 
-# Check adapter state
-print(f"Active adapters: {model.active_adapters}")
-print(f"Trainable: {sum(p.numel() for p in model.parameters() if p.requires_grad)}")
+# 检查适配器状态
+print(f"活动适配器: {model.active_adapters}")
+print(f"可训练: {sum(p.numel() for p in model.parameters() if p.requires_grad)}")
 ```
 
-### Compare with base model
+### 与基础模型比较
 
 ```python
-# Generate with adapter
+# 使用适配器生成
 model.set_adapter("default")
 adapter_output = model.generate(**inputs)
 
-# Generate without adapter
+# 不使用适配器生成
 with model.disable_adapter():
     base_output = model.generate(**inputs)
 
-print(f"Adapter: {tokenizer.decode(adapter_output[0])}")
-print(f"Base: {tokenizer.decode(base_output[0])}")
+print(f"适配器: {tokenizer.decode(adapter_output[0])}")
+print(f"基础: {tokenizer.decode(base_output[0])}")
 ```
 
-### Monitor training metrics
+### 监控训练指标
 
 ```python
 from transformers import TrainerCallback
@@ -506,9 +506,9 @@ from transformers import TrainerCallback
 class LoRACallback(TrainerCallback):
     def on_log(self, args, state, control, logs=None, **kwargs):
         if "loss" in logs:
-            # Log adapter-specific metrics
+            # 记录适配器特定指标
             model = kwargs["model"]
             lora_params = sum(p.numel() for n, p in model.named_parameters()
                             if "lora" in n and p.requires_grad)
-            print(f"Step {state.global_step}: loss={logs['loss']:.4f}, lora_params={lora_params}")
+            print(f"步骤 {state.global_step}: loss={logs['loss']:.4f}, lora_params={lora_params}")
 ```

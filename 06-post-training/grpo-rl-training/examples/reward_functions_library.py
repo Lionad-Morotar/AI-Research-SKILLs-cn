@@ -1,29 +1,29 @@
 """
-GRPO Reward Functions Library
+GRPO 奖励函数库
 ===============================
 
-A collection of battle-tested reward functions for common GRPO training scenarios.
-Copy and adapt these for your specific use case.
+一组经过实战检验的奖励函数集合，适用于常见的 GRPO 训练场景。
+复制并根据你的具体用例进行调整。
 
-Categories:
-- Correctness rewards (verifiable tasks)
-- Format rewards (structured output)
-- Length rewards (verbosity control)
-- Style rewards (quality and tone)
-- Combined rewards (multi-objective)
+分类：
+- 正确性奖励（可验证任务）
+- 格式奖励（结构化输出）
+- 长度奖励（冗长度控制）
+- 风格奖励（质量和语气）
+- 组合奖励（多目标）
 """
 
 import re
 from typing import List, Any
 
-# ==================== CORRECTNESS REWARDS ====================
+# ==================== 正确性奖励 ====================
 
 def exact_match_reward(prompts, completions, answer, **kwargs) -> List[float]:
     """
-    Binary reward for exact answer match.
-    Use for: Math problems, factual Q&A, code output
+    精确匹配答案的二元奖励。
+    适用于：数学问题、事实问答、代码输出
 
-    Weight: 2.0 (highest priority)
+    权重：2.0（最高优先级）
     """
     responses = [comp[0]['content'] for comp in completions]
     extracted = [extract_answer(r) for r in responses]
@@ -32,10 +32,10 @@ def exact_match_reward(prompts, completions, answer, **kwargs) -> List[float]:
 
 def fuzzy_match_reward(prompts, completions, answer, **kwargs) -> List[float]:
     """
-    Partial credit for similar answers.
-    Use for: Open-ended answers, summaries
+    相似答案的部分奖励。
+    适用于：开放式答案、摘要
 
-    Weight: 1.0
+    权重：1.0
     """
     from difflib import SequenceMatcher
 
@@ -51,10 +51,10 @@ def fuzzy_match_reward(prompts, completions, answer, **kwargs) -> List[float]:
 
 def numeric_correctness_reward(prompts, completions, answer, tolerance=0.01, **kwargs) -> List[float]:
     """
-    Reward numeric answers within tolerance.
-    Use for: Math, physics, engineering problems
+    对容差范围内的数值答案给予奖励。
+    适用于：数学、物理、工程问题
 
-    Weight: 2.0
+    权重：2.0
     """
     responses = [comp[0]['content'] for comp in completions]
     extracted = [extract_answer(r) for r in responses]
@@ -75,10 +75,10 @@ def numeric_correctness_reward(prompts, completions, answer, tolerance=0.01, **k
 
 def code_execution_reward(prompts, completions, test_cases, **kwargs) -> List[float]:
     """
-    Execute code and verify against test cases.
-    Use for: Code generation tasks
+    执行代码并对照测试用例进行验证。
+    适用于：代码生成任务
 
-    Weight: 2.0
+    权重：2.0
     """
     responses = [comp[0]['content'] for comp in completions]
     extracted_code = [extract_code_block(r) for r in responses]
@@ -86,7 +86,7 @@ def code_execution_reward(prompts, completions, test_cases, **kwargs) -> List[fl
     rewards = []
     for code in extracted_code:
         try:
-            # Execute code (sandboxed!)
+            # 执行代码（沙箱环境！）
             passed = run_test_cases(code, test_cases)
             rewards.append(2.0 if passed else 0.0)
         except:
@@ -94,14 +94,14 @@ def code_execution_reward(prompts, completions, test_cases, **kwargs) -> List[fl
 
     return rewards
 
-# ==================== FORMAT REWARDS ====================
+# ==================== 格式奖励 ====================
 
 def strict_xml_format_reward(completions, **kwargs) -> List[float]:
     """
-    Strict XML format: exact newlines and spacing.
-    Use for: When format must be EXACTLY specified
+    严格的 XML 格式：精确的换行和空格。
+    适用于：格式必须完全指定的场景
 
-    Weight: 0.5
+    权重：0.5
     """
     pattern = r'^<reasoning>\n.*?\n</reasoning>\n<answer>\n.*?\n</answer>\n$'
     responses = [comp[0]['content'] for comp in completions]
@@ -110,10 +110,10 @@ def strict_xml_format_reward(completions, **kwargs) -> List[float]:
 
 def soft_xml_format_reward(completions, **kwargs) -> List[float]:
     """
-    Relaxed XML format: allows whitespace variations.
-    Use for: When structure matters more than exact spacing
+    宽松的 XML 格式：允许空白字符变化。
+    适用于：结构比精确空格更重要的场景
 
-    Weight: 0.5
+    权重：0.5
     """
     pattern = r'<reasoning>.*?</reasoning>\s*<answer>.*?</answer>'
     responses = [comp[0]['content'] for comp in completions]
@@ -122,10 +122,10 @@ def soft_xml_format_reward(completions, **kwargs) -> List[float]:
 
 def json_format_reward(completions, **kwargs) -> List[float]:
     """
-    Reward valid JSON output.
-    Use for: Structured data extraction, API responses
+    对有效的 JSON 输出给予奖励。
+    适用于：结构化数据提取、API 响应
 
-    Weight: 0.5
+    权重：0.5
     """
     import json
 
@@ -143,10 +143,10 @@ def json_format_reward(completions, **kwargs) -> List[float]:
 
 def incremental_format_reward(completions, tags=['reasoning', 'answer'], **kwargs) -> List[float]:
     """
-    Partial credit for each required tag.
-    Use for: Training models to gradually learn format
+    对每个必需标签给予部分奖励。
+    适用于：训练模型逐步学习格式
 
-    Weight: sum(0.125 * num_tags * 2) = up to 0.5 for 2 tags
+    权重：sum(0.125 * num_tags * 2) = 2个标签最高0.5
     """
     responses = [comp[0]['content'] for comp in completions]
     rewards = []
@@ -159,7 +159,7 @@ def incremental_format_reward(completions, tags=['reasoning', 'answer'], **kwarg
             if f'</{tag}>' in r:
                 score += 0.125
 
-        # Penalize extra content after final closing tag
+        # 对最后一个闭合标签后的额外内容进行惩罚
         if f'</{tags[-1]}>' in r:
             extra = r.split(f'</{tags[-1]}>')[-1].strip()
             score -= len(extra) * 0.001
@@ -168,14 +168,14 @@ def incremental_format_reward(completions, tags=['reasoning', 'answer'], **kwarg
 
     return rewards
 
-# ==================== LENGTH REWARDS ====================
+# ==================== 长度奖励 ====================
 
 def ideal_length_reward(completions, ideal_tokens=100, **kwargs) -> List[float]:
     """
-    Reward responses near ideal length.
-    Use for: Controlling verbosity
+    对接近理想长度的响应给予奖励。
+    适用于：控制冗长度
 
-    Weight: 0.3
+    权重：0.3
     """
     responses = [comp[0]['content'] for comp in completions]
     rewards = []
@@ -183,7 +183,7 @@ def ideal_length_reward(completions, ideal_tokens=100, **kwargs) -> List[float]:
     for r in responses:
         length = len(r.split())
         distance = abs(length - ideal_tokens)
-        # Gaussian-like reward peaking at ideal length
+        # 类高斯奖励，在理想长度处达到峰值
         reward = 0.3 * max(0, 1 - distance / ideal_tokens)
         rewards.append(reward)
 
@@ -191,10 +191,10 @@ def ideal_length_reward(completions, ideal_tokens=100, **kwargs) -> List[float]:
 
 def min_length_reward(completions, min_tokens=50, **kwargs) -> List[float]:
     """
-    Penalize responses that are too short.
-    Use for: Ensuring detailed explanations
+    对过短的响应进行惩罚。
+    适用于：确保详细解释
 
-    Weight: 0.2
+    权重：0.2
     """
     responses = [comp[0]['content'] for comp in completions]
     rewards = []
@@ -208,10 +208,10 @@ def min_length_reward(completions, min_tokens=50, **kwargs) -> List[float]:
 
 def max_length_penalty(completions, max_tokens=500, **kwargs) -> List[float]:
     """
-    Penalize excessively long responses.
-    Use for: Preventing rambling
+    对过长的响应进行惩罚。
+    适用于：防止冗长
 
-    Weight: -0.3 when violated
+    权重：违反时 -0.3
     """
     responses = [comp[0]['content'] for comp in completions]
     rewards = []
@@ -223,14 +223,14 @@ def max_length_penalty(completions, max_tokens=500, **kwargs) -> List[float]:
 
     return rewards
 
-# ==================== STYLE REWARDS ====================
+# ==================== 风格奖励 ====================
 
 def reasoning_quality_reward(completions, **kwargs) -> List[float]:
     """
-    Reward detailed reasoning with logical connectors.
-    Use for: Improving chain-of-thought quality
+    对包含逻辑连接词的详细推理给予奖励。
+    适用于：提升思维链质量
 
-    Weight: 0.3
+    权重：0.3
     """
     logical_words = ['therefore', 'thus', 'because', 'since', 'consequently',
                      'first', 'second', 'next', 'finally', 'however']
@@ -240,9 +240,9 @@ def reasoning_quality_reward(completions, **kwargs) -> List[float]:
 
     for r in responses:
         reasoning = extract_xml_tag(r, 'reasoning').lower()
-        # Count logical connectors
+        # 计算逻辑连接词数量
         count = sum(1 for word in logical_words if word in reasoning)
-        # Normalize by length
+        # 按长度归一化
         score = min(0.3, count * 0.05)
         rewards.append(score)
 
@@ -250,10 +250,10 @@ def reasoning_quality_reward(completions, **kwargs) -> List[float]:
 
 def citation_reward(completions, **kwargs) -> List[float]:
     """
-    Reward responses with citations or references.
-    Use for: Research tasks, fact-checking
+    对包含引用或参考文献的响应给予奖励。
+    适用于：研究任务、事实核查
 
-    Weight: 0.2
+    权重：0.2
     """
     citation_patterns = [
         r'\[\d+\]',           # [1], [2]
@@ -273,17 +273,17 @@ def citation_reward(completions, **kwargs) -> List[float]:
 
 def no_repetition_penalty(completions, **kwargs) -> List[float]:
     """
-    Penalize repetitive text (same phrase repeated).
-    Use for: Improving output diversity
+    对重复文本（相同短语重复）进行惩罚。
+    适用于：提升输出多样性
 
-    Weight: -0.3 when repetitive
+    权重：重复时 -0.3
     """
     responses = [comp[0]['content'] for comp in completions]
     rewards = []
 
     for r in responses:
         words = r.lower().split()
-        # Check for repeated trigrams
+        # 检查重复的三元组
         trigrams = [' '.join(words[i:i+3]) for i in range(len(words)-2)]
         unique_ratio = len(set(trigrams)) / max(len(trigrams), 1)
 
@@ -292,14 +292,14 @@ def no_repetition_penalty(completions, **kwargs) -> List[float]:
 
     return rewards
 
-# ==================== COMBINED REWARDS ====================
+# ==================== 组合奖励 ====================
 
 def math_problem_reward(prompts, completions, answer, **kwargs) -> List[float]:
     """
-    Combined reward for math problems: format + correctness.
-    Automatically balances multiple objectives.
+    数学问题的组合奖励：格式 + 正确性。
+    自动平衡多个目标。
 
-    Weight: 2.5 total
+    权重：总计 2.5
     """
     format_rewards = soft_xml_format_reward(completions)
     correctness_rewards = exact_match_reward(prompts, completions, answer)
@@ -308,9 +308,9 @@ def math_problem_reward(prompts, completions, answer, **kwargs) -> List[float]:
 
 def code_generation_reward(prompts, completions, test_cases, **kwargs) -> List[float]:
     """
-    Combined reward for code: format + execution + style.
+    代码的组合奖励：格式 + 执行 + 风格。
 
-    Weight: 2.7 total
+    权重：总计 2.7
     """
     code_format_rewards = code_block_format_reward(completions)
     execution_rewards = code_execution_reward(prompts, completions, test_cases)
@@ -318,37 +318,37 @@ def code_generation_reward(prompts, completions, test_cases, **kwargs) -> List[f
 
     return [f + e + s for f, e, s in zip(code_format_rewards, execution_rewards, no_error_rewards)]
 
-# ==================== HELPER FUNCTIONS ====================
+# ==================== 辅助函数 ====================
 
 def extract_answer(text: str) -> str:
-    """Extract content from <answer> tags."""
+    """从 <answer> 标签中提取内容。"""
     return extract_xml_tag(text, 'answer')
 
 def extract_xml_tag(text: str, tag: str) -> str:
-    """Generic XML tag extraction."""
+    """通用的 XML 标签提取。"""
     pattern = f'<{tag}>(.*?)</{tag}>'
     match = re.search(pattern, text, re.DOTALL)
     return match.group(1).strip() if match else ""
 
 def extract_code_block(text: str) -> str:
-    """Extract code from markdown code blocks."""
+    """从 markdown 代码块中提取代码。"""
     pattern = r'```(?:python)?\n(.*?)\n```'
     match = re.search(pattern, text, re.DOTALL)
     return match.group(1) if match else ""
 
 def run_test_cases(code: str, test_cases: List[tuple]) -> bool:
     """
-    Execute code with test cases (MUST be sandboxed in production!).
+    使用测试用例执行代码（生产环境中必须使用沙箱！）。
 
-    Args:
-        code: Python code string
-        test_cases: List of (input, expected_output) tuples
+    参数：
+        code: Python 代码字符串
+        test_cases: (输入, 期望输出) 元组列表
 
-    Returns:
-        True if all tests pass
+    返回：
+        所有测试通过则返回 True
     """
-    # WARNING: This is a simplified example
-    # In production, use proper sandboxing (e.g., docker, pypy sandbox)
+    # 警告：这是一个简化示例
+    # 在生产环境中，请使用适当的沙箱（如 docker、pypy sandbox）
     try:
         exec_globals = {}
         exec(code, exec_globals)
@@ -361,9 +361,9 @@ def run_test_cases(code: str, test_cases: List[tuple]) -> bool:
     except:
         return False
 
-# ==================== REWARD FUNCTION PRESETS ====================
+# ==================== 奖励函数预设 ====================
 
-# Preset for math/reasoning tasks
+# 数学/推理任务预设
 MATH_REASONING_REWARDS = [
     incremental_format_reward,
     soft_xml_format_reward,
@@ -371,21 +371,21 @@ MATH_REASONING_REWARDS = [
     reasoning_quality_reward,
 ]
 
-# Preset for code generation
+# 代码生成预设
 CODE_GENERATION_REWARDS = [
     code_block_format_reward,
     code_execution_reward,
     no_syntax_error_reward,
 ]
 
-# Preset for summarization
+# 摘要任务预设
 SUMMARIZATION_REWARDS = [
     ideal_length_reward,
     fuzzy_match_reward,
     no_repetition_penalty,
 ]
 
-# Preset for Q&A
+# 问答预设
 QA_REWARDS = [
     exact_match_reward,
     min_length_reward,

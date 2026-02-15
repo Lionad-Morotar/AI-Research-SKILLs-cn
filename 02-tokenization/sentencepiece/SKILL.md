@@ -1,45 +1,45 @@
 ---
 name: sentencepiece
-description: Language-independent tokenizer treating text as raw Unicode. Supports BPE and Unigram algorithms. Fast (50k sentences/sec), lightweight (6MB memory), deterministic vocabulary. Used by T5, ALBERT, XLNet, mBART. Train on raw text without pre-tokenization. Use when you need multilingual support, CJK languages, or reproducible tokenization.
+description: 与语言无关的分词器，将文本视为原始 Unicode 处理。支持 BPE 和 Unigram 算法。速度快（每秒 5 万句）、轻量级（6MB 内存）、词汇表确定性。被 T5、ALBERT、XLNet、mBART 使用。可直接在原始文本上训练，无需预分词。适用于需要多语言支持、中日韩语言或可重现分词的场景。
 version: 1.0.0
 author: Orchestra Research
 license: MIT
-tags: [Tokenization, SentencePiece, Language-Independent, BPE, Unigram, Multilingual, CJK Languages, Unicode, Deterministic, Google]
+tags: [分词, SentencePiece, 语言无关, BPE, Unigram, 多语言, 中日韩语言, Unicode, 确定性, Google]
 dependencies: [sentencepiece, transformers]
 ---
 
-# SentencePiece - Language-Independent Tokenization
+# SentencePiece - 与语言无关的分词
 
-Unsupervised tokenizer that works on raw text without language-specific preprocessing.
+无监督分词器，可直接处理原始文本，无需针对特定语言进行预处理。
 
-## When to use SentencePiece
+## 何时使用 SentencePiece
 
-**Use SentencePiece when:**
-- Building multilingual models (no language-specific rules)
-- Working with CJK languages (Chinese, Japanese, Korean)
-- Need reproducible tokenization (deterministic vocabulary)
-- Want to train on raw text (no pre-tokenization needed)
-- Require lightweight deployment (6MB memory, 50k sentences/sec)
+**使用 SentencePiece 的场景：**
+- 构建多语言模型（无语言特定规则）
+- 处理中日韩语言（中文、日语、韩语）
+- 需要可重现的分词（词汇表确定性）
+- 希望在原始文本上训练（无需预分词）
+- 需要轻量级部署（6MB 内存，每秒 5 万句）
 
-**Performance**:
-- **Speed**: 50,000 sentences/sec
-- **Memory**: ~6MB for loaded model
-- **Languages**: All (language-independent)
+**性能**：
+- **速度**：每秒 50,000 句
+- **内存**：加载模型约 6MB
+- **语言**：全部（语言无关）
 
-**Use alternatives instead**:
-- **HuggingFace Tokenizers**: Faster training, more flexibility
-- **tiktoken**: OpenAI models (GPT-3.5/4)
-- **BERT WordPiece**: English-centric tasks
+**推荐使用替代方案**：
+- **HuggingFace Tokenizers**：训练更快，更灵活
+- **tiktoken**：OpenAI 模型（GPT-3.5/4）
+- **BERT WordPiece**：以英语为中心的任务
 
-## Quick start
+## 快速开始
 
-### Installation
+### 安装
 
 ```bash
 # Python
 pip install sentencepiece
 
-# C++ (requires CMake)
+# C++ (需要 CMake)
 git clone https://github.com/google/sentencepiece.git
 cd sentencepiece
 mkdir build && cd build
@@ -47,10 +47,10 @@ cmake .. && make -j $(nproc)
 sudo make install
 ```
 
-### Train model
+### 训练模型
 
 ```bash
-# Command-line (BPE with 8000 vocab)
+# 命令行（BPE，8000 词表）
 spm_train --input=data.txt --model_prefix=m --vocab_size=8000 --model_type=bpe
 
 # Python API
@@ -64,48 +64,48 @@ spm.SentencePieceTrainer.train(
 )
 ```
 
-**Training time**: ~1-2 minutes for 100MB corpus
+**训练时间**：100MB 语料约 1-2 分钟
 
-### Encode and decode
+### 编码与解码
 
 ```python
 import sentencepiece as spm
 
-# Load model
+# 加载模型
 sp = spm.SentencePieceProcessor(model_file='m.model')
 
-# Encode to pieces
+# 编码为片段
 pieces = sp.encode('This is a test', out_type=str)
 print(pieces)  # ['▁This', '▁is', '▁a', '▁test']
 
-# Encode to IDs
+# 编码为 ID
 ids = sp.encode('This is a test', out_type=int)
 print(ids)  # [284, 47, 11, 1243]
 
-# Decode
+# 解码
 text = sp.decode(ids)
 print(text)  # "This is a test"
 ```
 
-## Language-independent design
+## 语言无关设计
 
-### Whitespace as symbol (▁)
+### 空格作为符号（▁）
 
 ```python
 text = "Hello world"
 pieces = sp.encode(text, out_type=str)
 print(pieces)  # ['▁Hello', '▁world']
 
-# Decode preserves spaces
+# 解码保留空格
 decoded = sp.decode_pieces(pieces)
 print(decoded)  # "Hello world"
 ```
 
-**Key principle**: Treat text as raw Unicode, whitespace = ▁ (meta symbol)
+**核心原则**：将文本视为原始 Unicode，空格 = ▁（元符号）
 
-## Tokenization algorithms
+## 分词算法
 
-### BPE (Byte-Pair Encoding)
+### BPE（字节对编码）
 
 ```python
 spm.SentencePieceTrainer.train(
@@ -116,9 +116,9 @@ spm.SentencePieceTrainer.train(
 )
 ```
 
-**Used by**: mBART
+**被使用于**：mBART
 
-### Unigram (default)
+### Unigram（默认）
 
 ```python
 spm.SentencePieceTrainer.train(
@@ -129,11 +129,11 @@ spm.SentencePieceTrainer.train(
 )
 ```
 
-**Used by**: T5, ALBERT, XLNet
+**被使用于**：T5、ALBERT、XLNet
 
-## Training configuration
+## 训练配置
 
-### Essential parameters
+### 核心参数
 
 ```python
 spm.SentencePieceTrainer.train(
@@ -141,41 +141,41 @@ spm.SentencePieceTrainer.train(
     model_prefix='m',
     vocab_size=32000,
     model_type='unigram',
-    character_coverage=0.9995,  # 1.0 for CJK
+    character_coverage=0.9995,  # 中日韩语言使用 1.0
     user_defined_symbols=['[SEP]', '[CLS]'],
     unk_piece='<unk>',
     num_threads=16
 )
 ```
 
-### Character coverage
+### 字符覆盖率
 
-| Language Type | Coverage | Rationale |
+| 语言类型 | 覆盖率 | 原因 |
 |---------------|----------|-----------|
-| English       | 0.9995   | Most common chars |
-| CJK (Chinese) | 1.0      | All characters needed |
-| Multilingual  | 0.9995   | Balance |
+| 英语       | 0.9995   | 覆盖最常用字符 |
+| 中日韩（中文） | 1.0      | 需要所有字符 |
+| 多语言  | 0.9995   | 平衡 |
 
-## Encoding options
+## 编码选项
 
-### Subword regularization
+### 子词正则化
 
 ```python
-# Sample different tokenizations
+# 采样不同的分词结果
 for _ in range(3):
     pieces = sp.encode('tokenization', out_type=str, enable_sampling=True, alpha=0.1)
     print(pieces)
 
-# Output (different each time):
+# 输出（每次不同）：
 # ['▁token', 'ization']
 # ['▁tok', 'en', 'ization']
 ```
 
-**Use case**: Data augmentation for robustness.
+**使用场景**：数据增强以提高鲁棒性。
 
-## Common patterns
+## 常见模式
 
-### T5-style training
+### T5 风格训练
 
 ```python
 spm.SentencePieceTrainer.train(
@@ -190,46 +190,46 @@ spm.SentencePieceTrainer.train(
 )
 ```
 
-### Integration with transformers
+### 与 transformers 集成
 
 ```python
 from transformers import T5Tokenizer
 
-# T5 uses SentencePiece internally
+# T5 内部使用 SentencePiece
 tokenizer = T5Tokenizer.from_pretrained('t5-base')
 inputs = tokenizer('translate English to French: Hello', return_tensors='pt')
 ```
 
-## Performance benchmarks
+## 性能基准
 
-### Training speed
+### 训练速度
 
-| Corpus | BPE (16k) | Unigram (8k) |
+| 语料 | BPE (16k) | Unigram (8k) |
 |--------|-----------|--------------|
-| 100 MB | 1-2 min   | 3-4 min      |
-| 1 GB   | 10-15 min | 30-40 min    |
+| 100 MB | 1-2 分钟   | 3-4 分钟      |
+| 1 GB   | 10-15 分钟 | 30-40 分钟    |
 
-### Tokenization speed
+### 分词速度
 
-- **SentencePiece**: 50,000 sentences/sec
-- **HF Tokenizers**: 200,000 sentences/sec (4× faster)
+- **SentencePiece**：每秒 50,000 句
+- **HF Tokenizers**：每秒 200,000 句（快 4 倍）
 
-## Supported models
+## 支持的模型
 
-**T5 family**: `t5-base`, `t5-large` (32k vocab, Unigram)
-**ALBERT**: `albert-base-v2` (30k vocab, Unigram)
-**XLNet**: `xlnet-base-cased` (32k vocab, Unigram)
-**mBART**: `facebook/mbart-large-50` (250k vocab, BPE)
+**T5 系列**：`t5-base`、`t5-large`（32k 词表，Unigram）
+**ALBERT**：`albert-base-v2`（30k 词表，Unigram）
+**XLNet**：`xlnet-base-cased`（32k 词表，Unigram）
+**mBART**：`facebook/mbart-large-50`（250k 词表，BPE）
 
-## References
+## 参考资料
 
-- **[Training Guide](references/training.md)** - Detailed options, corpus preparation
-- **[Algorithms](references/algorithms.md)** - BPE vs Unigram, subword regularization
+- **[训练指南](references/training.md)** - 详细选项、语料准备
+- **[算法说明](references/algorithms.md)** - BPE 与 Unigram 对比、子词正则化
 
-## Resources
+## 资源
 
 - **GitHub**: https://github.com/google/sentencepiece ⭐ 10,000+
-- **Paper**: https://arxiv.org/abs/1808.06226 (EMNLP 2018)
-- **Version**: 0.2.0+
+- **论文**: https://arxiv.org/abs/1808.06226 (EMNLP 2018)
+- **版本**: 0.2.0+
 
 

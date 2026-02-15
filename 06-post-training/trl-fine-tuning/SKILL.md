@@ -1,6 +1,6 @@
 ---
 name: fine-tuning-with-trl
-description: Fine-tune LLMs using reinforcement learning with TRL - SFT for instruction tuning, DPO for preference alignment, PPO/GRPO for reward optimization, and reward model training. Use when need RLHF, align model with preferences, or train from human feedback. Works with HuggingFace Transformers.
+description: 使用 TRL 通过强化学习微调大语言模型 - SFT 用于指令微调，DPO 用于偏好对齐，PPO/GRPO 用于奖励优化，以及奖励模型训练。当需要 RLHF、将模型与偏好对齐或从人类反馈中训练时使用。与 HuggingFace Transformers 配合使用。
 version: 1.0.0
 author: Orchestra Research
 license: MIT
@@ -8,29 +8,29 @@ tags: [Post-Training, TRL, Reinforcement Learning, Fine-Tuning, SFT, DPO, PPO, G
 dependencies: [trl, transformers, datasets, peft, accelerate, torch]
 ---
 
-# TRL - Transformer Reinforcement Learning
+# TRL - Transformer 强化学习
 
-## Quick start
+## 快速开始
 
-TRL provides post-training methods for aligning language models with human preferences.
+TRL 提供将语言模型与人类偏好对齐的后训练方法。
 
-**Installation**:
+**安装**:
 ```bash
 pip install trl transformers datasets peft accelerate
 ```
 
-**Supervised Fine-Tuning** (instruction tuning):
+**监督微调**（指令微调）:
 ```python
 from trl import SFTTrainer
 
 trainer = SFTTrainer(
     model="Qwen/Qwen2.5-0.5B",
-    train_dataset=dataset,  # Prompt-completion pairs
+    train_dataset=dataset,  # 提示-完成对
 )
 trainer.train()
 ```
 
-**DPO** (align with preferences):
+**DPO**（与偏好对齐）:
 ```python
 from trl import DPOTrainer, DPOConfig
 
@@ -38,45 +38,45 @@ config = DPOConfig(output_dir="model-dpo", beta=0.1)
 trainer = DPOTrainer(
     model=model,
     args=config,
-    train_dataset=preference_dataset,  # chosen/rejected pairs
+    train_dataset=preference_dataset,  # chosen/rejected 对
     processing_class=tokenizer
 )
 trainer.train()
 ```
 
-## Common workflows
+## 常用工作流
 
-### Workflow 1: Full RLHF pipeline (SFT → Reward Model → PPO)
+### 工作流 1: 完整 RLHF 流水线（SFT → 奖励模型 → PPO）
 
-Complete pipeline from base model to human-aligned model.
+从基础模型到人类对齐模型的完整流水线。
 
-Copy this checklist:
+复制此清单:
 
 ```
-RLHF Training:
-- [ ] Step 1: Supervised fine-tuning (SFT)
-- [ ] Step 2: Train reward model
-- [ ] Step 3: PPO reinforcement learning
-- [ ] Step 4: Evaluate aligned model
+RLHF 训练:
+- [ ] 步骤 1: 监督微调（SFT）
+- [ ] 步骤 2: 训练奖励模型
+- [ ] 步骤 3: PPO 强化学习
+- [ ] 步骤 4: 评估对齐后的模型
 ```
 
-**Step 1: Supervised fine-tuning**
+**步骤 1: 监督微调**
 
-Train base model on instruction-following data:
+在指令遵循数据上训练基础模型:
 
 ```python
 from transformers import AutoModelForCausalLM, AutoTokenizer
 from trl import SFTTrainer, SFTConfig
 from datasets import load_dataset
 
-# Load model
+# 加载模型
 model = AutoModelForCausalLM.from_pretrained("Qwen/Qwen2.5-0.5B")
 tokenizer = AutoTokenizer.from_pretrained("Qwen/Qwen2.5-0.5B")
 
-# Load instruction dataset
+# 加载指令数据集
 dataset = load_dataset("trl-lib/Capybara", split="train")
 
-# Configure training
+# 配置训练
 training_args = SFTConfig(
     output_dir="Qwen2.5-0.5B-SFT",
     per_device_train_batch_size=4,
@@ -86,7 +86,7 @@ training_args = SFTConfig(
     save_strategy="epoch"
 )
 
-# Train
+# 训练
 trainer = SFTTrainer(
     model=model,
     args=training_args,
@@ -97,25 +97,25 @@ trainer.train()
 trainer.save_model()
 ```
 
-**Step 2: Train reward model**
+**步骤 2: 训练奖励模型**
 
-Train model to predict human preferences:
+训练模型预测人类偏好:
 
 ```python
 from transformers import AutoModelForSequenceClassification
 from trl import RewardTrainer, RewardConfig
 
-# Load SFT model as base
+# 加载 SFT 模型作为基础
 model = AutoModelForSequenceClassification.from_pretrained(
     "Qwen2.5-0.5B-SFT",
-    num_labels=1  # Single reward score
+    num_labels=1  # 单一奖励分数
 )
 tokenizer = AutoTokenizer.from_pretrained("Qwen2.5-0.5B-SFT")
 
-# Load preference data (chosen/rejected pairs)
+# 加载偏好数据（chosen/rejected 对）
 dataset = load_dataset("trl-lib/ultrafeedback_binarized", split="train")
 
-# Configure training
+# 配置训练
 training_args = RewardConfig(
     output_dir="Qwen2.5-0.5B-Reward",
     per_device_train_batch_size=2,
@@ -123,7 +123,7 @@ training_args = RewardConfig(
     learning_rate=1e-5
 )
 
-# Train reward model
+# 训练奖励模型
 trainer = RewardTrainer(
     model=model,
     args=training_args,
@@ -134,9 +134,9 @@ trainer.train()
 trainer.save_model()
 ```
 
-**Step 3: PPO reinforcement learning**
+**步骤 3: PPO 强化学习**
 
-Optimize policy using reward model:
+使用奖励模型优化策略:
 
 ```bash
 python -m trl.scripts.ppo \
@@ -149,37 +149,37 @@ python -m trl.scripts.ppo \
     --total_episodes 10000
 ```
 
-**Step 4: Evaluate**
+**步骤 4: 评估**
 
 ```python
 from transformers import pipeline
 
-# Load aligned model
+# 加载对齐后的模型
 generator = pipeline("text-generation", model="Qwen2.5-0.5B-PPO")
 
-# Test
+# 测试
 prompt = "Explain quantum computing to a 10-year-old"
 output = generator(prompt, max_length=200)[0]["generated_text"]
 print(output)
 ```
 
-### Workflow 2: Simple preference alignment with DPO
+### 工作流 2: 使用 DPO 进行简单偏好对齐
 
-Align model with preferences without reward model.
+无需奖励模型即可将模型与偏好对齐。
 
-Copy this checklist:
+复制此清单:
 
 ```
-DPO Training:
-- [ ] Step 1: Prepare preference dataset
-- [ ] Step 2: Configure DPO
-- [ ] Step 3: Train with DPOTrainer
-- [ ] Step 4: Evaluate alignment
+DPO 训练:
+- [ ] 步骤 1: 准备偏好数据集
+- [ ] 步骤 2: 配置 DPO
+- [ ] 步骤 3: 使用 DPOTrainer 训练
+- [ ] 步骤 4: 评估对齐效果
 ```
 
-**Step 1: Prepare preference dataset**
+**步骤 1: 准备偏好数据集**
 
-Dataset format:
+数据集格式:
 ```json
 {
   "prompt": "What is the capital of France?",
@@ -188,16 +188,16 @@ Dataset format:
 }
 ```
 
-Load dataset:
+加载数据集:
 ```python
 from datasets import load_dataset
 
 dataset = load_dataset("trl-lib/ultrafeedback_binarized", split="train")
-# Or load your own
+# 或加载自己的数据集
 # dataset = load_dataset("json", data_files="preferences.json")
 ```
 
-**Step 2: Configure DPO**
+**步骤 2: 配置 DPO**
 
 ```python
 from trl import DPOConfig
@@ -207,14 +207,14 @@ config = DPOConfig(
     per_device_train_batch_size=4,
     num_train_epochs=1,
     learning_rate=5e-7,
-    beta=0.1,  # KL penalty strength
+    beta=0.1,  # KL 惩罚强度
     max_prompt_length=512,
     max_length=1024,
     logging_steps=10
 )
 ```
 
-**Step 3: Train with DPOTrainer**
+**步骤 3: 使用 DPOTrainer 训练**
 
 ```python
 from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -234,7 +234,7 @@ trainer.train()
 trainer.save_model()
 ```
 
-**CLI alternative**:
+**CLI 替代方案**:
 ```bash
 trl dpo \
     --model_name_or_path Qwen/Qwen2.5-0.5B-Instruct \
@@ -245,56 +245,56 @@ trl dpo \
     --beta 0.1
 ```
 
-### Workflow 3: Memory-efficient online RL with GRPO
+### 工作流 3: 使用 GRPO 进行内存高效的在线 RL
 
-Train with reinforcement learning using minimal memory.
+使用最小内存进行强化学习训练。
 
-Copy this checklist:
+复制此清单:
 
 ```
-GRPO Training:
-- [ ] Step 1: Define reward function
-- [ ] Step 2: Configure GRPO
-- [ ] Step 3: Train with GRPOTrainer
+GRPO 训练:
+- [ ] 步骤 1: 定义奖励函数
+- [ ] 步骤 2: 配置 GRPO
+- [ ] 步骤 3: 使用 GRPOTrainer 训练
 ```
 
-**Step 1: Define reward function**
+**步骤 1: 定义奖励函数**
 
 ```python
 def reward_function(completions, **kwargs):
     """
-    Compute rewards for completions.
+    计算完成文本的奖励。
 
     Args:
-        completions: List of generated texts
+        completions: 生成的文本列表
 
     Returns:
-        List of reward scores (floats)
+        奖励分数列表（浮点数）
     """
     rewards = []
     for completion in completions:
-        # Example: reward based on length and unique words
-        score = len(completion.split())  # Favor longer responses
-        score += len(set(completion.lower().split()))  # Reward unique words
+        # 示例: 基于长度和唯一词汇给予奖励
+        score = len(completion.split())  # 偏好更长的回复
+        score += len(set(completion.lower().split()))  # 奖励唯一词汇
         rewards.append(score)
     return rewards
 ```
 
-Or use a reward model:
+或使用奖励模型:
 ```python
 from transformers import pipeline
 
 reward_model = pipeline("text-classification", model="reward-model-path")
 
 def reward_from_model(completions, prompts, **kwargs):
-    # Combine prompt + completion
+    # 组合提示 + 完成
     full_texts = [p + c for p, c in zip(prompts, completions)]
-    # Get reward scores
+    # 获取奖励分数
     results = reward_model(full_texts)
     return [r["score"] for r in results]
 ```
 
-**Step 2: Configure GRPO**
+**步骤 2: 配置 GRPO**
 
 ```python
 from trl import GRPOConfig
@@ -304,23 +304,23 @@ config = GRPOConfig(
     per_device_train_batch_size=4,
     num_train_epochs=1,
     learning_rate=1e-5,
-    num_generations=4,  # Generate 4 completions per prompt
+    num_generations=4,  # 每个提示生成 4 个完成
     max_new_tokens=128
 )
 ```
 
-**Step 3: Train with GRPOTrainer**
+**步骤 3: 使用 GRPOTrainer 训练**
 
 ```python
 from datasets import load_dataset
 from trl import GRPOTrainer
 
-# Load prompt-only dataset
+# 加载仅提示数据集
 dataset = load_dataset("trl-lib/tldr", split="train")
 
 trainer = GRPOTrainer(
     model="Qwen/Qwen2-0.5B-Instruct",
-    reward_funcs=reward_function,  # Your reward function
+    reward_funcs=reward_function,  # 你的奖励函数
     args=config,
     train_dataset=dataset
 )
@@ -337,119 +337,118 @@ trl grpo \
     --num_generations 4
 ```
 
-## When to use vs alternatives
+## 何时使用及替代方案
 
-**Use TRL when:**
-- Need to align model with human preferences
-- Have preference data (chosen/rejected pairs)
-- Want to use reinforcement learning (PPO, GRPO)
-- Need reward model training
-- Doing RLHF (full pipeline)
+**使用 TRL 的场景:**
+- 需要将模型与人类偏好对齐
+- 拥有偏好数据（chosen/rejected 对）
+- 想要使用强化学习（PPO, GRPO）
+- 需要奖励模型训练
+- 进行 RLHF（完整流水线）
 
-**Method selection**:
-- **SFT**: Have prompt-completion pairs, want basic instruction following
-- **DPO**: Have preferences, want simple alignment (no reward model needed)
-- **PPO**: Have reward model, need maximum control over RL
-- **GRPO**: Memory-constrained, want online RL
-- **Reward Model**: Building RLHF pipeline, need to score generations
+**方法选择**:
+- **SFT**: 拥有提示-完成对，想要基本的指令遵循
+- **DPO**: 拥有偏好数据，想要简单对齐（无需奖励模型）
+- **PPO**: 拥有奖励模型，需要对 RL 的最大控制
+- **GRPO**: 内存受限，想要在线 RL
+- **Reward Model**: 构建 RLHF 流水线，需要为生成内容评分
 
-**Use alternatives instead:**
-- **HuggingFace Trainer**: Basic fine-tuning without RL
-- **Axolotl**: YAML-based training configuration
-- **LitGPT**: Educational, minimal fine-tuning
-- **Unsloth**: Fast LoRA training
+**替代方案:**
+- **HuggingFace Trainer**: 基础微调，无需 RL
+- **Axolotl**: 基于 YAML 的训练配置
+- **LitGPT**: 教育性、最小化微调
+- **Unsloth**: 快速 LoRA 训练
 
-## Common issues
+## 常见问题
 
-**Issue: OOM during DPO training**
+**问题: DPO 训练期间 OOM（内存不足）**
 
-Reduce batch size and sequence length:
+减少批次大小和序列长度:
 ```python
 config = DPOConfig(
-    per_device_train_batch_size=1,  # Reduce from 4
-    max_length=512,  # Reduce from 1024
-    gradient_accumulation_steps=8  # Maintain effective batch
+    per_device_train_batch_size=1,  # 从 4 减少
+    max_length=512,  # 从 1024 减少
+    gradient_accumulation_steps=8  # 保持有效批次
 )
 ```
 
-Or use gradient checkpointing:
+或使用梯度检查点:
 ```python
 model.gradient_checkpointing_enable()
 ```
 
-**Issue: Poor alignment quality**
+**问题: 对齐质量差**
 
-Tune beta parameter:
+调整 beta 参数:
 ```python
-# Higher beta = more conservative (stays closer to reference)
-config = DPOConfig(beta=0.5)  # Default 0.1
+# 更高的 beta = 更保守（更接近参考模型）
+config = DPOConfig(beta=0.5)  # 默认 0.1
 
-# Lower beta = more aggressive alignment
+# 更低的 beta = 更激进的对齐
 config = DPOConfig(beta=0.01)
 ```
 
-**Issue: Reward model not learning**
+**问题: 奖励模型不学习**
 
-Check loss type and learning rate:
+检查损失类型和学习率:
 ```python
 config = RewardConfig(
-    learning_rate=1e-5,  # Try different LR
-    num_train_epochs=3  # Train longer
+    learning_rate=1e-5,  # 尝试不同的学习率
+    num_train_epochs=3  # 训练更长时间
 )
 ```
 
-Ensure preference dataset has clear winners:
+确保偏好数据集有明确的优胜者:
 ```python
-# Verify dataset
+# 验证数据集
 print(dataset[0])
-# Should have clear chosen > rejected
+# 应该有明确的 chosen > rejected
 ```
 
-**Issue: PPO training unstable**
+**问题: PPO 训练不稳定**
 
-Adjust KL coefficient:
+调整 KL 系数:
 ```python
 config = PPOConfig(
-    kl_coef=0.1,  # Increase from 0.05
-    cliprange=0.1  # Reduce from 0.2
+    kl_coef=0.1,  # 从 0.05 增加
+    cliprange=0.1  # 从 0.2 减少
 )
 ```
 
-## Advanced topics
+## 高级主题
 
-**SFT training guide**: See [references/sft-training.md](references/sft-training.md) for dataset formats, chat templates, packing strategies, and multi-GPU training.
+**SFT 训练指南**: 参见 [references/sft-training.md](references/sft-training.md) 了解数据集格式、聊天模板、打包策略和多 GPU 训练。
 
-**DPO variants**: See [references/dpo-variants.md](references/dpo-variants.md) for IPO, cDPO, RPO, and other DPO loss functions with recommended hyperparameters.
+**DPO 变体**: 参见 [references/dpo-variants.md](references/dpo-variants.md) 了解 IPO、cDPO、RPO 和其他 DPO 损失函数及推荐超参数。
 
-**Reward modeling**: See [references/reward-modeling.md](references/reward-modeling.md) for outcome vs process rewards, Bradley-Terry loss, and reward model evaluation.
+**奖励建模**: 参见 [references/reward-modeling.md](references/reward-modeling.md) 了解结果奖励 vs 过程奖励、Bradley-Terry 损失和奖励模型评估。
 
-**Online RL methods**: See [references/online-rl.md](references/online-rl.md) for PPO, GRPO, RLOO, and OnlineDPO with detailed configurations.
+**在线 RL 方法**: 参见 [references/online-rl.md](references/online-rl.md) 了解 PPO、GRPO、RLOO 和 OnlineDPO 的详细配置。
 
-## Hardware requirements
+## 硬件要求
 
-- **GPU**: NVIDIA (CUDA required)
-- **VRAM**: Depends on model and method
-  - SFT 7B: 16GB (with LoRA)
-  - DPO 7B: 24GB (stores reference model)
-  - PPO 7B: 40GB (policy + reward model)
-  - GRPO 7B: 24GB (more memory efficient)
-- **Multi-GPU**: Supported via `accelerate`
-- **Mixed precision**: BF16 recommended (A100/H100)
+- **GPU**: NVIDIA（需要 CUDA）
+- **VRAM**: 取决于模型和方法
+  - SFT 7B: 16GB（使用 LoRA）
+  - DPO 7B: 24GB（存储参考模型）
+  - PPO 7B: 40GB（策略 + 奖励模型）
+  - GRPO 7B: 24GB（更节省内存）
+- **多 GPU**: 通过 `accelerate` 支持
+- **混合精度**: 推荐 BF16（A100/H100）
 
-**Memory optimization**:
-- Use LoRA/QLoRA for all methods
-- Enable gradient checkpointing
-- Use smaller batch sizes with gradient accumulation
+**内存优化**:
+- 所有方法使用 LoRA/QLoRA
+- 启用梯度检查点
+- 使用较小的批次大小配合梯度累积
 
-## Resources
+## 资源
 
-- Docs: https://huggingface.co/docs/trl/
+- 文档: https://huggingface.co/docs/trl/
 - GitHub: https://github.com/huggingface/trl
-- Papers:
+- 论文:
   - "Training language models to follow instructions with human feedback" (InstructGPT, 2022)
   - "Direct Preference Optimization: Your Language Model is Secretly a Reward Model" (DPO, 2023)
   - "Group Relative Policy Optimization" (GRPO, 2024)
-- Examples: https://github.com/huggingface/trl/tree/main/examples/scripts
-
+- 示例: https://github.com/huggingface/trl/tree/main/examples/scripts
 
 

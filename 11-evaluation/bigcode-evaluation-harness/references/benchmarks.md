@@ -1,20 +1,20 @@
-# BigCode Evaluation Harness - Benchmark Guide
+# BigCode Evaluation Harness - 基准测试指南
 
-Comprehensive guide to all benchmarks supported by BigCode Evaluation Harness.
+BigCode Evaluation Harness 支持的所有基准测试的综合指南。
 
-## Code Generation with Unit Tests
+## 带单元测试的代码生成
 
-These benchmarks test functional correctness by executing generated code against unit tests.
+这些基准测试通过针对单元测试执行生成的代码来测试功能正确性。
 
 ### HumanEval
 
-**Overview**: 164 handwritten Python programming problems created by OpenAI.
+**概述**：由 OpenAI 创建的 164 个手写 Python 编程问题。
 
-**Dataset**: `openai_humaneval` on HuggingFace
-**Metric**: pass@k (k=1, 10, 100)
-**Problems**: Function completion with docstrings
+**数据集**：HuggingFace 上的 `openai_humaneval`
+**指标**：pass@k（k=1, 10, 100）
+**问题**：带文档字符串的函数补全
 
-**Example problem structure**:
+**示例问题结构**：
 ```python
 def has_close_elements(numbers: List[float], threshold: float) -> bool:
     """Check if in given list of numbers, are any two numbers closer to each other than given threshold.
@@ -25,7 +25,7 @@ def has_close_elements(numbers: List[float], threshold: float) -> bool:
     """
 ```
 
-**Usage**:
+**使用方法**：
 ```bash
 accelerate launch main.py \
   --model bigcode/starcoder2-7b \
@@ -36,19 +36,19 @@ accelerate launch main.py \
   --allow_code_execution
 ```
 
-**Recommended settings**:
-- `temperature`: 0.8 for pass@k with large n_samples, 0.2 for greedy
-- `n_samples`: 200 for accurate pass@k estimation
-- `max_length_generation`: 512 (sufficient for most problems)
+**推荐设置**：
+- `temperature`：大 n_samples 的 pass@k 使用 0.8，贪婪解码使用 0.2
+- `n_samples`：200 用于准确的 pass@k 估计
+- `max_length_generation`：512（对大多数问题足够）
 
 ### HumanEval+
 
-**Overview**: Extended HumanEval with 80× more test cases per problem.
+**概述**：扩展的 HumanEval，每个问题增加 80 倍的测试用例。
 
-**Dataset**: `evalplus/humanevalplus` on HuggingFace
-**Why use it**: Catches solutions that pass original tests but fail on edge cases
+**数据集**：HuggingFace 上的 `evalplus/humanevalplus`
+**为何使用**：捕捉通过原始测试但在边界情况上失败的解决方案
 
-**Usage**:
+**使用方法**：
 ```bash
 accelerate launch main.py \
   --model bigcode/starcoder2-7b \
@@ -58,22 +58,22 @@ accelerate launch main.py \
   --allow_code_execution
 ```
 
-**Note**: Execution takes longer due to additional tests. Timeout may need adjustment.
+**注意**：由于额外的测试，执行时间更长。可能需要调整超时时间。
 
-### MBPP (Mostly Basic Python Problems)
+### MBPP（Mostly Basic Python Problems）
 
-**Overview**: 1,000 crowd-sourced Python problems designed for entry-level programmers.
+**概述**：1,000 个为入门级程序员设计的众包 Python 问题。
 
-**Dataset**: `mbpp` on HuggingFace
-**Test split**: 500 problems (indices 11-511)
-**Metric**: pass@k
+**数据集**：HuggingFace 上的 `mbpp`
+**测试集**：500 个问题（索引 11-511）
+**指标**：pass@k
 
-**Problem structure**:
-- Task description in English
-- 3 automated test cases per problem
-- Code solution (ground truth)
+**问题结构**：
+- 英文任务描述
+- 每个问题 3 个自动化测试用例
+- 代码解决方案（真值）
 
-**Usage**:
+**使用方法**：
 ```bash
 accelerate launch main.py \
   --model bigcode/starcoder2-7b \
@@ -85,11 +85,11 @@ accelerate launch main.py \
 
 ### MBPP+
 
-**Overview**: 399 curated MBPP problems with 35× more test cases.
+**概述**：399 个精选的 MBPP 问题，增加 35 倍的测试用例。
 
-**Dataset**: `evalplus/mbppplus` on HuggingFace
+**数据集**：HuggingFace 上的 `evalplus/mbppplus`
 
-**Usage**:
+**使用方法**：
 ```bash
 accelerate launch main.py \
   --model bigcode/starcoder2-7b \
@@ -97,35 +97,35 @@ accelerate launch main.py \
   --allow_code_execution
 ```
 
-### MultiPL-E (18 Languages)
+### MultiPL-E（18 种语言）
 
-**Overview**: HumanEval and MBPP translated to 18 programming languages.
+**概述**：翻译为 18 种编程语言的 HumanEval 和 MBPP。
 
-**Languages**: Python, JavaScript, Java, C++, Go, Rust, TypeScript, C#, PHP, Ruby, Swift, Kotlin, Scala, Perl, Julia, Lua, R, Racket
+**语言**：Python、JavaScript、Java、C++、Go、Rust、TypeScript、C#、PHP、Ruby、Swift、Kotlin、Scala、Perl、Julia、Lua、R、Racket
 
-**Task naming**: `multiple-{lang}` where lang is file extension:
-- `multiple-py` (Python)
-- `multiple-js` (JavaScript)
-- `multiple-java` (Java)
-- `multiple-cpp` (C++)
-- `multiple-go` (Go)
-- `multiple-rs` (Rust)
-- `multiple-ts` (TypeScript)
-- `multiple-cs` (C#)
-- `multiple-php` (PHP)
-- `multiple-rb` (Ruby)
-- `multiple-swift` (Swift)
-- `multiple-kt` (Kotlin)
-- `multiple-scala` (Scala)
-- `multiple-pl` (Perl)
-- `multiple-jl` (Julia)
-- `multiple-lua` (Lua)
-- `multiple-r` (R)
-- `multiple-rkt` (Racket)
+**任务命名**：`multiple-{lang}`，其中 lang 是文件扩展名：
+- `multiple-py`（Python）
+- `multiple-js`（JavaScript）
+- `multiple-java`（Java）
+- `multiple-cpp`（C++）
+- `multiple-go`（Go）
+- `multiple-rs`（Rust）
+- `multiple-ts`（TypeScript）
+- `multiple-cs`（C#）
+- `multiple-php`（PHP）
+- `multiple-rb`（Ruby）
+- `multiple-swift`（Swift）
+- `multiple-kt`（Kotlin）
+- `multiple-scala`（Scala）
+- `multiple-pl`（Perl）
+- `multiple-jl`（Julia）
+- `multiple-lua`（Lua）
+- `multiple-r`（R）
+- `multiple-rkt`（Racket）
 
-**Usage with Docker** (recommended for safe execution):
+**使用 Docker**（推荐用于安全执行）：
 ```bash
-# Step 1: Generate on host
+# 第 1 步：在主机上生成
 accelerate launch main.py \
   --model bigcode/starcoder2-7b \
   --tasks multiple-js,multiple-java,multiple-cpp \
@@ -133,7 +133,7 @@ accelerate launch main.py \
   --save_generations \
   --save_generations_path generations.json
 
-# Step 2: Evaluate in Docker
+# 第 2 步：在 Docker 中评估
 docker pull ghcr.io/bigcode-project/evaluation-harness-multiple
 docker run -v $(pwd)/generations.json:/app/generations.json:ro \
   -it evaluation-harness-multiple python3 main.py \
@@ -144,19 +144,19 @@ docker run -v $(pwd)/generations.json:/app/generations.json:ro \
 
 ### APPS
 
-**Overview**: 10,000 Python problems across three difficulty levels.
+**概述**：10,000 个 Python 问题，涵盖三个难度级别。
 
-**Difficulty levels**:
-- Introductory: Basic programming
-- Interview: Technical interview level
-- Competition: Competitive programming
+**难度级别**：
+- Introductory：基础编程
+- Interview：技术面试级别
+- Competition：竞赛编程
 
-**Tasks**:
+**任务**：
 - `apps-introductory`
 - `apps-interview`
 - `apps-competition`
 
-**Usage**:
+**使用方法**：
 ```bash
 accelerate launch main.py \
   --model bigcode/starcoder2-7b \
@@ -167,16 +167,16 @@ accelerate launch main.py \
 
 ### DS-1000
 
-**Overview**: 1,000 data science problems across 7 Python libraries.
+**概述**：1,000 个数据科学问题，涵盖 7 个 Python 库。
 
-**Libraries**: NumPy, Pandas, SciPy, Scikit-learn, PyTorch, TensorFlow, Matplotlib
+**库**：NumPy、Pandas、SciPy、Scikit-learn、PyTorch、TensorFlow、Matplotlib
 
-**Requirements**:
-- Python 3.7.10 specifically
+**要求**：
+- 特别需要 Python 3.7.10
 - `pip install -e ".[ds1000]"`
 - PyTorch 1.12.1
 
-**Usage**:
+**使用方法**：
 ```bash
 accelerate launch main.py \
   --model bigcode/starcoder2-7b \
@@ -186,13 +186,13 @@ accelerate launch main.py \
 
 ### Mercury
 
-**Overview**: 1,889 tasks for evaluating computational efficiency of generated code.
+**概述**：1,889 个用于评估生成代码计算效率的任务。
 
-**Requirements**: `pip install lctk sortedcontainers`
+**要求**：`pip install lctk sortedcontainers`
 
-**Metric**: Beyond@k (efficiency-based)
+**指标**：Beyond@k（基于效率）
 
-**Usage**:
+**使用方法**：
 ```bash
 accelerate launch main.py \
   --model bigcode/starcoder2-7b \
@@ -200,22 +200,22 @@ accelerate launch main.py \
   --allow_code_execution
 ```
 
-## Code Generation Without Unit Tests
+## 不带单元测试的代码生成
 
-These benchmarks use text-based metrics (BLEU, Exact Match).
+这些基准测试使用基于文本的指标（BLEU、精确匹配）。
 
-### SantaCoder-FIM (Fill-in-the-Middle)
+### SantaCoder-FIM（中间填充）
 
-**Overview**: 4,792 fill-in-the-middle tasks for Python, JavaScript, Java.
+**概述**：4,792 个 Python、JavaScript、Java 的中间填充任务。
 
-**Metric**: Exact Match
-**Use case**: Evaluating FIM/infilling capabilities
+**指标**：精确匹配
+**用途**：评估 FIM/填充能力
 
-**Tasks**:
+**任务**：
 - `santacoder_fim`
 - `starcoder_fim`
 
-**Usage**:
+**使用方法**：
 ```bash
 accelerate launch main.py \
   --model bigcode/starcoder2-7b \
@@ -226,12 +226,12 @@ accelerate launch main.py \
 
 ### CoNaLa
 
-**Overview**: Natural language to Python code generation.
+**概述**：自然语言到 Python 代码生成。
 
-**Metric**: BLEU score
-**Setting**: Two-shot
+**指标**：BLEU 分数
+**设置**：双样本
 
-**Usage**:
+**使用方法**：
 ```bash
 accelerate launch main.py \
   --model bigcode/starcoder2-7b \
@@ -242,11 +242,11 @@ accelerate launch main.py \
 
 ### Concode
 
-**Overview**: Natural language to Java code generation.
+**概述**：自然语言到 Java 代码生成。
 
-**Metric**: BLEU score
+**指标**：BLEU 分数
 
-**Usage**:
+**使用方法**：
 ```bash
 accelerate launch main.py \
   --model bigcode/starcoder2-7b \
@@ -255,13 +255,13 @@ accelerate launch main.py \
   --n_samples 1
 ```
 
-## Instruction-Tuned Model Evaluation
+## 指令微调模型评估
 
 ### InstructHumanEval
 
-**Overview**: HumanEval reformatted for instruction-following models.
+**概述**：为指令跟随模型重新格式化的 HumanEval。
 
-**Usage**:
+**使用方法**：
 ```bash
 accelerate launch main.py \
   --model codellama/CodeLlama-7b-Instruct-hf \
@@ -272,21 +272,21 @@ accelerate launch main.py \
 
 ### HumanEvalPack
 
-**Overview**: Extends HumanEval to 3 scenarios across 6 languages.
+**概述**：将 HumanEval 扩展到 6 种语言的 3 个场景。
 
-**Scenarios**:
-- **Synthesize**: Generate code from docstring
-- **Fix**: Fix buggy code
-- **Explain**: Generate docstring from code
+**场景**：
+- **Synthesize**：从文档字符串生成代码
+- **Fix**：修复有 bug 的代码
+- **Explain**：从代码生成文档字符串
 
-**Languages**: Python, JavaScript, Java, Go, C++, Rust
+**语言**：Python、JavaScript、Java、Go、C++、Rust
 
-**Tasks**:
+**任务**：
 - `humanevalsynthesize-{lang}`
 - `humanevalfix-{lang}`
 - `humanevalexplain-{lang}`
 
-**Usage**:
+**使用方法**：
 ```bash
 accelerate launch main.py \
   --model codellama/CodeLlama-7b-Instruct-hf \
@@ -295,21 +295,21 @@ accelerate launch main.py \
   --allow_code_execution
 ```
 
-## Math and Reasoning
+## 数学与推理
 
-### PAL (Program-Aided Language Models)
+### PAL（程序辅助语言模型）
 
-**Overview**: Solve math problems by generating Python code.
+**概述**：通过生成 Python 代码解决数学问题。
 
-**Datasets**: GSM8K, GSM-HARD
+**数据集**：GSM8K、GSM-HARD
 
-**Tasks**:
-- `pal-gsm8k-greedy`: Greedy decoding
-- `pal-gsm8k-majority_voting`: k=40 majority voting
+**任务**：
+- `pal-gsm8k-greedy`：贪婪解码
+- `pal-gsm8k-majority_voting`：k=40 多数投票
 - `pal-gsmhard-greedy`
 - `pal-gsmhard-majority_voting`
 
-**Usage**:
+**使用方法**：
 ```bash
 accelerate launch main.py \
   --model bigcode/starcoder2-7b \
@@ -319,19 +319,19 @@ accelerate launch main.py \
   --allow_code_execution
 ```
 
-**Note**: Requires `max_length_generation >= 2048` due to 8-shot prompts (~1500 tokens).
+**注意**：由于 8 样本提示词（约 1500 个 token），需要 `max_length_generation >= 2048`。
 
-## Documentation Generation
+## 文档生成
 
-### CodeXGLUE Code-to-Text
+### CodeXGLUE 代码到文本
 
-**Overview**: Generate documentation from code.
+**概述**：从代码生成文档。
 
-**Languages**: Python, Go, Ruby, Java, JavaScript, PHP
+**语言**：Python、Go、Ruby、Java、JavaScript、PHP
 
-**Tasks**: `codexglue_code_to_text-{lang}`
+**任务**：`codexglue_code_to_text-{lang}`
 
-**Usage**:
+**使用方法**：
 ```bash
 accelerate launch main.py \
   --model bigcode/starcoder2-7b \
@@ -341,53 +341,53 @@ accelerate launch main.py \
   --batch_size 1
 ```
 
-## Classification Tasks
+## 分类任务
 
-### Java Complexity Prediction
+### Java 复杂度预测
 
-**Task**: `java-complexity`
+**任务**：`java-complexity`
 
-### Code Equivalence Detection
+### 代码等价性检测
 
-**Task**: `java-clone-detection`
+**任务**：`java-clone-detection`
 
-### C Defect Prediction
+### C 缺陷预测
 
-**Task**: `c-defect-detection`
+**任务**：`c-defect-detection`
 
-## Benchmark Selection Guide
+## 基准测试选择指南
 
-| Goal | Recommended Benchmarks |
-|------|------------------------|
-| Quick sanity check | HumanEval (n_samples=20) |
-| Standard evaluation | HumanEval + MBPP |
-| Rigorous evaluation | HumanEval+ + MBPP+ |
-| Multi-language | MultiPL-E |
-| Instruction models | InstructHumanEval, HumanEvalPack |
-| FIM/Infilling | SantaCoder-FIM, StarCoder-FIM |
-| Data science | DS-1000 |
-| Competition-level | APPS |
-| Efficiency | Mercury |
-| Math reasoning | PAL-GSM8K |
+| 目标 | 推荐基准测试 |
+|------|-------------|
+| 快速完整性检查 | HumanEval（n_samples=20）|
+| 标准评估 | HumanEval + MBPP |
+| 严格评估 | HumanEval+ + MBPP+ |
+| 多语言 | MultiPL-E |
+| 指令模型 | InstructHumanEval、HumanEvalPack |
+| FIM/填充 | SantaCoder-FIM、StarCoder-FIM |
+| 数据科学 | DS-1000 |
+| 竞赛级别 | APPS |
+| 效率 | Mercury |
+| 数学推理 | PAL-GSM8K |
 
-## pass@k Calculation
+## pass@k 计算
 
-pass@k estimates probability that at least one of k samples passes all tests:
+pass@k 估计 k 个样本中至少有一个通过所有测试的概率：
 
 ```
 pass@k = E[1 - C(n-c, k) / C(n, k)]
 ```
 
-Where:
-- n = total samples generated
-- c = samples that pass all tests
-- k = number of samples allowed
+其中：
+- n = 生成的总样本数
+- c = 通过所有测试的样本数
+- k = 允许的样本数
 
-**Recommended n_samples by k**:
-- pass@1: n >= 20
-- pass@10: n >= 100
-- pass@100: n >= 200
+**按 k 推荐的 n_samples**：
+- pass@1：n >= 20
+- pass@10：n >= 100
+- pass@100：n >= 200
 
-**Temperature recommendations**:
-- pass@1: temperature = 0.2 (near-greedy)
-- pass@10, pass@100: temperature = 0.8 (more diverse sampling)
+**温度推荐**：
+- pass@1：temperature = 0.2（近贪婪）
+- pass@10、pass@100：temperature = 0.8（更多样化采样）

@@ -1,8 +1,8 @@
-# Stable Diffusion Advanced Usage Guide
+# Stable Diffusion 高级用法指南
 
-## Custom Pipelines
+## 自定义流水线
 
-### Building from components
+### 从组件构建
 
 ```python
 from diffusers import (
@@ -14,7 +14,7 @@ from diffusers import (
 from transformers import CLIPTextModel, CLIPTokenizer
 import torch
 
-# Load components individually
+# 单独加载组件
 unet = UNet2DConditionModel.from_pretrained(
     "stable-diffusion-v1-5/stable-diffusion-v1-5",
     subfolder="unet"
@@ -36,7 +36,7 @@ scheduler = DDPMScheduler.from_pretrained(
     subfolder="scheduler"
 )
 
-# Assemble pipeline
+# 组装流水线
 pipe = StableDiffusionPipeline(
     unet=unet,
     vae=vae,
@@ -49,7 +49,7 @@ pipe = StableDiffusionPipeline(
 )
 ```
 
-### Custom denoising loop
+### 自定义去噪循环
 
 ```python
 from diffusers import DDIMScheduler, AutoencoderKL, UNet2DConditionModel
@@ -63,7 +63,7 @@ def custom_generate(
     height: int = 512,
     width: int = 512
 ):
-    # Load components
+    # 加载组件
     tokenizer = CLIPTokenizer.from_pretrained("openai/clip-vit-large-patch14")
     text_encoder = CLIPTextModel.from_pretrained("openai/clip-vit-large-patch14")
     unet = UNet2DConditionModel.from_pretrained("sd-model", subfolder="unet")
@@ -75,7 +75,7 @@ def custom_generate(
     unet.to(device)
     vae.to(device)
 
-    # Encode prompt
+    # 编码提示词
     text_input = tokenizer(
         prompt,
         padding="max_length",
@@ -85,7 +85,7 @@ def custom_generate(
     )
     text_embeddings = text_encoder(text_input.input_ids.to(device))[0]
 
-    # Unconditional embeddings for classifier-free guidance
+    # 无条件嵌入用于分类器自由引导
     uncond_input = tokenizer(
         "",
         padding="max_length",
@@ -94,23 +94,23 @@ def custom_generate(
     )
     uncond_embeddings = text_encoder(uncond_input.input_ids.to(device))[0]
 
-    # Concatenate for batch processing
+    # 拼接用于批处理
     text_embeddings = torch.cat([uncond_embeddings, text_embeddings])
 
-    # Initialize latents
+    # 初始化潜变量
     latents = torch.randn(
         (1, 4, height // 8, width // 8),
         device=device
     )
     latents = latents * scheduler.init_noise_sigma
 
-    # Denoising loop
+    # 去噪循环
     scheduler.set_timesteps(num_steps)
     for t in scheduler.timesteps:
         latent_model_input = torch.cat([latents] * 2)
         latent_model_input = scheduler.scale_model_input(latent_model_input, t)
 
-        # Predict noise
+        # 预测噪声
         with torch.no_grad():
             noise_pred = unet(
                 latent_model_input,
@@ -118,21 +118,21 @@ def custom_generate(
                 encoder_hidden_states=text_embeddings
             ).sample
 
-        # Classifier-free guidance
+        # 分类器自由引导
         noise_pred_uncond, noise_pred_cond = noise_pred.chunk(2)
         noise_pred = noise_pred_uncond + guidance_scale * (
             noise_pred_cond - noise_pred_uncond
         )
 
-        # Update latents
+        # 更新潜变量
         latents = scheduler.step(noise_pred, t, latents).prev_sample
 
-    # Decode latents
+    # 解码潜变量
     latents = latents / vae.config.scaling_factor
     with torch.no_grad():
         image = vae.decode(latents).sample
 
-    # Convert to PIL
+    # 转换为 PIL
     image = (image / 2 + 0.5).clamp(0, 1)
     image = image.cpu().permute(0, 2, 3, 1).numpy()
     image = (image * 255).round().astype("uint8")[0]
@@ -142,7 +142,7 @@ def custom_generate(
 
 ## IP-Adapter
 
-Use image prompts alongside text:
+将图像提示与文本一起使用：
 
 ```python
 from diffusers import StableDiffusionPipeline
@@ -154,20 +154,20 @@ pipe = StableDiffusionPipeline.from_pretrained(
     torch_dtype=torch.float16
 ).to("cuda")
 
-# Load IP-Adapter
+# 加载 IP-Adapter
 pipe.load_ip_adapter(
     "h94/IP-Adapter",
     subfolder="models",
     weight_name="ip-adapter_sd15.bin"
 )
 
-# Set IP-Adapter scale
+# 设置 IP-Adapter 比例
 pipe.set_ip_adapter_scale(0.6)
 
-# Load reference image
+# 加载参考图像
 ip_image = load_image("reference_style.jpg")
 
-# Generate with image + text prompt
+# 使用图像 + 文本提示词生成
 image = pipe(
     prompt="A portrait in a garden",
     ip_adapter_image=ip_image,
@@ -175,10 +175,10 @@ image = pipe(
 ).images[0]
 ```
 
-### Multiple IP-Adapter images
+### 多个 IP-Adapter 图像
 
 ```python
-# Use multiple reference images
+# 使用多个参考图像
 pipe.set_ip_adapter_scale([0.5, 0.7])
 
 images = [
@@ -195,27 +195,27 @@ result = pipe(
 
 ## SDXL Refiner
 
-Two-stage generation for higher quality:
+两阶段生成以获得更高质量：
 
 ```python
 from diffusers import StableDiffusionXLPipeline, StableDiffusionXLImg2ImgPipeline
 import torch
 
-# Load base model
+# 加载基础模型
 base = StableDiffusionXLPipeline.from_pretrained(
     "stabilityai/stable-diffusion-xl-base-1.0",
     torch_dtype=torch.float16,
     variant="fp16"
 ).to("cuda")
 
-# Load refiner
+# 加载细化器
 refiner = StableDiffusionXLImg2ImgPipeline.from_pretrained(
     "stabilityai/stable-diffusion-xl-refiner-1.0",
     torch_dtype=torch.float16,
     variant="fp16"
 ).to("cuda")
 
-# Generate with base (partial denoising)
+# 使用基础模型生成（部分去噪）
 image = base(
     prompt="A majestic eagle soaring over mountains",
     num_inference_steps=40,
@@ -223,7 +223,7 @@ image = base(
     output_type="latent"
 ).images
 
-# Refine with refiner
+# 使用细化器细化
 refined = refiner(
     prompt="A majestic eagle soaring over mountains",
     image=image,
@@ -234,13 +234,13 @@ refined = refiner(
 
 ## T2I-Adapter
 
-Lightweight conditioning without full ControlNet:
+轻量级条件控制，无需完整 ControlNet：
 
 ```python
 from diffusers import StableDiffusionXLAdapterPipeline, T2IAdapter
 import torch
 
-# Load adapter
+# 加载适配器
 adapter = T2IAdapter.from_pretrained(
     "TencentARC/t2i-adapter-canny-sdxl-1.0",
     torch_dtype=torch.float16
@@ -252,7 +252,7 @@ pipe = StableDiffusionXLAdapterPipeline.from_pretrained(
     torch_dtype=torch.float16
 ).to("cuda")
 
-# Get canny edges
+# 获取 canny 边缘
 canny_image = get_canny_image(input_image)
 
 image = pipe(
@@ -263,9 +263,9 @@ image = pipe(
 ).images[0]
 ```
 
-## Fine-tuning with DreamBooth
+## 使用 DreamBooth 微调
 
-Train on custom subjects:
+在自定义主体上训练：
 
 ```python
 from diffusers import StableDiffusionPipeline, DDPMScheduler
@@ -315,7 +315,7 @@ def train_dreambooth(
     max_train_steps: int = 800,
     train_batch_size: int = 1
 ):
-    # Load pipeline
+    # 加载流水线
     pipe = StableDiffusionPipeline.from_pretrained(pretrained_model)
 
     unet = pipe.unet
@@ -324,17 +324,17 @@ def train_dreambooth(
     tokenizer = pipe.tokenizer
     noise_scheduler = DDPMScheduler.from_pretrained(pretrained_model, subfolder="scheduler")
 
-    # Freeze VAE and text encoder
+    # 冻结 VAE 和文本编码器
     vae.requires_grad_(False)
     text_encoder.requires_grad_(False)
 
-    # Create dataset
+    # 创建数据集
     dataset = DreamBoothDataset(
         instance_data_dir, instance_prompt, tokenizer
     )
     dataloader = DataLoader(dataset, batch_size=train_batch_size, shuffle=True)
 
-    # Setup optimizer
+    # 设置优化器
     optimizer = torch.optim.AdamW(unet.parameters(), lr=learning_rate)
     lr_scheduler = get_scheduler(
         "constant",
@@ -343,7 +343,7 @@ def train_dreambooth(
         num_training_steps=max_train_steps
     )
 
-    # Training loop
+    # 训练循环
     unet.train()
     device = "cuda"
     unet.to(device)
@@ -356,28 +356,28 @@ def train_dreambooth(
             if global_step >= max_train_steps:
                 break
 
-            # Encode images to latents
+            # 将图像编码为潜变量
             latents = vae.encode(batch["image"].to(device)).latent_dist.sample()
             latents = latents * vae.config.scaling_factor
 
-            # Sample noise
+            # 采样噪声
             noise = torch.randn_like(latents)
             timesteps = torch.randint(0, noise_scheduler.num_train_timesteps, (latents.shape[0],))
             timesteps = timesteps.to(device)
 
-            # Add noise
+            # 添加噪声
             noisy_latents = noise_scheduler.add_noise(latents, noise, timesteps)
 
-            # Get text embeddings
+            # 获取文本嵌入
             encoder_hidden_states = text_encoder(batch["input_ids"].to(device))[0]
 
-            # Predict noise
+            # 预测噪声
             noise_pred = unet(noisy_latents, timesteps, encoder_hidden_states).sample
 
-            # Compute loss
+            # 计算损失
             loss = torch.nn.functional.mse_loss(noise_pred, noise)
 
-            # Backprop
+            # 反向传播
             loss.backward()
             optimizer.step()
             lr_scheduler.step()
@@ -388,14 +388,14 @@ def train_dreambooth(
             if global_step % 100 == 0:
                 print(f"Step {global_step}, Loss: {loss.item():.4f}")
 
-    # Save model
+    # 保存模型
     pipe.unet = unet
     pipe.save_pretrained(output_dir)
 ```
 
-## LoRA Training
+## LoRA 训练
 
-Efficient fine-tuning with Low-Rank Adaptation:
+使用低秩适配进行高效微调：
 
 ```python
 from peft import LoraConfig, get_peft_model
@@ -413,7 +413,7 @@ def train_lora(
     pipe = StableDiffusionPipeline.from_pretrained(base_model)
     unet = pipe.unet
 
-    # Configure LoRA
+    # 配置 LoRA
     lora_config = LoraConfig(
         r=lora_rank,
         lora_alpha=lora_rank,
@@ -421,55 +421,55 @@ def train_lora(
         lora_dropout=0.1
     )
 
-    # Apply LoRA to UNet
+    # 将 LoRA 应用于 UNet
     unet = get_peft_model(unet, lora_config)
-    unet.print_trainable_parameters()  # Shows ~0.1% trainable
+    unet.print_trainable_parameters()  # 显示约 0.1% 可训练
 
-    # Train (similar to DreamBooth but only LoRA params)
+    # 训练（类似 DreamBooth 但仅 LoRA 参数）
     optimizer = torch.optim.AdamW(
         unet.parameters(),
         lr=learning_rate
     )
 
-    # ... training loop ...
+    # ... 训练循环 ...
 
-    # Save LoRA weights only
+    # 仅保存 LoRA 权重
     unet.save_pretrained(output_dir)
 ```
 
-## Textual Inversion
+## 文本反转
 
-Learn new concepts through embeddings:
+通过嵌入学习新概念：
 
 ```python
 from diffusers import StableDiffusionPipeline
 import torch
 
-# Load with textual inversion
+# 加载文本反转
 pipe = StableDiffusionPipeline.from_pretrained(
     "stable-diffusion-v1-5/stable-diffusion-v1-5",
     torch_dtype=torch.float16
 ).to("cuda")
 
-# Load learned embedding
+# 加载学习的嵌入
 pipe.load_textual_inversion(
     "sd-concepts-library/cat-toy",
     token="<cat-toy>"
 )
 
-# Use in prompts
+# 在提示词中使用
 image = pipe("A photo of <cat-toy> on a beach").images[0]
 ```
 
-## Quantization
+## 量化
 
-Reduce memory with quantization:
+使用量化减少内存：
 
 ```python
 from diffusers import BitsAndBytesConfig, StableDiffusionXLPipeline
 import torch
 
-# 8-bit quantization
+# 8 位量化
 quantization_config = BitsAndBytesConfig(load_in_8bit=True)
 
 pipe = StableDiffusionXLPipeline.from_pretrained(
@@ -479,7 +479,7 @@ pipe = StableDiffusionXLPipeline.from_pretrained(
 )
 ```
 
-### NF4 quantization (4-bit)
+### NF4 量化（4 位）
 
 ```python
 quantization_config = BitsAndBytesConfig(
@@ -494,9 +494,9 @@ pipe = StableDiffusionXLPipeline.from_pretrained(
 )
 ```
 
-## Production Deployment
+## 生产部署
 
-### FastAPI server
+### FastAPI 服务器
 
 ```python
 from fastapi import FastAPI, HTTPException
@@ -508,7 +508,7 @@ from io import BytesIO
 
 app = FastAPI()
 
-# Load model at startup
+# 启动时加载模型
 pipe = DiffusionPipeline.from_pretrained(
     "stable-diffusion-v1-5/stable-diffusion-v1-5",
     torch_dtype=torch.float16
@@ -545,7 +545,7 @@ async def generate(request: GenerationRequest):
             generator=generator
         ).images[0]
 
-        # Convert to base64
+        # 转换为 base64
         buffer = BytesIO()
         image.save(buffer, format="PNG")
         image_base64 = base64.b64encode(buffer.getvalue()).decode()
@@ -560,7 +560,7 @@ async def health():
     return {"status": "healthy"}
 ```
 
-### Docker deployment
+### Docker 部署
 
 ```dockerfile
 FROM nvidia/cuda:12.1-runtime-ubuntu22.04
@@ -574,14 +574,14 @@ RUN pip3 install -r requirements.txt
 
 COPY . .
 
-# Pre-download model
+# 预下载模型
 RUN python3 -c "from diffusers import DiffusionPipeline; DiffusionPipeline.from_pretrained('stable-diffusion-v1-5/stable-diffusion-v1-5')"
 
 EXPOSE 8000
 CMD ["uvicorn", "server:app", "--host", "0.0.0.0", "--port", "8000"]
 ```
 
-### Kubernetes deployment
+### Kubernetes 部署
 
 ```yaml
 apiVersion: apps/v1
@@ -634,9 +634,9 @@ spec:
   type: LoadBalancer
 ```
 
-## Callback System
+## 回调系统
 
-Monitor and modify generation:
+监控和修改生成过程：
 
 ```python
 from diffusers import StableDiffusionPipeline
@@ -653,12 +653,12 @@ class ProgressCallback(PipelineCallback):
             "timestep": timestep.item()
         })
 
-        # Optionally modify latents
+        # 可选修改潜变量
         latents = callback_kwargs["latents"]
 
         return callback_kwargs
 
-# Use callback
+# 使用回调
 callback = ProgressCallback()
 
 image = pipe(
@@ -670,11 +670,11 @@ image = pipe(
 print(f"Generation completed in {len(callback.progress)} steps")
 ```
 
-### Early stopping
+### 提前停止
 
 ```python
 def early_stop_callback(pipe, step_index, timestep, callback_kwargs):
-    # Stop after 20 steps
+    # 20 步后停止
     if step_index >= 20:
         pipe._interrupt = True
     return callback_kwargs
@@ -686,31 +686,31 @@ image = pipe(
 ).images[0]
 ```
 
-## Multi-GPU Inference
+## 多 GPU 推理
 
-### Device map auto
+### 自动设备映射
 
 ```python
 from diffusers import StableDiffusionXLPipeline
 
 pipe = StableDiffusionXLPipeline.from_pretrained(
     "stabilityai/stable-diffusion-xl-base-1.0",
-    device_map="auto",  # Automatically distribute across GPUs
+    device_map="auto",  # 自动跨 GPU 分布
     torch_dtype=torch.float16
 )
 ```
 
-### Manual distribution
+### 手动分布
 
 ```python
 from accelerate import infer_auto_device_map, dispatch_model
 
-# Create device map
+# 创建设备映射
 device_map = infer_auto_device_map(
     pipe.unet,
     max_memory={0: "10GiB", 1: "10GiB"}
 )
 
-# Dispatch model
+# 分发模型
 pipe.unet = dispatch_model(pipe.unet, device_map=device_map)
 ```

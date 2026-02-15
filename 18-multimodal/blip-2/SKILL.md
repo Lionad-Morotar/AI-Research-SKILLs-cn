@@ -1,6 +1,6 @@
 ---
 name: blip-2-vision-language
-description: Vision-language pre-training framework bridging frozen image encoders and LLMs. Use when you need image captioning, visual question answering, image-text retrieval, or multimodal chat with state-of-the-art zero-shot performance.
+description: 视觉-语言预训练框架，连接冻结的图像编码器和大语言模型。当需要图像描述、视觉问答、图文检索或具有最先进零样本性能的多模态对话时使用。
 version: 1.0.0
 author: Orchestra Research
 license: MIT
@@ -8,55 +8,55 @@ tags: [Multimodal, Vision-Language, Image Captioning, VQA, Zero-Shot]
 dependencies: [transformers>=4.30.0, torch>=1.10.0, Pillow]
 ---
 
-# BLIP-2: Vision-Language Pre-training
+# BLIP-2: 视觉-语言预训练
 
-Comprehensive guide to using Salesforce's BLIP-2 for vision-language tasks with frozen image encoders and large language models.
+使用 Salesforce 的 BLIP-2 进行视觉-语言任务的全面指南，结合冻结的图像编码器和大语言模型。
 
-## When to use BLIP-2
+## 何时使用 BLIP-2
 
-**Use BLIP-2 when:**
-- Need high-quality image captioning with natural descriptions
-- Building visual question answering (VQA) systems
-- Require zero-shot image-text understanding without task-specific training
-- Want to leverage LLM reasoning for visual tasks
-- Building multimodal conversational AI
-- Need image-text retrieval or matching
+**在以下情况下使用 BLIP-2：**
+- 需要生成自然描述的高质量图像描述
+- 构建视觉问答 (VQA) 系统
+- 需要零样本图文理解，无需针对特定任务训练
+- 希望利用大语言模型推理能力处理视觉任务
+- 构建多模态对话 AI
+- 需要图文检索或匹配
 
-**Key features:**
-- **Q-Former architecture**: Lightweight query transformer bridges vision and language
-- **Frozen backbone efficiency**: No need to fine-tune large vision/language models
-- **Multiple LLM backends**: OPT (2.7B, 6.7B) and FlanT5 (XL, XXL)
-- **Zero-shot capabilities**: Strong performance without task-specific training
-- **Efficient training**: Only trains Q-Former (~188M parameters)
-- **State-of-the-art results**: Beats larger models on VQA benchmarks
+**核心特性：**
+- **Q-Former 架构**：轻量级查询 Transformer 连接视觉和语言
+- **冻结骨干网络效率**：无需微调大型视觉/语言模型
+- **多种大语言模型后端**：OPT (2.7B, 6.7B) 和 FlanT5 (XL, XXL)
+- **零样本能力**：无需针对特定任务训练即可获得出色性能
+- **高效训练**：仅训练 Q-Former（约 1.88 亿参数）
+- **最先进结果**：在 VQA 基准测试中超越更大的模型
 
-**Use alternatives instead:**
-- **LLaVA**: For instruction-following multimodal chat
-- **InstructBLIP**: For improved instruction-following (BLIP-2 successor)
-- **GPT-4V/Claude 3**: For production multimodal chat (proprietary)
-- **CLIP**: For simple image-text similarity without generation
-- **Flamingo**: For few-shot visual learning
+**使用替代方案：**
+- **LLaVA**：用于指令跟随的多模态对话
+- **InstructBLIP**：用于改进的指令跟随（BLIP-2 的继任者）
+- **GPT-4V/Claude 3**：用于生产级多模态对话（专有）
+- **CLIP**：用于简单的图文相似度计算，无需生成
+- **Flamingo**：用于少样本视觉学习
 
-## Quick start
+## 快速开始
 
-### Installation
+### 安装
 
 ```bash
-# HuggingFace Transformers (recommended)
+# HuggingFace Transformers（推荐）
 pip install transformers accelerate torch Pillow
 
-# Or LAVIS library (Salesforce official)
+# 或 LAVIS 库（Salesforce 官方）
 pip install salesforce-lavis
 ```
 
-### Basic image captioning
+### 基本图像描述
 
 ```python
 import torch
 from PIL import Image
 from transformers import Blip2Processor, Blip2ForConditionalGeneration
 
-# Load model and processor
+# 加载模型和处理器
 processor = Blip2Processor.from_pretrained("Salesforce/blip2-opt-2.7b")
 model = Blip2ForConditionalGeneration.from_pretrained(
     "Salesforce/blip2-opt-2.7b",
@@ -64,20 +64,20 @@ model = Blip2ForConditionalGeneration.from_pretrained(
     device_map="auto"
 )
 
-# Load image
+# 加载图像
 image = Image.open("photo.jpg").convert("RGB")
 
-# Generate caption
+# 生成描述
 inputs = processor(images=image, return_tensors="pt").to("cuda", torch.float16)
 generated_ids = model.generate(**inputs, max_new_tokens=50)
 caption = processor.batch_decode(generated_ids, skip_special_tokens=True)[0]
 print(caption)
 ```
 
-### Visual question answering
+### 视觉问答
 
 ```python
-# Ask a question about the image
+# 询问关于图像的问题
 question = "What color is the car in this image?"
 
 inputs = processor(images=image, text=question, return_tensors="pt").to("cuda", torch.float16)
@@ -86,14 +86,14 @@ answer = processor.batch_decode(generated_ids, skip_special_tokens=True)[0]
 print(answer)
 ```
 
-### Using LAVIS library
+### 使用 LAVIS 库
 
 ```python
 import torch
 from lavis.models import load_model_and_preprocess
 from PIL import Image
 
-# Load model
+# 加载模型
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 model, vis_processors, txt_processors = load_model_and_preprocess(
     name="blip2_opt",
@@ -102,11 +102,11 @@ model, vis_processors, txt_processors = load_model_and_preprocess(
     device=device
 )
 
-# Process image
+# 处理图像
 image = Image.open("photo.jpg").convert("RGB")
 image = vis_processors["eval"](image).unsqueeze(0).to(device)
 
-# Caption
+# 描述
 caption = model.generate({"image": image})
 print(caption)
 
@@ -116,9 +116,9 @@ answer = model.generate({"image": image, "prompt": question})
 print(answer)
 ```
 
-## Core concepts
+## 核心概念
 
-### Architecture overview
+### 架构概览
 
 ```
 BLIP-2 Architecture:
@@ -143,33 +143,33 @@ BLIP-2 Architecture:
 └─────────────────────────────────────────────────────────────┘
 ```
 
-### Model variants
+### 模型变体
 
 | Model | LLM Backend | Size | Use Case |
 |-------|-------------|------|----------|
-| `blip2-opt-2.7b` | OPT-2.7B | ~4GB | General captioning, VQA |
-| `blip2-opt-6.7b` | OPT-6.7B | ~8GB | Better reasoning |
-| `blip2-flan-t5-xl` | FlanT5-XL | ~5GB | Instruction following |
-| `blip2-flan-t5-xxl` | FlanT5-XXL | ~13GB | Best quality |
+| `blip2-opt-2.7b` | OPT-2.7B | ~4GB | 通用图像描述、VQA |
+| `blip2-opt-6.7b` | OPT-6.7B | ~8GB | 更好的推理能力 |
+| `blip2-flan-t5-xl` | FlanT5-XL | ~5GB | 指令跟随 |
+| `blip2-flan-t5-xxl` | FlanT5-XXL | ~13GB | 最佳质量 |
 
-### Q-Former components
+### Q-Former 组件
 
 | Component | Description | Parameters |
 |-----------|-------------|------------|
-| Learned queries | Fixed set of learnable embeddings | 32 × 768 |
-| Image transformer | Cross-attention to vision features | ~108M |
-| Text transformer | Self-attention for text | ~108M |
-| Linear projection | Maps to LLM dimension | Varies |
+| Learned queries | 固定的一组可学习嵌入 | 32 × 768 |
+| Image transformer | 对视觉特征的交叉注意力 | ~108M |
+| Text transformer | 文本的自注意力 | ~108M |
+| Linear projection | 映射到大语言模型维度 | 可变 |
 
-## Advanced usage
+## 高级用法
 
-### Batch processing
+### 批处理
 
 ```python
 from PIL import Image
 import torch
 
-# Load multiple images
+# 加载多张图像
 images = [Image.open(f"image_{i}.jpg").convert("RGB") for i in range(4)]
 questions = [
     "What is shown in this image?",
@@ -178,7 +178,7 @@ questions = [
     "Is there a person in this image?"
 ]
 
-# Process batch
+# 批处理
 inputs = processor(
     images=images,
     text=questions,
@@ -186,7 +186,7 @@ inputs = processor(
     padding=True
 ).to("cuda", torch.float16)
 
-# Generate
+# 生成
 generated_ids = model.generate(**inputs, max_new_tokens=50)
 answers = processor.batch_decode(generated_ids, skip_special_tokens=True)
 
@@ -194,22 +194,22 @@ for q, a in zip(questions, answers):
     print(f"Q: {q}\nA: {a}\n")
 ```
 
-### Controlling generation
+### 控制生成
 
 ```python
-# Control generation parameters
+# 控制生成参数
 generated_ids = model.generate(
     **inputs,
     max_new_tokens=100,
     min_length=20,
-    num_beams=5,              # Beam search
-    no_repeat_ngram_size=2,   # Avoid repetition
-    top_p=0.9,                # Nucleus sampling
-    temperature=0.7,          # Creativity
-    do_sample=True,           # Enable sampling
+    num_beams=5,              # 束搜索
+    no_repeat_ngram_size=2,   # 避免重复
+    top_p=0.9,                # 核采样
+    temperature=0.7,          # 创造性
+    do_sample=True,           # 启用采样
 )
 
-# For deterministic output
+# 确定性输出
 generated_ids = model.generate(
     **inputs,
     max_new_tokens=50,
@@ -218,10 +218,10 @@ generated_ids = model.generate(
 )
 ```
 
-### Memory optimization
+### 内存优化
 
 ```python
-# 8-bit quantization
+# 8 位量化
 from transformers import BitsAndBytesConfig
 
 quantization_config = BitsAndBytesConfig(load_in_8bit=True)
@@ -232,7 +232,7 @@ model = Blip2ForConditionalGeneration.from_pretrained(
     device_map="auto"
 )
 
-# 4-bit quantization (more aggressive)
+# 4 位量化（更激进）
 quantization_config = BitsAndBytesConfig(
     load_in_4bit=True,
     bnb_4bit_compute_dtype=torch.float16
@@ -245,10 +245,10 @@ model = Blip2ForConditionalGeneration.from_pretrained(
 )
 ```
 
-### Image-text matching
+### 图文匹配
 
 ```python
-# Using LAVIS for ITM (Image-Text Matching)
+# 使用 LAVIS 进行 ITM（图文匹配）
 from lavis.models import load_model_and_preprocess
 
 model, vis_processors, txt_processors = load_model_and_preprocess(
@@ -261,16 +261,16 @@ model, vis_processors, txt_processors = load_model_and_preprocess(
 image = vis_processors["eval"](raw_image).unsqueeze(0).to(device)
 text = txt_processors["eval"]("a dog sitting on grass")
 
-# Get matching score
+# 获取匹配分数
 itm_output = model({"image": image, "text_input": text}, match_head="itm")
 itm_scores = torch.nn.functional.softmax(itm_output, dim=1)
 print(f"Match probability: {itm_scores[:, 1].item():.3f}")
 ```
 
-### Feature extraction
+### 特征提取
 
 ```python
-# Extract image features with Q-Former
+# 使用 Q-Former 提取图像特征
 from lavis.models import load_model_and_preprocess
 
 model, vis_processors, _ = load_model_and_preprocess(
@@ -282,15 +282,15 @@ model, vis_processors, _ = load_model_and_preprocess(
 
 image = vis_processors["eval"](raw_image).unsqueeze(0).to(device)
 
-# Get features
+# 获取特征
 features = model.extract_features({"image": image}, mode="image")
 image_embeds = features.image_embeds  # Shape: [1, 32, 768]
 image_features = features.image_embeds_proj  # Projected for matching
 ```
 
-## Common workflows
+## 常用工作流
 
-### Workflow 1: Image captioning pipeline
+### 工作流 1：图像描述流水线
 
 ```python
 import torch
@@ -343,24 +343,24 @@ class ImageCaptioner:
         generated_ids = self.model.generate(**inputs, max_new_tokens=50)
         return self.processor.batch_decode(generated_ids, skip_special_tokens=True)
 
-# Usage
+# 使用示例
 captioner = ImageCaptioner()
 
-# Single image
+# 单张图像
 caption = captioner.caption("photo.jpg")
 print(f"Caption: {caption}")
 
-# With prompt for style
+# 带提示词的风格描述
 caption = captioner.caption("photo.jpg", "a detailed description of")
 print(f"Detailed: {caption}")
 
-# Batch processing
+# 批处理
 captions = captioner.caption_batch(["img1.jpg", "img2.jpg", "img3.jpg"])
 for i, cap in enumerate(captions):
     print(f"Image {i+1}: {cap}")
 ```
 
-### Workflow 2: Visual Q&A system
+### 工作流 2：视觉问答系统
 
 ```python
 class VisualQA:
@@ -375,15 +375,15 @@ class VisualQA:
         self.current_inputs = None
 
     def set_image(self, image_path: str):
-        """Load image for multiple questions."""
+        """加载图像用于多个问题。"""
         self.current_image = Image.open(image_path).convert("RGB")
 
     def ask(self, question: str) -> str:
-        """Ask a question about the current image."""
+        """询问关于当前图像的问题。"""
         if self.current_image is None:
             raise ValueError("No image set. Call set_image() first.")
 
-        # Format question for FlanT5
+        # 为 FlanT5 格式化问题
         prompt = f"Question: {question} Answer:"
 
         inputs = self.processor(
@@ -401,19 +401,19 @@ class VisualQA:
         return self.processor.decode(generated_ids[0], skip_special_tokens=True)
 
     def ask_multiple(self, questions: list) -> dict:
-        """Ask multiple questions about current image."""
+        """针对当前图像询问多个问题。"""
         return {q: self.ask(q) for q in questions}
 
-# Usage
+# 使用示例
 vqa = VisualQA()
 vqa.set_image("scene.jpg")
 
-# Ask questions
+# 提问
 print(vqa.ask("What objects are in this image?"))
 print(vqa.ask("What is the weather like?"))
 print(vqa.ask("How many people are there?"))
 
-# Batch questions
+# 批量提问
 results = vqa.ask_multiple([
     "What is the main subject?",
     "What colors are dominant?",
@@ -421,7 +421,7 @@ results = vqa.ask_multiple([
 ])
 ```
 
-### Workflow 3: Image search/retrieval
+### 工作流 3：图像搜索/检索
 
 ```python
 import torch
@@ -442,7 +442,7 @@ class ImageSearchEngine:
         self.image_paths = []
 
     def index_images(self, image_paths: list):
-        """Build index from images."""
+        """从图像构建索引。"""
         self.image_paths = image_paths
 
         for path in image_paths:
@@ -451,7 +451,7 @@ class ImageSearchEngine:
 
             with torch.no_grad():
                 features = self.model.extract_features({"image": image}, mode="image")
-                # Use projected features for matching
+                # 使用投影特征进行匹配
                 self.image_features.append(
                     features.image_embeds_proj.mean(dim=1).cpu().numpy()
                 )
@@ -459,8 +459,8 @@ class ImageSearchEngine:
         self.image_features = np.vstack(self.image_features)
 
     def search(self, query: str, top_k: int = 5) -> list:
-        """Search images by text query."""
-        # Get text features
+        """通过文本查询搜索图像。"""
+        # 获取文本特征
         text = self.txt_processors["eval"](query)
         text_input = {"text_input": [text]}
 
@@ -468,51 +468,51 @@ class ImageSearchEngine:
             text_features = self.model.extract_features(text_input, mode="text")
             text_embeds = text_features.text_embeds_proj[:, 0].cpu().numpy()
 
-        # Compute similarities
+        # 计算相似度
         similarities = np.dot(self.image_features, text_embeds.T).squeeze()
         top_indices = np.argsort(similarities)[::-1][:top_k]
 
         return [(self.image_paths[i], similarities[i]) for i in top_indices]
 
-# Usage
+# 使用示例
 engine = ImageSearchEngine()
 engine.index_images(["img1.jpg", "img2.jpg", "img3.jpg", ...])
 
-# Search
+# 搜索
 results = engine.search("a sunset over the ocean", top_k=5)
 for path, score in results:
     print(f"{path}: {score:.3f}")
 ```
 
-## Output format
+## 输出格式
 
-### Generation output
+### 生成输出
 
 ```python
-# Direct generation returns token IDs
+# 直接生成返回 token IDs
 generated_ids = model.generate(**inputs, max_new_tokens=50)
 # Shape: [batch_size, sequence_length]
 
-# Decode to text
+# 解码为文本
 text = processor.batch_decode(generated_ids, skip_special_tokens=True)
 # Returns: list of strings
 ```
 
-### Feature extraction output
+### 特征提取输出
 
 ```python
-# Q-Former outputs
+# Q-Former 输出
 features = model.extract_features({"image": image}, mode="image")
 
-features.image_embeds          # [B, 32, 768] - Q-Former outputs
-features.image_embeds_proj     # [B, 32, 256] - Projected for matching
-features.text_embeds          # [B, seq_len, 768] - Text features
-features.text_embeds_proj     # [B, 256] - Projected text (CLS)
+features.image_embeds          # [B, 32, 768] - Q-Former 输出
+features.image_embeds_proj     # [B, 32, 256] - 投影用于匹配
+features.text_embeds          # [B, seq_len, 768] - 文本特征
+features.text_embeds_proj     # [B, 256] - 投影文本 (CLS)
 ```
 
-## Performance optimization
+## 性能优化
 
-### GPU memory requirements
+### GPU 内存需求
 
 | Model | FP16 VRAM | INT8 VRAM | INT4 VRAM |
 |-------|-----------|-----------|-----------|
@@ -521,44 +521,44 @@ features.text_embeds_proj     # [B, 256] - Projected text (CLS)
 | blip2-flan-t5-xl | ~10GB | ~6GB | ~4GB |
 | blip2-flan-t5-xxl | ~26GB | ~14GB | ~8GB |
 
-### Speed optimization
+### 速度优化
 
 ```python
-# Use Flash Attention if available
+# 使用 Flash Attention（如果可用）
 model = Blip2ForConditionalGeneration.from_pretrained(
     "Salesforce/blip2-opt-2.7b",
     torch_dtype=torch.float16,
-    attn_implementation="flash_attention_2",  # Requires flash-attn
+    attn_implementation="flash_attention_2",  # 需要 flash-attn
     device_map="auto"
 )
 
-# Compile model (PyTorch 2.0+)
+# 编译模型（PyTorch 2.0+）
 model = torch.compile(model)
 
-# Use smaller images (if quality allows)
+# 使用较小的图像（如果质量允许）
 processor = Blip2Processor.from_pretrained("Salesforce/blip2-opt-2.7b")
-# Default is 224x224, which is optimal
+# 默认为 224x224，这是最优的
 ```
 
-## Common issues
+## 常见问题
 
 | Issue | Solution |
 |-------|----------|
-| CUDA OOM | Use INT8/INT4 quantization, smaller model |
-| Slow generation | Use greedy decoding, reduce max_new_tokens |
-| Poor captions | Try FlanT5 variant, use prompts |
-| Hallucinations | Lower temperature, use beam search |
-| Wrong answers | Rephrase question, provide context |
+| CUDA OOM | 使用 INT8/INT4 量化，选择较小的模型 |
+| 生成速度慢 | 使用贪婪解码，减少 max_new_tokens |
+| 描述质量差 | 尝试 FlanT5 变体，使用提示词 |
+| 幻觉问题 | 降低 temperature，使用束搜索 |
+| 回答错误 | 重新表述问题，提供更多上下文 |
 
-## References
+## 参考资料
 
-- **[Advanced Usage](references/advanced-usage.md)** - Fine-tuning, integration, deployment
-- **[Troubleshooting](references/troubleshooting.md)** - Common issues and solutions
+- **[高级用法](references/advanced-usage.md)** - 微调、集成、部署
+- **[故障排除](references/troubleshooting.md)** - 常见问题和解决方案
 
-## Resources
+## 资源
 
-- **Paper**: https://arxiv.org/abs/2301.12597
+- **论文**: https://arxiv.org/abs/2301.12597
 - **GitHub (LAVIS)**: https://github.com/salesforce/LAVIS
 - **HuggingFace**: https://huggingface.co/Salesforce/blip2-opt-2.7b
-- **Demo**: https://huggingface.co/spaces/Salesforce/BLIP2
-- **InstructBLIP**: https://arxiv.org/abs/2305.06500 (successor)
+- **演示**: https://huggingface.co/spaces/Salesforce/BLIP2
+- **InstructBLIP**: https://arxiv.org/abs/2305.06500（继任者）

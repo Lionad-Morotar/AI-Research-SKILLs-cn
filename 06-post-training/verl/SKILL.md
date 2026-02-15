@@ -1,6 +1,6 @@
 ---
 name: verl-rl-training
-description: Provides guidance for training LLMs with reinforcement learning using verl (Volcano Engine RL). Use when implementing RLHF, GRPO, PPO, or other RL algorithms for LLM post-training at scale with flexible infrastructure backends.
+description: 提供使用 verl（火山引擎 RL）进行大语言模型强化学习训练的指导。适用于在灵活的基础设施后端上实现 RLHF、GRPO、PPO 或其他大语言模型后训练强化学习算法的大规模训练场景。
 version: 1.0.0
 author: Orchestra Research
 license: MIT
@@ -8,47 +8,47 @@ tags: [Reinforcement Learning, RLHF, GRPO, PPO, Post-Training, Distributed Train
 dependencies: [verl>=0.3.0, torch>=2.0.0, ray>=2.41.0, vllm>=0.8.2, transformers>=4.40.0]
 ---
 
-# verl: Volcano Engine Reinforcement Learning for LLMs
+# verl：火山引擎大语言模型强化学习
 
-verl is a flexible, efficient, and production-ready RL training library for large language models from ByteDance's Seed team. It implements the HybridFlow framework (EuroSys 2025) and powers models like Doubao-1.5-pro achieving O1-level performance on math benchmarks.
+verl 是字节跳动 Seed 团队开发的一个灵活、高效且生产就绪的大语言模型强化学习训练库。它实现了 HybridFlow 框架（EuroSys 2025），并支撑了 Doubao-1.5-pro 等模型在数学基准测试中达到 O1 级别性能。
 
-## When to Use verl
+## 何时使用 verl
 
-**Choose verl when you need:**
-- Production-ready RL training at scale (tested up to 671B parameters)
-- Flexibility to swap backends (FSDP ↔ Megatron-LM ↔ vLLM ↔ SGLang)
-- Support for multiple RL algorithms (PPO, GRPO, RLOO, REINFORCE++, DAPO)
-- Multi-turn rollout with tool calling for agentic workflows
-- Vision-language model RL training
+**在以下场景选择 verl：**
+- 大规模生产级强化学习训练（已测试至 671B 参数）
+- 需要灵活切换后端（FSDP ↔ Megatron-LM ↔ vLLM ↔ SGLang）
+- 支持多种强化学习算法（PPO、GRPO、RLOO、REINFORCE++、DAPO）
+- 支持工具调用的多轮 rollout，适用于智能体工作流
+- 视觉语言模型强化学习训练
 
-**Consider alternatives when:**
-- You need Megatron-native training → use **slime** or **miles**
-- You want PyTorch-native abstractions with Monarch → use **torchforge**
-- You only need simple SFT/DPO → use **TRL** or **Axolotl**
+**在以下场景考虑替代方案：**
+- 需要 Megatron 原生训练 → 使用 **slime** 或 **miles**
+- 需要带有 Monarch 的 PyTorch 原生抽象 → 使用 **torchforge**
+- 只需要简单的 SFT/DPO → 使用 **TRL** 或 **Axolotl**
 
-## Key Features
+## 核心特性
 
-- **Training backends**: FSDP, FSDP2, Megatron-LM
-- **Rollout engines**: vLLM, SGLang, HuggingFace Transformers
-- **Algorithms**: PPO, GRPO, DAPO, RLOO, ReMax, REINFORCE++, SPIN, SPPO
-- **Models**: Qwen-3, Llama-3.1, DeepSeek, Gemma-2 (0.5B to 671B)
-- **Advanced**: LoRA RL, sequence parallelism, expert parallelism, multi-turn tools
+- **训练后端**：FSDP、FSDP2、Megatron-LM
+- **Rollout 引擎**：vLLM、SGLang、HuggingFace Transformers
+- **算法**：PPO、GRPO、DAPO、RLOO、ReMax、REINFORCE++、SPIN、SPPO
+- **模型**：Qwen-3、Llama-3.1、DeepSeek、Gemma-2（0.5B 到 671B）
+- **高级功能**：LoRA RL、序列并行、专家并行、多轮工具
 
-## Installation
+## 安装
 
 ```bash
-# Option 1: pip install
-pip install verl[vllm]  # or verl[sglang] for SGLang backend
+# 方式 1：pip 安装
+pip install verl[vllm]  # 或 verl[sglang] 用于 SGLang 后端
 
-# Option 2: Docker (recommended for production)
+# 方式 2：Docker（生产环境推荐）
 docker pull verlai/verl:vllm011.latest
 
-# Option 3: From source
+# 方式 3：从源码安装
 git clone https://github.com/volcengine/verl.git
 cd verl && pip install -e .[vllm,math]
 ```
 
-## Quick Start: GRPO Training
+## 快速开始：GRPO 训练
 
 ```bash
 python3 -m verl.trainer.main_ppo \
@@ -60,52 +60,52 @@ python3 -m verl.trainer.main_ppo \
     trainer.n_gpus_per_node=8
 ```
 
-## Core Architecture
+## 核心架构
 
-verl uses a **HybridFlow** programming model separating control flow from computation:
+verl 使用 **HybridFlow** 编程模型，将控制流与计算分离：
 
 ```
 ┌─────────────────────────────────────────────────────────┐
-│ Single-Process Controller (Ray)                         │
-│ - Orchestrates: rollout → reward → train → sync        │
+│ 单进程控制器 (Ray)                                       │
+│ - 编排：rollout → reward → train → sync                 │
 └─────────────────────┬───────────────────────────────────┘
                       │
 ┌─────────────────────▼───────────────────────────────────┐
-│ Multi-Process Workers                                   │
-│ ├── ActorRolloutRefWorker (policy + generation)        │
-│ ├── CriticWorker (value estimation, PPO only)          │
-│ └── RewardManager (model-based or rule-based rewards)  │
+│ 多进程 Worker                                           │
+│ ├── ActorRolloutRefWorker（策略 + 生成）                │
+│ ├── CriticWorker（价值估计，仅 PPO）                    │
+│ └── RewardManager（基于模型或基于规则的奖励）           │
 └─────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## Workflow 1: Math Reasoning with GRPO
+## 工作流 1：使用 GRPO 进行数学推理
 
-Use this workflow for training reasoning models on math tasks like GSM8K or MATH.
+此工作流用于在 GSM8K 或 MATH 等数学任务上训练推理模型。
 
-### Prerequisites Checklist
-- [ ] GPU cluster with 8+ GPUs (H100 recommended)
-- [ ] Dataset in parquet format with `prompt` and `reward_model` columns
-- [ ] Base model from HuggingFace Hub
+### 前置条件检查清单
+- [ ] 拥有 8+ GPU 的集群（推荐 H100）
+- [ ] 包含 `prompt` 和 `reward_model` 列的 parquet 格式数据集
+- [ ] 来自 HuggingFace Hub 的基础模型
 
-### Step 1: Prepare Dataset
+### 步骤 1：准备数据集
 
 ```python
 import pandas as pd
 
 data = [
     {
-        "prompt": [{"role": "user", "content": "What is 15 + 27?"}],
+        "prompt": [{"role": "user", "content": "15 + 27 等于多少？"}],
         "reward_model": {"ground_truth": "42"}
     },
-    # ... more examples
+    # ... 更多示例
 ]
 df = pd.DataFrame(data)
 df.to_parquet("train.parquet")
 ```
 
-### Step 2: Define Reward Function
+### 步骤 2：定义奖励函数
 
 ```python
 # reward_function.py
@@ -114,7 +114,7 @@ import re
 def compute_reward(responses, ground_truths):
     rewards = []
     for response, gt in zip(responses, ground_truths):
-        # Extract answer from response
+        # 从响应中提取答案
         match = re.search(r'\\boxed{([^}]+)}', response)
         if match and match.group(1).strip() == gt.strip():
             rewards.append(1.0)
@@ -123,7 +123,7 @@ def compute_reward(responses, ground_truths):
     return rewards
 ```
 
-### Step 3: Create Training Config
+### 步骤 3：创建训练配置
 
 ```yaml
 # config/grpo_math.yaml
@@ -148,7 +148,7 @@ actor_rollout_ref:
     ppo_mini_batch_size: 64
   rollout:
     name: vllm
-    n: 8  # samples per prompt
+    n: 8  # 每个 prompt 的采样数
     temperature: 0.7
     top_p: 0.95
 
@@ -158,7 +158,7 @@ trainer:
   save_freq: 100
 ```
 
-### Step 4: Launch Training
+### 步骤 4：启动训练
 
 ```bash
 python3 -m verl.trainer.main_ppo \
@@ -167,43 +167,43 @@ python3 -m verl.trainer.main_ppo \
     trainer.experiment_name=grpo_math_qwen7b
 ```
 
-### Step 5: Monitor and Validate
-- [ ] Check WandB/TensorBoard for loss curves
-- [ ] Verify reward is increasing over steps
-- [ ] Run evaluation on held-out test set
+### 步骤 5：监控和验证
+- [ ] 检查 WandB/TensorBoard 的损失曲线
+- [ ] 验证奖励是否随步数增加
+- [ ] 在留出的测试集上运行评估
 
 ---
 
-## Workflow 2: PPO with Critic Model
+## 工作流 2：使用 Critic 模型的 PPO
 
-Use this workflow when you need value-based advantage estimation (GAE).
+当需要基于价值的优势估计（GAE）时使用此工作流。
 
-### Key Differences from GRPO
-- Requires separate critic model
-- Uses Generalized Advantage Estimation (GAE)
-- Better for tasks with dense rewards
+### 与 GRPO 的主要区别
+- 需要独立的 critic 模型
+- 使用广义优势估计（GAE）
+- 更适合密集奖励任务
 
-### Configuration
+### 配置
 
 ```yaml
 algorithm:
-  adv_estimator: gae  # Use GAE instead of GRPO
+  adv_estimator: gae  # 使用 GAE 而非 GRPO
   gamma: 0.99
   lam: 0.95
 
 critic:
   model:
-    path: Qwen/Qwen2.5-7B-Instruct  # Can be same or different from actor
+    path: Qwen/Qwen2.5-7B-Instruct  # 可以与 actor 相同或不同
   ppo_mini_batch_size: 64
 
 actor_rollout_ref:
   actor:
     use_kl_loss: true
     kl_loss_coef: 0.02
-    clip_ratio: 0.2  # PPO clipping
+    clip_ratio: 0.2  # PPO 裁剪
 ```
 
-### Launch with Critic
+### 使用 Critic 启动
 
 ```bash
 python3 -m verl.trainer.main_ppo \
@@ -214,16 +214,16 @@ python3 -m verl.trainer.main_ppo \
 
 ---
 
-## Workflow 3: Large-Scale Training with Megatron
+## 工作流 3：使用 Megatron 进行大规模训练
 
-Use this workflow for models >70B parameters or when you need expert parallelism.
+此工作流适用于参数量 >70B 的模型或需要专家并行的场景。
 
-### Prerequisites
-- [ ] Install Megatron-LM bridge: `pip install mbridge`
-- [ ] Convert model to Megatron format
-- [ ] Multi-node cluster with NVLink/InfiniBand
+### 前置条件
+- [ ] 安装 Megatron-LM 桥接：`pip install mbridge`
+- [ ] 将模型转换为 Megatron 格式
+- [ ] 拥有 NVLink/InfiniBand 的多节点集群
 
-### Configuration for 70B+ Models
+### 70B+ 模型配置
 
 ```yaml
 actor_rollout_ref:
@@ -239,16 +239,16 @@ actor_rollout_ref:
     tensor_parallel_size: 8
 ```
 
-### Launch Multi-Node
+### 启动多节点训练
 
 ```bash
-# On head node
+# 在头节点上
 ray start --head --port=6379
 
-# On worker nodes
+# 在工作节点上
 ray start --address='head_ip:6379'
 
-# Launch training
+# 启动训练
 python3 -m verl.trainer.main_ppo \
     trainer.nnodes=4 \
     trainer.n_gpus_per_node=8
@@ -256,107 +256,107 @@ python3 -m verl.trainer.main_ppo \
 
 ---
 
-## Configuration Reference
+## 配置参考
 
-### Algorithm Selection
+### 算法选择
 
-| Algorithm | `adv_estimator` | Use Case |
+| 算法 | `adv_estimator` | 使用场景 |
 |-----------|-----------------|----------|
-| GRPO | `grpo` | Critic-free, math/reasoning |
-| PPO/GAE | `gae` | Dense rewards, value estimation |
-| REINFORCE++ | `reinforce_plus_plus` | Variance reduction |
-| RLOO | `rloo` | Leave-one-out baseline |
-| ReMax | `remax` | Maximum reward baseline |
-| OPO | `opo` | Optimal policy optimization |
+| GRPO | `grpo` | 无 Critic，数学/推理 |
+| PPO/GAE | `gae` | 密集奖励，价值估计 |
+| REINFORCE++ | `reinforce_plus_plus` | 方差缩减 |
+| RLOO | `rloo` | 留一基线 |
+| ReMax | `remax` | 最大奖励基线 |
+| OPO | `opo` | 最优策略优化 |
 
-### Key Parameters
+### 关键参数
 
 ```yaml
-# Rollout parameters
-actor_rollout_ref.rollout.n: 8              # Samples per prompt
-actor_rollout_ref.rollout.temperature: 0.7  # Sampling temperature
-actor_rollout_ref.rollout.top_p: 0.95       # Nucleus sampling
+# Rollout 参数
+actor_rollout_ref.rollout.n: 8              # 每个 prompt 的采样数
+actor_rollout_ref.rollout.temperature: 0.7  # 采样温度
+actor_rollout_ref.rollout.top_p: 0.95       # 核采样
 
-# Training parameters
-actor_rollout_ref.actor.lr: 1e-6            # Learning rate
+# 训练参数
+actor_rollout_ref.actor.lr: 1e-6            # 学习率
 actor_rollout_ref.actor.ppo_mini_batch_size: 64
-actor_rollout_ref.actor.clip_ratio: 0.2     # PPO clip range
+actor_rollout_ref.actor.clip_ratio: 0.2     # PPO 裁剪范围
 
-# KL control
+# KL 控制
 actor_rollout_ref.actor.use_kl_loss: true
 actor_rollout_ref.actor.kl_loss_coef: 0.001
-algorithm.kl_ctrl.target_kl: 0.1            # For adaptive KL control
+algorithm.kl_ctrl.target_kl: 0.1            # 用于自适应 KL 控制
 ```
 
 ---
 
-## Common Issues and Solutions
+## 常见问题与解决方案
 
-### Issue: OOM During Rollout
+### 问题：Rollout 期间 OOM
 
-**Symptoms**: CUDA out of memory during generation phase
+**症状**：生成阶段 CUDA 内存不足
 
-**Solutions**:
+**解决方案**：
 ```yaml
-# Reduce batch size
+# 减小批次大小
 actor_rollout_ref.rollout.log_prob_micro_batch_size: 4
 
-# Enable gradient checkpointing
+# 启用梯度检查点
 actor_rollout_ref.model.enable_gradient_checkpointing: true
 
-# Use FSDP2 with CPU offloading
+# 使用 FSDP2 配合 CPU 卸载
 actor_rollout_ref.actor.strategy: fsdp2
 actor_rollout_ref.actor.fsdp_config.offload_policy: true
 ```
 
-### Issue: Training Instability
+### 问题：训练不稳定
 
-**Symptoms**: Loss spikes, reward collapse
+**症状**：损失尖峰、奖励崩溃
 
-**Solutions**:
+**解决方案**：
 ```yaml
-# Reduce learning rate
+# 降低学习率
 actor_rollout_ref.actor.lr: 5e-7
 
-# Increase KL penalty
+# 增加 KL 惩罚
 actor_rollout_ref.actor.kl_loss_coef: 0.01
 
-# Enable gradient clipping
+# 启用梯度裁剪
 actor_rollout_ref.actor.max_grad_norm: 1.0
 ```
 
-### Issue: Slow Weight Sync
+### 问题：权重同步缓慢
 
-**Symptoms**: Long pauses between rollout and training
+**症状**：rollout 和训练之间长时间暂停
 
-**Solutions**:
+**解决方案**：
 ```bash
-# Use FSDP2 for faster resharding
+# 使用 FSDP2 进行更快的重分片
 actor_rollout_ref.actor.strategy=fsdp2
 
-# Enable async weight transfer
+# 启用异步权重传输
 trainer.async_weight_update=true
 ```
 
-### Issue: vLLM Version Mismatch
+### 问题：vLLM 版本不匹配
 
-**Symptoms**: Import errors or generation failures
+**症状**：导入错误或生成失败
 
-**Solution**: Use compatible versions:
+**解决方案**：使用兼容版本：
 ```bash
 pip install vllm>=0.8.5,<=0.12.0
-# Avoid vLLM 0.7.x (known bugs)
+# 避免 vLLM 0.7.x（已知存在 bug）
 ```
 
 ---
 
-## Advanced Topics
+## 高级主题
 
-### Multi-Turn Tool Calling
+### 多轮工具调用
 
-See [references/multi-turn.md](references/multi-turn.md) for agentic workflows with tool use.
+有关带有工具使用的智能体工作流，请参阅 [references/multi-turn.md](references/multi-turn.md)。
 
-### Vision-Language Models
+### 视觉语言模型
 
 ```yaml
 actor_rollout_ref:
@@ -367,7 +367,7 @@ actor_rollout_ref:
     enable_vision: true
 ```
 
-### LoRA Training
+### LoRA 训练
 
 ```yaml
 actor_rollout_ref:
@@ -381,11 +381,11 @@ actor_rollout_ref:
 
 ---
 
-## Resources
+## 资源
 
-- **Documentation**: https://verl.readthedocs.io/
-- **Paper**: https://arxiv.org/abs/2409.19256
-- **GitHub**: https://github.com/volcengine/verl
-- **Recipes**: https://github.com/verl-project/verl-recipe (DAPO, GSPO, etc.)
-- **Community**: Slack at verl-project
+- **文档**：https://verl.readthedocs.io/
+- **论文**：https://arxiv.org/abs/2409.19256
+- **GitHub**：https://github.com/volcengine/verl
+- **配方**：https://github.com/verl-project/verl-recipe（DAPO、GSPO 等）
+- **社区**：verl-project Slack
 

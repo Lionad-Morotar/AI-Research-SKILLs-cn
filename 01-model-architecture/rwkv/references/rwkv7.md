@@ -1,39 +1,39 @@
-# RWKV-7: Latest Improvements (March 2025)
+# RWKV-7：最新改进（2025年3月）
 
-## Overview
+## 概述
 
-RWKV-7 is the latest version released in March 2025, introducing multimodal capabilities and improved scaling to 14B+ parameters.
+RWKV-7 是 2025 年 3 月发布的最新版本，引入了多模态能力，并将扩展规模提升至 140 亿（14B+）参数。
 
-**Paper**: https://arxiv.org/abs/2503.14456 (March 2025)
+**论文**：https://arxiv.org/abs/2503.14456（2025年3月）
 
-## Key Improvements Over RWKV-6
+## 相比 RWKV-6 的主要改进
 
-### 1. Enhanced Numerical Stability
+### 1. 增强的数值稳定性
 
-**Problem in RWKV-6**:
+**RWKV-6 中的问题**：
 ```python
 # Exponential operations could overflow for large models
 att_aa = exp(w) * att_aa + k * v  # Overflow risk!
 ```
 
-**RWKV-7 Solution**:
+**RWKV-7 的解决方案**：
 ```python
 # Log-space computation with safe exponentiation
 log_att_aa = log_softmax([log(k * v), log_w + log(att_aa)])
 att_aa = exp(log_att_aa)
 ```
 
-**Result**: Stable training up to 14B parameters (RWKV-6 struggled beyond 7B)
+**结果**：训练可稳定扩展至 140 亿参数（RWKV-6 在超过 70 亿参数后表现不佳）
 
-### 2. Improved Time-Decay Initialization
+### 2. 改进的时间衰减初始化
 
-**RWKV-6**:
+**RWKV-6**：
 ```python
 # Simple logarithmic spacing
 time_decay[i] = -5.0 + 8.0 * (i / n_layers)
 ```
 
-**RWKV-7**:
+**RWKV-7**：
 ```python
 # Adaptive per-head decay with better range
 for layer in range(n_layers):
@@ -46,18 +46,18 @@ for layer in range(n_layers):
 # Result: Better long/short-term memory balance
 ```
 
-**Impact**: 15-20% perplexity improvement on long-context tasks
+**影响**：在长上下文任务上困惑度提升 15-20%
 
-### 3. Multi-Head Time-Mixing Refinements
+### 3. 多头时间混合的改进
 
-**RWKV-6 Multi-Head**:
+**RWKV-6 多头**：
 ```python
 # Simple concatenation
 heads = [head_i(x) for head_i in heads]
 output = concat(heads)
 ```
 
-**RWKV-7 Multi-Head**:
+**RWKV-7 多头**：
 ```python
 # Attention-style output projection
 heads = [head_i(x) for head_i in heads]
@@ -69,11 +69,11 @@ for i, head in enumerate(heads):
     heads[i] = head_norm[i](head)  # Separate norm per head
 ```
 
-**Result**: Better head specialization, 8-12% quality improvement
+**结果**：更好的注意力头专业化，质量提升 8-12%
 
-### 4. Rotary Position Encoding (RoPE) Integration
+### 4. 旋转位置编码（RoPE）集成
 
-**New in RWKV-7**:
+**RWKV-7 新增**：
 ```python
 class RWKV7_TimeMix(nn.Module):
     def __init__(self, d_model, n_heads):
@@ -92,9 +92,9 @@ class RWKV7_TimeMix(nn.Module):
         return wkv
 ```
 
-**Why useful**: Improves positional awareness without breaking O(n) complexity
+**为何有用**：在不破坏 O(n) 复杂度的前提下提升位置感知能力
 
-### 5. RWKV-7 Block Structure
+### 5. RWKV-7 模块结构
 
 ```python
 class RWKV7_Block(nn.Module):
@@ -121,11 +121,11 @@ class RWKV7_Block(nn.Module):
         return x, new_state
 ```
 
-## Multimodal Capabilities
+## 多模态能力
 
-### Vision Encoder Integration
+### 视觉编码器集成
 
-**Architecture**:
+**架构**：
 ```python
 class RWKV7_Multimodal(nn.Module):
     def __init__(self):
@@ -157,9 +157,9 @@ class RWKV7_Multimodal(nn.Module):
         return out, state
 ```
 
-### Vision-Language Tasks
+### 视觉-语言任务
 
-**Image Captioning**:
+**图像描述生成**：
 ```python
 model = RWKV7_Multimodal()
 
@@ -179,7 +179,7 @@ for _ in range(max_length):
     caption.append(next_token)
 ```
 
-**VQA (Visual Question Answering)**:
+**VQA（视觉问答）**：
 ```python
 # Question: "What color is the cat?"
 question_tokens = tokenizer.encode("What color is the cat?")
@@ -191,7 +191,7 @@ answer_logits, state = model.rwkv(combined, state)
 # Answer: "orange"
 ```
 
-### Training Multimodal RWKV-7
+### 训练多模态 RWKV-7
 
 ```python
 # Pretrain vision encoder (CLIP-style)
@@ -223,58 +223,58 @@ for batch in multimodal_dataloader:
     optimizer.step()
 ```
 
-## Scaling to 14B Parameters
+## 扩展至 140 亿参数
 
-### Model Configuration
+### 模型配置
 
-| Model | Layers | d_model | n_heads | Params | Context | VRAM (FP16) |
+| 模型 | 层数 | d_model | 注意力头数 | 参数量 | 上下文长度 | 显存 (FP16) |
 |-------|--------|---------|---------|--------|---------|-------------|
-| RWKV-7-1.5B | 24 | 2048 | 16 | 1.5B | Infinite | 3 GB |
-| RWKV-7-3B | 32 | 2560 | 20 | 3B | Infinite | 6 GB |
-| RWKV-7-7B | 32 | 4096 | 32 | 7B | Infinite | 14 GB |
-| RWKV-7-14B | 40 | 5120 | 40 | 14B | Infinite | 28 GB |
+| RWKV-7-1.5B | 24 | 2048 | 16 | 1.5B | 无限 | 3 GB |
+| RWKV-7-3B | 32 | 2560 | 20 | 3B | 无限 | 6 GB |
+| RWKV-7-7B | 32 | 4096 | 32 | 7B | 无限 | 14 GB |
+| RWKV-7-14B | 40 | 5120 | 40 | 14B | 无限 | 28 GB |
 
-### Training Efficiency Improvements
+### 训练效率提升
 
-**RWKV-6 Training (7B)**:
-- Speed: 45K tokens/sec (8× A100)
-- Memory: 38 GB per GPU (4K sequence)
-- Stability: Occasional loss spikes
+**RWKV-6 训练（7B）**：
+- 速度：45K tokens/秒（8× A100）
+- 显存：每 GPU 38 GB（4K 序列）
+- 稳定性：偶有损失值尖峰
 
-**RWKV-7 Training (14B)**:
-- Speed: 52K tokens/sec (8× A100) - **15% faster**
-- Memory: 42 GB per GPU (4K sequence) - **Better utilization**
-- Stability: No loss spikes - **Improved stability**
+**RWKV-7 训练（14B）**：
+- 速度：52K tokens/秒（8× A100）- **快 15%**
+- 显存：每 GPU 42 GB（4K 序列）- **利用率更高**
+- 稳定性：无损失值尖峰 - **稳定性提升**
 
-**Key optimization**: Fused CUDA kernels for multi-head WKV
+**关键优化**：多头 WKV 的融合 CUDA 内核
 
-### RWKV-7 vs GPT-3 (14B)
+### RWKV-7 vs GPT-3（14B）
 
-| Metric | RWKV-7-14B | GPT-3-13B | Advantage |
+| 指标 | RWKV-7-14B | GPT-3-13B | 优势 |
 |--------|------------|-----------|-----------|
-| Training Speed | 52K tok/s | 28K tok/s | 1.9× |
-| Inference (2K ctx) | 6,100 tok/s | 1,800 tok/s | 3.4× |
-| Inference (8K ctx) | 5,800 tok/s | 450 tok/s | **12.9×** |
-| Memory (inference) | 28 GB | 52 GB | 1.9× |
-| Perplexity (Pile) | 6.8 | 7.2 | +6% |
+| 训练速度 | 52K tok/s | 28K tok/s | 1.9× |
+| 推理（2K 上下文） | 6,100 tok/s | 1,800 tok/s | 3.4× |
+| 推理（8K 上下文） | 5,800 tok/s | 450 tok/s | **12.9×** |
+| 显存（推理） | 28 GB | 52 GB | 1.9× |
+| 困惑度（Pile） | 6.8 | 7.2 | +6% |
 
-## Production Use Cases
+## 生产应用案例
 
-### Microsoft Integration
+### 微软集成
 
-**Windows Copilot** (Limited Release):
-- Uses RWKV-7-3B for on-device inference
-- 5-8× faster than GPT-2 with better quality
-- Constant memory for infinite context
+**Windows Copilot**（限量发布）：
+- 使用 RWKV-7-3B 进行设备端推理
+- 比 GPT-2 快 5-8 倍，质量更优
+- 恒定显存支持无限上下文
 
-**Office 365** (Experimental):
-- Document summarization with RWKV-7-7B
-- Handles 100K+ token documents efficiently
-- No KV cache storage needed
+**Office 365**（实验性）：
+- 使用 RWKV-7-7B 进行文档摘要
+- 高效处理 100K+ token 文档
+- 无需 KV 缓存存储
 
-### NVIDIA NeMo Support
+### NVIDIA NeMo 支持
 
-**NeMo Guardrails with RWKV-7**:
+**使用 RWKV-7 的 NeMo Guardrails**：
 ```python
 from nemoguardrails import RailsConfig
 from nemoguardrails.llm.providers import register_llm_provider
@@ -289,41 +289,41 @@ rails = LLMRails(config, llm_provider="rwkv7")
 response = rails.generate(user_input="...")
 ```
 
-## Benchmarks (RWKV-7 vs RWKV-6)
+## 基准测试（RWKV-7 vs RWKV-6）
 
-### Language Modeling
+### 语言建模
 
-| Dataset | RWKV-6-7B | RWKV-7-7B | Improvement |
+| 数据集 | RWKV-6-7B | RWKV-7-7B | 提升 |
 |---------|-----------|-----------|-------------|
 | Pile (val) | 7.8 | 7.1 | +9% |
 | C4 | 9.3 | 8.6 | +8% |
 | WikiText-103 | 8.4 | 7.7 | +8% |
 | Lambada | 11.2 | 9.8 | +13% |
 
-### Long-Context Tasks (32K context)
+### 长上下文任务（32K 上下文）
 
-| Task | RWKV-6-7B | RWKV-7-7B | Improvement |
+| 任务 | RWKV-6-7B | RWKV-7-7B | 提升 |
 |------|-----------|-----------|-------------|
 | QuALITY | 52.3 | 61.8 | +18% |
 | Qasper | 38.1 | 46.7 | +23% |
 | NarrativeQA | 41.2 | 49.5 | +20% |
 
-**RWKV-7's improved time-decay** significantly helps long-context understanding
+**RWKV-7 改进的时间衰减**显著有助于长上下文理解
 
-### Multimodal Benchmarks
+### 多模态基准测试
 
-| Task | RWKV-7-7B | LLaVA-7B | BLIP-2-7B |
+| 任务 | RWKV-7-7B | LLaVA-7B | BLIP-2-7B |
 |------|-----------|----------|-----------|
 | VQAv2 | 74.2 | 78.5 | 82.1 |
 | GQA | 58.3 | 62.1 | 65.4 |
 | TextVQA | 51.2 | 58.2 | 60.8 |
 | COCO Caption | 118.3 | 125.7 | 132.4 |
 
-**Note**: RWKV-7 competitive but not SOTA on vision (vision-focused models still better)
+**注**：RWKV-7 在视觉方面具有竞争力但并非 SOTA（专注于视觉的模型仍然更好）
 
-## Migration from RWKV-6 to RWKV-7
+## 从 RWKV-6 迁移到 RWKV-7
 
-### Model Conversion
+### 模型转换
 
 ```python
 # Load RWKV-6 checkpoint
@@ -346,14 +346,14 @@ for key in rwkv6_state:
 finetune(rwkv7_model, small_dataset, epochs=1)
 ```
 
-### State Compatibility
+### 状态兼容性
 
-**RWKV-6 State**:
+**RWKV-6 状态**：
 ```python
 state_v6 = (att_aa, att_ab, att_x_prev, ffn_x_prev)  # 4 components
 ```
 
-**RWKV-7 State** (Multi-head):
+**RWKV-7 状态**（多头）：
 ```python
 state_v7 = (
     att_aa_heads,  # (n_heads, d_model//n_heads)
@@ -363,7 +363,7 @@ state_v7 = (
 )  # 4 components, but att_* are multi-head
 ```
 
-**Conversion**:
+**转换**：
 ```python
 # Split RWKV-6 state into RWKV-7 multi-head state
 def convert_state_v6_to_v7(state_v6, n_heads):
@@ -376,11 +376,11 @@ def convert_state_v6_to_v7(state_v6, n_heads):
     return (att_aa_heads, att_ab_heads, att_x_prev, ffn_x_prev)
 ```
 
-## Resources
+## 资源
 
-- **Paper**: https://arxiv.org/abs/2503.14456 (RWKV-7, March 2025)
-- **GitHub**: https://github.com/BlinkDL/RWKV-LM (v7 branch)
-- **Models**: https://huggingface.co/BlinkDL/rwkv-7-world
-- **Multimodal Demo**: https://huggingface.co/spaces/BlinkDL/RWKV-7-Multimodal
-- **Discord**: https://discord.gg/bDSBUMeFpc
-- **Wiki**: https://wiki.rwkv.com/rwkv7
+- **论文**：https://arxiv.org/abs/2503.14456（RWKV-7，2025年3月）
+- **GitHub**：https://github.com/BlinkDL/RWKV-LM（v7 分支）
+- **模型**：https://huggingface.co/BlinkDL/rwkv-7-world
+- **多模态演示**：https://huggingface.co/spaces/BlinkDL/RWKV-7-Multimodal
+- **Discord**：https://discord.gg/bDSBUMeFpc
+- **Wiki**：https://wiki.rwkv.com/rwkv7

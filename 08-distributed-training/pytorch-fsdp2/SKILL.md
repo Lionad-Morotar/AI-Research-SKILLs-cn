@@ -1,6 +1,6 @@
 ---
 name: pytorch-fsdp2
-description: Adds PyTorch FSDP2 (fully_shard) to training scripts with correct init, sharding, mixed precision/offload config, and distributed checkpointing. Use when models exceed single-GPU memory or when you need DTensor-based sharding with DeviceMesh.
+description: 为训练脚本添加 PyTorch FSDP2 (fully_shard) 支持，包含正确的初始化、分片、混合精度/卸载配置以及分布式检查点。当模型超出单 GPU 内存或需要基于 DTensor 的 DeviceMesh 分片时使用。
 version: 1.0.0
 author: Orchestra Research
 license: MIT
@@ -8,215 +8,215 @@ tags: [PyTorch, FSDP2, Fully Sharded Data Parallel, Distributed Training, DTenso
 dependencies: [torch]
 ---
 
-# Skill: Use PyTorch FSDP2 (`fully_shard`) correctly in a training script
+# Skill: 在训练脚本中正确使用 PyTorch FSDP2 (`fully_shard`)
 
-This skill teaches a coding agent how to **add PyTorch FSDP2** to a training loop with correct initialization, sharding, mixed precision/offload configuration, and checkpointing.
+本 skill 教导编码智能体如何为训练循环**添加 PyTorch FSDP2**，包含正确的初始化、分片、混合精度/卸载配置以及检查点。
 
-> FSDP2 in PyTorch is exposed primarily via `torch.distributed.fsdp.fully_shard` and the `FSDPModule` methods it adds in-place to modules. See: `references/pytorch_fully_shard_api.md`, `references/pytorch_fsdp2_tutorial.md`.
-
----
-
-## When to use this skill
-
-Use FSDP2 when:
-- Your model **doesn’t fit** on one GPU (parameters + gradients + optimizer state).
-- You want an eager-mode sharding approach that is **DTensor-based per-parameter sharding** (more inspectable, simpler sharded state dicts) than FSDP1.  
-- You may later compose DP with **Tensor Parallel** using **DeviceMesh**.
-
-Avoid (or be careful) if:
-- You need strict backwards-compatible checkpoints across PyTorch versions (DCP warns against this).
-- You’re forced onto older PyTorch versions without the FSDP2 stack.
-
-## Alternatives (when FSDP2 is not the best fit)
-
-- **DistributedDataParallel (DDP)**: Use the standard data-parallel wrapper when you want classic distributed data parallel training.
-- **FullyShardedDataParallel (FSDP1)**: Use the original FSDP wrapper for parameter sharding across data-parallel workers.
-
-Reference: `references/pytorch_ddp_notes.md`, `references/pytorch_fsdp1_api.md`.
+> PyTorch 中的 FSDP2 主要通过 `torch.distributed.fsdp.fully_shard` 及其原地添加到模块上的 `FSDPModule` 方法暴露。参见：`references/pytorch_fully_shard_api.md`、`references/pytorch_fsdp2_tutorial.md`。
 
 ---
 
-## Contract the agent must follow
+## 何时使用此 skill
 
-1. **Launch with `torchrun`** and set the CUDA device per process (usually via `LOCAL_RANK`).  
-2. **Apply `fully_shard()` bottom-up**, i.e., shard submodules (e.g., Transformer blocks) before the root module.  
-3. **Call `model(input)`**, not `model.forward(input)`, so the FSDP2 hooks run (unless you explicitly `unshard()` or register the forward method).  
-4. **Create the optimizer after sharding** and make sure it is built on the **DTensor parameters** (post-`fully_shard`).  
-5. **Checkpoint using Distributed Checkpoint (DCP)** or the distributed-state-dict helpers, not naïve `torch.save(model.state_dict())` unless you deliberately gather to full tensors.
+在以下情况使用 FSDP2：
+- 你的模型**无法放入**单个 GPU（参数 + 梯度 + 优化器状态）。
+- 你想要一种基于 DTensor 的按参数分片的急切模式分片方法（比 FSDP1 更易检查、分片状态字典更简单）。
+- 你后续可能需要使用 **DeviceMesh** 将 DP 与**张量并行**组合。
 
-(Each of these rules is directly described in the official API docs/tutorial; see references.)
+在以下情况避免（或谨慎）使用：
+- 你需要跨 PyTorch 版本的严格向后兼容检查点（DCP 对此有警告）。
+- 你被迫使用没有 FSDP2 技术栈的旧版 PyTorch。
 
----
+## 替代方案（当 FSDP2 不是最佳选择时）
 
-## Step-by-step procedure
+- **DistributedDataParallel (DDP)**：当你想要经典的分布式数据并行训练时，使用标准的数据并行包装器。
+- **FullyShardedDataParallel (FSDP1)**：当你想要在数据并行工作进程间进行参数分片时，使用原始的 FSDP 包装器。
 
-### 0) Version & environment sanity
-- Prefer a recent stable PyTorch where the docs show FSDP2 and DCP updated recently.
-- Use `torchrun --nproc_per_node <gpus_per_node> ...` and ensure `RANK`, `WORLD_SIZE`, `LOCAL_RANK` are visible.
-
-Reference: `references/pytorch_fsdp2_tutorial.md` (launch commands and setup), `references/pytorch_fully_shard_api.md` (user contract).
+参考：`references/pytorch_ddp_notes.md`、`references/pytorch_fsdp1_api.md`。
 
 ---
 
-### 1) Initialize distributed and set device
-Minimal, correct pattern:
+## 智能体必须遵循的约定
+
+1. **使用 `torchrun` 启动**并为每个进程设置 CUDA 设备（通常通过 `LOCAL_RANK`）。
+2. **自底向上应用 `fully_shard()`**，即在根模块之前先分片子模块（如 Transformer 块）。
+3. **调用 `model(input)`**，而非 `model.forward(input)`，这样 FSDP2 的钩子才能运行（除非你显式调用 `unshard()` 或注册 forward 方法）。
+4. **在分片后创建优化器**，确保它基于 **DTensor 参数**构建（在 `fully_shard` 之后）。
+5. **使用分布式检查点 (DCP)** 或分布式状态字典辅助函数进行检查点，不要使用简单的 `torch.save(model.state_dict())`，除非你有意收集为完整张量。
+
+（每条规则在官方 API 文档/教程中都有直接描述；参见参考资料。）
+
+---
+
+## 分步流程
+
+### 0) 版本与环境检查
+- 优先使用文档中 FSDP2 和 DCP 最近更新的稳定版 PyTorch。
+- 使用 `torchrun --nproc_per_node <gpus_per_node> ...` 并确保 `RANK`、`WORLD_SIZE`、`LOCAL_RANK` 可见。
+
+参考：`references/pytorch_fsdp2_tutorial.md`（启动命令和设置）、`references/pytorch_fully_shard_api.md`（用户约定）。
+
+---
+
+### 1) 初始化分布式并设置设备
+最小化的正确模式：
 - `dist.init_process_group(backend="nccl")`
 - `torch.cuda.set_device(int(os.environ["LOCAL_RANK"]))`
-- Optionally create a `DeviceMesh` to describe the data-parallel group(s)
+- 可选：创建 `DeviceMesh` 来描述数据并行组
 
-Reference: `references/pytorch_device_mesh_tutorial.md` (why DeviceMesh exists & how it manages process groups).
+参考：`references/pytorch_device_mesh_tutorial.md`（DeviceMesh 存在的原因及如何管理进程组）。
 
 ---
 
-### 2) Build model on meta device (recommended for very large models)
-For big models, initialize on `meta`, apply sharding, then materialize weights on GPU:
+### 2) 在 meta 设备上构建模型（推荐用于超大模型）
+对于大模型，在 `meta` 上初始化，应用分片，然后在 GPU 上物化权重：
 - `with torch.device("meta"): model = ...`
-- apply `fully_shard(...)` on submodules, then `fully_shard(model)`
+- 在子模块上应用 `fully_shard(...)`，然后 `fully_shard(model)`
 - `model.to_empty(device="cuda")`
-- `model.reset_parameters()` (or your init routine)
+- `model.reset_parameters()`（或你的初始化例程）
 
-Reference: `references/pytorch_fsdp2_tutorial.md` (migration guide shows this flow explicitly).
-
----
-
-### 3) Apply `fully_shard()` bottom-up (wrapping policy = “apply where needed”)
-**Do not** only call `fully_shard` on the topmost module.
-
-Recommended sharding pattern for transformer-like models:
-- iterate modules, `if isinstance(m, TransformerBlock): fully_shard(m, ...)`
-- then `fully_shard(model, ...)`
-
-Why:
-- `fully_shard` forms “parameter groups” for collective efficiency and excludes params already grouped by earlier calls. Bottom-up gives better overlap and lower peak memory.
-
-Reference: `references/pytorch_fully_shard_api.md` (bottom-up requirement and why).
+参考：`references/pytorch_fsdp2_tutorial.md`（迁移指南明确展示了此流程）。
 
 ---
 
-### 4) Configure `reshard_after_forward` for memory/perf trade-offs
-Default behavior:
-- `None` means `True` for non-root modules and `False` for root modules (good default).
+### 3) 自底向上应用 `fully_shard()`（包装策略 = "按需应用"）
+**不要**只在最顶层模块上调用 `fully_shard`。
 
-Heuristics:
-- If you’re memory-bound: keep defaults or force `True` on many blocks.
-- If you’re throughput-bound and can afford memory: consider keeping unsharded params longer (root often `False`).
-- Advanced: use an `int` to reshard to a smaller mesh after forward (e.g., intra-node) if it’s a meaningful divisor.
+推荐的类 Transformer 模型分片模式：
+- 遍历模块，`if isinstance(m, TransformerBlock): fully_shard(m, ...)`
+- 然后 `fully_shard(model, ...)`
 
-Reference: `references/pytorch_fully_shard_api.md` (full semantics).
+原因：
+- `fully_shard` 形成用于集体效率的"参数组"，并排除已被早期调用分组的参数。自底向上可获得更好的重叠和更低的峰值内存。
+
+参考：`references/pytorch_fully_shard_api.md`（自底向上要求及其原因）。
 
 ---
 
-### 5) Mixed precision & offload (optional but common)
-FSDP2 uses:
+### 4) 配置 `reshard_after_forward` 以平衡内存/性能
+默认行为：
+- `None` 表示对非根模块为 `True`，对根模块为 `False`（良好的默认值）。
+
+经验法则：
+- 如果你受内存限制：保持默认或在多个块上强制设为 `True`。
+- 如果你受吞吐量限制且内存充裕：考虑让参数保持未分片更长时间（根模块通常为 `False`）。
+- 高级用法：使用 `int` 在 forward 后重新分片到更小的 mesh（如节点内），如果它是有意义的除数。
+
+参考：`references/pytorch_fully_shard_api.md`（完整语义）。
+
+---
+
+### 5) 混合精度与卸载（可选但常见）
+FSDP2 使用：
 - `mp_policy=MixedPrecisionPolicy(param_dtype=..., reduce_dtype=..., output_dtype=..., cast_forward_inputs=...)`
-- `offload_policy=CPUOffloadPolicy()` if you want CPU offload
+- `offload_policy=CPUOffloadPolicy()` 如果你需要 CPU 卸载
 
-Rules of thumb:
-- Start with BF16 parameters/reductions on H100/A100-class GPUs (if numerically stable for your model).
-- Keep `reduce_dtype` aligned with your gradient reduction expectations.
-- If you use CPU offload, budget for PCIe/NVLink traffic and runtime overhead.
+经验法则：
+- 在 H100/A100 级 GPU 上从 BF16 参数/归约开始（如果你的模型数值稳定）。
+- 保持 `reduce_dtype` 与你的梯度归约预期一致。
+- 如果使用 CPU 卸载，需要考虑 PCIe/NVLink 流量和运行时开销。
 
-Reference: `references/pytorch_fully_shard_api.md` (MixedPrecisionPolicy / OffloadPolicy classes).
-
----
-
-### 6) Optimizer, gradient clipping, accumulation
-- Create the optimizer **after** sharding so it holds DTensor params.
-- If you need gradient accumulation / no_sync:
-  - use the FSDP2 mechanism (`set_requires_gradient_sync`) instead of FSDP1’s `no_sync()`.
-
-Gradient clipping:
-- Use the approach shown in the FSDP2 tutorial (“Gradient Clipping and Optimizer with DTensor”), because parameters/gradients are DTensors.
-
-Reference: `references/pytorch_fsdp2_tutorial.md`.
+参考：`references/pytorch_fully_shard_api.md`（MixedPrecisionPolicy / OffloadPolicy 类）。
 
 ---
 
-### 7) Checkpointing: prefer DCP or distributed state dict helpers
-Two recommended approaches:
+### 6) 优化器、梯度裁剪、梯度累积
+- 在分片**之后**创建优化器，使其持有 DTensor 参数。
+- 如果你需要梯度累积 / no_sync：
+  - 使用 FSDP2 机制（`set_requires_gradient_sync`）而非 FSDP1 的 `no_sync()`。
 
-**A) Distributed Checkpoint (DCP) — best default**
-- DCP saves/loads from multiple ranks in parallel and supports load-time resharding.
-- DCP produces **multiple files** (often at least one per rank) and operates “in place”.
+梯度裁剪：
+- 使用 FSDP2 教程中展示的方法（"Gradient Clipping and Optimizer with DTensor"），因为参数/梯度是 DTensor。
 
-**B) Distributed state dict helpers**
-- `get_model_state_dict` / `set_model_state_dict` with `StateDictOptions(full_state_dict=True, cpu_offload=True, broadcast_from_rank0=True, ...)`
-- For optimizer: `get_optimizer_state_dict` / `set_optimizer_state_dict`
-
-Avoid:
-- Saving DTensor state dicts with plain `torch.save` unless you intentionally convert with `DTensor.full_tensor()` and manage memory carefully.
-
-References:
-- `references/pytorch_dcp_overview.md` (DCP behavior and caveats)
-- `references/pytorch_dcp_recipe.md` and `references/pytorch_dcp_async_recipe.md` (end-to-end usage)
-- `references/pytorch_fsdp2_tutorial.md` (DTensor vs DCP state-dict flows)
-- `references/pytorch_examples_fsdp2.md` (working checkpoint scripts)
+参考：`references/pytorch_fsdp2_tutorial.md`。
 
 ---
 
-## Workflow checklists (copy-paste friendly)
+### 7) 检查点：优先使用 DCP 或分布式状态字典辅助函数
+两种推荐方法：
 
-### Workflow A: Retrofit FSDP2 into an existing training script
-- [ ] Launch with `torchrun` and initialize the process group.
-- [ ] Set the CUDA device from `LOCAL_RANK`; create a `DeviceMesh` if you need multi-dim parallelism.
-- [ ] Build the model (use `meta` if needed), apply `fully_shard` bottom-up, then `fully_shard(model)`.
-- [ ] Create the optimizer after sharding so it captures DTensor parameters.
-- [ ] Use `model(inputs)` so hooks run; use `set_requires_gradient_sync` for accumulation.
-- [ ] Add DCP save/load via `torch.distributed.checkpoint` helpers.
+**A) 分布式检查点 (DCP) — 最佳默认选择**
+- DCP 从多个 rank 并行保存/加载，支持加载时重新分片。
+- DCP 产生**多个文件**（通常每个 rank 至少一个）并以"原地"方式运行。
 
-Reference: `references/pytorch_fsdp2_tutorial.md`, `references/pytorch_fully_shard_api.md`, `references/pytorch_device_mesh_tutorial.md`, `references/pytorch_dcp_recipe.md`.
+**B) 分布式状态字典辅助函数**
+- `get_model_state_dict` / `set_model_state_dict` 配合 `StateDictOptions(full_state_dict=True, cpu_offload=True, broadcast_from_rank0=True, ...)`
+- 对于优化器：`get_optimizer_state_dict` / `set_optimizer_state_dict`
 
-### Workflow B: Add DCP save/load (minimal pattern)
-- [ ] Wrap state in `Stateful` or assemble state via `get_state_dict`.
-- [ ] Call `dcp.save(...)` from all ranks to a shared path.
-- [ ] Call `dcp.load(...)` and restore with `set_state_dict`.
-- [ ] Validate any resharding assumptions when loading into a different mesh.
+避免：
+- 使用普通的 `torch.save` 保存 DTensor 状态字典，除非你有意使用 `DTensor.full_tensor()` 转换并仔细管理内存。
 
-Reference: `references/pytorch_dcp_recipe.md`.
-
-## Debug checklist (what the agent should check first)
-
-1. **All ranks on distinct GPUs?**  
-   If not, verify `torch.cuda.set_device(LOCAL_RANK)` and your `torchrun` flags.
-2. **Did you accidentally call `forward()` directly?**  
-   Use `model(input)` or explicitly `unshard()` / register forward.
-3. **Is `fully_shard()` applied bottom-up?**  
-   If only root is sharded, expect worse memory/perf and possible confusion.
-4. **Optimizer created at the right time?**  
-   Must be built on DTensor parameters *after* sharding.
-5. **Checkpointing path consistent?**  
-   - If using DCP, don’t mix with ad-hoc `torch.save` unless you understand conversions.
-   - Be mindful of PyTorch-version compatibility warnings for DCP.
+参考：
+- `references/pytorch_dcp_overview.md`（DCP 行为和注意事项）
+- `references/pytorch_dcp_recipe.md` 和 `references/pytorch_dcp_async_recipe.md`（端到端用法）
+- `references/pytorch_fsdp2_tutorial.md`（DTensor vs DCP 状态字典流程）
+- `references/pytorch_examples_fsdp2.md`（可用的检查点脚本）
 
 ---
 
-## Common issues and fixes
+## 工作流清单（可直接复制）
 
-- **Forward hooks not running** → Call `model(inputs)` (or `unshard()` explicitly) instead of `model.forward(...)`.
-- **Optimizer sees non-DTensor params** → Create optimizer after all `fully_shard` calls.
-- **Only root module sharded** → Apply `fully_shard` bottom-up on submodules before the root.
-- **Memory spikes after forward** → Set `reshard_after_forward=True` for more modules.
-- **Gradient accumulation desync** → Use `set_requires_gradient_sync` instead of FSDP1’s `no_sync()`.
+### 工作流 A：将 FSDP2 改造到现有训练脚本
+- [ ] 使用 `torchrun` 启动并初始化进程组。
+- [ ] 从 `LOCAL_RANK` 设置 CUDA 设备；如需多维并行则创建 `DeviceMesh`。
+- [ ] 构建模型（如需要使用 `meta`），自底向上应用 `fully_shard`，然后 `fully_shard(model)`。
+- [ ] 在分片后创建优化器，使其捕获 DTensor 参数。
+- [ ] 使用 `model(inputs)` 以运行钩子；使用 `set_requires_gradient_sync` 进行累积。
+- [ ] 通过 `torch.distributed.checkpoint` 辅助函数添加 DCP 保存/加载。
 
-Reference: `references/pytorch_fully_shard_api.md`, `references/pytorch_fsdp2_tutorial.md`.
+参考：`references/pytorch_fsdp2_tutorial.md`、`references/pytorch_fully_shard_api.md`、`references/pytorch_device_mesh_tutorial.md`、`references/pytorch_dcp_recipe.md`。
+
+### 工作流 B：添加 DCP 保存/加载（最小模式）
+- [ ] 将状态包装在 `Stateful` 中或通过 `get_state_dict` 组装状态。
+- [ ] 从所有 rank 调用 `dcp.save(...)` 到共享路径。
+- [ ] 调用 `dcp.load(...)` 并通过 `set_state_dict` 恢复。
+- [ ] 在加载到不同 mesh 时验证任何重新分片假设。
+
+参考：`references/pytorch_dcp_recipe.md`。
+
+## 调试清单（智能体应首先检查的内容）
+
+1. **所有 rank 是否在独立 GPU 上？**
+   如果不是，验证 `torch.cuda.set_device(LOCAL_RANK)` 和你的 `torchrun` 标志。
+2. **你是否意外直接调用了 `forward()`？**
+   使用 `model(input)` 或显式 `unshard()` / 注册 forward。
+3. **`fully_shard()` 是否自底向上应用？**
+   如果只分片了根模块，预期会有更差的内存/性能和可能的混淆。
+4. **优化器是否在正确的时机创建？**
+   必须在分片*之后*基于 DTensor 参数构建。
+5. **检查点路径是否一致？**
+   - 如果使用 DCP，不要与临时的 `torch.save` 混用，除非你了解转换方式。
+   - 注意 DCP 的 PyTorch 版本兼容性警告。
 
 ---
 
-## Minimal reference implementation outline (agent-friendly)
+## 常见问题及修复
 
-The coding agent should implement a script with these labeled blocks:
+- **Forward 钩子未运行** → 调用 `model(inputs)`（或显式 `unshard()`）而非 `model.forward(...)`。
+- **优化器看到非 DTensor 参数** → 在所有 `fully_shard` 调用之后创建优化器。
+- **只分片了根模块** → 在根模块之前自底向上对子模块应用 `fully_shard`。
+- **Forward 后内存峰值** → 为更多模块设置 `reshard_after_forward=True`。
+- **梯度累积不同步** → 使用 `set_requires_gradient_sync` 而非 FSDP1 的 `no_sync()`。
 
-- `init_distributed()`: init process group, set device
-- `build_model_meta()`: model on meta, apply `fully_shard`, materialize weights
-- `build_optimizer()`: optimizer created after sharding
-- `train_step()`: forward/backward/step with `model(inputs)` and DTensor-aware patterns
-- `checkpoint_save/load()`: DCP or distributed state dict helpers
-
-Concrete examples live in `references/pytorch_examples_fsdp2.md` and the official tutorial reference.
+参考：`references/pytorch_fully_shard_api.md`、`references/pytorch_fsdp2_tutorial.md`。
 
 ---
 
-## References
+## 最小参考实现大纲（智能体友好）
+
+编码智能体应实现一个包含以下标记块的脚本：
+
+- `init_distributed()`：初始化进程组，设置设备
+- `build_model_meta()`：在 meta 上构建模型，应用 `fully_shard`，物化权重
+- `build_optimizer()`：在分片后创建优化器
+- `train_step()`：使用 `model(inputs)` 和 DTensor 感知模式进行 forward/backward/step
+- `checkpoint_save/load()`：DCP 或分布式状态字典辅助函数
+
+具体示例位于 `references/pytorch_examples_fsdp2.md` 和官方教程参考中。
+
+---
+
+## 参考资料
 - `references/pytorch_fsdp2_tutorial.md`
 - `references/pytorch_fully_shard_api.md`
 - `references/pytorch_ddp_notes.md`
@@ -227,5 +227,5 @@ Concrete examples live in `references/pytorch_examples_fsdp2.md` and the officia
 - `references/pytorch_dcp_recipe.md`
 - `references/pytorch_dcp_async_recipe.md`
 - `references/pytorch_examples_fsdp2.md`
-- `references/torchtitan_fsdp_notes.md` (optional, production notes)
-- `references/ray_train_fsdp2_example.md` (optional, integration example)
+- `references/torchtitan_fsdp_notes.md`（可选，生产环境笔记）
+- `references/ray_train_fsdp2_example.md`（可选，集成示例）

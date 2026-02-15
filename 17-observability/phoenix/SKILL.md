@@ -1,94 +1,94 @@
 ---
 name: phoenix-observability
-description: Open-source AI observability platform for LLM tracing, evaluation, and monitoring. Use when debugging LLM applications with detailed traces, running evaluations on datasets, or monitoring production AI systems with real-time insights.
+description: 开源 AI 可观测性平台，用于大语言模型追踪、评估和监控。适用于调试需要详细追踪的大语言模型应用、在数据集上运行评估，或通过实时洞察监控生产环境 AI 系统。
 version: 1.0.0
 author: Orchestra Research
 license: MIT
-tags: [Observability, Phoenix, Arize, Tracing, Evaluation, Monitoring, LLM Ops, OpenTelemetry]
+tags: [可观测性, Phoenix, Arize, 追踪, 评估, 监控, LLM Ops, OpenTelemetry]
 dependencies: [arize-phoenix>=12.0.0]
 ---
 
-# Phoenix - AI Observability Platform
+# Phoenix - AI 可观测性平台
 
-Open-source AI observability and evaluation platform for LLM applications with tracing, evaluation, datasets, experiments, and real-time monitoring.
+开源 AI 可观测性和评估平台，用于大语言模型应用，提供追踪、评估、数据集、实验和实时监控功能。
 
-## When to use Phoenix
+## 何时使用 Phoenix
 
-**Use Phoenix when:**
-- Debugging LLM application issues with detailed traces
-- Running systematic evaluations on datasets
-- Monitoring production LLM systems in real-time
-- Building experiment pipelines for prompt/model comparison
-- Self-hosted observability without vendor lock-in
+**使用 Phoenix 的场景：**
+- 通过详细追踪调试大语言模型应用问题
+- 在数据集上运行系统性评估
+- 实时监控生产环境大语言模型系统
+- 构建 prompt/模型比较的实验流水线
+- 无供应商锁定的自托管可观测性
 
-**Key features:**
-- **Tracing**: OpenTelemetry-based trace collection for any LLM framework
-- **Evaluation**: LLM-as-judge evaluators for quality assessment
-- **Datasets**: Versioned test sets for regression testing
-- **Experiments**: Compare prompts, models, and configurations
-- **Playground**: Interactive prompt testing with multiple models
-- **Open-source**: Self-hosted with PostgreSQL or SQLite
+**核心功能：**
+- **追踪**：基于 OpenTelemetry 的追踪收集，支持任何大语言模型框架
+- **评估**：基于大语言模型的评估器，用于质量评估
+- **数据集**：版本化的测试集，用于回归测试
+- **实验**：比较 prompt、模型和配置
+- **Playground**：使用多个模型进行交互式 prompt 测试
+- **开源**：支持 PostgreSQL 或 SQLite 的自托管方案
 
-**Use alternatives instead:**
-- **LangSmith**: Managed platform with LangChain-first integration
-- **Weights & Biases**: Deep learning experiment tracking focus
-- **Arize Cloud**: Managed Phoenix with enterprise features
-- **MLflow**: General ML lifecycle, model registry focus
+**替代方案：**
+- **LangSmith**：托管平台，优先支持 LangChain 集成
+- **Weights & Biases**：专注于深度学习实验追踪
+- **Arize Cloud**：托管的 Phoenix，提供企业级功能
+- **MLflow**：通用 ML 生命周期，专注于模型注册
 
-## Quick start
+## 快速开始
 
-### Installation
+### 安装
 
 ```bash
 pip install arize-phoenix
 
-# With specific backends
-pip install arize-phoenix[embeddings]  # Embedding analysis
-pip install arize-phoenix-otel         # OpenTelemetry config
-pip install arize-phoenix-evals        # Evaluation framework
-pip install arize-phoenix-client       # Lightweight REST client
+# 带特定后端
+pip install arize-phoenix[embeddings]  # 嵌入分析
+pip install arize-phoenix-otel         # OpenTelemetry 配置
+pip install arize-phoenix-evals        # 评估框架
+pip install arize-phoenix-client       # 轻量级 REST 客户端
 ```
 
-### Launch Phoenix server
+### 启动 Phoenix 服务器
 
 ```python
 import phoenix as px
 
-# Launch in notebook (ThreadServer mode)
+# 在 notebook 中启动（ThreadServer 模式）
 session = px.launch_app()
 
-# View UI
-session.view()  # Embedded iframe
+# 查看 UI
+session.view()  # 嵌入式 iframe
 print(session.url)  # http://localhost:6006
 ```
 
-### Command-line server (production)
+### 命令行服务器（生产环境）
 
 ```bash
-# Start Phoenix server
+# 启动 Phoenix 服务器
 phoenix serve
 
-# With PostgreSQL
+# 使用 PostgreSQL
 export PHOENIX_SQL_DATABASE_URL="postgresql://user:pass@host/db"
 phoenix serve --port 6006
 ```
 
-### Basic tracing
+### 基础追踪
 
 ```python
 from phoenix.otel import register
 from openinference.instrumentation.openai import OpenAIInstrumentor
 
-# Configure OpenTelemetry with Phoenix
+# 配置 OpenTelemetry 连接 Phoenix
 tracer_provider = register(
     project_name="my-llm-app",
     endpoint="http://localhost:6006/v1/traces"
 )
 
-# Instrument OpenAI SDK
+# 埋点 OpenAI SDK
 OpenAIInstrumentor().instrument(tracer_provider=tracer_provider)
 
-# All OpenAI calls are now traced
+# 所有 OpenAI 调用现在都会被追踪
 from openai import OpenAI
 client = OpenAI()
 response = client.chat.completions.create(
@@ -97,25 +97,25 @@ response = client.chat.completions.create(
 )
 ```
 
-## Core concepts
+## 核心概念
 
-### Traces and spans
+### 追踪和 Span
 
-A **trace** represents a complete execution flow, while **spans** are individual operations within that trace.
+**Trace（追踪）** 表示完整的执行流程，而 **Span** 是该追踪中的单个操作。
 
 ```python
 from phoenix.otel import register
 from opentelemetry import trace
 
-# Setup tracing
+# 设置追踪
 tracer_provider = register(project_name="my-app")
 tracer = trace.get_tracer(__name__)
 
-# Create custom spans
+# 创建自定义 Span
 with tracer.start_as_current_span("process_query") as span:
     span.set_attribute("input.value", query)
 
-    # Child spans are automatically nested
+    # 子 Span 自动嵌套
     with tracer.start_as_current_span("retrieve_context"):
         context = retriever.search(query)
 
@@ -125,20 +125,20 @@ with tracer.start_as_current_span("process_query") as span:
     span.set_attribute("output.value", response)
 ```
 
-### Projects
+### 项目
 
-Projects organize related traces:
+项目用于组织相关的追踪：
 
 ```python
 import os
 os.environ["PHOENIX_PROJECT_NAME"] = "production-chatbot"
 
-# Or per-trace
+# 或按追踪指定
 from phoenix.otel import register
 tracer_provider = register(project_name="experiment-v2")
 ```
 
-## Framework instrumentation
+## 框架埋点
 
 ### OpenAI
 
@@ -159,7 +159,7 @@ from openinference.instrumentation.langchain import LangChainInstrumentor
 tracer_provider = register()
 LangChainInstrumentor().instrument(tracer_provider=tracer_provider)
 
-# All LangChain operations traced
+# 所有 LangChain 操作都会被追踪
 from langchain_openai import ChatOpenAI
 llm = ChatOpenAI(model="gpt-4o")
 response = llm.invoke("Hello!")
@@ -185,9 +185,9 @@ tracer_provider = register()
 AnthropicInstrumentor().instrument(tracer_provider=tracer_provider)
 ```
 
-## Evaluation framework
+## 评估框架
 
-### Built-in evaluators
+### 内置评估器
 
 ```python
 from phoenix.evals import (
@@ -198,10 +198,10 @@ from phoenix.evals import (
     llm_classify
 )
 
-# Setup model for evaluation
+# 设置评估模型
 eval_model = OpenAIModel(model="gpt-4o")
 
-# Evaluate hallucination
+# 评估幻觉
 hallucination_eval = HallucinationEvaluator(eval_model)
 results = hallucination_eval.evaluate(
     input="What is the capital of France?",
@@ -210,12 +210,12 @@ results = hallucination_eval.evaluate(
 )
 ```
 
-### Custom evaluators
+### 自定义评估器
 
 ```python
 from phoenix.evals import llm_classify
 
-# Define custom evaluation
+# 定义自定义评估
 def evaluate_helpfulness(input_text, output_text):
     template = """
     Evaluate if the response is helpful for the given question.
@@ -236,7 +236,7 @@ def evaluate_helpfulness(input_text, output_text):
     return result
 ```
 
-### Run evaluations on dataset
+### 在数据集上运行评估
 
 ```python
 from phoenix import Client
@@ -244,13 +244,13 @@ from phoenix.evals import run_evals
 
 client = Client()
 
-# Get spans to evaluate
+# 获取要评估的 Span
 spans_df = client.get_spans_dataframe(
     project_name="my-app",
     filter_condition="span_kind == 'LLM'"
 )
 
-# Run evaluations
+# 运行评估
 eval_results = run_evals(
     dataframe=spans_df,
     evaluators=[
@@ -260,26 +260,26 @@ eval_results = run_evals(
     provide_explanation=True
 )
 
-# Log results back to Phoenix
+# 将结果记录回 Phoenix
 client.log_evaluations(eval_results)
 ```
 
-## Datasets and experiments
+## 数据集和实验
 
-### Create dataset
+### 创建数据集
 
 ```python
 from phoenix import Client
 
 client = Client()
 
-# Create dataset
+# 创建数据集
 dataset = client.create_dataset(
     name="qa-test-set",
     description="QA evaluation dataset"
 )
 
-# Add examples
+# 添加示例
 client.add_examples_to_dataset(
     dataset_name="qa-test-set",
     examples=[
@@ -295,7 +295,7 @@ client.add_examples_to_dataset(
 )
 ```
 
-### Run experiment
+### 运行实验
 
 ```python
 from phoenix import Client
@@ -304,18 +304,18 @@ from phoenix.experiments import run_experiment
 client = Client()
 
 def my_model(input_data):
-    """Your model function."""
+    """你的模型函数。"""
     question = input_data["question"]
     return {"answer": generate_answer(question)}
 
 def accuracy_evaluator(input_data, output, expected):
-    """Custom evaluator."""
+    """自定义评估器。"""
     return {
         "score": 1.0 if expected["answer"].lower() in output["answer"].lower() else 0.0,
         "label": "correct" if expected["answer"].lower() in output["answer"].lower() else "incorrect"
     }
 
-# Run experiment
+# 运行实验
 results = run_experiment(
     dataset_name="qa-test-set",
     task=my_model,
@@ -326,37 +326,37 @@ results = run_experiment(
 print(f"Average accuracy: {results.aggregate_metrics['accuracy']}")
 ```
 
-## Client API
+## 客户端 API
 
-### Query traces and spans
+### 查询追踪和 Span
 
 ```python
 from phoenix import Client
 
 client = Client(endpoint="http://localhost:6006")
 
-# Get spans as DataFrame
+# 获取 Span 作为 DataFrame
 spans_df = client.get_spans_dataframe(
     project_name="my-app",
     filter_condition="span_kind == 'LLM'",
     limit=1000
 )
 
-# Get specific span
+# 获取特定 Span
 span = client.get_span(span_id="abc123")
 
-# Get trace
+# 获取追踪
 trace = client.get_trace(trace_id="xyz789")
 ```
 
-### Log feedback
+### 记录反馈
 
 ```python
 from phoenix import Client
 
 client = Client()
 
-# Log user feedback
+# 记录用户反馈
 client.log_annotation(
     span_id="abc123",
     name="user_rating",
@@ -367,17 +367,17 @@ client.log_annotation(
 )
 ```
 
-### Export data
+### 导出数据
 
 ```python
-# Export to pandas
+# 导出到 pandas
 df = client.get_spans_dataframe(project_name="my-app")
 
-# Export traces
+# 导出追踪
 traces = client.list_traces(project_name="my-app")
 ```
 
-## Production deployment
+## 生产环境部署
 
 ### Docker
 
@@ -385,29 +385,29 @@ traces = client.list_traces(project_name="my-app")
 docker run -p 6006:6006 arizephoenix/phoenix:latest
 ```
 
-### With PostgreSQL
+### 使用 PostgreSQL
 
 ```bash
-# Set database URL
+# 设置数据库 URL
 export PHOENIX_SQL_DATABASE_URL="postgresql://user:pass@host:5432/phoenix"
 
-# Start server
+# 启动服务器
 phoenix serve --host 0.0.0.0 --port 6006
 ```
 
-### Environment variables
+### 环境变量
 
-| Variable | Description | Default |
+| 变量 | 描述 | 默认值 |
 |----------|-------------|---------|
-| `PHOENIX_PORT` | HTTP server port | `6006` |
-| `PHOENIX_HOST` | Server bind address | `127.0.0.1` |
-| `PHOENIX_GRPC_PORT` | gRPC/OTLP port | `4317` |
-| `PHOENIX_SQL_DATABASE_URL` | Database connection | SQLite temp |
-| `PHOENIX_WORKING_DIR` | Data storage directory | OS temp |
-| `PHOENIX_ENABLE_AUTH` | Enable authentication | `false` |
-| `PHOENIX_SECRET` | JWT signing secret | Required if auth enabled |
+| `PHOENIX_PORT` | HTTP 服务器端口 | `6006` |
+| `PHOENIX_HOST` | 服务器绑定地址 | `127.0.0.1` |
+| `PHOENIX_GRPC_PORT` | gRPC/OTLP 端口 | `4317` |
+| `PHOENIX_SQL_DATABASE_URL` | 数据库连接 | SQLite temp |
+| `PHOENIX_WORKING_DIR` | 数据存储目录 | OS temp |
+| `PHOENIX_ENABLE_AUTH` | 启用认证 | `false` |
+| `PHOENIX_SECRET` | JWT 签名密钥 | 启用认证时必填 |
 
-### With authentication
+### 启用认证
 
 ```bash
 export PHOENIX_ENABLE_AUTH=true
@@ -417,59 +417,59 @@ export PHOENIX_ADMIN_SECRET="admin-bootstrap-token"
 phoenix serve
 ```
 
-## Best practices
+## 最佳实践
 
-1. **Use projects**: Separate traces by environment (dev/staging/prod)
-2. **Add metadata**: Include user IDs, session IDs for debugging
-3. **Evaluate regularly**: Run automated evaluations in CI/CD
-4. **Version datasets**: Track test set changes over time
-5. **Monitor costs**: Track token usage via Phoenix dashboards
-6. **Self-host**: Use PostgreSQL for production deployments
+1. **使用项目**：按环境（开发/预发布/生产）分离追踪
+2. **添加元数据**：包含用户 ID、会话 ID 以便调试
+3. **定期评估**：在 CI/CD 中运行自动化评估
+4. **版本化数据集**：跟踪测试集的变更历史
+5. **监控成本**：通过 Phoenix 仪表板追踪 token 使用量
+6. **自托管**：生产环境部署使用 PostgreSQL
 
-## Common issues
+## 常见问题
 
-**Traces not appearing:**
+**追踪未显示：**
 ```python
 from phoenix.otel import register
 
-# Verify endpoint
+# 验证端点
 tracer_provider = register(
     project_name="my-app",
-    endpoint="http://localhost:6006/v1/traces"  # Correct endpoint
+    endpoint="http://localhost:6006/v1/traces"  # 正确的端点
 )
 
-# Force flush
+# 强制刷新
 from opentelemetry import trace
 trace.get_tracer_provider().force_flush()
 ```
 
-**High memory in notebook:**
+**Notebook 中内存占用过高：**
 ```python
-# Close session when done
+# 完成后关闭会话
 session = px.launch_app()
-# ... do work ...
+# ... 执行工作 ...
 session.close()
 px.close_app()
 ```
 
-**Database connection issues:**
+**数据库连接问题：**
 ```bash
-# Verify PostgreSQL connection
+# 验证 PostgreSQL 连接
 psql $PHOENIX_SQL_DATABASE_URL -c "SELECT 1"
 
-# Check Phoenix logs
+# 检查 Phoenix 日志
 phoenix serve --log-level debug
 ```
 
-## References
+## 参考资料
 
-- **[Advanced Usage](references/advanced-usage.md)** - Custom evaluators, experiments, production setup
-- **[Troubleshooting](references/troubleshooting.md)** - Common issues, debugging, performance
+- **[高级用法](references/advanced-usage.md)** - 自定义评估器、实验、生产环境设置
+- **[故障排除](references/troubleshooting.md)** - 常见问题、调试、性能优化
 
-## Resources
+## 资源
 
-- **Documentation**: https://docs.arize.com/phoenix
-- **Repository**: https://github.com/Arize-ai/phoenix
+- **文档**: https://docs.arize.com/phoenix
+- **仓库**: https://github.com/Arize-ai/phoenix
 - **Docker Hub**: https://hub.docker.com/r/arizephoenix/phoenix
-- **Version**: 12.0.0+
-- **License**: Apache 2.0
+- **版本**: 12.0.0+
+- **许可证**: Apache 2.0

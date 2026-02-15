@@ -1,6 +1,6 @@
 ---
 name: mamba-architecture
-description: State-space model with O(n) complexity vs Transformers' O(n²). 5× faster inference, million-token sequences, no KV cache. Selective SSM with hardware-aware design. Mamba-1 (d_state=16) and Mamba-2 (d_state=128, multi-head). Models 130M-2.8B on HuggingFace.
+description: 状态空间模型，复杂度 O(n)，对比 Transformer 的 O(n²)。推理速度提升 5 倍，支持百万级 token 序列，无需 KV 缓存。选择性 SSM 采用硬件感知设计。Mamba-1 (d_state=16) 和 Mamba-2 (d_state=128, 多头架构)。HuggingFace 上有 130M-2.8B 参数的模型。
 version: 1.0.0
 author: Orchestra Research
 license: MIT
@@ -8,26 +8,26 @@ tags: [Model Architecture, Mamba, State Space Models, SSM, Linear Complexity, Lo
 dependencies: [mamba-ssm, torch, transformers, causal-conv1d]
 ---
 
-# Mamba - Selective State Space Models
+# Mamba - 选择性状态空间模型
 
-## Quick start
+## 快速开始
 
-Mamba is a state-space model architecture achieving O(n) linear complexity for sequence modeling.
+Mamba 是一种状态空间模型架构，在序列建模中实现 O(n) 线性复杂度。
 
-**Installation**:
+**安装**:
 ```bash
-# Install causal-conv1d (optional, for efficiency)
+# 安装 causal-conv1d（可选，用于提升效率）
 pip install causal-conv1d>=1.4.0
 
-# Install Mamba
+# 安装 Mamba
 pip install mamba-ssm
-# Or both together
+# 或同时安装两者
 pip install mamba-ssm[causal-conv1d]
 ```
 
-**Prerequisites**: Linux, NVIDIA GPU, PyTorch 1.12+, CUDA 11.6+
+**前置条件**: Linux, NVIDIA GPU, PyTorch 1.12+, CUDA 11.6+
 
-**Basic usage** (Mamba block):
+**基本用法**（Mamba 块）:
 ```python
 import torch
 from mamba_ssm import Mamba
@@ -36,42 +36,42 @@ batch, length, dim = 2, 64, 16
 x = torch.randn(batch, length, dim).to("cuda")
 
 model = Mamba(
-    d_model=dim,      # Model dimension
-    d_state=16,       # SSM state dimension
-    d_conv=4,         # Conv1d kernel size
-    expand=2          # Expansion factor
+    d_model=dim,      # 模型维度
+    d_state=16,       # SSM 状态维度
+    d_conv=4,         # Conv1d 卷积核大小
+    expand=2          # 扩展因子
 ).to("cuda")
 
-y = model(x)  # O(n) complexity!
+y = model(x)  # O(n) 复杂度！
 assert y.shape == x.shape
 ```
 
-## Common workflows
+## 常用工作流
 
-### Workflow 1: Language model with Mamba-2
+### 工作流 1: 使用 Mamba-2 构建语言模型
 
-**Complete LM with generation**:
+**完整的语言模型与生成**:
 ```python
 from mamba_ssm.models.mixer_seq_simple import MambaLMHeadModel
 from mamba_ssm.models.config_mamba import MambaConfig
 import torch
 
-# Configure Mamba-2 LM
+# 配置 Mamba-2 语言模型
 config = MambaConfig(
-    d_model=1024,           # Hidden dimension
-    n_layer=24,             # Number of layers
-    vocab_size=50277,       # Vocabulary size
+    d_model=1024,           # 隐藏维度
+    n_layer=24,             # 层数
+    vocab_size=50277,       # 词表大小
     ssm_cfg=dict(
-        layer="Mamba2",     # Use Mamba-2
-        d_state=128,        # Larger state for Mamba-2
-        headdim=64,         # Head dimension
-        ngroups=1           # Number of groups
+        layer="Mamba2",     # 使用 Mamba-2
+        d_state=128,        # Mamba-2 使用更大的状态
+        headdim=64,         # 头维度
+        ngroups=1           # 分组数
     )
 )
 
 model = MambaLMHeadModel(config, device="cuda", dtype=torch.float16)
 
-# Generate text
+# 生成文本
 input_ids = torch.randint(0, 1000, (1, 20), device="cuda", dtype=torch.long)
 output = model.generate(
     input_ids=input_ids,
@@ -81,19 +81,19 @@ output = model.generate(
 )
 ```
 
-### Workflow 2: Use pretrained Mamba models
+### 工作流 2: 使用预训练 Mamba 模型
 
-**Load from HuggingFace**:
+**从 HuggingFace 加载**:
 ```python
 from transformers import AutoTokenizer
 from mamba_ssm.models.mixer_seq_simple import MambaLMHeadModel
 
-# Load pretrained model
+# 加载预训练模型
 model_name = "state-spaces/mamba-2.8b"
-tokenizer = AutoTokenizer.from_pretrained("EleutherAI/gpt-neox-20b")  # Use compatible tokenizer
+tokenizer = AutoTokenizer.from_pretrained("EleutherAI/gpt-neox-20b")  # 使用兼容的 tokenizer
 model = MambaLMHeadModel.from_pretrained(model_name, device="cuda", dtype=torch.float16)
 
-# Generate
+# 生成
 prompt = "The future of AI is"
 input_ids = tokenizer(prompt, return_tensors="pt").input_ids.to("cuda")
 output_ids = model.generate(
@@ -107,154 +107,154 @@ generated_text = tokenizer.decode(output_ids[0])
 print(generated_text)
 ```
 
-**Available models**:
+**可用模型**:
 - `state-spaces/mamba-130m`
 - `state-spaces/mamba-370m`
 - `state-spaces/mamba-790m`
 - `state-spaces/mamba-1.4b`
 - `state-spaces/mamba-2.8b`
 
-### Workflow 3: Mamba-1 vs Mamba-2
+### 工作流 3: Mamba-1 vs Mamba-2
 
-**Mamba-1** (smaller state):
+**Mamba-1**（较小的状态）:
 ```python
 from mamba_ssm import Mamba
 
 model = Mamba(
     d_model=256,
-    d_state=16,      # Smaller state dimension
+    d_state=16,      # 较小的状态维度
     d_conv=4,
     expand=2
 ).to("cuda")
 ```
 
-**Mamba-2** (multi-head, larger state):
+**Mamba-2**（多头架构，更大的状态）:
 ```python
 from mamba_ssm import Mamba2
 
 model = Mamba2(
     d_model=256,
-    d_state=128,     # Larger state dimension
+    d_state=128,     # 更大的状态维度
     d_conv=4,
     expand=2,
-    headdim=64,      # Head dimension for multi-head
-    ngroups=1        # Parallel groups
+    headdim=64,      # 多头的头维度
+    ngroups=1        # 并行分组
 ).to("cuda")
 ```
 
-**Key differences**:
-- **State size**: Mamba-1 (d_state=16) vs Mamba-2 (d_state=128)
-- **Architecture**: Mamba-2 has multi-head structure
-- **Normalization**: Mamba-2 uses RMSNorm
-- **Distributed**: Mamba-2 supports tensor parallelism
+**主要区别**:
+- **状态大小**: Mamba-1 (d_state=16) vs Mamba-2 (d_state=128)
+- **架构**: Mamba-2 采用多头结构
+- **归一化**: Mamba-2 使用 RMSNorm
+- **分布式**: Mamba-2 支持张量并行
 
-### Workflow 4: Benchmark vs Transformers
+### 工作流 4: 与 Transformer 的基准对比
 
-**Generation speed comparison**:
+**生成速度对比**:
 ```bash
-# Benchmark Mamba
+# 基准测试 Mamba
 python benchmarks/benchmark_generation_mamba_simple.py \
   --model-name "state-spaces/mamba-2.8b" \
   --prompt "The future of machine learning is" \
   --topp 0.9 --temperature 0.7 --repetition-penalty 1.2
 
-# Benchmark Transformer
+# 基准测试 Transformer
 python benchmarks/benchmark_generation_mamba_simple.py \
   --model-name "EleutherAI/pythia-2.8b" \
   --prompt "The future of machine learning is" \
   --topp 0.9 --temperature 0.7 --repetition-penalty 1.2
 ```
 
-**Expected results**:
-- **Mamba**: 5× faster inference
-- **Memory**: No KV cache needed
-- **Scaling**: Linear with sequence length
+**预期结果**:
+- **Mamba**: 推理速度快 5 倍
+- **内存**: 无需 KV 缓存
+- **扩展性**: 随序列长度线性增长
 
-## When to use vs alternatives
+## 何时使用 vs 替代方案
 
-**Use Mamba when**:
-- Need long sequences (100K+ tokens)
-- Want faster inference than Transformers
-- Memory-constrained (no KV cache)
-- Building streaming applications
-- Linear scaling important
+**使用 Mamba 的场景**:
+- 需要处理长序列（100K+ tokens）
+- 需要比 Transformer 更快的推理速度
+- 内存受限（无需 KV 缓存）
+- 构建流式应用
+- 线性扩展很重要
 
-**Advantages**:
-- **O(n) complexity**: Linear vs quadratic
-- **5× faster inference**: No attention overhead
-- **No KV cache**: Lower memory usage
-- **Million-token sequences**: Hardware-efficient
-- **Streaming**: Constant memory per token
+**优势**:
+- **O(n) 复杂度**: 线性 vs 二次方
+- **5 倍推理加速**: 无注意力开销
+- **无需 KV 缓存**: 更低的内存占用
+- **百万级 token 序列**: 硬件高效
+- **流式处理**: 每个 token 恒定内存
 
-**Use alternatives instead**:
-- **Transformers**: Need best-in-class performance, have compute
-- **RWKV**: Want RNN+Transformer hybrid
-- **RetNet**: Need retention-based architecture
-- **Hyena**: Want convolution-based approach
+**替代方案**:
+- **Transformers**: 需要最佳性能，计算资源充足
+- **RWKV**: 需要 RNN+Transformer 混合架构
+- **RetNet**: 需要基于保留的架构
+- **Hyena**: 需要基于卷积的方法
 
-## Common issues
+## 常见问题
 
-**Issue: CUDA out of memory**
+**问题: CUDA 内存不足**
 
-Reduce batch size or use gradient checkpointing:
+减少批次大小或使用梯度检查点:
 ```python
 model = MambaLMHeadModel(config, device="cuda", dtype=torch.float16)
-model.gradient_checkpointing_enable()  # Enable checkpointing
+model.gradient_checkpointing_enable()  # 启用检查点
 ```
 
-**Issue: Slow installation**
+**问题: 安装缓慢**
 
-Install binary wheels (not source):
+安装二进制包（而非从源码编译）:
 ```bash
 pip install mamba-ssm --no-build-isolation
 ```
 
-**Issue: Missing causal-conv1d**
+**问题: 缺少 causal-conv1d**
 
-Install separately:
+单独安装:
 ```bash
 pip install causal-conv1d>=1.4.0
 ```
 
-**Issue: Model not loading from HuggingFace**
+**问题: 无法从 HuggingFace 加载模型**
 
-Use `MambaLMHeadModel.from_pretrained` (not `AutoModel`):
+使用 `MambaLMHeadModel.from_pretrained`（而非 `AutoModel`）:
 ```python
 from mamba_ssm.models.mixer_seq_simple import MambaLMHeadModel
 model = MambaLMHeadModel.from_pretrained("state-spaces/mamba-2.8b")
 ```
 
-## Advanced topics
+## 进阶主题
 
-**Selective SSM**: See [references/selective-ssm.md](references/selective-ssm.md) for mathematical formulation, state-space equations, and how selectivity enables O(n) complexity.
+**选择性 SSM**: 参见 [references/selective-ssm.md](references/selective-ssm.md) 了解数学公式、状态空间方程，以及选择性如何实现 O(n) 复杂度。
 
-**Mamba-2 architecture**: See [references/mamba2-details.md](references/mamba2-details.md) for multi-head structure, tensor parallelism, and distributed training setup.
+**Mamba-2 架构**: 参见 [references/mamba2-details.md](references/mamba2-details.md) 了解多头结构、张量并行和分布式训练配置。
 
-**Performance optimization**: See [references/performance.md](references/performance.md) for hardware-aware design, CUDA kernels, and memory efficiency techniques.
+**性能优化**: 参见 [references/performance.md](references/performance.md) 了解硬件感知设计、CUDA 内核和内存效率技术。
 
-## Hardware requirements
+## 硬件要求
 
-- **GPU**: NVIDIA with CUDA 11.6+
-- **VRAM**:
-  - 130M model: 2GB
-  - 370M model: 4GB
-  - 790M model: 8GB
-  - 1.4B model: 14GB
-  - 2.8B model: 28GB (FP16)
-- **Inference**: 5× faster than Transformers
-- **Memory**: No KV cache (lower than Transformers)
+- **GPU**: 支持 CUDA 11.6+ 的 NVIDIA 显卡
+- **显存**:
+  - 130M 模型: 2GB
+  - 370M 模型: 4GB
+  - 790M 模型: 8GB
+  - 1.4B 模型: 14GB
+  - 2.8B 模型: 28GB (FP16)
+- **推理**: 比 Transformer 快 5 倍
+- **内存**: 无 KV 缓存（低于 Transformer）
 
-**Performance** (vs Transformers):
-- **Speed**: 5× faster inference
-- **Memory**: 50% less (no KV cache)
-- **Scaling**: Linear vs quadratic
+**性能**（对比 Transformer）:
+- **速度**: 推理快 5 倍
+- **内存**: 减少 50%（无 KV 缓存）
+- **扩展性**: 线性 vs 二次方
 
-## Resources
+## 资源
 
-- Paper (Mamba-1): https://arxiv.org/abs/2312.00752 (Dec 2023)
-- Paper (Mamba-2): https://arxiv.org/abs/2405.21060 (May 2024)
+- 论文 (Mamba-1): https://arxiv.org/abs/2312.00752 (2023年12月)
+- 论文 (Mamba-2): https://arxiv.org/abs/2405.21060 (2024年5月)
 - GitHub: https://github.com/state-spaces/mamba ⭐ 13,000+
-- Models: https://huggingface.co/state-spaces
-- Docs: Repository README and wiki
+- 模型: https://huggingface.co/state-spaces
+- 文档: 仓库 README 和 wiki
 
 

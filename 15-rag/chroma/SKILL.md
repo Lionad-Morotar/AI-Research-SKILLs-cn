@@ -1,42 +1,42 @@
 ---
 name: chroma
-description: Open-source embedding database for AI applications. Store embeddings and metadata, perform vector and full-text search, filter by metadata. Simple 4-function API. Scales from notebooks to production clusters. Use for semantic search, RAG applications, or document retrieval. Best for local development and open-source projects.
+description: AI 应用的开源嵌入数据库。存储嵌入向量和元数据，执行向量和全文搜索，按元数据过滤。简单的 4 函数 API。从笔记本扩展到生产集群。适用于语义搜索、RAG 应用或文档检索。最适合本地开发和开源项目。
 version: 1.0.0
 author: Orchestra Research
 license: MIT
-tags: [RAG, Chroma, Vector Database, Embeddings, Semantic Search, Open Source, Self-Hosted, Document Retrieval, Metadata Filtering]
+tags: [RAG, Chroma, 向量数据库, 嵌入向量, 语义搜索, 开源, 自托管, 文档检索, 元数据过滤]
 dependencies: [chromadb, sentence-transformers]
 ---
 
-# Chroma - Open-Source Embedding Database
+# Chroma - 开源嵌入数据库
 
-The AI-native database for building LLM applications with memory.
+用于构建具有记忆能力的大语言模型应用的 AI 原生数据库。
 
-## When to use Chroma
+## 何时使用 Chroma
 
-**Use Chroma when:**
-- Building RAG (retrieval-augmented generation) applications
-- Need local/self-hosted vector database
-- Want open-source solution (Apache 2.0)
-- Prototyping in notebooks
-- Semantic search over documents
-- Storing embeddings with metadata
+**在以下情况下使用 Chroma：**
+- 构建 RAG（检索增强生成）应用
+- 需要本地/自托管向量数据库
+- 需要开源解决方案（Apache 2.0）
+- 在笔记本中进行原型开发
+- 对文档进行语义搜索
+- 存储带有元数据的嵌入向量
 
-**Metrics**:
-- **24,300+ GitHub stars**
-- **1,900+ forks**
-- **v1.3.3** (stable, weekly releases)
-- **Apache 2.0 license**
+**数据指标**：
+- **24,300+ GitHub 星标**
+- **1,900+ 分支**
+- **v1.3.3**（稳定版，每周发布）
+- **Apache 2.0 许可证**
 
-**Use alternatives instead**:
-- **Pinecone**: Managed cloud, auto-scaling
-- **FAISS**: Pure similarity search, no metadata
-- **Weaviate**: Production ML-native database
-- **Qdrant**: High performance, Rust-based
+**替代方案**：
+- **Pinecone**：托管云服务，自动扩展
+- **FAISS**：纯相似度搜索，无元数据
+- **Weaviate**：生产级 ML 原生数据库
+- **Qdrant**：高性能，基于 Rust
 
-## Quick start
+## 快速开始
 
-### Installation
+### 安装
 
 ```bash
 # Python
@@ -46,25 +46,25 @@ pip install chromadb
 npm install chromadb @chroma-core/default-embed
 ```
 
-### Basic usage (Python)
+### 基本用法（Python）
 
 ```python
 import chromadb
 
-# Create client
+# 创建客户端
 client = chromadb.Client()
 
-# Create collection
+# 创建集合
 collection = client.create_collection(name="my_collection")
 
-# Add documents
+# 添加文档
 collection.add(
     documents=["This is document 1", "This is document 2"],
     metadatas=[{"source": "doc1"}, {"source": "doc2"}],
     ids=["id1", "id2"]
 )
 
-# Query
+# 查询
 results = collection.query(
     query_texts=["document about topic"],
     n_results=2
@@ -73,15 +73,15 @@ results = collection.query(
 print(results)
 ```
 
-## Core operations
+## 核心操作
 
-### 1. Create collection
+### 1. 创建集合
 
 ```python
-# Simple collection
+# 简单集合
 collection = client.create_collection("my_docs")
 
-# With custom embedding function
+# 使用自定义嵌入函数
 from chromadb.utils import embedding_functions
 
 openai_ef = embedding_functions.OpenAIEmbeddingFunction(
@@ -94,17 +94,17 @@ collection = client.create_collection(
     embedding_function=openai_ef
 )
 
-# Get existing collection
+# 获取现有集合
 collection = client.get_collection("my_docs")
 
-# Delete collection
+# 删除集合
 client.delete_collection("my_docs")
 ```
 
-### 2. Add documents
+### 2. 添加文档
 
 ```python
-# Add with auto-generated IDs
+# 添加时自动生成 ID
 collection.add(
     documents=["Doc 1", "Doc 2", "Doc 3"],
     metadatas=[
@@ -115,7 +115,7 @@ collection.add(
     ids=["id1", "id2", "id3"]
 )
 
-# Add with custom embeddings
+# 添加自定义嵌入向量
 collection.add(
     embeddings=[[0.1, 0.2, ...], [0.3, 0.4, ...]],
     documents=["Doc 1", "Doc 2"],
@@ -123,23 +123,23 @@ collection.add(
 )
 ```
 
-### 3. Query (similarity search)
+### 3. 查询（相似度搜索）
 
 ```python
-# Basic query
+# 基本查询
 results = collection.query(
     query_texts=["machine learning tutorial"],
     n_results=5
 )
 
-# Query with filters
+# 带过滤条件的查询
 results = collection.query(
     query_texts=["Python programming"],
     n_results=3,
     where={"source": "web"}
 )
 
-# Query with metadata filters
+# 带元数据过滤的查询
 results = collection.query(
     query_texts=["advanced topics"],
     where={
@@ -150,35 +150,35 @@ results = collection.query(
     }
 )
 
-# Access results
-print(results["documents"])      # List of matching documents
-print(results["metadatas"])      # Metadata for each doc
-print(results["distances"])      # Similarity scores
-print(results["ids"])            # Document IDs
+# 访问结果
+print(results["documents"])      # 匹配的文档列表
+print(results["metadatas"])      # 每个文档的元数据
+print(results["distances"])      # 相似度分数
+print(results["ids"])            # 文档 ID
 ```
 
-### 4. Get documents
+### 4. 获取文档
 
 ```python
-# Get by IDs
+# 按 ID 获取
 docs = collection.get(
     ids=["id1", "id2"]
 )
 
-# Get with filters
+# 带过滤条件获取
 docs = collection.get(
     where={"category": "tutorial"},
     limit=10
 )
 
-# Get all documents
+# 获取所有文档
 docs = collection.get()
 ```
 
-### 5. Update documents
+### 5. 更新文档
 
 ```python
-# Update document content
+# 更新文档内容
 collection.update(
     ids=["id1"],
     documents=["Updated content"],
@@ -186,41 +186,41 @@ collection.update(
 )
 ```
 
-### 6. Delete documents
+### 6. 删除文档
 
 ```python
-# Delete by IDs
+# 按 ID 删除
 collection.delete(ids=["id1", "id2"])
 
-# Delete with filter
+# 带过滤条件删除
 collection.delete(
     where={"source": "outdated"}
 )
 ```
 
-## Persistent storage
+## 持久化存储
 
 ```python
-# Persist to disk
+# 持久化到磁盘
 client = chromadb.PersistentClient(path="./chroma_db")
 
 collection = client.create_collection("my_docs")
 collection.add(documents=["Doc 1"], ids=["id1"])
 
-# Data persisted automatically
-# Reload later with same path
+# 数据自动持久化
+# 稍后使用相同路径重新加载
 client = chromadb.PersistentClient(path="./chroma_db")
 collection = client.get_collection("my_docs")
 ```
 
-## Embedding functions
+## 嵌入函数
 
-### Default (Sentence Transformers)
+### 默认（Sentence Transformers）
 
 ```python
-# Uses sentence-transformers by default
+# 默认使用 sentence-transformers
 collection = client.create_collection("my_docs")
-# Default model: all-MiniLM-L6-v2
+# 默认模型：all-MiniLM-L6-v2
 ```
 
 ### OpenAI
@@ -253,14 +253,14 @@ collection = client.create_collection(
 )
 ```
 
-### Custom embedding function
+### 自定义嵌入函数
 
 ```python
 from chromadb import Documents, EmbeddingFunction, Embeddings
 
 class MyEmbeddingFunction(EmbeddingFunction):
     def __call__(self, input: Documents) -> Embeddings:
-        # Your embedding logic
+        # 你的嵌入逻辑
         return embeddings
 
 my_ef = MyEmbeddingFunction()
@@ -270,22 +270,22 @@ collection = client.create_collection(
 )
 ```
 
-## Metadata filtering
+## 元数据过滤
 
 ```python
-# Exact match
+# 精确匹配
 results = collection.query(
     query_texts=["query"],
     where={"category": "tutorial"}
 )
 
-# Comparison operators
+# 比较运算符
 results = collection.query(
     query_texts=["query"],
     where={"page": {"$gt": 10}}  # $gt, $gte, $lt, $lte, $ne
 )
 
-# Logical operators
+# 逻辑运算符
 results = collection.query(
     query_texts=["query"],
     where={
@@ -293,74 +293,74 @@ results = collection.query(
             {"category": "tutorial"},
             {"difficulty": {"$lte": 3}}
         ]
-    }  # Also: $or
+    }  # 还有：$or
 )
 
-# Contains
+# 包含
 results = collection.query(
     query_texts=["query"],
     where={"tags": {"$in": ["python", "ml"]}}
 )
 ```
 
-## LangChain integration
+## LangChain 集成
 
 ```python
 from langchain_chroma import Chroma
 from langchain_openai import OpenAIEmbeddings
 from langchain.text_splitter import RecursiveCharacterTextSplitter
 
-# Split documents
+# 分割文档
 text_splitter = RecursiveCharacterTextSplitter(chunk_size=1000)
 docs = text_splitter.split_documents(documents)
 
-# Create Chroma vector store
+# 创建 Chroma 向量存储
 vectorstore = Chroma.from_documents(
     documents=docs,
     embedding=OpenAIEmbeddings(),
     persist_directory="./chroma_db"
 )
 
-# Query
+# 查询
 results = vectorstore.similarity_search("machine learning", k=3)
 
-# As retriever
+# 作为检索器
 retriever = vectorstore.as_retriever(search_kwargs={"k": 5})
 ```
 
-## LlamaIndex integration
+## LlamaIndex 集成
 
 ```python
 from llama_index.vector_stores.chroma import ChromaVectorStore
 from llama_index.core import VectorStoreIndex, StorageContext
 import chromadb
 
-# Initialize Chroma
+# 初始化 Chroma
 db = chromadb.PersistentClient(path="./chroma_db")
 collection = db.get_or_create_collection("my_collection")
 
-# Create vector store
+# 创建向量存储
 vector_store = ChromaVectorStore(chroma_collection=collection)
 storage_context = StorageContext.from_defaults(vector_store=vector_store)
 
-# Create index
+# 创建索引
 index = VectorStoreIndex.from_documents(
     documents,
     storage_context=storage_context
 )
 
-# Query
+# 查询
 query_engine = index.as_query_engine()
 response = query_engine.query("What is machine learning?")
 ```
 
-## Server mode
+## 服务器模式
 
 ```python
-# Run Chroma server
-# Terminal: chroma run --path ./chroma_db --port 8000
+# 运行 Chroma 服务器
+# 终端：chroma run --path ./chroma_db --port 8000
 
-# Connect to server
+# 连接到服务器
 import chromadb
 from chromadb.config import Settings
 
@@ -370,37 +370,37 @@ client = chromadb.HttpClient(
     settings=Settings(anonymized_telemetry=False)
 )
 
-# Use as normal
+# 正常使用
 collection = client.get_or_create_collection("my_docs")
 ```
 
-## Best practices
+## 最佳实践
 
-1. **Use persistent client** - Don't lose data on restart
-2. **Add metadata** - Enables filtering and tracking
-3. **Batch operations** - Add multiple docs at once
-4. **Choose right embedding model** - Balance speed/quality
-5. **Use filters** - Narrow search space
-6. **Unique IDs** - Avoid collisions
-7. **Regular backups** - Copy chroma_db directory
-8. **Monitor collection size** - Scale up if needed
-9. **Test embedding functions** - Ensure quality
-10. **Use server mode for production** - Better for multi-user
+1. **使用持久化客户端** - 避免重启时丢失数据
+2. **添加元数据** - 启用过滤和追踪
+3. **批量操作** - 一次添加多个文档
+4. **选择合适的嵌入模型** - 平衡速度和质量
+5. **使用过滤器** - 缩小搜索范围
+6. **使用唯一 ID** - 避免冲突
+7. **定期备份** - 复制 chroma_db 目录
+8. **监控集合大小** - 需要时扩展
+9. **测试嵌入函数** - 确保质量
+10. **生产环境使用服务器模式** - 更适合多用户
 
-## Performance
+## 性能
 
-| Operation | Latency | Notes |
+| 操作 | 延迟 | 备注 |
 |-----------|---------|-------|
-| Add 100 docs | ~1-3s | With embedding |
-| Query (top 10) | ~50-200ms | Depends on collection size |
-| Metadata filter | ~10-50ms | Fast with proper indexing |
+| 添加 100 个文档 | ~1-3s | 包含嵌入计算 |
+| 查询（前 10 个） | ~50-200ms | 取决于集合大小 |
+| 元数据过滤 | ~10-50ms | 适当索引时很快 |
 
-## Resources
+## 资源
 
 - **GitHub**: https://github.com/chroma-core/chroma ⭐ 24,300+
-- **Docs**: https://docs.trychroma.com
+- **文档**: https://docs.trychroma.com
 - **Discord**: https://discord.gg/MMeYNTmh3x
-- **Version**: 1.3.3+
-- **License**: Apache 2.0
+- **版本**: 1.3.3+
+- **许可证**: Apache 2.0
 
 

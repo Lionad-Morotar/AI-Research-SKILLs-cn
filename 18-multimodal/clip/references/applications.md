@@ -1,8 +1,8 @@
-# CLIP Applications Guide
+# CLIP 应用指南
 
-Practical applications and use cases for CLIP.
+CLIP 的实际应用和用例。
 
-## Zero-shot image classification
+## 零样本图像分类
 
 ```python
 import torch
@@ -11,7 +11,7 @@ from PIL import Image
 
 model, preprocess = clip.load("ViT-B/32")
 
-# Define categories
+# 定义类别
 categories = [
     "a photo of a dog",
     "a photo of a cat",
@@ -20,11 +20,11 @@ categories = [
     "a photo of a person"
 ]
 
-# Prepare image
+# 准备图像
 image = preprocess(Image.open("photo.jpg")).unsqueeze(0)
 text = clip.tokenize(categories)
 
-# Classify
+# 分类
 with torch.no_grad():
     image_features = model.encode_image(image)
     text_features = model.encode_text(text)
@@ -32,15 +32,15 @@ with torch.no_grad():
     logits_per_image, _ = model(image, text)
     probs = logits_per_image.softmax(dim=-1).cpu().numpy()
 
-# Print results
+# 打印结果
 for category, prob in zip(categories, probs[0]):
     print(f"{category}: {prob:.2%}")
 ```
 
-## Semantic image search
+## 语义图像搜索
 
 ```python
-# Index images
+# 索引图像
 image_database = []
 image_paths = ["img1.jpg", "img2.jpg", "img3.jpg"]
 
@@ -51,7 +51,7 @@ for img_path in image_paths:
         features /= features.norm(dim=-1, keepdim=True)
     image_database.append((img_path, features))
 
-# Search with text
+# 用文本搜索
 query = "a sunset over mountains"
 text_input = clip.tokenize([query])
 
@@ -59,22 +59,22 @@ with torch.no_grad():
     text_features = model.encode_text(text_input)
     text_features /= text_features.norm(dim=-1, keepdim=True)
 
-# Find matches
+# 查找匹配
 similarities = []
 for img_path, img_features in image_database:
     similarity = (text_features @ img_features.T).item()
     similarities.append((img_path, similarity))
 
-# Sort by similarity
+# 按相似度排序
 similarities.sort(key=lambda x: x[1], reverse=True)
 for img_path, score in similarities[:3]:
     print(f"{img_path}: {score:.3f}")
 ```
 
-## Content moderation
+## 内容审核
 
 ```python
-# Define safety categories
+# 定义安全类别
 categories = [
     "safe for work content",
     "not safe for work content",
@@ -85,12 +85,12 @@ categories = [
 
 text = clip.tokenize(categories)
 
-# Check image
+# 检查图像
 with torch.no_grad():
     logits, _ = model(image, text)
     probs = logits.softmax(dim=-1)
 
-# Get classification
+# 获取分类
 max_idx = probs.argmax().item()
 confidence = probs[0, max_idx].item()
 
@@ -100,10 +100,10 @@ else:
     print(f"Uncertain classification (confidence: {confidence:.2%})")
 ```
 
-## Image-to-text retrieval
+## 图像到文本检索
 
 ```python
-# Text database
+# 文本数据库
 captions = [
     "A beautiful sunset over the ocean",
     "A cute dog playing in the park",
@@ -111,7 +111,7 @@ captions = [
     "A delicious pizza with toppings"
 ]
 
-# Encode captions
+# 编码描述
 caption_features = []
 for caption in captions:
     text = clip.tokenize([caption])
@@ -122,7 +122,7 @@ for caption in captions:
 
 caption_features = torch.cat(caption_features)
 
-# Find matching captions for image
+# 为图像查找匹配的描述
 with torch.no_grad():
     image_features = model.encode_image(image)
     image_features /= image_features.norm(dim=-1, keepdim=True)
@@ -134,10 +134,10 @@ for idx, score in zip(top_k.indices, top_k.values):
     print(f"{captions[idx]}: {score:.3f}")
 ```
 
-## Visual question answering
+## 视觉问答
 
 ```python
-# Create yes/no questions
+# 创建是/否问题
 image = preprocess(Image.open("photo.jpg")).unsqueeze(0)
 
 questions = [
@@ -155,16 +155,16 @@ with torch.no_grad():
     logits, _ = model(image, text)
     probs = logits.softmax(dim=-1)
 
-# Answer questions
+# 回答问题
 for question, prob in zip(questions, probs[0]):
     answer = "Yes" if prob > 0.5 else "No"
     print(f"{question}: {answer} ({prob:.2%})")
 ```
 
-## Image deduplication
+## 图像去重
 
 ```python
-# Detect duplicate/similar images
+# 检测重复/相似图像
 def compute_similarity(img1_path, img2_path):
     img1 = preprocess(Image.open(img1_path)).unsqueeze(0)
     img2 = preprocess(Image.open(img2_path)).unsqueeze(0)
@@ -180,7 +180,7 @@ def compute_similarity(img1_path, img2_path):
 
     return similarity
 
-# Check for duplicates
+# 检查重复
 threshold = 0.95
 image_pairs = [("img1.jpg", "img2.jpg"), ("img1.jpg", "img3.jpg")]
 
@@ -190,18 +190,18 @@ for img1, img2 in image_pairs:
         print(f"{img1} and {img2} are duplicates (similarity: {sim:.3f})")
 ```
 
-## Best practices
+## 最佳实践
 
-1. **Use descriptive labels** - "a photo of X" works better than just "X"
-2. **Normalize embeddings** - Always normalize for cosine similarity
-3. **Batch processing** - Process multiple images/texts together
-4. **Cache embeddings** - Expensive to recompute
-5. **Set appropriate thresholds** - Test on validation data
-6. **Use GPU** - 10-50× faster than CPU
-7. **Consider model size** - ViT-B/32 good default, ViT-L/14 for best quality
+1. **使用描述性标签** - "a photo of X" 比仅用 "X" 效果更好
+2. **归一化嵌入** - 余弦相似度必须归一化
+3. **批处理** - 一起处理多个图像/文本
+4. **缓存嵌入** - 重新计算代价高昂
+5. **设置适当的阈值** - 在验证数据上测试
+6. **使用 GPU** - 比 CPU 快 10-50 倍
+7. **考虑模型大小** - ViT-B/32 是不错的默认选择，ViT-L/14 提供最佳质量
 
-## Resources
+## 资源
 
-- **Paper**: https://arxiv.org/abs/2103.00020
-- **GitHub**: https://github.com/openai/CLIP
-- **Colab**: https://colab.research.google.com/github/openai/clip/
+- **论文**：https://arxiv.org/abs/2103.00020
+- **GitHub**：https://github.com/openai/CLIP
+- **Colab**：https://colab.research.google.com/github/openai/clip/

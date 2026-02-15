@@ -1,8 +1,8 @@
-# LlamaIndex Agents Guide
+# LlamaIndex 智能体指南
 
-Building agents with tools and RAG capabilities.
+使用工具和 RAG 能力构建智能体。
 
-## Basic agent
+## 基本智能体
 
 ```python
 from llama_index.core.agent import FunctionAgent
@@ -22,12 +22,12 @@ agent = FunctionAgent.from_tools(
 response = agent.chat("What is 25 * 17?")
 ```
 
-## RAG agent
+## RAG 智能体
 
 ```python
 from llama_index.core.tools import QueryEngineTool
 
-# Create query engine as tool
+# 创建查询引擎作为工具
 index = VectorStoreIndex.from_documents(documents)
 
 query_tool = QueryEngineTool.from_defaults(
@@ -36,7 +36,7 @@ query_tool = QueryEngineTool.from_defaults(
     description="Useful for Python programming questions"
 )
 
-# Agent with RAG + calculator
+# 带 RAG + 计算器的智能体
 agent = FunctionAgent.from_tools(
     tools=[query_tool, multiply],
     llm=llm
@@ -45,10 +45,10 @@ agent = FunctionAgent.from_tools(
 response = agent.chat("According to the docs, what is Python?")
 ```
 
-## Multi-document agent
+## 多文档智能体
 
 ```python
-# Multiple knowledge bases
+# 多个知识库
 python_tool = QueryEngineTool.from_defaults(
     query_engine=python_index.as_query_engine(),
     name="python_docs",
@@ -66,18 +66,18 @@ agent = FunctionAgent.from_tools(
     llm=llm
 )
 
-# Agent chooses correct knowledge base
+# 智能体选择正确的知识库
 response = agent.chat("How do I create numpy arrays?")
 ```
 
-## Best practices
+## 最佳实践
 
-1. **Clear tool descriptions** - Agent needs to know when to use each tool
-2. **Limit tools to 5-10** - Too many confuses agent
-3. **Use verbose mode during dev** - See agent reasoning
-4. **Combine RAG + calculation** - Powerful combination
-5. **Test tool combinations** - Ensure they work together
+1. **清晰的工具描述** - 智能体需要知道何时使用每个工具
+2. **限制工具数量在 5-10 个** - 太多会混淆智能体
+3. **开发时使用详细模式** - 查看智能体推理
+4. **结合 RAG + 计算** - 强大的组合
+5. **测试工具组合** - 确保它们协同工作
 
-## Resources
+## 资源
 
-- **Agents Docs**: https://developers.llamaindex.ai/python/framework/modules/agents/
+- **智能体文档**：https://developers.llamaindex.ai/python/framework/modules/agents/

@@ -1,65 +1,65 @@
-# Backend Configuration Guide
+# 后端配置指南
 
-Complete guide to configuring Guidance with different LLM backends.
+使用不同大语言模型后端配置 Guidance 的完整指南。
 
-## Table of Contents
-- API-Based Models (Anthropic, OpenAI)
-- Local Models (Transformers, llama.cpp)
-- Backend Comparison
-- Performance Tuning
-- Advanced Configuration
+## 目录
+- API 模型（Anthropic、OpenAI）
+- 本地模型（Transformers、llama.cpp）
+- 后端比较
+- 性能调优
+- 高级配置
 
-## API-Based Models
+## API 模型
 
 ### Anthropic Claude
 
-#### Basic Setup
+#### 基本设置
 
 ```python
 from guidance import models
 
-# Using environment variable
+# 使用环境变量
 lm = models.Anthropic("claude-sonnet-4-5-20250929")
-# Reads ANTHROPIC_API_KEY from environment
+# 从环境变量读取 ANTHROPIC_API_KEY
 
-# Explicit API key
+# 显式 API 密钥
 lm = models.Anthropic(
     model="claude-sonnet-4-5-20250929",
     api_key="your-api-key-here"
 )
 ```
 
-#### Available Models
+#### 可用模型
 
 ```python
-# Claude 3.5 Sonnet (Latest, recommended)
+# Claude 3.5 Sonnet（最新，推荐）
 lm = models.Anthropic("claude-sonnet-4-5-20250929")
 
-# Claude 3.7 Sonnet (Fast, cost-effective)
+# Claude 3.7 Sonnet（快速，性价比高）
 lm = models.Anthropic("claude-sonnet-3.7-20250219")
 
-# Claude 3 Opus (Most capable)
+# Claude 3 Opus（最强大）
 lm = models.Anthropic("claude-3-opus-20240229")
 
-# Claude 3.5 Haiku (Fastest, cheapest)
+# Claude 3.5 Haiku（最快，最便宜）
 lm = models.Anthropic("claude-3-5-haiku-20241022")
 ```
 
-#### Configuration Options
+#### 配置选项
 
 ```python
 lm = models.Anthropic(
     model="claude-sonnet-4-5-20250929",
     api_key="your-api-key",
-    max_tokens=4096,           # Max tokens to generate
-    temperature=0.7,            # Sampling temperature (0-1)
-    top_p=0.9,                  # Nucleus sampling
-    timeout=30,                 # Request timeout (seconds)
-    max_retries=3              # Retry failed requests
+    max_tokens=4096,           # 最大生成 token 数
+    temperature=0.7,            # 采样温度（0-1）
+    top_p=0.9,                  # 核采样
+    timeout=30,                 # 请求超时（秒）
+    max_retries=3              # 重试失败请求
 )
 ```
 
-#### With Context Managers
+#### 使用上下文管理器
 
 ```python
 from guidance import models, system, user, assistant, gen
@@ -80,39 +80,39 @@ print(lm)
 
 ### OpenAI
 
-#### Basic Setup
+#### 基本设置
 
 ```python
 from guidance import models
 
-# Using environment variable
+# 使用环境变量
 lm = models.OpenAI("gpt-4o")
-# Reads OPENAI_API_KEY from environment
+# 从环境变量读取 OPENAI_API_KEY
 
-# Explicit API key
+# 显式 API 密钥
 lm = models.OpenAI(
     model="gpt-4o",
     api_key="your-api-key-here"
 )
 ```
 
-#### Available Models
+#### 可用模型
 
 ```python
-# GPT-4o (Latest, multimodal)
+# GPT-4o（最新，多模态）
 lm = models.OpenAI("gpt-4o")
 
-# GPT-4o Mini (Fast, cost-effective)
+# GPT-4o Mini（快速，性价比高）
 lm = models.OpenAI("gpt-4o-mini")
 
 # GPT-4 Turbo
 lm = models.OpenAI("gpt-4-turbo")
 
-# GPT-3.5 Turbo (Cheapest)
+# GPT-3.5 Turbo（最便宜）
 lm = models.OpenAI("gpt-3.5-turbo")
 ```
 
-#### Configuration Options
+#### 配置选项
 
 ```python
 lm = models.OpenAI(
@@ -127,20 +127,20 @@ lm = models.OpenAI(
 )
 ```
 
-#### Chat Format
+#### 聊天格式
 
 ```python
 from guidance import models, gen
 
 lm = models.OpenAI("gpt-4o-mini")
 
-# OpenAI uses chat format
+# OpenAI 使用聊天格式
 lm += [
     {"role": "system", "content": "You are a helpful assistant."},
     {"role": "user", "content": "What is 2+2?"}
 ]
 
-# Generate response
+# 生成响应
 lm += gen(max_tokens=50)
 ```
 
@@ -158,77 +158,77 @@ lm = models.AzureOpenAI(
 )
 ```
 
-## Local Models
+## 本地模型
 
-### Transformers (Hugging Face)
+### Transformers（Hugging Face）
 
-#### Basic Setup
+#### 基本设置
 
 ```python
 from guidance.models import Transformers
 
-# Load model from Hugging Face
+# 从 Hugging Face 加载模型
 lm = Transformers("microsoft/Phi-4-mini-instruct")
 ```
 
-#### GPU Configuration
+#### GPU 配置
 
 ```python
-# Use GPU
+# 使用 GPU
 lm = Transformers(
     "microsoft/Phi-4-mini-instruct",
     device="cuda"
 )
 
-# Use specific GPU
+# 使用特定 GPU
 lm = Transformers(
     "microsoft/Phi-4-mini-instruct",
     device="cuda:0"  # GPU 0
 )
 
-# Use CPU
+# 使用 CPU
 lm = Transformers(
     "microsoft/Phi-4-mini-instruct",
     device="cpu"
 )
 ```
 
-#### Advanced Configuration
+#### 高级配置
 
 ```python
 lm = Transformers(
     "microsoft/Phi-4-mini-instruct",
     device="cuda",
-    torch_dtype="float16",      # Use FP16 (faster, less memory)
-    load_in_8bit=True,          # 8-bit quantization
-    max_memory={0: "20GB"},     # GPU memory limit
-    offload_folder="./offload"  # Offload to disk if needed
+    torch_dtype="float16",      # 使用 FP16（更快，内存更少）
+    load_in_8bit=True,          # 8 位量化
+    max_memory={0: "20GB"},     # GPU 内存限制
+    offload_folder="./offload"  # 必要时卸载到磁盘
 )
 ```
 
-#### Popular Models
+#### 热门模型
 
 ```python
-# Phi-4 (Microsoft)
+# Phi-4（微软）
 lm = Transformers("microsoft/Phi-4-mini-instruct")
 lm = Transformers("microsoft/Phi-3-medium-4k-instruct")
 
-# Llama 3 (Meta)
+# Llama 3（Meta）
 lm = Transformers("meta-llama/Llama-3.1-8B-Instruct")
 lm = Transformers("meta-llama/Llama-3.1-70B-Instruct")
 
-# Mistral (Mistral AI)
+# Mistral（Mistral AI）
 lm = Transformers("mistralai/Mistral-7B-Instruct-v0.3")
 lm = Transformers("mistralai/Mixtral-8x7B-Instruct-v0.1")
 
-# Qwen (Alibaba)
+# Qwen（阿里巴巴）
 lm = Transformers("Qwen/Qwen2.5-7B-Instruct")
 
-# Gemma (Google)
+# Gemma（Google）
 lm = Transformers("google/gemma-2-9b-it")
 ```
 
-#### Generation Configuration
+#### 生成配置
 
 ```python
 lm = Transformers(
@@ -236,7 +236,7 @@ lm = Transformers(
     device="cuda"
 )
 
-# Configure generation
+# 配置生成
 from guidance import gen
 
 result = lm + gen(
@@ -250,70 +250,70 @@ result = lm + gen(
 
 ### llama.cpp
 
-#### Basic Setup
+#### 基本设置
 
 ```python
 from guidance.models import LlamaCpp
 
-# Load GGUF model
+# 加载 GGUF 模型
 lm = LlamaCpp(
     model_path="/path/to/model.gguf",
-    n_ctx=4096  # Context window
+    n_ctx=4096  # 上下文窗口
 )
 ```
 
-#### GPU Configuration
+#### GPU 配置
 
 ```python
-# Use GPU acceleration
+# 使用 GPU 加速
 lm = LlamaCpp(
     model_path="/path/to/model.gguf",
     n_ctx=4096,
-    n_gpu_layers=35,  # Offload 35 layers to GPU
-    n_threads=8       # CPU threads for remaining layers
+    n_gpu_layers=35,  # 卸载 35 层到 GPU
+    n_threads=8       # 剩余层的 CPU 线程
 )
 
-# Full GPU offload
+# 完全 GPU 卸载
 lm = LlamaCpp(
     model_path="/path/to/model.gguf",
     n_ctx=4096,
-    n_gpu_layers=-1  # Offload all layers
+    n_gpu_layers=-1  # 卸载所有层
 )
 ```
 
-#### Advanced Configuration
+#### 高级配置
 
 ```python
 lm = LlamaCpp(
     model_path="/path/to/llama-3.1-8b-instruct.Q4_K_M.gguf",
-    n_ctx=8192,          # Context window (tokens)
-    n_gpu_layers=35,     # GPU layers
-    n_threads=8,         # CPU threads
-    n_batch=512,         # Batch size for prompt processing
-    use_mmap=True,       # Memory-map the model file
-    use_mlock=False,     # Lock model in RAM
-    seed=42,             # Random seed
-    verbose=False        # Suppress verbose output
+    n_ctx=8192,          # 上下文窗口（token）
+    n_gpu_layers=35,     # GPU 层数
+    n_threads=8,         # CPU 线程
+    n_batch=512,         # 提示词处理的批次大小
+    use_mmap=True,       # 内存映射模型文件
+    use_mlock=False,     # 将模型锁定在 RAM 中
+    seed=42,             # 随机种子
+    verbose=False        # 抑制详细输出
 )
 ```
 
-#### Quantized Models
+#### 量化模型
 
 ```python
-# Q4_K_M (4-bit, recommended for most cases)
+# Q4_K_M（4 位，大多数情况推荐）
 lm = LlamaCpp("/path/to/model.Q4_K_M.gguf")
 
-# Q5_K_M (5-bit, better quality)
+# Q5_K_M（5 位，质量更好）
 lm = LlamaCpp("/path/to/model.Q5_K_M.gguf")
 
-# Q8_0 (8-bit, high quality)
+# Q8_0（8 位，高质量）
 lm = LlamaCpp("/path/to/model.Q8_0.gguf")
 
-# F16 (16-bit float, highest quality)
+# F16（16 位浮点，最高质量）
 lm = LlamaCpp("/path/to/model.F16.gguf")
 ```
 
-#### Popular GGUF Models
+#### 热门 GGUF 模型
 
 ```python
 # Llama 3.1
@@ -326,118 +326,118 @@ lm = LlamaCpp("mistral-7b-instruct-v0.3.Q4_K_M.gguf")
 lm = LlamaCpp("phi-4-mini-instruct.Q4_K_M.gguf")
 ```
 
-## Backend Comparison
+## 后端比较
 
-### Feature Matrix
+### 功能矩阵
 
-| Feature | Anthropic | OpenAI | Transformers | llama.cpp |
+| 功能 | Anthropic | OpenAI | Transformers | llama.cpp |
 |---------|-----------|--------|--------------|-----------|
-| Constrained Generation | ✅ Full | ✅ Full | ✅ Full | ✅ Full |
-| Token Healing | ✅ Yes | ✅ Yes | ✅ Yes | ✅ Yes |
-| Streaming | ✅ Yes | ✅ Yes | ✅ Yes | ✅ Yes |
-| GPU Support | N/A | N/A | ✅ Yes | ✅ Yes |
-| Quantization | N/A | N/A | ✅ Yes | ✅ Yes |
-| Cost | $$$ | $$$ | Free | Free |
-| Latency | Low | Low | Medium | Low |
-| Setup Difficulty | Easy | Easy | Medium | Medium |
+| 约束生成 | 完整支持 | 完整支持 | 完整支持 | 完整支持 |
+| Token 修复 | 支持 | 支持 | 支持 | 支持 |
+| 流式输出 | 支持 | 支持 | 支持 | 支持 |
+| GPU 支持 | 不适用 | 不适用 | 支持 | 支持 |
+| 量化 | 不适用 | 不适用 | 支持 | 支持 |
+| 成本 | $$$ | $$$ | 免费 | 免费 |
+| 延迟 | 低 | 低 | 中 | 低 |
+| 设置难度 | 简单 | 简单 | 中 | 中 |
 
-### Performance Characteristics
+### 性能特征
 
-**Anthropic Claude:**
-- **Latency**: 200-500ms (API call)
-- **Throughput**: Limited by API rate limits
-- **Cost**: $3-15 per 1M input tokens
-- **Best for**: Production systems, high-quality outputs
+**Anthropic Claude：**
+- **延迟**：200-500ms（API 调用）
+- **吞吐量**：受 API 速率限制
+- **成本**：每 1M 输入 token $3-15
+- **最适合**：生产系统、高质量输出
 
-**OpenAI:**
-- **Latency**: 200-400ms (API call)
-- **Throughput**: Limited by API rate limits
-- **Cost**: $0.15-30 per 1M input tokens
-- **Best for**: Cost-sensitive production, gpt-4o-mini
+**OpenAI：**
+- **延迟**：200-400ms（API 调用）
+- **吞吐量**：受 API 速率限制
+- **成本**：每 1M 输入 token $0.15-30
+- **最适合**：成本敏感的生产环境、gpt-4o-mini
 
-**Transformers:**
-- **Latency**: 50-200ms (local inference)
-- **Throughput**: GPU-dependent (10-100 tokens/sec)
-- **Cost**: Hardware cost only
-- **Best for**: Privacy-sensitive, high-volume, experimentation
+**Transformers：**
+- **延迟**：50-200ms（本地推理）
+- **吞吐量**：取决于 GPU（10-100 token/秒）
+- **成本**：仅硬件成本
+- **最适合**：隐私敏感、高吞吐量、实验
 
-**llama.cpp:**
-- **Latency**: 30-150ms (local inference)
-- **Throughput**: Hardware-dependent (20-150 tokens/sec)
-- **Cost**: Hardware cost only
-- **Best for**: Edge deployment, Apple Silicon, CPU inference
+**llama.cpp：**
+- **延迟**：30-150ms（本地推理）
+- **吞吐量**：取决于硬件（20-150 token/秒）
+- **成本**：仅硬件成本
+- **最适合**：边缘部署、Apple Silicon、CPU 推理
 
-### Memory Requirements
+### 内存需求
 
-**Transformers (FP16):**
-- 7B model: ~14GB GPU VRAM
-- 13B model: ~26GB GPU VRAM
-- 70B model: ~140GB GPU VRAM (multi-GPU)
+**Transformers（FP16）：**
+- 7B 模型：约 14GB GPU VRAM
+- 13B 模型：约 26GB GPU VRAM
+- 70B 模型：约 140GB GPU VRAM（多 GPU）
 
-**llama.cpp (Q4_K_M):**
-- 7B model: ~4.5GB RAM
-- 13B model: ~8GB RAM
-- 70B model: ~40GB RAM
+**llama.cpp（Q4_K_M）：**
+- 7B 模型：约 4.5GB RAM
+- 13B 模型：约 8GB RAM
+- 70B 模型：约 40GB RAM
 
-**Optimization Tips:**
-- Use quantized models (Q4_K_M) for lower memory
-- Use GPU offloading for faster inference
-- Use CPU inference for smaller models (<7B)
+**优化技巧：**
+- 使用量化模型（Q4_K_M）降低内存
+- 使用 GPU 卸载加速推理
+- 对较小模型（<7B）使用 CPU 推理
 
-## Performance Tuning
+## 性能调优
 
-### API Models (Anthropic, OpenAI)
+### API 模型（Anthropic、OpenAI）
 
-#### Reduce Latency
+#### 降低延迟
 
 ```python
 from guidance import models, gen
 
 lm = models.Anthropic("claude-sonnet-4-5-20250929")
 
-# Use lower max_tokens (faster response)
-lm += gen(max_tokens=100)  # Instead of 1000
+# 使用较低的 max_tokens（更快响应）
+lm += gen(max_tokens=100)  # 而不是 1000
 
-# Use streaming (perceived latency reduction)
+# 使用流式输出（感知延迟降低）
 for chunk in lm.stream(gen(max_tokens=500)):
     print(chunk, end="", flush=True)
 ```
 
-#### Reduce Cost
+#### 降低成本
 
 ```python
-# Use cheaper models
-lm = models.Anthropic("claude-3-5-haiku-20241022")  # vs Sonnet
-lm = models.OpenAI("gpt-4o-mini")  # vs gpt-4o
+# 使用更便宜的模型
+lm = models.Anthropic("claude-3-5-haiku-20241022")  # 对比 Sonnet
+lm = models.OpenAI("gpt-4o-mini")  # 对比 gpt-4o
 
-# Reduce context size
-# - Keep prompts concise
-# - Avoid large few-shot examples
-# - Use max_tokens limits
+# 减少上下文大小
+# - 保持提示词简洁
+# - 避免大型少样本示例
+# - 使用 max_tokens 限制
 ```
 
-### Local Models (Transformers, llama.cpp)
+### 本地模型（Transformers、llama.cpp）
 
-#### Optimize GPU Usage
+#### 优化 GPU 使用
 
 ```python
 from guidance.models import Transformers
 
-# Use FP16 for 2x speedup
+# 使用 FP16 获得 2 倍加速
 lm = Transformers(
     "meta-llama/Llama-3.1-8B-Instruct",
     device="cuda",
     torch_dtype="float16"
 )
 
-# Use 8-bit quantization for 4x memory reduction
+# 使用 8 位量化获得 4 倍内存减少
 lm = Transformers(
     "meta-llama/Llama-3.1-8B-Instruct",
     device="cuda",
     load_in_8bit=True
 )
 
-# Use flash attention (requires flash-attn package)
+# 使用 flash attention（需要 flash-attn 包）
 lm = Transformers(
     "meta-llama/Llama-3.1-8B-Instruct",
     device="cuda",
@@ -445,62 +445,62 @@ lm = Transformers(
 )
 ```
 
-#### Optimize llama.cpp
+#### 优化 llama.cpp
 
 ```python
 from guidance.models import LlamaCpp
 
-# Maximize GPU layers
+# 最大化 GPU 层数
 lm = LlamaCpp(
     model_path="/path/to/model.Q4_K_M.gguf",
-    n_gpu_layers=-1  # All layers on GPU
+    n_gpu_layers=-1  # 所有层在 GPU 上
 )
 
-# Optimize batch size
+# 优化批次大小
 lm = LlamaCpp(
     model_path="/path/to/model.Q4_K_M.gguf",
-    n_batch=512,     # Larger batch = faster prompt processing
+    n_batch=512,     # 更大批次 = 更快提示词处理
     n_gpu_layers=-1
 )
 
-# Use Metal (Apple Silicon)
+# 使用 Metal（Apple Silicon）
 lm = LlamaCpp(
     model_path="/path/to/model.Q4_K_M.gguf",
-    n_gpu_layers=-1,  # Use Metal GPU acceleration
+    n_gpu_layers=-1,  # 使用 Metal GPU 加速
     use_mmap=True
 )
 ```
 
-#### Batch Processing
+#### 批量处理
 
 ```python
-# Process multiple requests efficiently
+# 高效处理多个请求
 requests = [
     "What is 2+2?",
     "What is the capital of France?",
     "What is photosynthesis?"
 ]
 
-# Bad: Sequential processing
+# 错误：顺序处理
 for req in requests:
     lm = Transformers("microsoft/Phi-4-mini-instruct")
     lm += req + gen(max_tokens=50)
 
-# Good: Reuse loaded model
+# 正确：复用已加载的模型
 lm = Transformers("microsoft/Phi-4-mini-instruct")
 for req in requests:
     lm += req + gen(max_tokens=50)
 ```
 
-## Advanced Configuration
+## 高级配置
 
-### Custom Model Configurations
+### 自定义模型配置
 
 ```python
 from transformers import AutoTokenizer, AutoModelForCausalLM
 from guidance.models import Transformers
 
-# Load custom model
+# 手动加载自定义模型
 tokenizer = AutoTokenizer.from_pretrained("your-model")
 model = AutoModelForCausalLM.from_pretrained(
     "your-model",
@@ -508,47 +508,47 @@ model = AutoModelForCausalLM.from_pretrained(
     torch_dtype="float16"
 )
 
-# Use with Guidance
+# 配合 Guidance 使用
 lm = Transformers(model=model, tokenizer=tokenizer)
 ```
 
-### Environment Variables
+### 环境变量
 
 ```bash
-# API keys
+# API 密钥
 export ANTHROPIC_API_KEY="sk-ant-..."
 export OPENAI_API_KEY="sk-..."
 
-# Transformers cache
+# Transformers 缓存
 export HF_HOME="/path/to/cache"
 export TRANSFORMERS_CACHE="/path/to/cache"
 
-# GPU selection
-export CUDA_VISIBLE_DEVICES=0,1  # Use GPU 0 and 1
+# GPU 选择
+export CUDA_VISIBLE_DEVICES=0,1  # 使用 GPU 0 和 1
 ```
 
-### Debugging
+### 调试
 
 ```python
-# Enable verbose logging
+# 启用详细日志
 import logging
 logging.basicConfig(level=logging.DEBUG)
 
-# Check backend info
+# 检查后端信息
 lm = models.Anthropic("claude-sonnet-4-5-20250929")
 print(f"Model: {lm.model_name}")
 print(f"Backend: {lm.backend}")
 
-# Check GPU usage (Transformers)
+# 检查 GPU 使用（Transformers）
 lm = Transformers("microsoft/Phi-4-mini-instruct", device="cuda")
 print(f"Device: {lm.device}")
 print(f"Memory allocated: {torch.cuda.memory_allocated() / 1e9:.2f} GB")
 ```
 
-## Resources
+## 资源
 
-- **Anthropic Docs**: https://docs.anthropic.com
-- **OpenAI Docs**: https://platform.openai.com/docs
-- **Hugging Face Models**: https://huggingface.co/models
-- **llama.cpp**: https://github.com/ggerganov/llama.cpp
-- **GGUF Models**: https://huggingface.co/models?library=gguf
+- **Anthropic 文档**：https://docs.anthropic.com
+- **OpenAI 文档**：https://platform.openai.com/docs
+- **Hugging Face 模型**：https://huggingface.co/models
+- **llama.cpp**：https://github.com/ggerganov/llama.cpp
+- **GGUF 模型**：https://huggingface.co/models?library=gguf

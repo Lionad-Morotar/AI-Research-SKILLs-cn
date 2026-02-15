@@ -3,6 +3,6 @@
 import { main } from '../src/index.js';
 
 main().catch((error) => {
-  console.error('Error:', error.message);
+  console.error('错误:', error.message);
   process.exit(1);
 });

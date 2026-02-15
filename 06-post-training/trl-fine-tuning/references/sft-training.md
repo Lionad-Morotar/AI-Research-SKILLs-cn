@@ -1,64 +1,64 @@
-# SFT Training Guide
+# SFT 训练指南
 
-Complete guide to Supervised Fine-Tuning (SFT) with TRL for instruction tuning and task-specific fine-tuning.
+使用 TRL 进行监督微调 (SFT) 的完整指南，用于指令调优和任务特定微调。
 
-## Overview
+## 概述
 
-SFT trains models on input-output pairs to minimize cross-entropy loss. Use for:
-- Instruction following
-- Task-specific fine-tuning
-- Chatbot training
-- Domain adaptation
+SFT 在输入-输出对上训练模型以最小化交叉熵损失。用于：
+- 指令遵循
+- 任务特定微调
+- 聊天机器人训练
+- 领域适应
 
-## Dataset Formats
+## 数据集格式
 
-### Format 1: Prompt-Completion
+### 格式 1：提示词-补全
 
 ```json
 [
   {
-    "prompt": "What is the capital of France?",
-    "completion": "The capital of France is Paris."
+    "prompt": "法国的首都是什么？",
+    "completion": "法国的首都是巴黎。"
   }
 ]
 ```
 
-### Format 2: Conversational (ChatML)
+### 格式 2：对话式 (ChatML)
 
 ```json
 [
   {
     "messages": [
-      {"role": "user", "content": "What is Python?"},
-      {"role": "assistant", "content": "Python is a programming language."}
+      {"role": "user", "content": "Python 是什么？"},
+      {"role": "assistant", "content": "Python 是一种编程语言。"}
     ]
   }
 ]
 ```
 
-### Format 3: Text-only
+### 格式 3：纯文本
 
 ```json
 [
-  {"text": "User: Hello\nAssistant: Hi! How can I help?"}
+  {"text": "用户：你好\n助手：你好！有什么可以帮助你的？"}
 ]
 ```
 
-## Basic Training
+## 基本训练
 
 ```python
 from trl import SFTTrainer, SFTConfig
 from transformers import AutoModelForCausalLM, AutoTokenizer
 from datasets import load_dataset
 
-# Load model
+# 加载模型
 model = AutoModelForCausalLM.from_pretrained("Qwen/Qwen2.5-0.5B")
 tokenizer = AutoTokenizer.from_pretrained("Qwen/Qwen2.5-0.5B")
 
-# Load dataset
+# 加载数据集
 dataset = load_dataset("trl-lib/Capybara", split="train")
 
-# Configure
+# 配置
 config = SFTConfig(
     output_dir="Qwen2.5-SFT",
     per_device_train_batch_size=4,
@@ -67,7 +67,7 @@ config = SFTConfig(
     save_strategy="epoch"
 )
 
-# Train
+# 训练
 trainer = SFTTrainer(
     model=model,
     args=config,
@@ -77,21 +77,21 @@ trainer = SFTTrainer(
 trainer.train()
 ```
 
-## Chat Templates
+## 对话模板
 
-Apply chat templates automatically:
+自动应用对话模板：
 
 ```python
 trainer = SFTTrainer(
     model=model,
     args=config,
-    train_dataset=dataset,  # Messages format
+    train_dataset=dataset,  # messages 格式
     tokenizer=tokenizer
-    # Chat template applied automatically
+    # 对话模板自动应用
 )
 ```
 
-Or manually:
+或手动：
 ```python
 def format_chat(example):
     messages = example["messages"]
@@ -101,28 +101,28 @@ def format_chat(example):
 dataset = dataset.map(format_chat)
 ```
 
-## Packing for Efficiency
+## 打包以提高效率
 
-Pack multiple sequences into one to maximize GPU utilization:
+将多个序列打包为一个以最大化 GPU 利用率：
 
 ```python
 config = SFTConfig(
-    packing=True,  # Enable packing
+    packing=True,  # 启用打包
     max_seq_length=2048,
     dataset_text_field="text"
 )
 ```
 
-**Benefits**: 2-3× faster training
-**Trade-off**: Slightly more complex batching
+**优点**：2-3 倍更快的训练
+**缺点**：批处理稍复杂
 
-## Multi-GPU Training
+## 多 GPU 训练
 
 ```bash
 accelerate launch --num_processes 4 train_sft.py
 ```
 
-Or with config:
+或使用配置：
 ```python
 config = SFTConfig(
     output_dir="model-sft",
@@ -132,7 +132,7 @@ config = SFTConfig(
 )
 ```
 
-## LoRA Fine-Tuning
+## LoRA 微调
 
 ```python
 from peft import LoraConfig
@@ -149,20 +149,20 @@ trainer = SFTTrainer(
     model=model,
     args=config,
     train_dataset=dataset,
-    peft_config=lora_config  # Add LoRA
+    peft_config=lora_config  # 添加 LoRA
 )
 ```
 
-## Hyperparameters
+## 超参数
 
-| Model Size | Learning Rate | Batch Size | Epochs |
-|------------|---------------|------------|--------|
+| 模型大小 | 学习率 | 批大小 | 轮数 |
+|----------|--------|--------|------|
 | <1B | 5e-5 | 8-16 | 1-3 |
 | 1-7B | 2e-5 | 4-8 | 1-2 |
 | 7-13B | 1e-5 | 2-4 | 1 |
 | 13B+ | 5e-6 | 1-2 | 1 |
 
-## References
+## 参考资料
 
-- TRL docs: https://huggingface.co/docs/trl/sft_trainer
-- Examples: https://github.com/huggingface/trl/tree/main/examples/scripts
+- TRL 文档: https://huggingface.co/docs/trl/sft_trainer
+- 示例: https://github.com/huggingface/trl/tree/main/examples/scripts

@@ -1,21 +1,21 @@
-# Custom Benchmark Integration
+# 自定义基准测试集成
 
-NeMo Evaluator supports adding custom benchmarks through Framework Definition Files (FDFs) and custom containers.
+NeMo Evaluator 支持通过框架定义文件（FDF）和自定义容器添加自定义基准测试。
 
-## Overview
+## 概述
 
-Custom benchmarks are added by:
+自定义基准测试通过以下方式添加：
 
-1. **Framework Definition Files (FDFs)**: YAML files that define evaluation tasks, commands, and output parsing
-2. **Custom Containers**: Package your framework with nemo-evaluator for reproducible execution
+1. **框架定义文件（FDF）**：定义评估任务、命令和输出解析的 YAML 文件
+2. **自定义容器**：将您的框架与 nemo-evaluator 打包以实现可重复执行
 
-> **Note**: NeMo Evaluator does not currently support programmatic harness APIs or custom metric implementations via Python classes. Customization is done through FDFs and containers.
+> **注意**：NeMo Evaluator 目前不支持编程式 harness API 或通过 Python 类的自定义指标实现。自定义通过 FDF 和容器完成。
 
-## Framework Definition Files (FDFs)
+## 框架定义文件（FDF）
 
-FDFs are the primary way to add custom evaluations. An FDF declares framework metadata, default commands, and evaluation tasks.
+FDF 是添加自定义评估的主要方式。FDF 声明框架元数据、默认命令和评估任务。
 
-### FDF Structure
+### FDF 结构
 
 ```yaml
 # framework_def.yaml
@@ -40,38 +40,38 @@ evaluations:
       max_new_tokens: 1024
 ```
 
-### Key FDF Components
+### 关键 FDF 组件
 
-**Framework section**:
-- `name`: Human-readable name for your framework
-- `package_name`: Python package name
+**框架部分**：
+- `name`：框架的可读名称
+- `package_name`：Python 包名
 
-**Defaults section**:
-- `command`: The command template to execute your evaluation
-- Placeholders: `{model_id}`, `{task}`, `{output_dir}` are substituted at runtime
+**默认部分**：
+- `command`：执行评估的命令模板
+- 占位符：`{model_id}`、`{task}`、`{output_dir}` 在运行时替换
 
-**Evaluations section**:
-- List of tasks with their default parameters
-- Each task can override the framework defaults
+**评估部分**：
+- 带默认参数的任务列表
+- 每个任务可覆盖框架默认值
 
-### Output Parser
+### 输出解析器
 
-When creating a custom FDF, you need an output parser function that translates your framework's results into NeMo Evaluator's standard schema:
+创建自定义 FDF 时，需要输出解析器函数将框架结果转换为 NeMo Evaluator 的标准模式：
 
 ```python
 # my_custom_eval/parser.py
 def parse_output(output_dir: str) -> dict:
     """
-    Parse evaluation results from output_dir.
+    从 output_dir 解析评估结果。
 
-    Returns dict with metrics in NeMo Evaluator format.
+    返回 NeMo Evaluator 格式的指标字典。
     """
-    # Read your framework's output files
+    # 读取框架的输出文件
     results_file = Path(output_dir) / "results.json"
     with open(results_file) as f:
         raw_results = json.load(f)
 
-    # Transform to standard schema
+    # 转换为标准模式
     return {
         "metrics": {
             "accuracy": raw_results["score"],
@@ -80,45 +80,45 @@ def parse_output(output_dir: str) -> dict:
     }
 ```
 
-## Custom Container Creation
+## 自定义容器创建
 
-Package your custom framework as a container for reproducibility.
+将自定义框架打包为容器以实现可重复性。
 
-### Dockerfile Example
+### Dockerfile 示例
 
 ```dockerfile
 # Dockerfile
 FROM python:3.10-slim
 
-# Install nemo-evaluator
+# 安装 nemo-evaluator
 RUN pip install nemo-evaluator
 
-# Install your custom framework
+# 安装自定义框架
 COPY my_custom_eval/ /opt/my_custom_eval/
 RUN pip install /opt/my_custom_eval/
 
-# Copy framework definition
+# 复制框架定义
 COPY framework_def.yaml /opt/framework_def.yaml
 
-# Set working directory
+# 设置工作目录
 WORKDIR /opt
 
 ENTRYPOINT ["python", "-m", "nemo_evaluator"]
 ```
 
-### Build and Push
+### 构建并推送
 
 ```bash
 docker build -t my-registry/custom-eval:1.0 .
 docker push my-registry/custom-eval:1.0
 ```
 
-### Register in mapping.toml
+### 在 mapping.toml 中注册
 
-Add your custom container to the task registry:
+将自定义容器添加到任务注册表：
 
 ```toml
-# Add to mapping.toml
+# 添加到 mapping.toml
 [my-custom-framework]
 container = "my-registry/custom-eval:1.0"
 
@@ -129,11 +129,11 @@ required_env_vars = []
 required_env_vars = ["CUSTOM_API_KEY"]
 ```
 
-## Using Custom Datasets
+## 使用自定义数据集
 
-### Dataset Mounting
+### 数据集挂载
 
-Mount proprietary datasets at runtime rather than baking them into containers:
+在运行时挂载专有数据集，而不是将其嵌入容器：
 
 ```yaml
 # config.yaml
@@ -149,21 +149,21 @@ evaluation:
   tasks:
     - name: custom_task_1
       dataset_dir: /path/to/local/data
-      dataset_mount_path: /data  # Optional, defaults to /datasets
+      dataset_mount_path: /data  # 可选，默认为 /datasets
 ```
 
-The launcher will mount the dataset directory into the container and set `NEMO_EVALUATOR_DATASET_DIR` environment variable.
+启动器将数据集目录挂载到容器中并设置 `NEMO_EVALUATOR_DATASET_DIR` 环境变量。
 
-### Task-Specific Environment Variables
+### 任务特定环境变量
 
-Pass environment variables to specific tasks:
+向特定任务传递环境变量：
 
 ```yaml
 evaluation:
   tasks:
     - name: gpqa_diamond
       env_vars:
-        HF_TOKEN: HF_TOKEN  # Maps to $HF_TOKEN from host
+        HF_TOKEN: HF_TOKEN  # 映射到主机的 $HF_TOKEN
 
     - name: custom_task
       env_vars:
@@ -171,13 +171,13 @@ evaluation:
         DATA_PATH: /data/custom.jsonl
 ```
 
-## Parameter Overrides
+## 参数覆盖
 
-Override evaluation parameters at multiple levels:
+在多个级别覆盖评估参数：
 
-### Global Overrides
+### 全局覆盖
 
-Apply to all tasks:
+应用于所有任务：
 
 ```yaml
 evaluation:
@@ -190,9 +190,9 @@ evaluation:
         request_timeout: 300
 ```
 
-### Task-Specific Overrides
+### 任务特定覆盖
 
-Override for individual tasks:
+为单个任务覆盖：
 
 ```yaml
 evaluation:
@@ -203,12 +203,12 @@ evaluation:
           params:
             temperature: 0.8
             max_new_tokens: 1024
-            n_samples: 200  # Task-specific parameter
+            n_samples: 200  # 任务特定参数
 ```
 
-### CLI Overrides
+### CLI 覆盖
 
-Override at runtime:
+运行时覆盖：
 
 ```bash
 nemo-evaluator-launcher run \
@@ -217,11 +217,11 @@ nemo-evaluator-launcher run \
   -o +evaluation.nemo_evaluator_config.config.params.limit_samples=10
 ```
 
-## Testing Custom Benchmarks
+## 测试自定义基准测试
 
-### Dry Run
+### 试运行
 
-Validate configuration without execution:
+验证配置但不执行：
 
 ```bash
 nemo-evaluator-launcher run \
@@ -230,9 +230,9 @@ nemo-evaluator-launcher run \
   --dry-run
 ```
 
-### Limited Sample Testing
+### 限制样本测试
 
-Test with a small subset first:
+先用小子集测试：
 
 ```bash
 nemo-evaluator-launcher run \
@@ -241,35 +241,35 @@ nemo-evaluator-launcher run \
   -o +evaluation.nemo_evaluator_config.config.params.limit_samples=5
 ```
 
-### Check Results
+### 检查结果
 
 ```bash
-# View results
+# 查看结果
 cat results/<invocation_id>/<task>/artifacts/results.json
 
-# Check logs
+# 检查日志
 cat results/<invocation_id>/<task>/artifacts/logs/eval.log
 ```
 
-## Best Practices
+## 最佳实践
 
-1. **Use FDFs**: Define custom benchmarks via Framework Definition Files
-2. **Containerize**: Package frameworks as containers for reproducibility
-3. **Mount data**: Use volume mounts for datasets instead of baking into images
-4. **Test incrementally**: Use `limit_samples` for quick validation
-5. **Version containers**: Tag containers with semantic versions
-6. **Document parameters**: Include clear documentation in your FDF
+1. **使用 FDF**：通过框架定义文件定义自定义基准测试
+2. **容器化**：将框架打包为容器以实现可重复性
+3. **挂载数据**：使用卷挂载数据集而非嵌入镜像
+4. **增量测试**：使用 `limit_samples` 快速验证
+5. **版本化容器**：用语义版本标记容器
+6. **文档化参数**：在 FDF 中包含清晰的文档
 
-## Limitations
+## 限制
 
-Currently **not supported**:
-- Custom Python metric classes via plugin system
-- Programmatic harness registration via Python API
-- Runtime metric injection via configuration
+目前**不支持**：
+- 通过插件系统的自定义 Python 指标类
+- 通过 Python API 的编程式 harness 注册
+- 通过配置的运行时指标注入
 
-Custom scoring logic must be implemented within your evaluation framework and exposed through the FDF's output parser.
+自定义评分逻辑必须在评估框架内实现，并通过 FDF 的输出解析器暴露。
 
-## Example: Complete Custom Setup
+## 示例：完整自定义设置
 
 ```yaml
 # custom_eval_config.yaml
@@ -306,7 +306,7 @@ evaluation:
             max_new_tokens: 256
 ```
 
-Run with:
+运行：
 
 ```bash
 nemo-evaluator-launcher run \

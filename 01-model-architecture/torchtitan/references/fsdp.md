@@ -1,20 +1,20 @@
-# FSDP2 in TorchTitan
+# TorchTitan 中的 FSDP2
 
-## Why FSDP2?
+## 为什么选择 FSDP2？
 
-FSDP2 is a rewrite of PyTorch's Fully Sharded Data Parallel (FSDP) API, removing the `FlatParameter` abstraction for better composability and simpler implementation.
+FSDP2 是对 PyTorch 全分片数据并行（Fully Sharded Data Parallel，FSDP）API 的重写，移除了 `FlatParameter` 抽象，以实现更好的可组合性和更简单的实现。
 
-### Key improvements over FSDP1
+### 相比 FSDP1 的关键改进
 
-- **DTensor-based sharding**: Sharded parameters are `DTensor`s on dim-0, enabling easy manipulation and communication-free sharded state dicts
-- **Better memory management**: Deterministic and lower GPU memory (7% reduction) by avoiding `recordStream`
-- **Simplified API**: Fewer arguments, no wrapper class
+- **基于 DTensor 的分片**：分片后的参数是 dim-0 上的 `DTensor`，便于操作且支持无通信的分片状态字典
+- **更好的内存管理**：通过避免 `recordStream` 实现确定性和更低的 GPU 内存占用（降低 7%）
+- **简化的 API**：参数更少，无包装类
 
-### Performance
+### 性能表现
 
-On Llama-7B with 8x H100s, FSDP2 achieves higher MFU with 7% lower peak memory than FSDP1, matching the same loss curve.
+在 8x H100 上运行 Llama-7B 时，FSDP2 相比 FSDP1 实现了更高的 MFU，同时峰值内存降低 7%，损失曲线一致。
 
-## API Reference
+## API 参考
 
 ```python
 from torch.distributed._composable.fsdp import fully_shard, MixedPrecisionPolicy, OffloadPolicy
@@ -30,51 +30,51 @@ def fully_shard(
 ) -> nn.Module:
 ```
 
-## Sharding Strategies (ZeRO Equivalents)
+## 分片策略（ZeRO 等效配置）
 
-| FSDP2 Configuration | FSDP1 Equivalent | DeepSpeed |
+| FSDP2 配置 | FSDP1 等效 | DeepSpeed |
 |---------------------|------------------|-----------|
 | 1D mesh + `reshard_after_forward=True` | FULL_SHARD | ZeRO-3 |
 | 1D mesh + `reshard_after_forward=False` | SHARD_GRAD_OP | ZeRO-2 |
 | 2D mesh + `reshard_after_forward=True` | HYBRID_SHARD | MiCS |
 | 1D/2D mesh + `reshard_after_forward=8` (int) | - | ZeRO++ hpZ |
 
-## Meta-Device Initialization
+## Meta 设备初始化
 
-FSDP2 supports materializing tensors onto GPU _after_ sharding:
+FSDP2 支持在分片_之后_将张量实例化到 GPU：
 
 ```python
-# Initialize on meta device (no memory)
+# 在 meta 设备上初始化（无内存占用）
 with torch.device("meta"):
     model = Transformer()
 
-# Apply FSDP2 sharding
+# 应用 FSDP2 分片
 for module in model.modules():
     if isinstance(module, TransformerBlock):
         fully_shard(module)
 fully_shard(model)
 
-# Parameters still on meta device
+# 参数仍在 meta 设备上
 for tensor in itertools.chain(model.parameters(), model.buffers()):
     assert tensor.device == torch.device("meta")
 
-# Allocate sharded parameters on GPU
+# 在 GPU 上分配分片参数
 model.to_empty(device="cuda")
 
-# Initialize weights
+# 初始化权重
 model.init_weights()
 ```
 
-## State Dict Differences
+## 状态字典差异
 
-| Operation | FSDP1 | FSDP2 |
+| 操作 | FSDP1 | FSDP2 |
 |-----------|-------|-------|
-| `model.state_dict()` | Full state dict | Sharded state dict (no communication) |
-| `optim.state_dict()` | Local state dict | Sharded state dict (no communication) |
-| `summon_full_params()` | Supported | Use `DTensor` APIs like `full_tensor()` |
-| Gradient clipping | `FSDP.clip_grad_norm_()` | `nn.utils.clip_grad_norm_()` |
+| `model.state_dict()` | 完整状态字典 | 分片状态字典（无通信） |
+| `optim.state_dict()` | 本地状态字典 | 分片状态字典（无通信） |
+| `summon_full_params()` | 支持 | 使用 `DTensor` API 如 `full_tensor()` |
+| 梯度裁剪 | `FSDP.clip_grad_norm_()` | `nn.utils.clip_grad_norm_()` |
 
-## Mixed Precision
+## 混合精度
 
 ```python
 from torch.distributed._composable.fsdp import MixedPrecisionPolicy
@@ -89,38 +89,38 @@ mp_policy = MixedPrecisionPolicy(
 fully_shard(model, mp_policy=mp_policy)
 ```
 
-## HSDP (Hybrid Sharded Data Parallel)
+## HSDP（混合分片数据并行）
 
-For 2D parallelism with replication + sharding:
+用于复制 + 分片的 2D 并行：
 
 ```python
 from torch.distributed.device_mesh import init_device_mesh
 
-# Replicate across 4 groups, shard within 8 GPUs each
+# 跨 4 个组复制，每组 8 个 GPU 内分片
 mesh = init_device_mesh("cuda", (4, 8), mesh_dim_names=("replicate", "shard"))
 
 fully_shard(model, mesh=mesh)
 ```
 
-## Configuration in TorchTitan
+## TorchTitan 配置
 
 ```toml
 [parallelism]
-# FSDP sharding degree (-1 = auto, use all available GPUs)
+# FSDP 分片度（-1 = 自动，使用所有可用 GPU）
 data_parallel_shard_degree = -1
 
-# HSDP replication degree (1 = pure FSDP, >1 = HSDP)
+# HSDP 复制度（1 = 纯 FSDP，>1 = HSDP）
 data_parallel_replicate_degree = 1
 ```
 
-## Removed Arguments from FSDP1
+## 从 FSDP1 移除的参数
 
-These FSDP1 arguments are no longer needed:
+以下 FSDP1 参数不再需要：
 
-- `auto_wrap_policy`: Apply `fully_shard` directly to modules
-- `backward_prefetch`: Always uses BACKWARD_PRE
-- `param_init_fn`: Use meta-device initialization
-- `device_id`: Uses mesh's device automatically
-- `sync_module_states`: Not needed with DTensor
-- `limit_all_gathers`: New memory management doesn't need it
-- `use_orig_params`: Always true (no FlatParameter)
+- `auto_wrap_policy`：直接对模块应用 `fully_shard`
+- `backward_prefetch`：始终使用 BACKWARD_PRE
+- `param_init_fn`：使用 meta 设备初始化
+- `device_id`：自动使用 mesh 的设备
+- `sync_module_states`：DTensor 不需要
+- `limit_all_gathers`：新的内存管理不需要
+- `use_orig_params`：始终为 true（无 FlatParameter）

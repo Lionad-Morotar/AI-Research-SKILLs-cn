@@ -1,30 +1,30 @@
-# Comprehensive Tracking Guide
+# 全面跟踪指南
 
-Complete guide to experiment tracking with MLflow.
+MLflow 实验跟踪的完整指南。
 
-## Table of Contents
-- Logging Parameters
-- Logging Metrics
-- Logging Artifacts
-- Logging Models
-- Autologging
-- Runs and Experiments
-- Searching and Comparing
+## 目录
+- 记录参数
+- 记录指标
+- 记录产物
+- 记录模型
+- 自动记录
+- 运行和实验
+- 搜索和比较
 
-## Logging Parameters
+## 记录参数
 
-### Basic Parameter Logging
+### 基本参数记录
 
 ```python
 import mlflow
 
 with mlflow.start_run():
-    # Single parameter
+    # 单个参数
     mlflow.log_param("learning_rate", 0.001)
     mlflow.log_param("batch_size", 32)
     mlflow.log_param("optimizer", "Adam")
 
-    # Multiple parameters at once
+    # 一次记录多个参数
     mlflow.log_params({
         "epochs": 50,
         "dropout": 0.2,
@@ -33,10 +33,10 @@ with mlflow.start_run():
     })
 ```
 
-### Structured Parameters
+### 结构化参数
 
 ```python
-# Nested configuration
+# 嵌套配置
 config = {
     "model": {
         "architecture": "ResNet50",
@@ -55,20 +55,20 @@ config = {
 }
 
 with mlflow.start_run():
-    # Log as flattened params
+    # 作为扁平化参数记录
     for section, params in config.items():
         for key, value in params.items():
             mlflow.log_param(f"{section}.{key}", value)
 
-    # Or log entire config as artifact
+    # 或将整个配置作为产物记录
     mlflow.log_dict(config, "config.json")
 ```
 
-### Parameter Best Practices
+### 参数最佳实践
 
 ```python
 with mlflow.start_run():
-    # ✅ Good: Log all hyperparameters
+    # ✅ 好：记录所有超参数
     mlflow.log_params({
         "learning_rate": 0.001,
         "batch_size": 32,
@@ -77,7 +77,7 @@ with mlflow.start_run():
         "weight_decay": 1e-4
     })
 
-    # ✅ Good: Log data info
+    # ✅ 好：记录数据信息
     mlflow.log_params({
         "dataset": "ImageNet",
         "train_samples": len(train_dataset),
@@ -85,7 +85,7 @@ with mlflow.start_run():
         "num_classes": 1000
     })
 
-    # ✅ Good: Log environment info
+    # ✅ 好：记录环境信息
     mlflow.log_params({
         "framework": "PyTorch 2.0",
         "cuda_version": torch.version.cuda,
@@ -93,31 +93,31 @@ with mlflow.start_run():
     })
 ```
 
-## Logging Metrics
+## 记录指标
 
-### Time-Series Metrics
+### 时间序列指标
 
 ```python
 with mlflow.start_run():
     for epoch in range(num_epochs):
-        # Train
+        # 训练
         train_loss, train_acc = train_epoch()
 
-        # Validate
+        # 验证
         val_loss, val_acc = validate()
 
-        # Log metrics with step
+        # 带步骤记录指标
         mlflow.log_metric("train_loss", train_loss, step=epoch)
         mlflow.log_metric("train_accuracy", train_acc, step=epoch)
         mlflow.log_metric("val_loss", val_loss, step=epoch)
         mlflow.log_metric("val_accuracy", val_acc, step=epoch)
 
-        # Log learning rate
+        # 记录学习率
         current_lr = optimizer.param_groups[0]['lr']
         mlflow.log_metric("learning_rate", current_lr, step=epoch)
 ```
 
-### Batch-Level Metrics
+### 批次级别指标
 
 ```python
 with mlflow.start_run():
@@ -127,18 +127,18 @@ with mlflow.start_run():
         for batch_idx, (data, target) in enumerate(train_loader):
             loss = train_batch(data, target)
 
-            # Log every 100 batches
+            # 每 100 个批次记录一次
             if global_step % 100 == 0:
                 mlflow.log_metric("batch_loss", loss, step=global_step)
 
             global_step += 1
 
-        # Log epoch metrics
+        # 记录 epoch 指标
         val_loss = validate()
         mlflow.log_metric("epoch_val_loss", val_loss, step=epoch)
 ```
 
-### Multiple Metrics at Once
+### 一次记录多个指标
 
 ```python
 with mlflow.start_run():
@@ -155,11 +155,11 @@ with mlflow.start_run():
     mlflow.log_metrics(metrics, step=epoch)
 ```
 
-### Custom Metrics
+### 自定义指标
 
 ```python
 def compute_custom_metrics(y_true, y_pred):
-    """Compute custom evaluation metrics."""
+    """计算自定义评估指标。"""
     from sklearn.metrics import accuracy_score, f1_score, precision_score, recall_score
 
     return {
@@ -174,60 +174,60 @@ with mlflow.start_run():
     predictions = model.predict(X_test)
     metrics = compute_custom_metrics(y_test, predictions)
 
-    # Log all metrics
+    # 记录所有指标
     mlflow.log_metrics(metrics)
 ```
 
-## Logging Artifacts
+## 记录产物
 
-### Files and Directories
+### 文件和目录
 
 ```python
 with mlflow.start_run():
-    # Log single file
+    # 记录单个文件
     plt.savefig('loss_curve.png')
     mlflow.log_artifact('loss_curve.png')
 
-    # Log directory
+    # 记录目录
     os.makedirs('plots', exist_ok=True)
     plt.savefig('plots/train_loss.png')
     plt.savefig('plots/val_loss.png')
-    mlflow.log_artifacts('plots')  # Logs entire directory
+    mlflow.log_artifacts('plots')  # 记录整个目录
 
-    # Log to specific artifact path
+    # 记录到特定产物路径
     mlflow.log_artifact('model.pkl', artifact_path='models')
-    # Stored at: artifacts/models/model.pkl
+    # 存储位置：artifacts/models/model.pkl
 ```
 
-### JSON and YAML
+### JSON 和 YAML
 
 ```python
 import json
 import yaml
 
 with mlflow.start_run():
-    # Log dict as JSON
+    # 将字典记录为 JSON
     config = {"lr": 0.001, "batch_size": 32}
     mlflow.log_dict(config, "config.json")
 
-    # Log as YAML
+    # 记录为 YAML
     with open('config.yaml', 'w') as f:
         yaml.dump(config, f)
     mlflow.log_artifact('config.yaml')
 ```
 
-### Text Files
+### 文本文件
 
 ```python
 with mlflow.start_run():
-    # Log training summary
+    # 记录训练摘要
     summary = f"""
-    Training Summary:
-    - Epochs: {num_epochs}
-    - Final train loss: {final_train_loss:.4f}
-    - Final val loss: {final_val_loss:.4f}
-    - Best accuracy: {best_acc:.4f}
-    - Training time: {training_time:.2f}s
+    训练摘要：
+    - 训练轮数：{num_epochs}
+    - 最终训练损失：{final_train_loss:.4f}
+    - 最终验证损失：{final_val_loss:.4f}
+    - 最佳准确率：{best_acc:.4f}
+    - 训练时间：{training_time:.2f}s
     """
 
     with open('summary.txt', 'w') as f:
@@ -236,13 +236,13 @@ with mlflow.start_run():
     mlflow.log_artifact('summary.txt')
 ```
 
-### Model Checkpoints
+### 模型检查点
 
 ```python
 import torch
 
 with mlflow.start_run():
-    # Save checkpoint
+    # 保存检查点
     checkpoint = {
         'epoch': epoch,
         'model_state_dict': model.state_dict(),
@@ -255,9 +255,9 @@ with mlflow.start_run():
     mlflow.log_artifact(f'checkpoint_epoch_{epoch}.pth', artifact_path='checkpoints')
 ```
 
-## Logging Models
+## 记录模型
 
-### Framework-Specific Logging
+### 框架特定记录
 
 ```python
 # Scikit-learn
@@ -289,7 +289,7 @@ with mlflow.start_run():
     mlflow.xgboost.log_model(model, "model")
 ```
 
-### Log Model with Signature
+### 带签名记录模型
 
 ```python
 from mlflow.models.signature import infer_signature
@@ -298,10 +298,10 @@ import mlflow.sklearn
 with mlflow.start_run():
     model = train_model()
 
-    # Infer signature from training data
+    # 从训练数据推断签名
     signature = infer_signature(X_train, model.predict(X_train))
 
-    # Log with signature
+    # 带签名记录
     mlflow.sklearn.log_model(
         model,
         "model",
@@ -309,13 +309,13 @@ with mlflow.start_run():
     )
 ```
 
-### Log Model with Input Example
+### 带输入示例记录模型
 
 ```python
 with mlflow.start_run():
     model = train_model()
 
-    # Log with input example
+    # 带输入示例记录
     input_example = X_train[:5]
 
     mlflow.sklearn.log_model(
@@ -326,31 +326,31 @@ with mlflow.start_run():
     )
 ```
 
-### Log Model to Registry
+### 将模型记录到注册表
 
 ```python
 with mlflow.start_run():
     model = train_model()
 
-    # Log and register in one step
+    # 一步完成记录和注册
     mlflow.sklearn.log_model(
         model,
         "model",
-        registered_model_name="my-classifier"  # Register immediately
+        registered_model_name="my-classifier"  # 立即注册
     )
 ```
 
-## Autologging
+## 自动记录
 
-### Enable Autologging
+### 启用自动记录
 
 ```python
 import mlflow
 
-# Enable for all frameworks
+# 为所有框架启用
 mlflow.autolog()
 
-# Or framework-specific
+# 或框架特定
 mlflow.sklearn.autolog()
 mlflow.pytorch.autolog()
 mlflow.keras.autolog()
@@ -358,7 +358,7 @@ mlflow.xgboost.autolog()
 mlflow.lightgbm.autolog()
 ```
 
-### Autologging with Scikit-learn
+### Scikit-learn 自动记录
 
 ```python
 import mlflow
@@ -370,14 +370,14 @@ with mlflow.start_run():
     model = RandomForestClassifier(n_estimators=100, max_depth=5)
     model.fit(X_train, y_train)
 
-    # Automatically logs:
-    # - Parameters: n_estimators, max_depth, etc.
-    # - Metrics: training score, test score
-    # - Model: pickled model
-    # - Training time
+    # 自动记录：
+    # - 参数：n_estimators、max_depth 等
+    # - 指标：训练分数、测试分数
+    # - 模型：pickle 的模型
+    # - 训练时间
 ```
 
-### Autologging with PyTorch Lightning
+### PyTorch Lightning 自动记录
 
 ```python
 import mlflow
@@ -389,29 +389,29 @@ with mlflow.start_run():
     trainer = pl.Trainer(max_epochs=10)
     trainer.fit(model, datamodule=dm)
 
-    # Automatically logs:
-    # - Hyperparameters from model and trainer
-    # - Training and validation metrics
-    # - Model checkpoints
+    # 自动记录：
+    # - 模型和训练器的超参数
+    # - 训练和验证指标
+    # - 模型检查点
 ```
 
-### Disable Autologging
+### 禁用自动记录
 
 ```python
-# Disable for specific framework
+# 为特定框架禁用
 mlflow.sklearn.autolog(disable=True)
 
-# Disable all
+# 禁用所有
 mlflow.autolog(disable=True)
 ```
 
-### Configure Autologging
+### 配置自动记录
 
 ```python
 mlflow.sklearn.autolog(
-    log_input_examples=True,  # Log input examples
-    log_model_signatures=True,  # Log model signatures
-    log_models=True,  # Log models
+    log_input_examples=True,  # 记录输入示例
+    log_model_signatures=True,  # 记录模型签名
+    log_models=True,  # 记录模型
     disable=False,
     exclusive=False,
     disable_for_unsupported_versions=False,
@@ -419,34 +419,34 @@ mlflow.sklearn.autolog(
 )
 ```
 
-## Runs and Experiments
+## 运行和实验
 
-### Create Experiment
+### 创建实验
 
 ```python
-# Create experiment
+# 创建实验
 experiment_id = mlflow.create_experiment(
     "my-experiment",
     artifact_location="s3://my-bucket/mlflow",
     tags={"project": "classification", "team": "ml-team"}
 )
 
-# Set active experiment
+# 设置活动实验
 mlflow.set_experiment("my-experiment")
 
-# Get experiment
+# 获取实验
 experiment = mlflow.get_experiment_by_name("my-experiment")
-print(f"Experiment ID: {experiment.experiment_id}")
+print(f"实验 ID: {experiment.experiment_id}")
 ```
 
-### Nested Runs
+### 嵌套运行
 
 ```python
-# Parent run
+# 父运行
 with mlflow.start_run(run_name="hyperparameter-tuning"):
     parent_run_id = mlflow.active_run().info.run_id
 
-    # Child runs
+    # 子运行
     for lr in [0.001, 0.01, 0.1]:
         with mlflow.start_run(run_name=f"lr-{lr}", nested=True):
             mlflow.log_param("learning_rate", lr)
@@ -455,11 +455,11 @@ with mlflow.start_run(run_name="hyperparameter-tuning"):
             mlflow.log_metric("accuracy", accuracy)
 ```
 
-### Run Tags
+### 运行标签
 
 ```python
 with mlflow.start_run():
-    # Set tags
+    # 设置标签
     mlflow.set_tags({
         "model_type": "ResNet50",
         "dataset": "ImageNet",
@@ -467,43 +467,43 @@ with mlflow.start_run():
         "developer": "alice@company.com"
     })
 
-    # Single tag
+    # 单个标签
     mlflow.set_tag("production_ready", "true")
 ```
 
-### Run Notes
+### 运行备注
 
 ```python
 with mlflow.start_run():
-    # Add notes
+    # 添加备注
     mlflow.set_tag("mlflow.note.content", """
-    ## Experiment Notes
+    ## 实验备注
 
-    - Using pretrained ResNet50
-    - Fine-tuning last 2 layers
-    - Data augmentation: random flip, crop, rotation
-    - Learning rate schedule: cosine annealing
+    - 使用预训练 ResNet50
+    - 微调最后 2 层
+    - 数据增强：随机翻转、裁剪、旋转
+    - 学习率调度：余弦退火
 
-    ## Results
-    - Best validation accuracy: 95.2%
-    - Converged after 35 epochs
+    ## 结果
+    - 最佳验证准确率：95.2%
+    - 35 个 epoch 后收敛
     """)
 ```
 
-## Searching and Comparing
+## 搜索和比较
 
-### Search Runs
+### 搜索运行
 
 ```python
 from mlflow.tracking import MlflowClient
 
 client = MlflowClient()
 
-# Get experiment
+# 获取实验
 experiment = mlflow.get_experiment_by_name("my-experiment")
 experiment_id = experiment.experiment_id
 
-# Search all runs
+# 搜索所有运行
 runs = client.search_runs(
     experiment_ids=[experiment_id],
     filter_string="",
@@ -512,28 +512,28 @@ runs = client.search_runs(
 )
 
 for run in runs:
-    print(f"Run ID: {run.info.run_id}")
-    print(f"Accuracy: {run.data.metrics.get('accuracy', 'N/A')}")
-    print(f"Params: {run.data.params}")
+    print(f"运行 ID: {run.info.run_id}")
+    print(f"准确率: {run.data.metrics.get('accuracy', 'N/A')}")
+    print(f"参数: {run.data.params}")
     print("---")
 ```
 
-### Filter Runs
+### 过滤运行
 
 ```python
-# Filter by metric
+# 按指标过滤
 runs = client.search_runs(
     experiment_ids=[experiment_id],
     filter_string="metrics.accuracy > 0.9"
 )
 
-# Filter by parameter
+# 按参数过滤
 runs = client.search_runs(
     experiment_ids=[experiment_id],
     filter_string="params.model = 'ResNet50'"
 )
 
-# Complex filter
+# 复杂过滤
 runs = client.search_runs(
     experiment_ids=[experiment_id],
     filter_string="""
@@ -544,11 +544,11 @@ runs = client.search_runs(
 )
 ```
 
-### Compare Best Runs
+### 比较最佳运行
 
 ```python
 def compare_best_runs(experiment_name, metric="accuracy", top_n=5):
-    """Compare top N runs by metric."""
+    """按指标比较前 N 个运行。"""
     experiment = mlflow.get_experiment_by_name(experiment_name)
     client = MlflowClient()
 
@@ -559,57 +559,57 @@ def compare_best_runs(experiment_name, metric="accuracy", top_n=5):
         max_results=top_n
     )
 
-    print(f"Top {top_n} runs by {metric}:")
+    print(f"按 {metric} 排名的前 {top_n} 个运行：")
     print("-" * 80)
 
     for i, run in enumerate(runs, 1):
-        print(f"{i}. Run ID: {run.info.run_id}")
+        print(f"{i}. 运行 ID: {run.info.run_id}")
         print(f"   {metric}: {run.data.metrics.get(metric, 'N/A')}")
-        print(f"   Params: {run.data.params}")
+        print(f"   参数: {run.data.params}")
         print()
 
 compare_best_runs("my-experiment", metric="accuracy", top_n=5)
 ```
 
-### Download Artifacts
+### 下载产物
 
 ```python
 client = MlflowClient()
 
-# Download artifact
+# 下载产物
 run_id = "abc123"
 local_path = client.download_artifacts(run_id, "model")
-print(f"Downloaded to: {local_path}")
+print(f"下载到: {local_path}")
 
-# Download specific file
+# 下载特定文件
 local_file = client.download_artifacts(run_id, "plots/loss_curve.png")
 ```
 
-## Best Practices
+## 最佳实践
 
-### 1. Use Descriptive Names
+### 1. 使用描述性名称
 
 ```python
-# ✅ Good: Descriptive experiment and run names
+# ✅ 好：描述性实验和运行名称
 mlflow.set_experiment("sentiment-analysis-bert")
 
 with mlflow.start_run(run_name="bert-base-lr1e-5-bs32-epochs10"):
     train()
 
-# ❌ Bad: Generic names
+# ❌ 差：通用名称
 mlflow.set_experiment("experiment1")
 with mlflow.start_run():
     train()
 ```
 
-### 2. Log Comprehensive Metadata
+### 2. 记录全面的元数据
 
 ```python
 with mlflow.start_run():
-    # Hyperparameters
+    # 超参数
     mlflow.log_params(config)
 
-    # System info
+    # 系统信息
     mlflow.set_tags({
         "git_commit": get_git_commit(),
         "framework": f"PyTorch {torch.__version__}",
@@ -617,7 +617,7 @@ with mlflow.start_run():
         "gpu": torch.cuda.get_device_name(0)
     })
 
-    # Data info
+    # 数据信息
     mlflow.log_params({
         "train_samples": len(train_dataset),
         "val_samples": len(val_dataset),
@@ -625,7 +625,7 @@ with mlflow.start_run():
     })
 ```
 
-### 3. Track Time
+### 3. 跟踪时间
 
 ```python
 import time
@@ -633,21 +633,21 @@ import time
 with mlflow.start_run():
     start_time = time.time()
 
-    # Training
+    # 训练
     model = train()
 
-    # Log training time
+    # 记录训练时间
     training_time = time.time() - start_time
     mlflow.log_metric("training_time_seconds", training_time)
 ```
 
-### 4. Version Control Integration
+### 4. 版本控制集成
 
 ```python
 import subprocess
 
 def get_git_commit():
-    """Get current git commit hash."""
+    """获取当前 git commit hash。"""
     try:
         return subprocess.check_output(
             ['git', 'rev-parse', 'HEAD']
@@ -660,7 +660,7 @@ with mlflow.start_run():
     mlflow.set_tag("git_branch", get_git_branch())
 ```
 
-### 5. Error Handling
+### 5. 错误处理
 
 ```python
 with mlflow.start_run():
@@ -673,8 +673,8 @@ with mlflow.start_run():
         raise
 ```
 
-## Resources
+## 资源
 
-- **Tracking API**: https://mlflow.org/docs/latest/tracking.html
+- **跟踪 API**: https://mlflow.org/docs/latest/tracking.html
 - **Python API**: https://mlflow.org/docs/latest/python_api/mlflow.html
-- **Examples**: https://github.com/mlflow/mlflow/tree/master/examples
+- **示例**: https://github.com/mlflow/mlflow/tree/master/examples

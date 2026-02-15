@@ -1,6 +1,6 @@
 ---
 name: simpo-training
-description: Simple Preference Optimization for LLM alignment. Reference-free alternative to DPO with better performance (+6.4 points on AlpacaEval 2.0). No reference model needed, more efficient than DPO. Use for preference alignment when want simpler, faster training than DPO/PPO.
+description: 大语言模型对齐的简单偏好优化方法。DPO 的无参考模型替代方案，性能更优（在 AlpacaEval 2.0 上提升 6.4 分）。无需参考模型，比 DPO 更高效。当需要比 DPO/PPO 更简单、更快速的训练时，用于偏好对齐。
 version: 1.0.0
 author: Orchestra Research
 license: MIT
@@ -8,30 +8,30 @@ tags: [Post-Training, SimPO, Preference Optimization, Alignment, DPO Alternative
 dependencies: [torch, transformers, datasets, trl, accelerate]
 ---
 
-# SimPO - Simple Preference Optimization
+# SimPO - 简单偏好优化
 
-## Quick start
+## 快速开始
 
-SimPO is a reference-free preference optimization method that outperforms DPO without needing a reference model.
+SimPO 是一种无参考模型的偏好优化方法，无需参考模型即可超越 DPO 性能。
 
-**Installation**:
+**安装**:
 ```bash
-# Create environment
+# 创建环境
 conda create -n simpo python=3.10 && conda activate simpo
 
-# Install PyTorch 2.2.2
-# Visit: https://pytorch.org/get-started/locally/
+# 安装 PyTorch 2.2.2
+# 访问: https://pytorch.org/get-started/locally/
 
-# Install alignment-handbook
+# 安装 alignment-handbook
 git clone https://github.com/huggingface/alignment-handbook.git
 cd alignment-handbook
 python -m pip install .
 
-# Install Flash Attention 2
+# 安装 Flash Attention 2
 python -m pip install flash-attn --no-build-isolation
 ```
 
-**Training** (Mistral 7B):
+**训练** (Mistral 7B):
 ```bash
 ACCELERATE_LOG_LEVEL=info accelerate launch \
   --config_file accelerate_configs/deepspeed_zero3.yaml \
@@ -39,48 +39,48 @@ ACCELERATE_LOG_LEVEL=info accelerate launch \
   training_configs/mistral-7b-base-simpo.yaml
 ```
 
-## Common workflows
+## 常用工作流
 
-### Workflow 1: Train from base model (Mistral 7B)
+### 工作流 1：从基础模型训练 (Mistral 7B)
 
-**Config** (`mistral-7b-base-simpo.yaml`):
+**配置** (`mistral-7b-base-simpo.yaml`):
 ```yaml
-# Model
+# 模型
 model_name_or_path: mistralai/Mistral-7B-v0.1
 torch_dtype: bfloat16
 
-# Dataset
+# 数据集
 dataset_mixer:
   HuggingFaceH4/ultrafeedback_binarized: 1.0
 dataset_splits:
   - train_prefs
   - test_prefs
 
-# SimPO hyperparameters
-beta: 2.0                  # Reward scaling (2.0-10.0)
-gamma_beta_ratio: 0.5       # Target margin (0-1)
-loss_type: sigmoid          # sigmoid or hinge
-sft_weight: 0.0             # Optional SFT regularization
+# SimPO 超参数
+beta: 2.0                  # 奖励缩放 (2.0-10.0)
+gamma_beta_ratio: 0.5       # 目标边际 (0-1)
+loss_type: sigmoid          # sigmoid 或 hinge
+sft_weight: 0.0             # 可选的 SFT 正则化
 
-# Training
-learning_rate: 5e-7         # Critical: 3e-7 to 1e-6
+# 训练
+learning_rate: 5e-7         # 关键：3e-7 到 1e-6
 num_train_epochs: 1
 per_device_train_batch_size: 1
 gradient_accumulation_steps: 8
 
-# Output
+# 输出
 output_dir: ./outputs/mistral-7b-simpo
 ```
 
-**Launch training**:
+**启动训练**:
 ```bash
 accelerate launch --config_file accelerate_configs/deepspeed_zero3.yaml \
   scripts/run_simpo.py training_configs/mistral-7b-base-simpo.yaml
 ```
 
-### Workflow 2: Fine-tune instruct model (Llama 3 8B)
+### 工作流 2：微调指令模型 (Llama 3 8B)
 
-**Config** (`llama3-8b-instruct-simpo.yaml`):
+**配置** (`llama3-8b-instruct-simpo.yaml`):
 ```yaml
 model_name_or_path: meta-llama/Meta-Llama-3-8B-Instruct
 
@@ -90,7 +90,7 @@ dataset_mixer:
 beta: 2.5
 gamma_beta_ratio: 0.5
 learning_rate: 5e-7
-sft_weight: 0.1             # Add SFT loss to preserve capabilities
+sft_weight: 0.1             # 添加 SFT 损失以保持能力
 
 num_train_epochs: 1
 per_device_train_batch_size: 2
@@ -98,24 +98,24 @@ gradient_accumulation_steps: 4
 output_dir: ./outputs/llama3-8b-simpo
 ```
 
-**Launch**:
+**启动**:
 ```bash
 accelerate launch --config_file accelerate_configs/deepspeed_zero3.yaml \
   scripts/run_simpo.py training_configs/llama3-8b-instruct-simpo.yaml
 ```
 
-### Workflow 3: Reasoning-intensive tasks (lower LR)
+### 工作流 3：推理密集型任务（较低学习率）
 
-**For math/code tasks**:
+**用于数学/代码任务**:
 ```yaml
 model_name_or_path: deepseek-ai/deepseek-math-7b-base
 
 dataset_mixer:
   argilla/distilabel-math-preference-dpo: 1.0
 
-beta: 5.0                   # Higher for stronger signal
-gamma_beta_ratio: 0.7       # Larger margin
-learning_rate: 3e-7         # Lower LR for reasoning
+beta: 5.0                   # 更高的值以获得更强的信号
+gamma_beta_ratio: 0.7       # 更大的边际
+learning_rate: 3e-7         # 推理任务使用较低学习率
 sft_weight: 0.0
 
 num_train_epochs: 1
@@ -123,96 +123,96 @@ per_device_train_batch_size: 1
 gradient_accumulation_steps: 16
 ```
 
-## When to use vs alternatives
+## 何时使用与替代方案
 
-**Use SimPO when**:
-- Want simpler training than DPO (no reference model)
-- Have preference data (chosen/rejected pairs)
-- Need better performance than DPO
-- Limited compute resources
-- Single-node training sufficient
+**使用 SimPO 的场景**:
+- 需要比 DPO 更简单的训练（无需参考模型）
+- 拥有偏好数据（chosen/rejected 对）
+- 需要比 DPO 更好的性能
+- 计算资源有限
+- 单节点训练足够
 
-**Algorithm selection**:
-- **SimPO**: Simplest, best performance, no reference model
-- **DPO**: Need reference model baseline, more conservative
-- **PPO**: Maximum control, need reward model, complex setup
-- **GRPO**: Memory-efficient RL, no critic
+**算法选择**:
+- **SimPO**: 最简单，性能最好，无需参考模型
+- **DPO**: 需要参考模型基线，更保守
+- **PPO**: 最大化控制，需要奖励模型，设置复杂
+- **GRPO**: 内存高效的 RL，无需 critic
 
-**Use alternatives instead**:
-- **OpenRLHF**: Multi-node distributed training, PPO/GRPO
-- **TRL**: Need multiple methods in one framework
-- **DPO**: Established baseline comparison
+**使用替代方案**:
+- **OpenRLHF**: 多节点分布式训练，PPO/GRPO
+- **TRL**: 需要在同一框架中使用多种方法
+- **DPO**: 已建立的基线对比
 
-## Common issues
+## 常见问题
 
-**Issue: Loss divergence**
+**问题：损失发散**
 
-Reduce learning rate:
+降低学习率:
 ```yaml
-learning_rate: 3e-7  # Reduce from 5e-7
+learning_rate: 3e-7  # 从 5e-7 降低
 ```
 
-Reduce beta:
+降低 beta:
 ```yaml
-beta: 1.0  # Reduce from 2.0
+beta: 1.0  # 从 2.0 降低
 ```
 
-**Issue: Model forgets capabilities**
+**问题：模型遗忘能力**
 
-Add SFT regularization:
+添加 SFT 正则化:
 ```yaml
-sft_weight: 0.1  # Add SFT loss component
+sft_weight: 0.1  # 添加 SFT 损失组件
 ```
 
-**Issue: Poor preference separation**
+**问题：偏好分离效果差**
 
-Increase beta and margin:
+增加 beta 和边际:
 ```yaml
-beta: 5.0            # Increase from 2.0
-gamma_beta_ratio: 0.8  # Increase from 0.5
+beta: 5.0            # 从 2.0 增加
+gamma_beta_ratio: 0.8  # 从 0.5 增加
 ```
 
-**Issue: OOM during training**
+**问题：训练时 OOM**
 
-Reduce batch size:
+降低批次大小:
 ```yaml
 per_device_train_batch_size: 1
-gradient_accumulation_steps: 16  # Maintain effective batch
+gradient_accumulation_steps: 16  # 保持有效批次大小
 ```
 
-Enable gradient checkpointing:
+启用梯度检查点:
 ```yaml
 gradient_checkpointing: true
 ```
 
-## Advanced topics
+## 进阶主题
 
-**Loss functions**: See [references/loss-functions.md](references/loss-functions.md) for sigmoid vs hinge loss, mathematical formulations, and when to use each.
+**损失函数**: 参见 [references/loss-functions.md](references/loss-functions.md) 了解 sigmoid 与 hinge 损失、数学公式以及何时使用每种损失。
 
-**Hyperparameter tuning**: See [references/hyperparameters.md](references/hyperparameters.md) for beta, gamma, learning rate selection guide, and model-size-specific recommendations.
+**超参数调优**: 参见 [references/hyperparameters.md](references/hyperparameters.md) 了解 beta、gamma、学习率选择指南以及针对不同模型大小的建议。
 
-**Dataset preparation**: See [references/datasets.md](references/datasets.md) for preference data formats, quality filtering, and custom dataset creation.
+**数据集准备**: 参见 [references/datasets.md](references/datasets.md) 了解偏好数据格式、质量过滤和自定义数据集创建。
 
-## Hardware requirements
+## 硬件要求
 
-- **GPU**: NVIDIA A100/H100 recommended
-- **VRAM**:
-  - 7B model: 1× A100 40GB (DeepSpeed ZeRO-3)
-  - 8B model: 2× A100 40GB
-  - 70B model: 8× A100 80GB
-- **Single-node**: DeepSpeed ZeRO-3 sufficient
-- **Mixed precision**: BF16 recommended
+- **GPU**: 推荐 NVIDIA A100/H100
+- **显存**:
+  - 7B 模型: 1× A100 40GB (DeepSpeed ZeRO-3)
+  - 8B 模型: 2× A100 40GB
+  - 70B 模型: 8× A100 80GB
+- **单节点**: DeepSpeed ZeRO-3 足够
+- **混合精度**: 推荐 BF16
 
-**Memory optimization**:
-- DeepSpeed ZeRO-3 (default config)
-- Gradient checkpointing
+**内存优化**:
+- DeepSpeed ZeRO-3（默认配置）
+- 梯度检查点
 - Flash Attention 2
 
-## Resources
+## 资源
 
-- Paper: https://arxiv.org/abs/2405.14734 (NeurIPS 2024)
+- 论文: https://arxiv.org/abs/2405.14734 (NeurIPS 2024)
 - GitHub: https://github.com/princeton-nlp/SimPO
-- Models: https://huggingface.co/princeton-nlp
+- 模型: https://huggingface.co/princeton-nlp
 - Alignment Handbook: https://github.com/huggingface/alignment-handbook
 
 

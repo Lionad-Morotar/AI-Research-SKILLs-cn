@@ -1,326 +1,323 @@
-# Instructions for *ACL Proceedings
+# *ACL 会议论文格式说明
 
-The following instructions are for authors of papers submitted for review to ACL conferences (hereafter, "review version") or paper accepted for publication in its proceedings (hereafter, "final version").
-All authors are required to adhere to these specifications.
+以下说明适用于向 ACL 系列会议提交评审的论文（以下简称"评审版"）或已被会议论文集收录的论文（以下简称"终稿版"）的作者。所有作者必须遵守这些规范。
 
-## Style Files
+## 样式文件
 
-*ACL provides style files for LaTeX and Microsoft Word that meet these requirements. They can be found at:
+*ACL 提供符合这些要求的 LaTeX 和 Microsoft Word 样式文件，可在以下地址找到：
 
 > https://acl-org.github.io/ACLPUB/
 
-We strongly recommend the use of these style files, which have been appropriately tailored for the *ACL proceedings.
+我们强烈建议使用这些样式文件，它们已针对 *ACL 会议论文进行了适当调整。
 
-## Paper Length
+## 论文篇幅
 
-The conference accepts submissions of long papers and short papers.
-Review versions of long papers may have up to eight (8) pages of content plus unlimited pages for references.
-Upon acceptance, final versions of long papers will be given one additional page -- up to nine (9) pages of content plus unlimited pages for acknowledgements and references -- so that reviewers' comments can be taken into account.
-Review versions of short papers may have up to four (4) pages of content, plus unlimited pages for references.
-Final versions of short papers may have up to five (5) pages, plus unlimited pages for acknowledgements and references.
-For both long and short papers, all figures and tables that are part of the main text must fit within these page limits.
+会议接受长文和短文投稿。
+长文的评审版最多可包含八（8）页正文内容，加上不限页数的参考文献。
+一旦被录用，长文的终稿版将获得额外一页——最多九（9）页正文内容，加上不限页数的致谢和参考文献——以便作者根据审稿人的意见进行修改。
+短文的评审版最多可包含四（4）页正文内容，加上不限页数的参考文献。
+短文的终稿版最多可包含五（5）页，加上不限页数的致谢和参考文献。
+对于长文和短文，所有作为正文部分的图表都必须符合这些页数限制。
 
-The conference encourages submission of appendices and supplementary material, which are not required to fit within these page limits. However, review versions of papers must be self-contained: it is optional for reviewers to look at appendices or supplementary material. Please see [Appendices](#Appendices) and [Supplementary](#Supplementary Material) for more information.
+会议鼓励提交附录和补充材料，这些内容不需要符合上述页数限制。但是，论文的评审版必须是自洽的：审稿人可以选择是否查看附录或补充材料。详情请参阅[附录](#Appendices)和[补充材料](#Supplementary Material)。
 
-Review versions should not refer, for further detail, to documents, code or data resources that are not available to the reviewers.
+评审版不应引用审稿人无法获取的文档、代码或数据资源来补充细节。
 
-Papers that do not conform to these requirements may be rejected without review.
+不符合这些要求的论文可能会被直接拒绝，不予评审。
 
-Workshop chairs may have different rules for allowed length and whether appendices or supplementary materials are welcome.
-As always, the respective call for papers is the authoritative source.
+研讨会主席可能对允许的篇幅以及是否欢迎附录或补充材料有不同的规定。请以相应的征稿通知为准。
 
-## Anonymity
+## 匿名性
 
-As reviewing will be double-blind, review versions must not include any identifying information about the authors (such as names, affiliations, or URLs).
-Self-references that reveal the author's identity, e.g.,
+由于评审采用双盲形式，评审版不得包含任何可识别作者身份的信息（如姓名、所属机构或 URL）。
+应避免透露作者身份的自我引用，例如：
 
 > We previously showed (Gusfield, 1997)...
 
-must be avoided, and anonymous citations, e.g.,
+也应避免匿名引用，例如：
 
 > We previously showed (Anonymous, 1997)...
 
-should also be avoided. Instead, use citations such as
+相反，应使用如下引用方式：
 
 > Gusfield (1997) previously showed...
 
-Review versions must not include acknowledgements.
+评审版不得包含致谢。
 
-**Papers that do not conform to these requirements may be rejected without review.**
+**不符合这些要求的论文可能会被直接拒绝，不予评审。**
 
-Any preliminary non-archival versions of submitted papers should be listed in the submission form but not in the review version of the paper.
-Reviewers are generally aware that authors may present preliminary versions of their work in other venues, but will not be provided the list of previous presentations from the submission form.
+任何提交论文的初步非存档版本应在投稿表单中列出，但不应出现在论文的评审版中。
+审稿人通常知道作者可能在其他场合展示过其工作的初步版本，但不会收到投稿表单中提供的既往展示列表。
 
-Once a paper has been accepted to the conference, the final version should include the author's names and affiliations, and is allowed to use self-references.
+一旦论文被会议录用，终稿版应包含作者姓名和所属机构，并允许使用自我引用。
 
-## Multiple Submission
+## 一稿多投
 
-Papers that have been or will be submitted to other meetings or publications must indicate this at submission time in the START submission form, and must be withdrawn from the other venues if accepted by *ACL.
-Authors of papers accepted for presentation at *ACL must notify the program chairs by the deadline for final versions ("camera-ready deadline") whether the paper will be presented.
-We will not accept for publication or presentation any papers that overlap significantly in content or results with papers that will be (or have been) published elsewhere.
+已经或将要投稿到其他会议或出版物的论文必须在投稿时在 START 投稿表单中说明，如果被 *ACL 录用，必须从其他机构撤回。
+被 *ACL 录用的论文作者必须在终稿截止日期（"定稿截止日期"）前通知程序主席是否将展示该论文。
+我们将不接受在内容或结果上与其他已发表（或即将发表）的论文有重大重叠的论文进行发表或展示。
 
-Authors submitting more than one paper to *ACL must ensure that submissions do not overlap significantly (>25%) with each other in content or results.
+向 *ACL 投稿多篇论文的作者必须确保投稿之间在内容或结果上没有显著重叠（>25%）。
 
-## Formatting Instructions
+## 格式说明
 
-### File Format
+### 文件格式
 
-Papers must be in Adobe Portable Document Format (PDF).
-Please make sure that your PDF file embeds all necessary fonts (especially for tree diagrams, symbols, and Asian languages).
-When you print or create the PDF file, there is usually an option in your printer setup to include none, all or just non-standard fonts.
-Please make sure that you select the option of including *all* the fonts.
-**Before sending it, test your PDF by printing it from a computer different from the one where it was created.**
+论文必须采用 Adobe 便携式文档格式（PDF）。
+请确保您的 PDF 文件嵌入了所有必要的字体（尤其是树状图、符号和亚洲语言）。
+在打印或创建 PDF 文件时，打印机设置中通常有一个选项可以选择不包含、包含所有或仅包含非标准字体。
+请确保选择包含*所有*字体的选项。
+**在发送之前，请通过与创建文件的计算机不同的计算机打印测试您的 PDF。**
 
-Some word processors may generate very large PDF files, where each page is rendered as an image.
-Such images may reproduce poorly.
-In this case, try alternative ways to obtain the PDF.
+某些文字处理软件可能会生成非常大的 PDF 文件，其中每一页都被渲染为图像。
+此类图像可能显示效果不佳。
+在这种情况下，请尝试其他方式获取 PDF。
 
-All papers must use **A4 paper format** (21 cm x 29.7 cm).
-Papers must not be submitted with any other paper size.
+所有论文必须使用 **A4 纸张格式**（21 cm x 29.7 cm）。
+论文不得使用其他纸张尺寸提交。
 
-If you cannot meet the above requirements, please contact the publication chairs as soon as possible.
+如果您无法满足上述要求，请尽快联系出版主席。
 
-### Layout
+### 版面布局
 
-All text except for page numbers must fit within the margins.
+除页码外的所有文本必须在页边距内。
 
-Review versions should have page numbers, centered in the bottom margin, but **pages should not be numbered in the final version.**
+评审版应有页码，位于底部边距中央，但**终稿版不应有页码。**
 
-Manuscripts must be set in two columns.
-Exceptions to the two-column format include the title, authors' names and complete addresses, which must be centered at the top of the first page, and any full-width figures or tables.
+稿件必须设置为双栏格式。
+双栏格式的例外包括标题、作者姓名和完整地址，这些必须居中于第一页顶部，以及任何全宽图表。
 
-The exact dimensions for a page on A4 paper are:
+A4 纸张上页面的确切尺寸为：
 
-* Left margin: 2.5 cm
-* Right margin: 2.5 cm
-* Top margin: 2.5 cm
-* Bottom margin: 2.5 cm
-* Column width: 7.7 cm
-* Column height: 24.7 cm
-* Gap between columns: 0.6 cm
+* 左边距：2.5 cm
+* 右边距：2.5 cm
+* 上边距：2.5 cm
+* 下边距：2.5 cm
+* 栏宽：7.7 cm
+* 栏高：24.7 cm
+* 栏间距：0.6 cm
 
-In the review version, a ruler (line numbers in the left and right margins of the article) should be printed, so that reviewers may comment on particular lines in the paper.
-The ruler should not change the appearance of any other content on the page.
-The final version should not contain a ruler.
+在评审版中，应打印标尺（文章左右边距中的行号），以便审稿人可以评论论文中的特定行。
+标尺不应改变页面上任何其他内容的外观。
+终稿版不应包含标尺。
 
-### Fonts
+### 字体
 
-All text (except non-Latin scripts and mathematical formulas) should be set in **Times Roman**.
-If Times Roman is unavailable, you may use **Times New Roman** or **Computer Modern Roman.**
+所有文本（非拉丁文字和数学公式除外）应设置为 **Times Roman**。
+如果 Times Roman 不可用，可以使用 **Times New Roman** 或 **Computer Modern Roman**。
 
-The following table specifies what font sizes and styles must be used for each type of text in the manuscript.
+下表规定了稿件中每种类型文本必须使用的字体大小和样式。
 
-| Type of Text          | Font Size | Style |
-| --------------------- | --------- | ----- |
-| paper title           | 15 pt     | bold  |
-| author names          | 12 pt     | bold  |
-| author affiliation    | 12 pt     |       |
-| the word ``Abstract'' | 12 pt     | bold  |
-| section titles        | 12 pt     | bold  |
-| subsection titles     | 11 pt     | bold  |
-| document text         | 11 pt     |       |
-| captions              | 10 pt     |       |
-| abstract text         | 10 pt     |       |
-| bibliography          | 10 pt     |       |
-| footnotes             | 9 pt      |       |
+| 文本类型          | 字体大小 | 样式   |
+| ----------------- | -------- | ------ |
+| 论文标题          | 15 pt    | 粗体   |
+| 作者姓名          | 12 pt    | 粗体   |
+| 作者所属机构      | 12 pt    |        |
+| "Abstract" 一词   | 12 pt    | 粗体   |
+| 节标题            | 12 pt    | 粗体   |
+| 小节标题          | 11 pt    | 粗体   |
+| 正文文本          | 11 pt    |        |
+| 图表说明          | 10 pt    |        |
+| 摘要文本          | 10 pt    |        |
+| 参考文献          | 10 pt    |        |
+| 脚注              | 9 pt     |        |
 
-### Title and Authors
+### 标题和作者
 
-Center the title, author's name(s) and affiliation(s) across both columns.
+将标题、作者姓名和所属机构跨双栏居中。
 
-Place the title centered at the top of the first page, in 15-point bold.
-Long titles should be typed on two lines without a blank line intervening.
-Put the title 2.5 cm from the top of the page.
-Write the title in [title case](https://apastyle.apa.org/style-grammar-guidelines/capitalization/title-case); do not write the title in all capital letters, except for acronyms (e.g., "BLEU") or proper nouns ("English") that are normally uppercased or capitalized.
+标题居中放置在第一页顶部，使用 15 点粗体。
+长标题应分两行输入，中间不加空行。
+标题距离页面顶部 2.5 cm。
+使用[标题大小写](https://apastyle.apa.org/style-grammar-guidelines/capitalization/title-case)书写标题；不要全部使用大写字母，除非是首字母缩略词（如 "BLEU"）或通常大写或首字母大写的专有名词（如 "English"）。
 
-Place the author name(s) and affiliation(s) under the title.
-Write authors' full names; do not abbreviate given names to initials, unless they are normally written as initials ("Margaret Mitchell", not "M. Mitchell").
-Do not format surnames in all capitals ("Mitchell", not "MITCHELL").
+将作者姓名和所属机构放在标题下方。
+写作者的全名；不要将名字缩写为首字母，除非通常以首字母形式书写（如 "Margaret Mitchell"，而非 "M. Mitchell"）。
+不要将姓氏全部大写（如 "Mitchell"，而非 "MITCHELL"）。
 
-Do not use footnotes for affiliations.
-The affiliation should contain the author's complete address, and if possible, an electronic mail address.
+不要使用脚注标注所属机构。
+所属机构应包含作者的完整地址，如果可能，还应包含电子邮件地址。
 
-The title, author names and addresses should be completely identical to those entered to the paper submission website in order to maintain the consistency of author information among all publications of the conference.
-If they are different, the publication chairs may resolve the difference without consulting with you; so it is in your own interest to double-check that the information is consistent.
+标题、作者姓名和地址应与论文投稿网站上输入的信息完全一致，以保持会议所有出版物中作者信息的一致性。
+如果不同，出版主席可能会在不咨询您的情况下解决差异；因此，为了您的利益，请仔细检查信息是否一致。
 
-Start the body of the first page 7.5 cm from the top of the page.
-**Even in the review version of the paper, you should maintain space for names and addresses so that they will fit in the final version.**
+从页面顶部 7.5 cm 处开始第一页正文。
+**即使在论文的评审版中，也应为姓名和地址保留空间，以便它们在终稿版中能够容纳。**
 
-### Abstract
+### 摘要
 
-Type the abstract at the beginning of the first column.
-Center the word **Abstract** in 12 point bold above the body of the abstract.
-The width of the abstract should be smaller than the
-normal column width by 0.6 cm on each side.
-The abstract text should be 10 point roman, single-spaced.
+在第一栏开头输入摘要。
+在摘要正文上方居中 12 点粗体的 **Abstract** 一词。
+摘要的宽度应比正常栏宽每侧各窄 0.6 cm。
+摘要文本应使用 10 点罗马字体，单倍行距。
 
-The abstract should be a concise summary of the general thesis and conclusions of the paper.
-It should be no longer than 200 words.
+摘要应是对论文总体论点和结论的简洁总结。
+长度不应超过 200 词。
 
-### Text
+### 正文
 
-Begin typing the main body of the text immediately after the abstract, continuing in two columns.
-The text should be 11 point roman, single-spaced.
+紧接摘要后开始输入正文主体，继续使用双栏格式。
+正文应使用 11 点罗马字体，单倍行距。
 
-Indent 0.4 cm when starting a new paragraph, except for the first paragraph in a section.
+开始新段落时缩进 0.4 cm，但每节的第一段除外。
 
-### Sections
+### 章节
 
-Use numbered sections (Arabic numerals) to facilitate cross references.
-Number subsections with the section number and the subsection number separated by a dot, in Arabic numerals, e.g.,
+使用编号章节（阿拉伯数字）以便于交叉引用。
+小节编号使用章节号和小节号，用点分隔，阿拉伯数字，例如：
 
 > 1 Introduction
 
-or
+或
 
 > 6.1 File Format
 
-### Footnotes
-Put footnotes at the bottom of the page and use 9 point font.
-They may be numbered or referred to by asterisks or other symbols.
-Footnotes should be separated from the text by a line.
+### 脚注
+将脚注放在页面底部，使用 9 点字体。
+可以使用数字或星号或其他符号进行编号或引用。
+脚注应与正文用一条线分隔。
 
-### Figures and tables
+### 图表
 
-Place figures and tables in the paper near where they are first discussed, rather than at the end, if possible.
-Wide figures/tables may run across both columns.
+将图表放置在论文中首次讨论的位置附近，如果可能，不要放在末尾。
+宽图表可以跨双栏显示。
 
-To accommodate people who are color-blind (as well as those printing with black-and-white printers), grayscale readability is strongly encouraged.
-Color is not forbidden, but authors should ensure that tables and figures do not rely solely on color to convey critical distinctions.
+为了照顾色盲人士（以及使用黑白打印机打印的人），强烈建议确保灰度可读性。
+不禁止使用颜色，但作者应确保图表不仅仅依赖颜色来传达关键区分。
 
-**Captions:**
-Provide a caption for every figure/table; number each one sequentially in the form:
+**标题说明：**
+为每个图表提供标题说明；按以下形式顺序编号：
 
 > Figure 1: Caption of the Figure.
 
-and
+和
 
 > Table 1: Caption of the Table.
 
-Captions should be placed below figures/tables, in 10 point roman type.
-Captions that are one line are centered.
-Captions longer than one line are left-aligned.
+标题说明应放在图表下方，使用 10 点罗马字体。
+单行标题说明居中。
+超过一行的标题说明左对齐。
 
-### Hyperlinks
+### 超链接
 
-Within-document and external hyperlinks should be dark blue (hex #000099), not underlined or boxed.
+文档内和外部超链接应为深蓝色（十六进制 #000099），不加下划线或边框。
 
-### Non-English Text
+### 非英文文本
 
-Text in languages other than English should be accompanied by translations into English, and text in scripts other than Latin should \emph{also} be accompanied by transliterations into Latin script, since not all readers can recognize non-Latin characters easily.
+非英文文本应附带英文翻译，非拉丁文字的文本还应附带拉丁字母转写，因为并非所有读者都能轻松识别非拉丁字符。
 
-For example, παράδειγμα *paradeigma* ‘example’ is a Greek word, and this is a Greek sentence:
+例如，παράδειγμα *paradeigma* 'example' 是一个希腊语单词，这是一个希腊语句子：
 
-> Αυτό είναι ένα παράδειγμα.  
-> auto einai ena paradeigma.  
-> ‘This is an example.’
+> Αυτό είναι ένα παράδειγμα.
+> auto einai ena paradeigma.
+> 'This is an example.'
 
-### Citations
+### 引用
 
-Citations within the text appear in parentheses (Gusfield, 1997), or, if the author's name appears in the text itself: Gusfield (1997).
-Append lowercase letters to the year in cases of ambiguities.
-Cite papers with two authors using both authors' names (Aho and Ullman, 1972), but cite papers with more than two authors by the first author's name and ``et al.'' (Chandra et al., 1981).
-Collapse multiple citations into a single pair of parentheses (Gusfield, 1997; Aho and Ullman, 1972).
+正文中的引用出现在括号中 (Gusfield, 1997)，或者，如果作者姓名出现在正文中：Gusfield (1997)。
+在出现歧义的情况下，在年份后附加小写字母。
+引用两位作者的论文时使用两位作者的姓名 (Aho and Ullman, 1972)，但引用两位以上作者的论文时使用第一作者姓名加 "et al." (Chandra et al., 1981)。
+将多个引用合并到一对括号中 (Gusfield, 1997; Aho and Ullman, 1972)。
 
-Refrain from using full citations as sentence constituents.
-Instead of
+避免将完整引用作为句子成分。
+代替
 
-> (Gusfield, 1997) showed that ...  
-> In (Gusfield, 1997), ...''
+> (Gusfield, 1997) showed that ...
+> In (Gusfield, 1997), ...
 
-write
+应写为
 
-> Gusfield (1997) showed that ...  
+> Gusfield (1997) showed that ...
 > In Gusfield (1997), ...
 
-Submissions should accurately reference prior and related work, including code and data.
-If a piece of prior work appeared in multiple venues, the version that appeared in a refereed, archival venue should be referenced.
-If multiple versions of a piece of prior work exist, the one used by the authors should be referenced.
+投稿应准确引用先前和相关工作，包括代码和数据。
+如果一项先前工作出现在多个场合，应引用发表在经过同行评审的存档场合的版本。
+如果一项先前工作存在多个版本，应引用作者使用的版本。
 
-### Acknowledgments
+### 致谢
 
-The acknowledgments should go immediately before the references.
-Do not number the acknowledgments section.
-Do not include this section in the review version.
+致谢应放在参考文献之前。
+不要对致谢部分进行编号。
+在评审版中不要包含此部分。
 
-### References
+### 参考文献
 
-Gather the full set of references together under the unnumbered section heading **References**.
-Place the References section before any Appendices.
-Arrange the references alphabetically by first author, rather than by order of occurrence in the text.
+在无编号的章节标题 **References** 下收集完整的参考文献集合。
+将参考文献部分放在任何附录之前。
+按第一作者的字母顺序排列参考文献，而不是按正文中出现的顺序。
 
-Provide as complete a citation as possible, using a consistent format, such as the [one for Computational Linguistics](http://cljournal.org/style_guide_refs.html) or the one in the [Publication Manual of the American Psychological Association](https://apastyle.apa.org/products/publication-manual-7th-edition).
-Use full names for authors, not just initials.
-Authors should not rely on automated citation indices to provide accurate references for prior and related work.
+使用一致的格式提供尽可能完整的引用，例如 [Computational Linguistics 的格式](http://cljournal.org/style_guide_refs.html) 或 [美国心理学会出版手册](https://apastyle.apa.org/products/publication-manual-7th-edition) 中的格式。
+使用作者全名，而不仅仅是首字母。
+作者不应依赖自动引用索引为先关和相关工作提供准确的参考文献。
 
-As part of our work to make ACL materials more widely used and cited outside of our discipline, ACL has registered as a CrossRef member, as a registrant of Digital Object Identifiers (DOIs), the standard for registering permanent URNs for referencing scholarly materials.
+作为使 ACL 材料在学科之外得到更广泛使用和引用的工作的一部分，ACL 已注册为 CrossRef 成员，作为数字对象标识符（DOI）的注册者，这是注册学术材料永久 URN 的标准。
 
-All references are required to contain DOIs of all cited works when possible, or, as a second resort, links to ACL Anthology pages.
-Appropriate records should be found for most materials in the current [ACL Anthology](https://aclweb.org/anthology/).
+所有参考文献在被引用作品的 DOI 可用时必须包含 DOI，或者作为第二选择，包含 ACL 文集页面的链接。
+大多数材料应能在当前的 [ACL 文集](https://aclweb.org/anthology/) 中找到相应记录。
 
-Example article in a journal:
+期刊文章示例：
 
 > Rie Kubota Ando and Tong Zhang. 2005. [A framework for learning predictive structures from multiple tasks and unlabeled data](https://www.jmlr.org/papers/v6/ando05a.html). *Journal of Machine Learning Research*, 6:1817–1853.
 
-Example paper in non-ACL proceedings, with DOI:
+非 ACL 会议论文示例，带 DOI：
 
 > Galen Andrew and Jianfeng Gao. 2007. [Scalable training of L1-regularized log-linear models](https://doi.org/10.1145/1273496.1273501). In *Proceedings of the 24th International Conference on Machine Learning*, pages 33–40.
 
-Example ACL Anthology paper with DOI:
+带 DOI 的 ACL 文集论文示例：
 
 > James Goodman, Andreas Vlachos, and Jason Naradowsky. 2016. [Noise reduction and targeted exploration in imitation learning for Abstract Meaning Representation parsing](http://dx.doi.org/10.18653/v1/P16-1001). In *Proceedings of the 54th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)*, pages 1–45711, Berlin, Germany. Association for Computational Linguistics.
 
-Example ACL Anthology paper without DOI:
+不带 DOI 的 ACL 文集论文示例：
 
 > Benjamin Börschinger and Mark Johnson. 2011. [A particle filter algorithm for Bayesian word segmentation](https://www.aclweb.org/anthology/U11-1004/). In *Proceedings of the Australasian Language Technology Association Workshop 2011*, pages 10–44718, Canberra, Australia.
 
-Example arXiv paper:
+arXiv 论文示例：
 
 > Mohammad Sadegh Rasooli and Joel R. Tetreault. 2015. [Yara parser: A fast and accurate dependency parser](http://arxiv.org/abs/1503.06733). *Computing Research Repository*, arXiv:1503.06733. Version 2.
 
-## Appendices
+## 附录
 
-Appendices are material that can be read, and include lemmas, formulas, proofs, and tables that are not critical to the reading and understanding of the paper.
-Letter them in sequence and provide an informative title:
+附录是可以阅读的材料，包括对论文阅读和理解非关键的引理、公式、证明和表格。
+按顺序用字母标记并提供信息性标题：
 
 > Appendix A. Title of Appendix
 
-The appendices come after the references.
+附录放在参考文献之后。
 
-Review versions of appendices must follow the same anonymity guidelines as the main paper.
+评审版的附录必须遵循与正文相同的匿名性准则。
 
-## Supplementary Material
+## 补充材料
 
-Submissions may include non-readable supplementary material used in the work and described in the paper.
-Any accompanying software and/or data should include licenses and documentation of research review as appropriate.
-Supplementary material may report preprocessing decisions, model parameters, and other details necessary for the replication of the experiments reported in the paper.
-Seemingly small preprocessing decisions can sometimes make a large difference in performance, so it is crucial to record such decisions to precisely characterize state-of-the-art methods.
+投稿可以包含工作中使用的、在论文中描述的不可读补充材料。
+任何附带的软件和/或数据应包含许可证和研究审查文档（如适用）。
+补充材料可以报告预处理决策、模型参数以及复制论文中报告的实验所需的其他细节。
+看似微小的预处理决策有时会对性能产生很大影响，因此记录此类决策对于精确描述最先进的方法至关重要。
 
-Nonetheless, supplementary material should be supplementary (rather than central) to the paper.
-**Submissions that misuse the supplementary material may be rejected without review.**
-Supplementary material may include explanations or details of proofs or derivations that do not fit into the paper, lists of features or feature templates, sample inputs and outputs for a system, pseudo-code or source code, and data.
-(Source code and data should be separate uploads, rather than part of the paper).
+尽管如此，补充材料应该是论文的补充（而非核心）。
+**滥用补充材料的投稿可能会被直接拒绝，不予评审。**
+补充材料可以包括无法放入论文的证明或推导的解释或细节、特征或特征模板列表、系统的示例输入和输出、伪代码或源代码以及数据。
+（源代码和数据应单独上传，而不是作为论文的一部分）。
 
-The paper should not rely on the supplementary material: while the paper may refer to and cite the supplementary material and the supplementary material will be available to the reviewers, they will not be asked to review the supplementary material.
+论文不应依赖补充材料：虽然论文可以引用和参考补充材料，审稿人可以获取补充材料，但不会要求他们评审补充材料。
 
-Review versions of supplementary material must follow the same anonymity guidelines as the main paper.
+评审版的补充材料必须遵循与正文相同的匿名性准则。
 
-## Credits
+## 致谢名单
 
-This document has been adapted from the instructions for earlier ACL and NAACL proceedings, including those for
-ACL 2020 by Steven Bethard, Ryan Cotterell and Rui Yan,
-ACL 2019 by Douwe Kiela and Ivan Ivan Vulić,
-NAACL 2019 by Stephanie Lukin and Alla Roskovskaya,
-ACL 2018 by Shay Cohen, Kevin Gimpel, and Wei Lu,
-NAACL 2018 by Margaret Mitchell and Stephanie Lukin,
-BibTeX suggestions for (NA)ACL 2017/2018 from Jason Eisner,
-ACL 2017 by Dan Gildea and Min-Yen Kan,
-NAACL 2017 by Margaret Mitchell,
-ACL 2012 by Maggie Li and Michael White,
-ACL 2010 by Jing-Shin Chang and Philipp Koehn,
-ACL 2008 by Johanna D. Moore, Simone Teufel, James Allan, and Sadaoki Furui,
-ACL 2005 by Hwee Tou Ng and Kemal Oflazer,
-ACL 2002 by Eugene Charniak and Dekang Lin,
-and earlier ACL and EACL formats written by several people, including
-John Chen, Henry S. Thompson and Donald Walker.
-Additional elements were taken from the formatting instructions of the *International Joint Conference on Artificial Intelligence* and the *Conference on Computer Vision and Pattern Recognition*.
+本文档改编自早期 ACL 和 NAACL 会议论文的说明，包括
+ACL 2020 由 Steven Bethard、Ryan Cotterell 和 Rui Yan 编写，
+ACL 2019 由 Douwe Kiela 和 Ivan Ivan Vulić 编写，
+NAACL 2019 由 Stephanie Lukin 和 Alla Roskovskaya 编写，
+ACL 2018 由 Shay Cohen、Kevin Gimpel 和 Wei Lu 编写，
+NAACL 2018 由 Margaret Mitchell 和 Stephanie Lukin 编写，
+(NA)ACL 2017/2018 的 BibTeX 建议来自 Jason Eisner，
+ACL 2017 由 Dan Gildea 和 Min-Yen Kan 编写，
+NAACL 2017 由 Margaret Mitchell 编写，
+ACL 2012 由 Maggie Li 和 Michael White 编写，
+ACL 2010 由 Jing-Shin Chang 和 Philipp Koehn 编写，
+ACL 2008 由 Johanna D. Moore、Simone Teufel、James Allan 和 Sadaoki Furui 编写，
+ACL 2005 由 Hwee Tou Ng 和 Kemal Oflazer 编写，
+ACL 2002 由 Eugene Charniak 和 Dekang Lin 编写，
+以及早期 ACL 和 EACL 格式由多人编写，包括
+John Chen、Henry S. Thompson 和 Donald Walker。
+额外元素来自*国际人工智能联合会议*和*计算机视觉与模式识别会议*的格式说明。

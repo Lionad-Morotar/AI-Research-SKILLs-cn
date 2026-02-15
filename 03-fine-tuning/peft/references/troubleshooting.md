@@ -1,77 +1,77 @@
-# PEFT Troubleshooting Guide
+# PEFT 故障排除指南
 
-## Installation Issues
+## 安装问题
 
-### bitsandbytes CUDA Error
+### bitsandbytes CUDA 错误
 
-**Error**: `CUDA Setup failed despite GPU being available`
+**错误**：`CUDA Setup failed despite GPU being available`
 
-**Fix**:
+**修复**：
 ```bash
-# Check CUDA version
+# 检查 CUDA 版本
 nvcc --version
 
-# Install matching bitsandbytes
+# 安装匹配的 bitsandbytes
 pip uninstall bitsandbytes
 pip install bitsandbytes --no-cache-dir
 
-# Or compile from source for specific CUDA
+# 或从源码编译以适配特定 CUDA
 git clone https://github.com/TimDettmers/bitsandbytes.git
 cd bitsandbytes
-CUDA_VERSION=118 make cuda11x  # Adjust for your CUDA
+CUDA_VERSION=118 make cuda11x  # 根据你的 CUDA 调整
 pip install .
 ```
 
-### Triton Import Error
+### Triton 导入错误
 
-**Error**: `ModuleNotFoundError: No module named 'triton'`
+**错误**：`ModuleNotFoundError: No module named 'triton'`
 
-**Fix**:
+**修复**：
 ```bash
-# Install triton (Linux only)
+# 安装 triton（仅限 Linux）
 pip install triton
 
-# Windows: Triton not supported, use CUDA backend
-# Set environment variable to disable triton
+# Windows：不支持 Triton，使用 CUDA 后端
+# 设置环境变量以禁用 triton
 export CUDA_VISIBLE_DEVICES=0
 ```
 
-### PEFT Version Conflicts
+### PEFT 版本冲突
 
-**Error**: `AttributeError: 'LoraConfig' object has no attribute 'use_dora'`
+**错误**：`AttributeError: 'LoraConfig' object has no attribute 'use_dora'`
 
-**Fix**:
+**修复**：
 ```bash
-# Upgrade to latest PEFT
+# 升级到最新版 PEFT
 pip install peft>=0.13.0 --upgrade
 
-# Check version
+# 检查版本
 python -c "import peft; print(peft.__version__)"
 ```
 
-## Training Issues
+## 训练问题
 
-### CUDA Out of Memory
+### CUDA 内存不足
 
-**Error**: `torch.cuda.OutOfMemoryError: CUDA out of memory`
+**错误**：`torch.cuda.OutOfMemoryError: CUDA out of memory`
 
-**Solutions**:
+**解决方案**：
 
-1. **Enable gradient checkpointing**:
+1. **启用梯度检查点**：
 ```python
 from peft import prepare_model_for_kbit_training
 model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=True)
 ```
 
-2. **Reduce batch size**:
+2. **减少批次大小**：
 ```python
 TrainingArguments(
     per_device_train_batch_size=1,
-    gradient_accumulation_steps=16  # Maintain effective batch size
+    gradient_accumulation_steps=16  # 维持有效批次大小
 )
 ```
 
-3. **Use QLoRA**:
+3. **使用 QLoRA**：
 ```python
 from transformers import BitsAndBytesConfig
 
@@ -83,175 +83,175 @@ bnb_config = BitsAndBytesConfig(
 model = AutoModelForCausalLM.from_pretrained(model_name, quantization_config=bnb_config)
 ```
 
-4. **Lower LoRA rank**:
+4. **降低 LoRA 秩**：
 ```python
-LoraConfig(r=8)  # Instead of r=16 or higher
+LoraConfig(r=8)  # 而不是 r=16 或更高
 ```
 
-5. **Target fewer modules**:
+5. **目标更少的模块**：
 ```python
-target_modules=["q_proj", "v_proj"]  # Instead of all-linear
+target_modules=["q_proj", "v_proj"]  # 而不是 all-linear
 ```
 
-### Loss Not Decreasing
+### 损失不下降
 
-**Problem**: Training loss stays flat or increases.
+**问题**：训练损失保持平稳或增加。
 
-**Solutions**:
+**解决方案**：
 
-1. **Check learning rate**:
+1. **检查学习率**：
 ```python
-# Start lower
-TrainingArguments(learning_rate=1e-4)  # Not 2e-4 or higher
+# 从更低的值开始
+TrainingArguments(learning_rate=1e-4)  # 而不是 2e-4 或更高
 ```
 
-2. **Verify adapter is active**:
+2. **验证适配器是否激活**：
 ```python
 model.print_trainable_parameters()
-# Should show >0 trainable params
+# 应显示 >0 个可训练参数
 
-# Check adapter applied
+# 检查适配器是否已应用
 print(model.peft_config)
 ```
 
-3. **Check data formatting**:
+3. **检查数据格式**：
 ```python
-# Verify tokenization
+# 验证分词
 sample = dataset[0]
 decoded = tokenizer.decode(sample["input_ids"])
-print(decoded)  # Should look correct
+print(decoded)  # 应该看起来正确
 ```
 
-4. **Increase rank**:
+4. **增加秩**：
 ```python
-LoraConfig(r=32, lora_alpha=64)  # More capacity
+LoraConfig(r=32, lora_alpha=64)  # 更多容量
 ```
 
-### NaN Loss
+### NaN 损失
 
-**Error**: `Loss is NaN`
+**错误**：`Loss is NaN`
 
-**Fix**:
+**修复**：
 ```python
-# Use bf16 instead of fp16
+# 使用 bf16 而不是 fp16
 TrainingArguments(bf16=True, fp16=False)
 
-# Or enable loss scaling
+# 或启用损失缩放
 TrainingArguments(fp16=True, fp16_full_eval=True)
 
-# Lower learning rate
+# 降低学习率
 TrainingArguments(learning_rate=5e-5)
 
-# Check for data issues
+# 检查数据问题
 for batch in dataloader:
     if torch.isnan(batch["input_ids"].float()).any():
-        print("NaN in input!")
+        print("输入中有 NaN！")
 ```
 
-### Adapter Not Training
+### 适配器未训练
 
-**Problem**: `trainable params: 0` or model not updating.
+**问题**：`trainable params: 0` 或模型未更新。
 
-**Fix**:
+**修复**：
 ```python
-# Verify LoRA applied to correct modules
+# 验证 LoRA 应用于正确的模块
 for name, module in model.named_modules():
     if "lora" in name.lower():
-        print(f"Found LoRA: {name}")
+        print(f"找到 LoRA：{name}")
 
-# Check target_modules match model architecture
+# 检查 target_modules 是否与模型架构匹配
 from peft.utils import TRANSFORMERS_MODELS_TO_LORA_TARGET_MODULES_MAPPING
 print(TRANSFORMERS_MODELS_TO_LORA_TARGET_MODULES_MAPPING.get(model.config.model_type))
 
-# Ensure model in training mode
+# 确保模型处于训练模式
 model.train()
 
-# Check requires_grad
+# 检查 requires_grad
 for name, param in model.named_parameters():
     if param.requires_grad:
-        print(f"Trainable: {name}")
+        print(f"可训练：{name}")
 ```
 
-## Loading Issues
+## 加载问题
 
-### Adapter Loading Fails
+### 适配器加载失败
 
-**Error**: `ValueError: Can't find adapter weights`
+**错误**：`ValueError: Can't find adapter weights`
 
-**Fix**:
+**修复**：
 ```python
-# Check adapter files exist
+# 检查适配器文件是否存在
 import os
 print(os.listdir("./adapter-path"))
-# Should contain: adapter_config.json, adapter_model.safetensors
+# 应包含：adapter_config.json、adapter_model.safetensors
 
-# Load with correct structure
+# 使用正确的结构加载
 from peft import PeftModel, PeftConfig
 
-# Check config
+# 检查配置
 config = PeftConfig.from_pretrained("./adapter-path")
 print(config)
 
-# Load base model first
+# 先加载基础模型
 base_model = AutoModelForCausalLM.from_pretrained(config.base_model_name_or_path)
 model = PeftModel.from_pretrained(base_model, "./adapter-path")
 ```
 
-### Base Model Mismatch
+### 基础模型不匹配
 
-**Error**: `RuntimeError: size mismatch`
+**错误**：`RuntimeError: size mismatch`
 
-**Fix**:
+**修复**：
 ```python
-# Ensure base model matches adapter
+# 确保基础模型与适配器匹配
 from peft import PeftConfig
 
 config = PeftConfig.from_pretrained("./adapter-path")
-print(f"Base model: {config.base_model_name_or_path}")
+print(f"基础模型：{config.base_model_name_or_path}")
 
-# Load exact same base model
+# 加载完全相同的基础模型
 base_model = AutoModelForCausalLM.from_pretrained(config.base_model_name_or_path)
 ```
 
-### Safetensors vs PyTorch Format
+### Safetensors 与 PyTorch 格式
 
-**Error**: `ValueError: We couldn't connect to 'https://huggingface.co'`
+**错误**：`ValueError: We couldn't connect to 'https://huggingface.co'`
 
-**Fix**:
+**修复**：
 ```python
-# Force local loading
+# 强制本地加载
 model = PeftModel.from_pretrained(
     base_model,
     "./adapter-path",
     local_files_only=True
 )
 
-# Or specify format
+# 或指定格式
 model.save_pretrained("./adapter", safe_serialization=True)  # safetensors
 model.save_pretrained("./adapter", safe_serialization=False)  # pytorch
 ```
 
-## Inference Issues
+## 推理问题
 
-### Slow Generation
+### 生成缓慢
 
-**Problem**: Inference much slower than expected.
+**问题**：推理比预期慢得多。
 
-**Solutions**:
+**解决方案**：
 
-1. **Merge adapter for deployment**:
+1. **合并适配器以部署**：
 ```python
 merged_model = model.merge_and_unload()
-# No adapter overhead during inference
+# 推理期间无适配器开销
 ```
 
-2. **Use optimized inference engine**:
+2. **使用优化的推理引擎**：
 ```python
 from vllm import LLM
 llm = LLM(model="./merged-model", dtype="half")
 ```
 
-3. **Enable Flash Attention**:
+3. **启用 Flash Attention**：
 ```python
 model = AutoModelForCausalLM.from_pretrained(
     model_name,
@@ -259,63 +259,63 @@ model = AutoModelForCausalLM.from_pretrained(
 )
 ```
 
-### Output Quality Issues
+### 输出质量问题
 
-**Problem**: Fine-tuned model produces worse outputs.
+**问题**：微调后的模型产生更差的输出。
 
-**Solutions**:
+**解决方案**：
 
-1. **Check evaluation without adapter**:
+1. **在没有适配器的情况下检查评估**：
 ```python
 with model.disable_adapter():
     base_output = model.generate(**inputs)
-# Compare with adapter output
+# 与适配器输出比较
 ```
 
-2. **Lower temperature during eval**:
+2. **在评估期间降低温度**：
 ```python
 model.generate(**inputs, temperature=0.1, do_sample=False)
 ```
 
-3. **Retrain with more data**:
+3. **用更多数据重新训练**：
 ```python
-# Increase training samples
-# Use higher quality data
-# Train for more epochs
+# 增加训练样本
+# 使用更高质量的数据
+# 训练更多轮次
 ```
 
-### Wrong Adapter Active
+### 激活了错误的适配器
 
-**Problem**: Model using wrong adapter or no adapter.
+**问题**：模型使用了错误的适配器或没有适配器。
 
-**Fix**:
+**修复**：
 ```python
-# Check active adapters
+# 检查激活的适配器
 print(model.active_adapters)
 
-# Explicitly set adapter
+# 显式设置适配器
 model.set_adapter("your-adapter-name")
 
-# List all adapters
+# 列出所有适配器
 print(model.peft_config.keys())
 ```
 
-## QLoRA Specific Issues
+## QLoRA 特定问题
 
-### Quantization Errors
+### 量化错误
 
-**Error**: `RuntimeError: mat1 and mat2 shapes cannot be multiplied`
+**错误**：`RuntimeError: mat1 and mat2 shapes cannot be multiplied`
 
-**Fix**:
+**修复**：
 ```python
-# Ensure compute dtype matches
+# 确保计算数据类型匹配
 bnb_config = BitsAndBytesConfig(
     load_in_4bit=True,
-    bnb_4bit_compute_dtype=torch.bfloat16,  # Match model dtype
+    bnb_4bit_compute_dtype=torch.bfloat16,  # 匹配模型数据类型
     bnb_4bit_quant_type="nf4"
 )
 
-# Load with correct dtype
+# 使用正确的数据类型加载
 model = AutoModelForCausalLM.from_pretrained(
     model_name,
     quantization_config=bnb_config,
@@ -325,17 +325,17 @@ model = AutoModelForCausalLM.from_pretrained(
 
 ### QLoRA OOM
 
-**Error**: OOM even with 4-bit quantization.
+**错误**：即使使用 4 位量化也内存不足。
 
-**Fix**:
+**修复**：
 ```python
-# Enable double quantization
+# 启用双重量化
 bnb_config = BitsAndBytesConfig(
     load_in_4bit=True,
-    bnb_4bit_use_double_quant=True  # Further memory reduction
+    bnb_4bit_use_double_quant=True  # 进一步减少内存
 )
 
-# Use offloading
+# 使用卸载
 model = AutoModelForCausalLM.from_pretrained(
     model_name,
     quantization_config=bnb_config,
@@ -344,56 +344,56 @@ model = AutoModelForCausalLM.from_pretrained(
 )
 ```
 
-### QLoRA Merge Fails
+### QLoRA 合并失败
 
-**Error**: `RuntimeError: expected scalar type BFloat16 but found Float`
+**错误**：`RuntimeError: expected scalar type BFloat16 but found Float`
 
-**Fix**:
+**修复**：
 ```python
-# Dequantize before merging
+# 合并前去量化
 from peft import PeftModel
 
-# Load in higher precision for merging
+# 以更高精度加载以便合并
 base_model = AutoModelForCausalLM.from_pretrained(
     base_model_name,
-    torch_dtype=torch.float16,  # Not quantized
+    torch_dtype=torch.float16,  # 不量化
     device_map="auto"
 )
 
-# Load adapter
+# 加载适配器
 model = PeftModel.from_pretrained(base_model, "./qlora-adapter")
 
-# Now merge
+# 现在合并
 merged = model.merge_and_unload()
 ```
 
-## Multi-Adapter Issues
+## 多适配器问题
 
-### Adapter Conflict
+### 适配器冲突
 
-**Error**: `ValueError: Adapter with name 'default' already exists`
+**错误**：`ValueError: Adapter with name 'default' already exists`
 
-**Fix**:
+**修复**：
 ```python
-# Use unique names
+# 使用唯一名称
 model.load_adapter("./adapter1", adapter_name="task1")
 model.load_adapter("./adapter2", adapter_name="task2")
 
-# Or delete existing
+# 或删除现有的
 model.delete_adapter("default")
 ```
 
-### Mixed Precision Adapters
+### 混合精度适配器
 
-**Error**: Adapters trained with different dtypes.
+**错误**：使用不同数据类型训练的适配器。
 
-**Fix**:
+**修复**：
 ```python
-# Convert adapter precision
+# 转换适配器精度
 model = PeftModel.from_pretrained(base_model, "./adapter")
 model = model.to(torch.bfloat16)
 
-# Or load with specific dtype
+# 或使用特定数据类型加载
 model = PeftModel.from_pretrained(
     base_model,
     "./adapter",
@@ -401,9 +401,9 @@ model = PeftModel.from_pretrained(
 )
 ```
 
-## Performance Optimization
+## 性能优化
 
-### Memory Profiling
+### 内存分析
 
 ```python
 import torch
@@ -412,17 +412,17 @@ def print_memory():
     if torch.cuda.is_available():
         allocated = torch.cuda.memory_allocated() / 1e9
         reserved = torch.cuda.memory_reserved() / 1e9
-        print(f"Allocated: {allocated:.2f}GB, Reserved: {reserved:.2f}GB")
+        print(f"已分配：{allocated:.2f}GB，已保留：{reserved:.2f}GB")
 
-# Profile during training
-print_memory()  # Before
+# 训练期间分析
+print_memory()  # 之前
 model.train()
 loss = model(**batch).loss
 loss.backward()
-print_memory()  # After
+print_memory()  # 之后
 ```
 
-### Speed Profiling
+### 速度分析
 
 ```python
 import time
@@ -431,11 +431,11 @@ import torch
 def benchmark_generation(model, tokenizer, prompt, n_runs=5):
     inputs = tokenizer(prompt, return_tensors="pt").to(model.device)
 
-    # Warmup
+    # 预热
     model.generate(**inputs, max_new_tokens=10)
     torch.cuda.synchronize()
 
-    # Benchmark
+    # 基准测试
     times = []
     for _ in range(n_runs):
         start = time.perf_counter()
@@ -445,36 +445,36 @@ def benchmark_generation(model, tokenizer, prompt, n_runs=5):
 
     tokens = outputs.shape[1] - inputs.input_ids.shape[1]
     avg_time = sum(times) / len(times)
-    print(f"Speed: {tokens/avg_time:.2f} tokens/sec")
+    print(f"速度：{tokens/avg_time:.2f} token/秒")
 
-# Compare adapter vs merged
+# 比较适配器 vs 合并
 benchmark_generation(adapter_model, tokenizer, "Hello")
 benchmark_generation(merged_model, tokenizer, "Hello")
 ```
 
-## Getting Help
+## 获取帮助
 
-1. **Check PEFT GitHub Issues**: https://github.com/huggingface/peft/issues
-2. **HuggingFace Forums**: https://discuss.huggingface.co/
-3. **PEFT Documentation**: https://huggingface.co/docs/peft
+1. **检查 PEFT GitHub 问题**：https://github.com/huggingface/peft/issues
+2. **HuggingFace 论坛**：https://discuss.huggingface.co/
+3. **PEFT 文档**：https://huggingface.co/docs/peft
 
-### Debugging Template
+### 调试模板
 
-When reporting issues, include:
+报告问题时，请包含：
 
 ```python
-# System info
+# 系统信息
 import peft
 import transformers
 import torch
 
-print(f"PEFT: {peft.__version__}")
-print(f"Transformers: {transformers.__version__}")
-print(f"PyTorch: {torch.__version__}")
-print(f"CUDA: {torch.version.cuda}")
-print(f"GPU: {torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'N/A'}")
+print(f"PEFT：{peft.__version__}")
+print(f"Transformers：{transformers.__version__}")
+print(f"PyTorch：{torch.__version__}")
+print(f"CUDA：{torch.version.cuda}")
+print(f"GPU：{torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'N/A'}")
 
-# Config
+# 配置
 print(model.peft_config)
 model.print_trainable_parameters()
 ```
